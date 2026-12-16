@@ -1,23 +1,26 @@
 /**
- * Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller
- * Beheert klasfilter (?klas= & localStorage), inklapbare hoofdstukken en de optionele 2D-modelstudio.
+ * Meneer vd Oudenaller — Aardrijkskunde (Methode De Geo)
+ * Beheert klasfilter (standaard "Alle klassen", URL-parameter ?klas=),
+ * topbalk-navigatie, inklapbare hoofdstukken en de optionele 2D-modelstudio.
  */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'ak_oudenaller_selected_klas';
-  const VALID_GRADES = ['1', '2', '3', 'alles'];
+  const VALID_GRADES = ['alles', '1', '2', '3'];
 
   const curriculum = Array.isArray(window.CURRICULUM_DATA) ? window.CURRICULUM_DATA : [];
   const studioModels = window.GEO_DATA && Array.isArray(window.GEO_DATA.models) ? window.GEO_DATA.models : [];
 
-  // DOM-elementen (overzicht)
+  // DOM-elementen (navigatie & overzicht)
   const homeView = document.getElementById('homeView');
   const studioView = document.getElementById('studioView');
+  const brandHomeBtn = document.getElementById('brandHomeBtn');
+  const headerNav = document.getElementById('headerNav');
+  const heroModelsBtn = document.getElementById('heroModelsBtn');
+  const chaptersSection = document.getElementById('hoofdstukken');
   const gradeFilterBar = document.getElementById('gradeFilterBar');
   const chaptersContainer = document.getElementById('chaptersContainer');
   const footerShareHint = document.getElementById('footerShareHint');
-  const brandHomeBtn = document.getElementById('brandHomeBtn');
 
   // DOM-elementen (studio voor #model=... links)
   const backToOverviewBtn = document.getElementById('backToOverviewBtn');
@@ -39,7 +42,7 @@
   const ctx = canvas ? canvas.getContext('2d') : null;
 
   const state = {
-    selectedKlas: '1',
+    selectedKlas: 'alles',
     activeModelId: null,
     activeInstance: null,
     isPlaying: true,
@@ -60,11 +63,12 @@
   function normalizeGrade(raw) {
     if (!raw) return null;
     const cleaned = String(raw).trim().toLowerCase().replace(/^klas\s*/, '');
+    if (cleaned === 'all' || cleaned === 'alle') return 'alles';
     return VALID_GRADES.includes(cleaned) ? cleaned : null;
   }
 
+  // Standaard altijd "Alle klassen"; alleen een expliciete URL-parameter (?klas=2) selecteert één klas
   function getInitialGrade() {
-    // 1. URL-parameter (?klas=1, ?klas=2, ?klas=3 of ?klas=alles) heeft altijd voorrang
     try {
       const params = new URLSearchParams(window.location.search);
       const fromUrl = normalizeGrade(params.get('klas'));
@@ -72,34 +76,20 @@
     } catch (_) {
       // Negeer als URLSearchParams niet beschikbaar is
     }
-
-    // 2. Laatst gekozen klas uit localStorage
-    try {
-      const fromStorage = normalizeGrade(localStorage.getItem(STORAGE_KEY));
-      if (fromStorage) return fromStorage;
-    } catch (_) {
-      // Negeer als localStorage geblokkeerd is
-    }
-
-    // 3. Standaard: Klas 1
-    return '1';
+    return 'alles';
   }
 
-  function persistGrade(klas, updateUrl) {
+  function updateUrlParam(klas) {
     try {
-      localStorage.setItem(STORAGE_KEY, klas);
-    } catch (_) {
-      // Negeer opslagfouten in privémodus
-    }
-
-    if (updateUrl) {
-      try {
-        const url = new URL(window.location.href);
+      const url = new URL(window.location.href);
+      if (klas === 'alles') {
+        url.searchParams.delete('klas');
+      } else {
         url.searchParams.set('klas', klas);
-        history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } catch (_) {
-        // Op lokale file:// URLs kan replaceState beperkt zijn; gewoon negeren
       }
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (_) {
+      // Op lokale file:// URLs kan replaceState beperkt zijn; gewoon negeren
     }
   }
 
@@ -220,23 +210,40 @@
     });
   }
 
-  function selectGrade(klas, updateUrl) {
-    const valid = normalizeGrade(klas) || '1';
+  function selectGrade(klas, syncUrl) {
+    const valid = normalizeGrade(klas) || 'alles';
     state.selectedKlas = valid;
 
+    // Synchroniseer filterknoppen
     gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
       const active = btn.dataset.klas === valid;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
 
-    if (footerShareHint) {
-      footerShareHint.textContent =
-        valid === 'alles' ? 'Directe link: ?klas=alles' : `Directe link: ?klas=${valid}`;
+    // Synchroniseer topbalk-navigatielinks
+    if (headerNav) {
+      headerNav.querySelectorAll('.nav-link').forEach((link) => {
+        link.classList.toggle('active', link.dataset.navKlas === valid);
+      });
     }
 
-    persistGrade(valid, updateUrl);
+    if (footerShareHint) {
+      footerShareHint.textContent =
+        valid === 'alles' ? 'Onderbouw HAVO/VWO' : `Directe link: ?klas=${valid}`;
+    }
+
+    if (syncUrl) {
+      updateUrlParam(valid);
+    }
+
     renderChapters();
+  }
+
+  function scrollToChapters() {
+    if (chaptersSection) {
+      chaptersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   // =========================================================================
@@ -427,12 +434,38 @@
     }
   }
 
-  // Event listeners
+  // Event listeners: filterbalk
   gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectGrade(btn.dataset.klas, true);
     });
   });
+
+  // Event listeners: topbalk-ankerlinks (selecteren de klas + scrollen naar het filter)
+  if (headerNav) {
+    headerNav.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (state.activeModelId) closeModel();
+        selectGrade(link.dataset.navKlas, true);
+        scrollToChapters();
+      });
+    });
+  }
+
+  // "Direct naar 3D-modellen": toon alle klassen, open hoofdstukken met 3D-modellen en scroll
+  if (heroModelsBtn) {
+    heroModelsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectGrade('alles', true);
+      chaptersContainer.querySelectorAll('.chapter-card').forEach((details) => {
+        if (details.querySelector('.type-3d')) {
+          details.open = true;
+        }
+      });
+      scrollToChapters();
+    });
+  }
 
   brandHomeBtn.addEventListener('click', (e) => {
     if (state.activeModelId) {
@@ -498,7 +531,7 @@
     }
   }
 
-  // Initialisatie
+  // Initialisatie: altijd standaard "Alle klassen", tenzij ?klas=... in de URL staat
   selectGrade(getInitialGrade(), false);
   checkInitialHash();
 })();
