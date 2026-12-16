@@ -8,46 +8,57 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Compacte, rustige header -->
+  <!-- Minimalistische smalle witte topbalk -->
   <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="site-title" id="brandHomeBtn">
-        Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller
+    <div class="container container-hero header-inner">
+      <a href="index.html" class="brand-link" id="brandHomeBtn">
+        <img src="images/hero.jpg" alt="" class="header-avatar" width="30" height="30" />
+        <span class="site-title">Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller</span>
       </a>
-
-      <button type="button" class="board-toggle" id="globalBoardModeBtn" aria-pressed="false" title="Schakel grote digibord-weergave in of uit">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <line x1="8" y1="21" x2="16" y2="21"></line>
-          <line x1="12" y1="17" x2="12" y2="21"></line>
-        </svg>
-        <span id="boardModeLabel">Digibord</span>
-      </button>
     </div>
   </header>
 
   <!-- =====================================================================
-       HOOFDOVERZICHT (KLASFILTER + INKLAPBARE HOOFDSTUKKEN)
+       HOMEPAGINA: HERO-SECTIE + KLASFILTER + INKLAPBARE HOOFDSTUKKEN
        ===================================================================== -->
-  <main id="homeView" class="page-main">
-    <div class="container">
-      <!-- Filterbalk voor Klas 1, Klas 2, Klas 3 en Alles -->
-      <nav class="grade-filter-bar" id="gradeFilterBar" aria-label="Kies leerjaar">
-        <button type="button" class="grade-btn" data-klas="1">Klas 1</button>
-        <button type="button" class="grade-btn" data-klas="2">Klas 2</button>
-        <button type="button" class="grade-btn" data-klas="3">Klas 3</button>
-        <button type="button" class="grade-btn" data-klas="alles">Alles</button>
-      </nav>
+  <div id="homeView" class="home-view">
+    <!-- Redactionele hero-sectie met overlappende witte kaart -->
+    <section class="editorial-hero" aria-label="Introductie">
+      <div class="container container-hero">
+        <div class="hero-stage">
+          <div class="hero-media">
+            <img src="images/hero.jpg" alt="Aarde en oceaanstroming van bovenaf" class="hero-image" />
+          </div>
 
-      <!-- Accordeon-overzicht van hoofdstukken (dynamisch gevuld vanuit js/curriculum.js) -->
-      <section class="chapters-region" id="chaptersContainer" aria-live="polite"></section>
-    </div>
-  </main>
+          <div class="hero-card">
+            <h1 class="hero-title">Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller</h1>
+            <p class="hero-subtitle">Gemaakt voor onderbouw HAVO/VWO klassen</p>
+            <p class="hero-author">Gemaakt door Frank van den Oudenaller</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="page-main">
+      <div class="container">
+        <!-- Filterbalk voor Klas 1, Klas 2, Klas 3 en Alles -->
+        <nav class="grade-filter-bar" id="gradeFilterBar" aria-label="Kies leerjaar">
+          <button type="button" class="grade-btn" data-klas="1">Klas 1</button>
+          <button type="button" class="grade-btn" data-klas="2">Klas 2</button>
+          <button type="button" class="grade-btn" data-klas="3">Klas 3</button>
+          <button type="button" class="grade-btn" data-klas="alles">Alles</button>
+        </nav>
+
+        <!-- Accordeon-overzicht van hoofdstukken (dynamisch gevuld vanuit js/curriculum.js) -->
+        <section class="chapters-region" id="chaptersContainer" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
 
   <!-- =====================================================================
        INTERACTIEVE MODEL-STUDIO (OPENT BIJ #model=... ANIMATIES)

@@ -17,8 +17,6 @@
   const gradeFilterBar = document.getElementById('gradeFilterBar');
   const chaptersContainer = document.getElementById('chaptersContainer');
   const footerShareHint = document.getElementById('footerShareHint');
-  const globalBoardModeBtn = document.getElementById('globalBoardModeBtn');
-  const boardModeLabel = document.getElementById('boardModeLabel');
   const brandHomeBtn = document.getElementById('brandHomeBtn');
 
   // DOM-elementen (studio voor #model=... links)
@@ -42,7 +40,6 @@
 
   const state = {
     selectedKlas: '1',
-    boardMode: false,
     activeModelId: null,
     activeInstance: null,
     isPlaying: true,
@@ -270,7 +267,7 @@
         const rect = canvas.parentElement.getBoundingClientRect();
         state.activeInstance.draw(ctx, rect.width, rect.height, {
           showLabels: state.showLabels,
-          boardMode: state.boardMode
+          boardMode: false
         });
       }
 
@@ -430,25 +427,12 @@
     }
   }
 
-  function toggleBoardMode() {
-    state.boardMode = !state.boardMode;
-    document.body.classList.toggle('board-mode', state.boardMode);
-    globalBoardModeBtn.classList.toggle('active', state.boardMode);
-    globalBoardModeBtn.setAttribute('aria-pressed', String(state.boardMode));
-    boardModeLabel.textContent = state.boardMode ? 'Digibord: aan' : 'Digibord';
-    if (state.activeModelId) {
-      setTimeout(resizeCanvas, 40);
-    }
-  }
-
   // Event listeners
   gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectGrade(btn.dataset.klas, true);
     });
   });
-
-  globalBoardModeBtn.addEventListener('click', toggleBoardMode);
 
   brandHomeBtn.addEventListener('click', (e) => {
     if (state.activeModelId) {
