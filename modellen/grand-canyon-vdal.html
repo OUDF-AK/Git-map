@@ -1506,8 +1506,19 @@
       fallingRocks: [],
       riverParticles: [],
       sedimentParticles: [],
-      hotspotScreenPos: {}      // updated every draw for accurate clicking
+      hotspotScreenPos: {},     // updated every draw for accurate clicking
+      sedimentInsetAlpha: 0     // 0..1 smooth visibility of downstream inset
     };
+
+    function shouldShowSedimentInset() {
+      if (state.mode === 'explore') {
+        return state.activeHotspot === 'sedimentatie';
+      }
+      if (state.mode === 'quiz' && !state.quizFinished) {
+        return QUIZ_QUESTIONS[state.quizIndex].pointer === 'sedimentatie';
+      }
+      return false;
+    }
 
     /* ============================================================
        3. DOM REFERENCES
@@ -2189,24 +2200,31 @@
         }
       }
 
-      /* ---------- H. DOWNSTREAM SEDIMENTATION INSET (BOTTOM RIGHT) ---------- */
+      /* ---------- H. DOWNSTREAM SEDIMENTATION INSET (BOTTOM RIGHT, ON DEMAND) ---------- */
       const insetW = clamp(W * 0.255, 168, 224);
       const insetH = clamp(H * 0.245, 102, 132);
       const insetX = blockRight - insetW - 10;
       const insetY = blockBottom - insetH - 10;
+      const sedAlpha = state.sedimentInsetAlpha;
 
-      // Dashed connector from river outflow to downstream inset
-      ctx.save();
-      ctx.strokeStyle = 'rgba(20, 83, 105, 0.72)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(frontCX + frontRiverHalfW + 4, frontRiverY + 6);
-      ctx.quadraticCurveTo(frontCX + (insetX - frontCX) * 0.5, insetY + insetH * 0.42, insetX, insetY + insetH * 0.48);
-      ctx.stroke();
-      ctx.restore();
+      if (sedAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = sedAlpha;
 
-      drawSedimentationInset(insetX, insetY, insetW, insetH);
+        // Dashed connector from river outflow to downstream inset
+        ctx.save();
+        ctx.strokeStyle = 'rgba(20, 83, 105, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(frontCX + frontRiverHalfW + 4, frontRiverY + 6);
+        ctx.quadraticCurveTo(frontCX + (insetX - frontCX) * 0.5, insetY + insetH * 0.42, insetX, insetY + insetH * 0.48);
+        ctx.stroke();
+        ctx.restore();
+
+        drawSedimentationInset(insetX, insetY, insetW, insetH);
+        ctx.restore();
+      }
 
       /* ---------- I. COMPUTE DYNAMIC HOTSPOT POSITIONS ---------- */
       const hsVerwPt = {
@@ -2229,9 +2247,11 @@
       state.hotspotScreenPos = {
         verwering: hsVerwPt,
         erosie: hsErosPt,
-        sedimentatie: hsSedPt,
         opheffing: hsOphPt
       };
+      if (sedAlpha > 0.2) {
+        state.hotspotScreenPos.sedimentatie = hsSedPt;
+      }
 
       /* ---------- J. EXPLORE MODE: LABELS, ARROWS & CLICKABLE HOTSPOTS ---------- */
       if (state.mode === 'explore') {
@@ -2241,12 +2261,19 @@
           drawCallout(hsErosPt.x, hsErosPt.y - 6, Math.min(blockRight - 108, frontCX + canyonTopHalfW + 86), rimY - 26, 'Erosie & transport', 'Rivier schuurt bodem uit', '#0284c7');
           drawCallout(hsOphPt.x + 28, blockBottom - 26, blockLeft + 106, blockBottom - 62, 'Opheffing (endogeen)', 'Plateau komt omhoog', '#7c3aed');
 
-          // Small label above sedimentation inset
-          drawBadgeTag(insetX + insetW * 0.5, insetY - 12, 'Sedimentatie (afzetting)', '#0f766e');
+          // Small label above sedimentation inset (only when inset is visible)
+          if (sedAlpha > 0.05) {
+            ctx.save();
+            ctx.globalAlpha = sedAlpha;
+            drawBadgeTag(insetX + insetW * 0.5, insetY - 12, 'Sedimentatie (afzetting)', '#0f766e');
+            ctx.restore();
+          }
         }
 
-        // Draw the 4 clickable hotspot pulses
-        const hsOrder = ['verwering', 'erosie', 'sedimentatie', 'opheffing'];
+        // Draw visible clickable hotspot pulses
+        const hsOrder = sedAlpha > 0.2
+          ? ['verwering', 'erosie', 'sedimentatie', 'opheffing']
+          : ['verwering', 'erosie', 'opheffing'];
         for (const key of hsOrder) {
           const pos = state.hotspotScreenPos[key];
           const meta = HOTSPOTS[key];
@@ -3024,6 +3051,15 @@
       // Animate V-line drawing after Question 6
       if (state.showVLineOverlay && state.vLineProgress < 1) {
         state.vLineProgress = Math.min(1, state.vLineProgress + dt * 1.9);
+      }
+
+      // Smooth fade in/out for downstream sedimentation inset
+      const targetSedAlpha = shouldShowSedimentInset() ? 1 : 0;
+      const sedStep = dt * 5.5;
+      if (state.sedimentInsetAlpha < targetSedAlpha) {
+        state.sedimentInsetAlpha = Math.min(targetSedAlpha, state.sedimentInsetAlpha + sedStep);
+      } else if (state.sedimentInsetAlpha > targetSedAlpha) {
+        state.sedimentInsetAlpha = Math.max(targetSedAlpha, state.sedimentInsetAlpha - sedStep);
       }
 
       updateParticles(dt);
