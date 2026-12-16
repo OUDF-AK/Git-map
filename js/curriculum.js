@@ -162,10 +162,10 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Hotspotvulkanisme: Eilandenketen Hawaï',
+            title: 'Hotspotvulkanisme: Hawaï 3D',
             url: 'modellen/hotspot-hawai.html',
-            type: 'Animatie',
-            note: 'Mantelpluim, hotspot, beweging van de Pacifische plaat en ontstaan van Hawaï'
+            type: '3D-model',
+            note: 'Draaibare 3D-bathymetrie, mantelpluim, hotspot en plaatbeweging'
           }
         ]
       },
