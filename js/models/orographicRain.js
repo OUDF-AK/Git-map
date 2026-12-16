@@ -52,7 +52,7 @@ window.GEO_MODELS['orographic-rain'] = {
     function drawTag(ctx, x, y, text, boardMode, bg) {
       ctx.save();
       const fs = boardMode ? 14.5 : 12;
-      ctx.font = `700 ${fs}px "Plus Jakarta Sans", sans-serif`;
+      ctx.font = `700 ${fs}px "IBM Plex Sans", sans-serif`;
       const m = ctx.measureText(text);
       const w = m.width + 18;
       const h = fs + 10;

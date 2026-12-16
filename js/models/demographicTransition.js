@@ -230,7 +230,7 @@ window.GEO_MODELS['demographic-transition'] = {
 
           // Fase kopjes onderaan
           ctx.fillStyle = ph.num === activePhase.num ? '#f8c471' : 'rgba(255,255,255,0.62)';
-          ctx.font = `700 ${opts.boardMode ? 15 : 13}px "Plus Jakarta Sans", sans-serif`;
+          ctx.font = `700 ${opts.boardMode ? 15 : 13}px "IBM Plex Sans", sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillText(`Fase ${ph.num}`, (x1 + x2) / 2, padT + plotH + 26);
         });
@@ -238,7 +238,7 @@ window.GEO_MODELS['demographic-transition'] = {
         // Horizontale rasterlijnen (promille)
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.font = `600 ${opts.boardMode ? 13 : 11.5}px "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `600 ${opts.boardMode ? 13 : 11.5}px "IBM Plex Sans", sans-serif`;
         for (let r = 0; r <= 40; r += 10) {
           const y = yOfRate(r);
           ctx.strokeStyle = 'rgba(255,255,255,0.08)';
@@ -257,7 +257,7 @@ window.GEO_MODELS['demographic-transition'] = {
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '600 12px "IBM Plex Sans", sans-serif';
         ctx.fillText('Aantal per 1.000 inwoners (‰)', 0, 0);
         ctx.restore();
 
@@ -339,7 +339,7 @@ window.GEO_MODELS['demographic-transition'] = {
 
         // Labels op de grafiek (aan/uit via quiz-modus)
         if (opts.showLabels) {
-          ctx.font = `700 ${opts.boardMode ? 14 : 12}px "Plus Jakarta Sans", sans-serif`;
+          ctx.font = `700 ${opts.boardMode ? 14 : 12}px "IBM Plex Sans", sans-serif`;
           ctx.textAlign = 'center';
 
           ctx.fillStyle = '#8ef0e4';
@@ -376,10 +376,10 @@ window.GEO_MODELS['demographic-transition'] = {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#f8c471';
-        ctx.font = `700 ${opts.boardMode ? 15 : 13}px "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `700 ${opts.boardMode ? 15 : 13}px "IBM Plex Sans", sans-serif`;
         ctx.fillText(activePhase.name, cardX + 14, cardY + 12);
 
-        ctx.font = `600 ${opts.boardMode ? 13.5 : 12}px "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `600 ${opts.boardMode ? 13.5 : 12}px "IBM Plex Sans", sans-serif`;
         ctx.fillStyle = '#f4977f';
         ctx.fillText(`Geboortecijfer: ${curB.toFixed(1)}‰`, cardX + 14, cardY + 38);
         ctx.fillStyle = '#7bd3f7';

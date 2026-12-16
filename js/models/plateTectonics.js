@@ -60,7 +60,7 @@ window.GEO_MODELS['plate-tectonics'] = {
     function drawTag(ctx, x, y, text, boardMode, bgColor) {
       ctx.save();
       const fontSize = boardMode ? 15 : 12.5;
-      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.font = `700 ${fontSize}px "IBM Plex Sans", sans-serif`;
       const padX = 10;
       const padY = 5;
       const m = ctx.measureText(text);
@@ -493,7 +493,7 @@ window.GEO_MODELS['plate-tectonics'] = {
       roundRect(ctx, meterX, meterY, meterW, meterH, 10);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '700 12px "IBM Plex Sans", sans-serif';
       ctx.fillText('Spanning op de breuklijn', meterX + 12, meterY + 20);
       ctx.fillStyle = 'rgba(255,255,255,0.18)';
       roundRect(ctx, meterX + 12, meterY + 30, meterW - 24, 12, 6);
@@ -579,7 +579,7 @@ window.GEO_MODELS['plate-tectonics'] = {
             <input type="range" id="ptSpeed" min="0.4" max="2.4" step="0.1" value="${state.speed}" />
             <span id="ptSpeedVal">${state.speed.toFixed(1)}×</span>
           </label>
-          <button type="button" class="btn btn-accent btn-sm" id="ptTriggerQuake">⚡ Wek aardbeving op</button>
+          <button type="button" class="btn btn-accent btn-sm" id="ptTriggerQuake">Wek aardbeving op</button>
         `;
         const speedEl = container.querySelector('#ptSpeed');
         const speedVal = container.querySelector('#ptSpeedVal');

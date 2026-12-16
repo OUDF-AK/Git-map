@@ -42,7 +42,7 @@ window.GEO_MODELS['river-profile'] = {
     function drawTag(ctx, x, y, text, boardMode, bg) {
       ctx.save();
       const fs = boardMode ? 14 : 12;
-      ctx.font = `700 ${fs}px "Plus Jakarta Sans", sans-serif`;
+      ctx.font = `700 ${fs}px "IBM Plex Sans", sans-serif`;
       const w = ctx.measureText(text).width + 18;
       const h = fs + 10;
       ctx.fillStyle = bg || 'rgba(15, 33, 49, 0.86)';
