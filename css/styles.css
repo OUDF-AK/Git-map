@@ -1,48 +1,32 @@
 /* ==========================================================================
-   Geodingen — Huisstijl Openbaar Lyceum De Amersfoortse Berg (amersfoortseberg.nl)
-   Exacte schoolkleuren:
-     Primary (Donker bosgroen):   #0f5431 (contrast: #afcb37)
-     Secondary (Hemelblauw):      #61c3d9 (contrast: #0f5431)
-     Tertiary (Limoengroen):      #afcb37 (contrast: #0f5431)
-     Quaternary (Diep bordeaux):  #52100f (contrast: #e7d5ea)
-     Quinary (Zacht lila):        #e7d5ea (contrast: #52100f)
+   Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller
+   Minimalistisch, rustig en overzichtelijk ontwerp met bosgroen accent (#0f5431)
    ========================================================================== */
 
 :root {
-  --dab-primary: #0f5431;
-  --dab-primary-dark: #0a3d23;
-  --dab-secondary: #61c3d9;
-  --dab-secondary-soft: #edfcff;
-  --dab-tertiary: #afcb37;
-  --dab-tertiary-soft: #fcffed;
-  --dab-quaternary: #52100f;
-  --dab-quinary: #e7d5ea;
-  --dab-quinary-soft: #fdf1ff;
-
-  --bg-page: #f5f7f6;
+  --bg-page: #f7f8f7;
   --bg-surface: #ffffff;
-  --bg-input: #ebf1ee;
+  --bg-subtle: #f1f4f2;
 
-  --ink-primary: #1a241f;
-  --ink-secondary: #42524a;
-  --ink-muted: #64736b;
+  --ink-primary: #18201c;
+  --ink-secondary: #4e5d56;
+  --ink-muted: #6f7e77;
 
-  --border-card: #dde3df;
-  --border-strong: #bfc9c3;
+  --accent: #0f5431;
+  --accent-hover: #0b4125;
+  --accent-soft: #eaf3ee;
+  --accent-border: #bfd6c9;
 
-  --shadow-header: 0 4px 24px rgba(0, 0, 0, 0.06);
-  --shadow-card: 0 1px 4px rgba(15, 84, 49, 0.06);
-  --shadow-card-hover: 0 6px 18px rgba(15, 84, 49, 0.11);
+  --border-light: #e2e7e4;
+  --border-medium: #cfd7d2;
 
-  --radius-btn: 10px;
-  --radius-card-sm: 6px;
-  --radius-panel: 24px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
 
-  --font-display: 'Rubik', 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  --container-max: 1180px;
-  --transition: 0.2s ease;
+  --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --max-width: 820px;
+  --max-width-wide: 1120px;
+  --transition: 0.16s ease;
 }
 
 *,
@@ -57,611 +41,425 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-sans);
   color: var(--ink-primary);
   background-color: var(--bg-page);
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 2px solid var(--dab-primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .container {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 20px;
+}
+
+.container-wide {
+  max-width: var(--max-width-wide);
 }
 
 /* ==========================================================================
-   Zwevende Witte Schoolheader (amersfoortseberg.nl stijl)
+   Compacte Header
    ========================================================================== */
 
-.header-shell {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  padding: 14px 24px 0;
-  pointer-events: none;
-}
-
 .site-header {
-  pointer-events: auto;
-  max-width: var(--container-max);
-  margin: 0 auto;
   background: var(--bg-surface);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-header);
-  border: 1px solid rgba(15, 84, 49, 0.08);
+  border-bottom: 1px solid var(--border-light);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px 10px 18px;
   gap: 16px;
+  min-height: 68px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--dab-primary);
-}
-
-.brand-logo {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.brand-kicker {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--dab-secondary);
-  letter-spacing: 0.01em;
-}
-
-.brand-title {
-  font-family: var(--font-display);
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--dab-primary);
-  letter-spacing: -0.01em;
-}
-
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nav-link {
-  padding: 8px 16px;
-  border-radius: var(--radius-btn);
-  text-decoration: none;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.98rem;
-  color: var(--dab-primary);
-  transition: background-color var(--transition), color var(--transition);
-}
-
-.nav-link.active {
-  background: rgba(175, 203, 55, 0.4);
-}
-
-.nav-link:hover {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ==========================================================================
-   Knoppen (exacte De Amersfoortse Berg contrast-omkering)
-   ========================================================================== */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: var(--radius-btn);
-  border: 1.5px solid transparent;
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
-}
-
-.btn-sm {
-  padding: 7px 14px;
-  font-size: 0.85rem;
-}
-
-/* Bordeaux (#52100f) met lila (#e7d5ea) tekst -> omkering bij hover */
-.btn-dab-primary {
-  background: var(--dab-quaternary);
-  color: var(--dab-quinary);
-  border-color: var(--dab-quaternary);
-}
-
-.btn-dab-primary:hover {
-  background: var(--dab-quinary);
-  color: var(--dab-quaternary);
-  border-color: var(--dab-quinary);
-}
-
-.btn-dab-primary.active {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-  border-color: var(--dab-tertiary);
-}
-
-/* Bosgroen (#0f5431) met limoengroen (#afcb37) tekst -> omkering bij hover */
-.btn-dab-green {
-  background: var(--dab-primary);
-  color: var(--dab-tertiary);
-  border-color: var(--dab-primary);
-}
-
-.btn-dab-green:hover {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-  border-color: var(--dab-tertiary);
-}
-
-/* Gebruikt door plateTectonics.js ("Wek aardbeving op") */
-.btn-accent {
-  background: var(--dab-quaternary);
-  color: var(--dab-quinary);
-  border-color: var(--dab-quaternary);
-}
-
-.btn-accent:hover {
-  background: var(--dab-quinary);
-  color: var(--dab-quaternary);
-}
-
-/* Rustige omlijnde knop (ook gebruikt in studio & quiz) */
-.btn-outline,
-.btn-secondary {
-  background: var(--bg-surface);
-  color: var(--dab-primary);
-  border-color: var(--border-strong);
-  font-family: var(--font-sans);
-  font-weight: 600;
-}
-
-.btn-outline:hover,
-.btn-secondary:hover {
-  background: var(--dab-tertiary-soft);
-  border-color: var(--dab-primary);
-}
-
-.btn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: none;
-  border: none;
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--dab-quaternary);
-  cursor: pointer;
-  margin-bottom: 6px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.btn-back:hover {
-  color: var(--dab-primary);
-}
-
-.btn-icon {
-  flex-shrink: 0;
-}
-
-/* ==========================================================================
-   Compacte Limoengroene Introductiekaart (De Amersfoortse Berg stijl)
-   ========================================================================== */
-
-.dab-intro-section {
-  padding: 22px 0 8px;
-}
-
-.dab-intro-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-  border-radius: var(--radius-panel);
-  padding: 28px 32px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.dab-intro-content {
-  position: relative;
-  z-index: 2;
-  max-width: 68ch;
-}
-
-.dab-intro-card h1 {
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.7vw, 2.15rem);
-  font-weight: 800;
-  line-height: 1.18;
-  margin: 0 0 8px;
-  color: var(--dab-primary);
-  letter-spacing: -0.015em;
-}
-
-.dab-intro-lead {
+.site-title {
   margin: 0;
-  font-size: 0.97rem;
-  line-height: 1.55;
-  color: var(--dab-primary);
-  opacity: 0.92;
-}
-
-.dab-intro-actions {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-}
-
-.dab-intro-wave {
-  position: absolute;
-  right: -10px;
-  bottom: -6px;
-  width: 360px;
-  height: 120px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ==========================================================================
-   Filterbalk (rustig & direct boven het overzicht)
-   ========================================================================== */
-
-.main-section {
-  padding: 22px 0 56px;
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
-  padding: 12px 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-}
-
-.filter-groups {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
-
-.filter-group {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.filter-label {
-  font-size: 0.78rem;
+  font-size: clamp(1.02rem, 1.8vw, 1.24rem);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  margin-right: 4px;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--ink-primary);
+  text-decoration: none;
 }
 
-.chip {
-  padding: 5px 11px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
+.site-title:hover {
+  color: var(--accent);
+}
+
+.board-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
   color: var(--ink-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.chip:hover {
-  background: var(--bg-input);
-  color: var(--dab-primary);
+.board-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
-.chip.active {
-  background: var(--dab-primary);
+.board-toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
 }
 
-.search-box {
-  position: relative;
-  min-width: 230px;
-  flex: 1;
-  max-width: 300px;
-}
-
-.search-box input {
-  width: 100%;
-  padding: 8px 12px 8px 34px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--bg-input);
-  font-family: var(--font-sans);
-  font-size: 0.88rem;
-  color: var(--ink-primary);
-  transition: border-color var(--transition), background-color var(--transition);
-}
-
-.search-box input::placeholder {
-  color: var(--ink-muted);
-}
-
-.search-box input:focus {
-  background: #ffffff;
-  border-color: var(--dab-primary);
-}
-
-.search-icon {
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--dab-primary);
-  opacity: 0.7;
-  pointer-events: none;
-}
-
 /* ==========================================================================
-   3-Koloms Animaties & 3D-modellen Overzicht (exact zoals voorbeeldscreenshot)
-   - Witte kaart, subtiele rand & lichte schaduw
-   - Edge-to-edge preview-afbeelding / live canvas bovenaan
-   - Daaronder enkel de heldere titel en één rustige omlijnde knop ("Animatie" / "3D-model")
+   Hoofdinhoud & Klasfilter
    ========================================================================== */
 
-.models-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.model-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card-sm);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  transition: box-shadow var(--transition), border-color var(--transition);
-}
-
-.model-card:hover {
-  box-shadow: var(--shadow-card-hover);
-  border-color: rgba(15, 84, 49, 0.35);
-}
-
-.card-preview {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: #0f2131;
-  border-bottom: 1px solid var(--border-card);
-  overflow: hidden;
-}
-
-.card-preview-canvas,
-.card-preview-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.card-body {
-  padding: 18px 20px 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+.page-main {
   flex: 1;
+  padding: 28px 0 64px;
 }
 
-.card-title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.08rem;
+.grade-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.grade-btn {
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.94rem;
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--ink-primary);
-}
-
-.card-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: auto;
-  padding: 7px 16px;
-  border-radius: 6px;
-  border: 1px solid #aeb8b2;
-  background: #ffffff;
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: 0.92rem;
-  font-weight: 500;
   cursor: pointer;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.model-card:hover .card-action-btn,
-.card-action-btn:hover {
-  background: var(--dab-primary);
-  border-color: var(--dab-primary);
+.grade-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.grade-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
 }
 
-.card-action-btn.is-3d {
-  border-color: var(--dab-primary);
-  color: var(--dab-primary);
+/* ==========================================================================
+   Hoofdstukken (Inklapbare Accordeons)
+   ========================================================================== */
+
+.grade-section {
+  margin-bottom: 32px;
 }
 
-.model-card:hover .card-action-btn.is-3d {
-  background: var(--dab-quaternary);
-  border-color: var(--dab-quaternary);
-  color: var(--dab-quinary);
+.grade-section:last-child {
+  margin-bottom: 0;
 }
 
-.empty-state {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 44px 24px;
+.grade-heading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin: 0 0 10px 2px;
+}
+
+.chapters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-card {
   background: var(--bg-surface);
-  border-radius: 12px;
-  border: 1px dashed var(--border-strong);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition);
+}
+
+.chapter-card:hover {
+  border-color: var(--border-medium);
+}
+
+.chapter-card[open] {
+  border-color: var(--accent-border);
+}
+
+.chapter-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chapter-summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-summary-left {
+  min-width: 0;
+}
+
+.chapter-title {
+  display: block;
+  font-size: 1.03rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.chapter-card[open] .chapter-title {
+  color: var(--accent);
+}
+
+.chapter-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.87rem;
+  color: var(--ink-muted);
+}
+
+.chapter-summary-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.chapter-count {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.chapter-count.has-items {
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.chapter-chevron {
+  color: var(--ink-muted);
+  transition: transform 0.2s ease, color var(--transition);
+  flex-shrink: 0;
+}
+
+.chapter-card[open] .chapter-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+/* Uitgeklapte inhoud van een hoofdstuk */
+.chapter-body {
+  border-top: 1px solid var(--border-light);
+  padding: 12px 20px 18px;
+}
+
+.chapter-empty {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+/* Lijst met links binnen een hoofdstuk */
+.resource-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resource-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink-primary);
+  background: var(--bg-page);
+  border: 1px solid transparent;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.resource-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.resource-main {
+  min-width: 0;
+}
+
+.resource-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.resource-link:hover .resource-title {
+  color: var(--accent);
+}
+
+.resource-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
   color: var(--ink-secondary);
 }
 
-/* ==========================================================================
-   Lesnotitie onderaan (Lila huisstijlkaart #e7d5ea / #52100f)
-   ========================================================================== */
-
-.classroom-notes {
-  margin-top: 44px;
-  background: var(--dab-quinary);
-  color: var(--dab-quaternary);
-  border-radius: var(--radius-panel);
-  padding: 28px 32px;
+.resource-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.notes-header {
-  margin-bottom: 20px;
+.resource-arrow {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  transition: transform var(--transition), color var(--transition);
 }
 
-.notes-header h2 {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 700;
-  margin: 0 0 4px;
-  color: var(--dab-quaternary);
+.resource-link:hover .resource-arrow {
+  color: var(--accent);
+  transform: translateX(2px);
 }
 
-.notes-header p {
-  margin: 0;
-  font-size: 0.94rem;
-  color: var(--dab-quaternary);
-  opacity: 0.88;
-}
-
-.notes-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.note-item {
-  background: rgba(255, 255, 255, 0.52);
-  border-radius: 14px;
-  padding: 16px 18px;
-}
-
-.note-item h3 {
-  font-family: var(--font-display);
-  font-size: 1.02rem;
-  font-weight: 700;
-  margin: 0 0 6px;
-  color: var(--dab-quaternary);
-}
-
-.note-item p {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.56;
-  color: var(--dab-quaternary);
-}
-
-.note-item kbd,
-.note-item code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.82em;
-  background: rgba(82, 16, 15, 0.1);
+/* Rustige type-badges voor lesmateriaal */
+.type-badge {
+  display: inline-block;
+  padding: 2px 9px;
   border-radius: 4px;
-  padding: 1px 5px;
-  color: var(--dab-quaternary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.type-3d {
+  background: #eaf3ee;
+  color: #0f5431;
+  border-color: #c5dfd0;
+}
+
+.type-animatie {
+  background: #ebf2f8;
+  color: #1c4d75;
+  border-color: #c8dced;
+}
+
+.type-opdracht {
+  background: #f6f1e6;
+  color: #6d4f13;
+  border-color: #e4d6b7;
+}
+
+.type-uitleg {
+  background: #f1f2f4;
+  color: #414d47;
+  border-color: #d8dedb;
 }
 
 /* ==========================================================================
-   Interactieve Studio (Model Detailweergave)
+   Footer
    ========================================================================== */
 
-.studio-overlay {
-  display: none;
-  padding: 24px 0 56px;
+.site-footer {
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  padding: 18px 0;
+  font-size: 0.83rem;
+  color: var(--ink-muted);
 }
 
-.studio-overlay.active {
-  display: block;
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
-.home-view.hidden {
-  display: none;
+/* ==========================================================================
+   Model-Studio (voor directe #model=... 2D-animaties)
+   ========================================================================== */
+
+.studio-view {
+  flex: 1;
+  padding: 24px 0 60px;
 }
 
 .studio-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 18px;
 }
 
-.studio-header-title {
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin-bottom: 8px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studio-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
-  font-weight: 800;
-  color: var(--dab-primary);
-  line-height: 1.18;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .studio-meta {
@@ -671,52 +469,77 @@ body {
   margin-top: 8px;
 }
 
-.meta-tag {
-  font-size: 0.78rem;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.86rem;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.meta-tag-green {
-  background: rgba(175, 203, 55, 0.32);
-  color: var(--dab-primary);
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.83rem;
 }
 
-.meta-tag-blue {
-  background: var(--dab-secondary-soft);
-  color: var(--dab-primary);
-  border: 1px solid rgba(97, 195, 217, 0.45);
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
 }
 
-.meta-tag-lila {
-  background: var(--dab-quinary);
-  color: var(--dab-quaternary);
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
-.studio-workspace {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 22px;
+.btn-outline,
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-medium);
+}
+
+.btn-outline:hover,
+.btn-secondary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover);
 }
 
 .stage-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
+  margin-bottom: 22px;
 }
 
 .stage-toolbar {
-  padding: 12px 18px;
-  background: #ffffff;
-  border-bottom: 1px solid var(--border-card);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .stage-controls-left,
@@ -728,12 +551,11 @@ body {
 }
 
 .canvas-wrapper {
-  position: relative;
   width: 100%;
   background: #0f2131;
   aspect-ratio: 16 / 9;
-  min-height: 360px;
-  max-height: 620px;
+  min-height: 340px;
+  max-height: 600px;
 }
 
 .canvas-wrapper canvas {
@@ -743,14 +565,13 @@ body {
 }
 
 .stage-subbar {
-  padding: 12px 18px;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-card);
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-light);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .stage-subbar:empty {
@@ -760,23 +581,23 @@ body {
 .control-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
   color: var(--ink-secondary);
 }
 
 .control-item input[type="range"] {
-  accent-color: var(--dab-primary);
+  accent-color: var(--accent);
+  width: 135px;
   cursor: pointer;
-  width: 140px;
 }
 
 .segmented {
   display: inline-flex;
-  background: var(--bg-input);
+  background: var(--bg-subtle);
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   gap: 3px;
   flex-wrap: wrap;
 }
@@ -784,113 +605,85 @@ body {
 .segmented button {
   border: none;
   background: transparent;
-  padding: 6px 12px;
-  border-radius: 7px;
-  font-family: var(--font-sans);
-  font-size: 0.84rem;
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--dab-primary);
+  color: var(--ink-secondary);
   cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
-}
-
-.segmented button:hover {
-  background: rgba(175, 203, 55, 0.35);
 }
 
 .segmented button.active {
-  background: var(--dab-primary);
+  background: var(--accent);
   color: #ffffff;
 }
 
 .stage-caption {
-  padding: 14px 18px;
-  background: var(--dab-secondary-soft);
-  border-top: 1px solid rgba(97, 195, 217, 0.35);
-  color: var(--dab-primary);
-  font-size: 0.94rem;
-  line-height: 1.55;
+  padding: 13px 16px;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  font-size: 0.92rem;
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 10px;
 }
 
 .caption-tag {
-  font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--dab-secondary);
-  color: var(--dab-primary);
-  padding: 2px 8px;
-  border-radius: 6px;
+  color: var(--accent);
   flex-shrink: 0;
 }
 
 .toggle-label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--dab-primary);
+  gap: 7px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
   cursor: pointer;
-  user-select: none;
 }
 
 .toggle-label input {
-  accent-color: var(--dab-primary);
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
 }
-
-/* ==========================================================================
-   Didactische panelen onder het model
-   ========================================================================== */
 
 .lesson-grid {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
-  gap: 22px;
+  gap: 20px;
   align-items: start;
 }
 
 .panel-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: var(--shadow-card);
-}
-
-.panel-head {
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 20px;
 }
 
 .panel-head-split {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .panel-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  margin: 0 0 14px;
+  font-size: 1.12rem;
   font-weight: 700;
-  margin: 0;
-  color: var(--dab-primary);
+  color: var(--ink-primary);
 }
 
-.panel-sub {
-  display: block;
-  font-size: 0.83rem;
-  color: var(--ink-muted);
-  margin-top: 2px;
+.panel-head-split .panel-title {
+  margin: 0;
 }
 
 .step-list {
@@ -899,46 +692,38 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .step-item {
   display: grid;
-  grid-template-columns: 30px 1fr;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--bg-page);
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
 }
 
 .step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .step-item h4 {
-  margin: 0 0 4px;
-  font-size: 0.97rem;
-  font-weight: 700;
-  color: var(--dab-primary);
+  margin: 0 0 3px;
+  font-size: 0.94rem;
 }
 
 .step-item p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--ink-secondary);
-  line-height: 1.58;
 }
 
-/* Begrippenlijst */
 .glossary-list {
   display: flex;
   flex-direction: column;
@@ -946,35 +731,31 @@ body {
 }
 
 .glossary-card {
-  border: 1px solid var(--border-card);
-  border-radius: 10px;
-  padding: 12px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
   background: var(--bg-page);
   cursor: pointer;
-  transition: border-color var(--transition), background-color var(--transition);
-}
-
-.glossary-card:hover {
-  border-color: var(--dab-primary);
-  background: #ffffff;
 }
 
 .glossary-head {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  font-weight: 700;
-  color: var(--dab-primary);
-  font-size: 0.93rem;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.glossary-hint {
+  font-size: 0.78rem;
+  color: var(--accent);
 }
 
 .glossary-def {
   margin-top: 6px;
   padding-top: 6px;
-  border-top: 1px solid var(--border-card);
-  font-size: 0.88rem;
-  line-height: 1.55;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.86rem;
   color: var(--ink-secondary);
 }
 
@@ -982,55 +763,41 @@ body {
   display: none;
 }
 
-.glossary-hint {
-  font-size: 0.78rem;
-  color: var(--dab-quaternary);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-/* Checkvragen */
 .quiz-list {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border-card);
+  gap: 10px;
 }
 
 .quiz-heading {
-  font-family: var(--font-display);
-  font-size: 1.12rem;
-  font-weight: 700;
   margin: 0 0 4px;
-  color: var(--dab-quaternary);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .quiz-box {
-  background: var(--dab-quinary-soft);
-  border: 1px solid var(--dab-quinary);
-  border-radius: 12px;
-  padding: 14px 16px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
 }
 
 .quiz-q {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
   font-weight: 600;
-  margin: 0 0 10px;
-  font-size: 0.92rem;
-  color: var(--dab-quaternary);
 }
 
 .quiz-answer {
-  margin-top: 10px;
-  padding: 10px 12px;
-  background: #ffffff;
-  border-left: 3px solid var(--dab-primary);
-  border-radius: 6px;
-  font-size: 0.89rem;
-  line-height: 1.55;
-  color: var(--ink-primary);
   display: none;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border-left: 3px solid var(--accent);
+  font-size: 0.86rem;
 }
 
 .quiz-answer.visible {
@@ -1038,306 +805,167 @@ body {
 }
 
 /* ==========================================================================
-   Donkergroene Footer (exact zoals amersfoortseberg.nl)
-   ========================================================================== */
-
-.site-footer {
-  position: relative;
-  overflow: hidden;
-  background: var(--dab-primary);
-  color: #ffffff;
-  padding: 30px 0;
-  margin-top: 16px;
-}
-
-.footer-wave {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 340px;
-  height: 110px;
-  pointer-events: none;
-}
-
-.footer-inner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.footer-brand strong {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  color: var(--dab-tertiary);
-}
-
-.footer-brand span {
-  font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-size: 0.86rem;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.footer-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--dab-tertiary);
-  margin-right: 7px;
-  vertical-align: middle;
-}
-
-/* ==========================================================================
-   DIGIBORD-MODUS (Donker bosgroen hoog-contrast voor klassikale uitleg)
+   Digibord-stand (groot, rustig en hoog contrast achter in het lokaal)
    ========================================================================== */
 
 body.board-mode {
-  background: #082717;
-  color: #ffffff;
+  background: #101714;
+  color: #f4f7f5;
+  font-size: 1.12rem;
 }
 
-body.board-mode .header-shell {
-  padding-top: 10px;
+body.board-mode .container {
+  max-width: 1080px;
 }
 
-body.board-mode .site-header {
-  background: #0f5431;
-  border-color: rgba(175, 203, 55, 0.28);
-  box-shadow: none;
+body.board-mode .container-wide {
+  max-width: 1440px;
 }
 
-body.board-mode .brand-title,
-body.board-mode .studio-header-title,
-body.board-mode .panel-title,
-body.board-mode .step-item h4,
-body.board-mode .glossary-head,
-body.board-mode .quiz-heading,
-body.board-mode .card-title {
-  color: #ffffff;
+body.board-mode .site-header,
+body.board-mode .site-footer {
+  background: #15201b;
+  border-color: #25362e;
 }
 
-body.board-mode .brand-logo path[stroke="#0f5431"],
-body.board-mode .brand-logo line[stroke="#0f5431"] {
-  stroke: #ffffff;
+body.board-mode .site-title,
+body.board-mode .chapter-title,
+body.board-mode .resource-title,
+body.board-mode .studio-title,
+body.board-mode .panel-title {
+  color: #f4f7f5;
 }
 
-body.board-mode .header-nav {
-  display: none;
+body.board-mode .grade-heading,
+body.board-mode .back-link {
+  color: #8fd1ae;
 }
 
-body.board-mode .container,
-body.board-mode .site-header {
-  max-width: 1520px;
-}
-
-body.board-mode .btn-back {
-  color: var(--dab-tertiary);
-}
-
-body.board-mode .btn-outline,
-body.board-mode .btn-secondary {
-  background: #0f3f26;
-  color: #ffffff;
-  border-color: rgba(175, 203, 55, 0.35);
-}
-
-body.board-mode .btn-outline:hover,
-body.board-mode .btn-secondary:hover {
-  background: #165535;
-}
-
-body.board-mode .btn-dab-green {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-  border-color: var(--dab-tertiary);
-}
-
+body.board-mode .grade-btn,
+body.board-mode .chapter-card,
 body.board-mode .stage-card,
 body.board-mode .panel-card,
-body.board-mode .filter-bar,
-body.board-mode .model-card {
-  background: #0d3a23;
-  border-color: rgba(175, 203, 55, 0.25);
+body.board-mode .btn-outline,
+body.board-mode .btn-secondary {
+  background: #17231e;
+  border-color: #2a3d34;
+  color: #f4f7f5;
+}
+
+body.board-mode .grade-btn.active {
+  background: #1d7a4a;
+  border-color: #1d7a4a;
   color: #ffffff;
 }
 
+body.board-mode .chapter-card[open] {
+  border-color: #3a6e53;
+}
+
+body.board-mode .chapter-card[open] .chapter-title {
+  color: #8fd1ae;
+}
+
+body.board-mode .chapter-body,
 body.board-mode .stage-toolbar,
-body.board-mode .stage-subbar {
-  background: #0f462a;
-  border-color: rgba(255, 255, 255, 0.14);
+body.board-mode .stage-subbar,
+body.board-mode .quiz-list {
+  border-color: #25362e;
+}
+
+body.board-mode .chapter-count,
+body.board-mode .chapter-empty,
+body.board-mode .chapter-desc,
+body.board-mode .resource-note,
+body.board-mode .step-item p,
+body.board-mode .glossary-def,
+body.board-mode .site-footer {
+  color: #b4c2bb;
+}
+
+body.board-mode .chapter-count.has-items {
+  background: rgba(143, 209, 174, 0.14);
+  color: #8fd1ae;
+}
+
+body.board-mode .resource-link,
+body.board-mode .glossary-card,
+body.board-mode .quiz-box {
+  background: #121c18;
+  border-color: #25362e;
+  color: #f4f7f5;
+}
+
+body.board-mode .resource-link:hover {
+  background: #1c2e26;
+  border-color: #3a6e53;
+}
+
+body.board-mode .stage-caption {
+  background: #182b22;
+  border-color: #2d4c3d;
+  color: #f4f7f5;
+}
+
+body.board-mode .quiz-answer {
+  background: #17231e;
+  color: #f4f7f5;
 }
 
 body.board-mode .canvas-wrapper {
   max-height: 76vh;
-  aspect-ratio: 16 / 8.5;
-}
-
-body.board-mode .control-item,
-body.board-mode .toggle-label,
-body.board-mode .panel-sub,
-body.board-mode .filter-label {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-body.board-mode .segmented {
-  background: #082717;
-}
-
-body.board-mode .segmented button {
-  color: rgba(255, 255, 255, 0.84);
-}
-
-body.board-mode .segmented button.active {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-}
-
-body.board-mode .stage-caption {
-  font-size: 1.15rem;
-  padding: 16px 22px;
-  background: #10492c;
-  border-top-color: rgba(97, 195, 217, 0.35);
-  color: #ffffff;
-}
-
-body.board-mode .lesson-grid {
-  grid-template-columns: 1fr 1fr;
-}
-
-body.board-mode .step-item,
-body.board-mode .glossary-card {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-body.board-mode .step-item p,
-body.board-mode .glossary-def {
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 1.04rem;
-}
-
-body.board-mode .glossary-hint {
-  color: var(--dab-tertiary);
-}
-
-body.board-mode .quiz-box {
-  background: rgba(231, 213, 234, 0.12);
-  border-color: rgba(231, 213, 234, 0.32);
-}
-
-body.board-mode .quiz-q {
-  color: #ffffff;
-  font-size: 1.02rem;
-}
-
-body.board-mode .quiz-answer {
-  background: #082717;
-  border-left-color: var(--dab-tertiary);
-  color: #ffffff;
-  font-size: 0.98rem;
-}
-
-body.board-mode .card-action-btn {
-  background: #0f462a;
-  color: #ffffff;
-  border-color: rgba(175, 203, 55, 0.45);
-}
-
-body.board-mode .chip {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-body.board-mode .chip.active {
-  background: var(--dab-tertiary);
-  color: var(--dab-primary);
-}
-
-body.board-mode .search-box input {
-  background: #082717;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-body.board-mode .site-footer {
-  display: none;
 }
 
 /* ==========================================================================
-   Responsief & Reduced Motion
+   Responsive (mobiel & tablet)
    ========================================================================== */
 
-@media (max-width: 980px) {
-  .models-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .lesson-grid,
-  .notes-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 720px) {
-  .header-shell {
-    padding: 10px 14px 0;
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
-  .header-nav {
-    display: none;
+  .page-main {
+    padding: 20px 0 48px;
   }
 
-  .dab-intro-card {
-    padding: 22px 20px;
+  .grade-filter-bar {
+    gap: 6px;
   }
 
-  .classroom-notes {
-    padding: 22px 20px;
-  }
-}
-
-@media (max-width: 600px) {
-  .container {
-    padding: 0 14px;
+  .grade-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 9px 12px;
+    font-size: 0.9rem;
   }
 
-  .models-grid {
+  .chapter-summary {
+    padding: 14px 16px;
+  }
+
+  .chapter-body {
+    padding: 10px 16px 16px;
+  }
+
+  .resource-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .lesson-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 
   .canvas-wrapper {
-    min-height: 270px;
+    min-height: 250px;
     aspect-ratio: 4 / 3;
-  }
-
-  .stage-caption {
-    flex-direction: column;
-    gap: 6px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {

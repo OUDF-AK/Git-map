@@ -3,251 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Geodingen — Aardrijkskunde · De Amersfoortse Berg</title>
-  <meta name="description" content="Interactieve aardrijkskunde-animaties en 3D-modellen voor de onderbouw havo/vwo van Openbaar Lyceum De Amersfoortse Berg." />
+  <title>Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller</title>
+  <meta name="description" content="Overzicht van aardrijkskunde-modellen, animaties, opdrachten en uitleg per klas en hoofdstuk (methode De Geo)." />
 
-  <!-- Open Sans (exact bodyfont van amersfoortseberg.nl) & Rubik (display-koppen, dicht bij Gokschil) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Zwevende witte schoolheader in stijl van amersfoortseberg.nl -->
-  <div class="header-shell">
-    <header class="site-header">
-      <div class="header-inner">
-        <a href="#top" class="brand" id="brandHomeBtn">
-          <!-- Gestileerd bergprofiel in de exacte kleuren van De Amersfoortse Berg -->
-          <span class="brand-logo" aria-hidden="true">
-            <svg width="52" height="36" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4 33 C15 33, 18 30, 23 14 C25.5 6, 30 6, 34 11 L52 38" stroke="#afcb37" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M31.5 9.5 L53 39" stroke="#0f5431" stroke-width="2.6" stroke-linecap="round"/>
-              <line x1="29" y1="30" x2="58" y2="30" stroke="#0f5431" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="brand-text">
-            <span class="brand-kicker">openbaar lyceum · aardrijkskunde</span>
-            <span class="brand-title">Geodingen</span>
-          </span>
-        </a>
+  <!-- Compacte, rustige header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="site-title" id="brandHomeBtn">
+        Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller
+      </a>
 
-        <nav class="header-nav" aria-label="Hoofdnavigatie">
-          <a href="#modellen" class="nav-link active" id="navModels">Animaties &amp; 3D</a>
-          <a href="#in-de-les" class="nav-link" id="navTeacher">In de les</a>
-        </nav>
-
-        <div class="header-actions">
-          <button type="button" class="btn btn-dab-primary btn-sm" id="globalBoardModeBtn" title="Schakel grote klassikale weergave met donkere achtergrond in of uit">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-            <span id="boardModeLabel">Digibord</span>
-          </button>
-        </div>
-      </div>
-    </header>
-  </div>
+      <button type="button" class="board-toggle" id="globalBoardModeBtn" aria-pressed="false" title="Schakel grote digibord-weergave in of uit">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span id="boardModeLabel">Digibord</span>
+      </button>
+    </div>
+  </header>
 
   <!-- =====================================================================
-       HOMEPAGE / OVERZICHT ANIMATIES & 3D-MODELLEN
+       HOOFDOVERZICHT (KLASFILTER + INKLAPBARE HOOFDSTUKKEN)
        ===================================================================== -->
-  <div id="homeView" class="home-view">
-    <section class="dab-intro-section" id="top">
-      <div class="container">
-        <div class="dab-intro-card">
-          <div class="dab-intro-content">
-            <h1>Aardrijkskunde-animaties &amp; 3D-modellen</h1>
-            <p class="dab-intro-lead">
-              Interactieve modellen voor de onderbouw havo en vwo op De Amersfoortse Berg. Kies hieronder een animatie of 3D-model voor klassikale uitleg op het bord of om thuis zelf mee te oefenen.
-            </p>
-          </div>
-          <div class="dab-intro-actions">
-            <button type="button" class="btn btn-dab-primary" id="openQuickDemoBtn">
-              Start: Platentektoniek
-            </button>
-          </div>
-
-          <!-- Organische berg-golf uit de huisstijl -->
-          <svg class="dab-intro-wave" viewBox="0 0 420 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M0 140 C80 120, 130 22, 225 22 C310 22, 350 96, 420 74 L420 140 Z" fill="#61c3d9" fill-opacity="0.34"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <main class="main-section" id="modellen">
-      <div class="container">
-        <!-- Filter- en zoekbalk -->
-        <div class="filter-bar" role="region" aria-label="Filters">
-          <div class="filter-groups">
-            <div class="filter-group" id="gradeFilters">
-              <span class="filter-label">Klas</span>
-              <button type="button" class="chip active" data-grade="alle">Alle</button>
-              <button type="button" class="chip" data-grade="1">Klas 1</button>
-              <button type="button" class="chip" data-grade="2">Klas 2</button>
-              <button type="button" class="chip" data-grade="3">Klas 3</button>
-            </div>
-
-            <div class="filter-group" id="themeFilters">
-              <span class="filter-label">Thema</span>
-              <button type="button" class="chip active" data-theme="alle">Alle</button>
-              <button type="button" class="chip" data-theme="Fysisch">Fysisch</button>
-              <button type="button" class="chip" data-theme="Klimaat">Klimaat &amp; weer</button>
-              <button type="button" class="chip" data-theme="Water">Water &amp; landschap</button>
-              <button type="button" class="chip" data-theme="Sociaal">Bevolking</button>
-            </div>
-          </div>
-
-          <div class="search-box">
-            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" id="searchInput" placeholder="Zoek op onderwerp of begrip..." aria-label="Zoek animatie of begrip" />
-          </div>
-        </div>
-
-        <!-- 3-koloms overzicht met echte previews, titel en Animatie/3D-model knop -->
-        <div class="models-grid" id="modelsGrid"></div>
-
-        <!-- Compacte lesnotitie in lila huisstijlkaart (quinary #e7d5ea / #52100f) -->
-        <section class="classroom-notes" id="in-de-les" aria-labelledby="classroomNotesTitle">
-          <div class="notes-header">
-            <h2 id="classroomNotesTitle">Handig voor in de les &amp; thuis</h2>
-            <p>Elke animatie heeft een eigen uitleg, uitklapbare begrippen en controlevragen.</p>
-          </div>
-          <div class="notes-grid">
-            <div class="note-item">
-              <h3>Digibord-stand</h3>
-              <p>Schakel rechtsboven naar donkere weergave met grotere letters voor achter in het lokaal. <kbd>Spatie</kbd> pauzeert en <kbd>Esc</kbd> keert terug naar het overzicht.</p>
-            </div>
-            <div class="note-item">
-              <h3>Begrippen overhoren</h3>
-              <p>Zet het vinkje <em>Labels op afbeelding</em> uit om leerlingen eerst zelf onderdelen en processen te laten aanwijzen op het bord.</p>
-            </div>
-            <div class="note-item">
-              <h3>Directe leslink</h3>
-              <p>Elk geopend model heeft een eigen adres (zoals <code>#model=orographic-rain</code>) dat je direct in Magister, Somtoday of Teams kunt delen.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- =====================================================================
-       INTERACTIEVE MODEL-STUDIO (DETAILWEERGAVE)
-       ===================================================================== -->
-  <section id="studioView" class="studio-overlay" aria-live="polite">
+  <main id="homeView" class="page-main">
     <div class="container">
+      <!-- Filterbalk voor Klas 1, Klas 2, Klas 3 en Alles -->
+      <nav class="grade-filter-bar" id="gradeFilterBar" aria-label="Kies leerjaar">
+        <button type="button" class="grade-btn" data-klas="1">Klas 1</button>
+        <button type="button" class="grade-btn" data-klas="2">Klas 2</button>
+        <button type="button" class="grade-btn" data-klas="3">Klas 3</button>
+        <button type="button" class="grade-btn" data-klas="alles">Alles</button>
+      </nav>
+
+      <!-- Accordeon-overzicht van hoofdstukken (dynamisch gevuld vanuit js/curriculum.js) -->
+      <section class="chapters-region" id="chaptersContainer" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       INTERACTIEVE MODEL-STUDIO (OPENT BIJ #model=... ANIMATIES)
+       ===================================================================== -->
+  <section id="studioView" class="studio-view" aria-live="polite" hidden>
+    <div class="container container-wide">
       <div class="studio-topbar">
-        <div class="studio-heading-block">
-          <button type="button" class="btn-back" id="backToOverviewBtn">
+        <div>
+          <button type="button" class="back-link" id="backToOverviewBtn">
             <span aria-hidden="true">&larr;</span>
             Terug naar overzicht
           </button>
-          <h1 class="studio-header-title" id="studioTitle">Modeltitel</h1>
+          <h1 class="studio-title" id="studioTitle">Modeltitel</h1>
           <div class="studio-meta" id="studioMeta"></div>
-        </div>
-
-        <div class="header-actions studio-nav-actions">
-          <button type="button" class="btn btn-outline btn-sm" id="prevModelBtn">&larr; Vorige</button>
-          <button type="button" class="btn btn-outline btn-sm" id="nextModelBtn">Volgende &rarr;</button>
         </div>
       </div>
 
-      <div class="studio-workspace">
-        <!-- Animatie-podium -->
-        <div class="stage-card">
-          <div class="stage-toolbar">
-            <div class="stage-controls-left">
-              <button type="button" class="btn btn-dab-green btn-sm" id="playPauseBtn">
-                <svg class="btn-icon" id="playPauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="4" width="4" height="16" rx="0.5"></rect>
-                  <rect x="14" y="4" width="4" height="16" rx="0.5"></rect>
-                </svg>
-                <span id="playPauseLabel">Pauzeren</span>
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" id="resetModelBtn">
-                <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="1 4 1 10 7 10"></polyline>
-                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                </svg>
-                <span>Opnieuw</span>
-              </button>
-              <div id="modelModeControls"></div>
-            </div>
-
-            <div class="stage-controls-right">
-              <label class="toggle-label" title="Zet uit op het digibord om leerlingen zelf begrippen te laten noemen">
-                <input type="checkbox" id="toggleLabelsCheckbox" checked />
-                <span>Labels op afbeelding</span>
-              </label>
-            </div>
+      <div class="stage-card">
+        <div class="stage-toolbar">
+          <div class="stage-controls-left">
+            <button type="button" class="btn btn-primary btn-sm" id="playPauseBtn">
+              <svg id="playPauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="0.5"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="0.5"></rect>
+              </svg>
+              <span id="playPauseLabel">Pauzeren</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="resetModelBtn">Opnieuw</button>
+            <div id="modelModeControls"></div>
           </div>
 
-          <div class="canvas-wrapper">
-            <canvas id="modelCanvas"></canvas>
-          </div>
-
-          <!-- Extra sliders / specifieke bediening van het huidige model -->
-          <div class="stage-subbar" id="modelSubControls"></div>
-
-          <!-- Dynamische uitlegbalk onder de animatie -->
-          <div class="stage-caption" id="stageCaption">
-            <span class="caption-tag">Uitleg</span>
-            <div id="stageCaptionText"></div>
+          <div class="stage-controls-right">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggleLabelsCheckbox" checked />
+              <span>Labels op afbeelding</span>
+            </label>
           </div>
         </div>
 
-        <!-- Didactische panelen: Stappenplan, Begrippen & Checkvragen -->
-        <div class="lesson-grid">
-          <div class="panel-card">
-            <div class="panel-head">
-              <h2 class="panel-title">Stap voor stap</h2>
-            </div>
-            <ol class="step-list" id="lessonSteps"></ol>
+        <div class="canvas-wrapper">
+          <canvas id="modelCanvas"></canvas>
+        </div>
 
-            <div class="quiz-list" id="lessonQuiz"></div>
-          </div>
+        <div class="stage-subbar" id="modelSubControls"></div>
 
-          <div class="panel-card">
-            <div class="panel-head panel-head-split">
-              <div>
-                <h2 class="panel-title">Begrippen</h2>
-                <span class="panel-sub">Klik op een begrip om te overhoren</span>
-              </div>
-              <button type="button" class="btn btn-outline btn-sm" id="toggleAllTermsBtn">Alles inklappen</button>
-            </div>
-            <div class="glossary-list" id="lessonGlossary"></div>
+        <div class="stage-caption" id="stageCaption">
+          <span class="caption-tag">Uitleg</span>
+          <div id="stageCaptionText"></div>
+        </div>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="panel-card">
+          <h2 class="panel-title">Stap voor stap</h2>
+          <ol class="step-list" id="lessonSteps"></ol>
+          <div class="quiz-list" id="lessonQuiz"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head-split">
+            <h2 class="panel-title">Begrippen</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleAllTermsBtn">Alles inklappen</button>
           </div>
+          <div class="glossary-list" id="lessonGlossary"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Donkergroene footer in de exacte stijl van amersfoortseberg.nl -->
   <footer class="site-footer">
-    <svg class="footer-wave" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M0 120 C75 98, 125 14, 215 18 C288 22, 322 76, 360 66 L360 120 Z" fill="#61c3d9" fill-opacity="0.22"/>
-    </svg>
     <div class="container footer-inner">
-      <div class="footer-brand">
-        <strong>Geodingen</strong>
-        <span>Vakgroep Aardrijkskunde · Openbaar Lyceum De Amersfoortse Berg</span>
-      </div>
-      <div class="footer-meta">
-        <span><span class="footer-dot" aria-hidden="true"></span>Onderbouw havo / vwo</span>
-        <span><span class="footer-dot" aria-hidden="true"></span>Werkt ook offline</span>
-      </div>
+      <span>Methode De Geo · Onderbouw havo/vwo</span>
+      <span id="footerShareHint"></span>
     </div>
   </footer>
 
-  <!-- Data & Modellen (klassieke scripts, dus ook zonder webserver direct via index.html te openen) -->
+  <!-- Inhoud & bestaande modellen (pure vanilla JS, werkt direct op GitHub Pages en lokaal) -->
+  <script src="js/curriculum.js"></script>
   <script src="js/data.js"></script>
   <script src="js/models/plateTectonics.js"></script>
   <script src="js/models/demographicTransition.js"></script>

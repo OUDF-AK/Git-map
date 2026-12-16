@@ -1,28 +1,28 @@
 /**
- * Geodingen — Hoofdapplicatie (De Amersfoortse Berg)
- * Beheert het 3-koloms kaartoverzicht met live model-previews, filters, studio, digibord-modus, flashcards en checkvragen.
+ * Aardrijkskunde zien, draaien en begrijpen met meneer vd Oudenaller
+ * Beheert klasfilter (?klas= & localStorage), inklapbare hoofdstukken en de optionele 2D-modelstudio.
  */
 (function () {
   'use strict';
 
-  const models = window.GEO_DATA ? window.GEO_DATA.models : [];
+  const STORAGE_KEY = 'ak_oudenaller_selected_klas';
+  const VALID_GRADES = ['1', '2', '3', 'alles'];
 
-  // DOM-elementen
+  const curriculum = Array.isArray(window.CURRICULUM_DATA) ? window.CURRICULUM_DATA : [];
+  const studioModels = window.GEO_DATA && Array.isArray(window.GEO_DATA.models) ? window.GEO_DATA.models : [];
+
+  // DOM-elementen (overzicht)
   const homeView = document.getElementById('homeView');
   const studioView = document.getElementById('studioView');
-  const modelsGrid = document.getElementById('modelsGrid');
-  const searchInput = document.getElementById('searchInput');
-  const gradeFilters = document.getElementById('gradeFilters');
-  const themeFilters = document.getElementById('themeFilters');
+  const gradeFilterBar = document.getElementById('gradeFilterBar');
+  const chaptersContainer = document.getElementById('chaptersContainer');
+  const footerShareHint = document.getElementById('footerShareHint');
   const globalBoardModeBtn = document.getElementById('globalBoardModeBtn');
   const boardModeLabel = document.getElementById('boardModeLabel');
   const brandHomeBtn = document.getElementById('brandHomeBtn');
-  const openQuickDemoBtn = document.getElementById('openQuickDemoBtn');
 
-  // Studio-elementen
+  // DOM-elementen (studio voor #model=... links)
   const backToOverviewBtn = document.getElementById('backToOverviewBtn');
-  const prevModelBtn = document.getElementById('prevModelBtn');
-  const nextModelBtn = document.getElementById('nextModelBtn');
   const studioTitle = document.getElementById('studioTitle');
   const studioMeta = document.getElementById('studioMeta');
   const playPauseBtn = document.getElementById('playPauseBtn');
@@ -38,125 +38,19 @@
   const lessonQuiz = document.getElementById('lessonQuiz');
   const toggleAllTermsBtn = document.getElementById('toggleAllTermsBtn');
   const canvas = document.getElementById('modelCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas ? canvas.getContext('2d') : null;
 
-  // Applicatiestatus
-  const appState = {
-    selectedGrade: 'alle',
-    selectedTheme: 'alle',
-    searchQuery: '',
+  const state = {
+    selectedKlas: '1',
+    boardMode: false,
     activeModelId: null,
     activeInstance: null,
     isPlaying: true,
     showLabels: true,
-    boardMode: false,
     allTermsCollapsed: false,
     rafId: null,
     lastTs: 0
   };
-
-  // Teken een echt stilstaand voorbeeldbeeld van een 2D-animatie op de kaart-canvas
-  function drawCardPreview(previewCanvas, modelId) {
-    const factory = window.GEO_MODELS && window.GEO_MODELS[modelId];
-    if (!factory || !previewCanvas) return;
-
-    const W = 720;
-    const H = 450;
-    previewCanvas.width = W;
-    previewCanvas.height = H;
-    const pCtx = previewCanvas.getContext('2d');
-    if (!pCtx) return;
-
-    try {
-      const instance = factory.create(null);
-      // Spoel de simulatie een klein stukje vooruit zodat deeltjes/golven mooi in beeld staan
-      for (let i = 0; i < 36; i++) {
-        instance.update(0.05);
-      }
-      instance.draw(pCtx, W, H, {
-        showLabels: true,
-        boardMode: false
-      });
-    } catch (_) {
-      // Negeer eventuele tekenfouten in preview
-    }
-  }
-
-  // Filterlogica en 3-koloms kaarten renderen (exact zoals voorbeeldscreenshot)
-  function renderModelCards() {
-    const q = appState.searchQuery.trim().toLowerCase();
-
-    const filtered = models.filter((m) => {
-      const matchGrade =
-        appState.selectedGrade === 'alle' || m.grades.includes(appState.selectedGrade);
-      const matchTheme =
-        appState.selectedTheme === 'alle' || m.theme === appState.selectedTheme;
-
-      if (!matchGrade || !matchTheme) return false;
-      if (!q) return true;
-
-      const haystack = [
-        m.title,
-        m.summary,
-        m.themeLabel,
-        m.gradeLabel,
-        ...m.glossary.map((g) => g.term + ' ' + g.def),
-        ...m.steps.map((s) => s.title + ' ' + s.text)
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      return haystack.includes(q);
-    });
-
-    if (filtered.length === 0) {
-      modelsGrid.innerHTML = `
-        <div class="empty-state">
-          <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px; color:var(--dab-primary);">Geen animaties gevonden</p>
-          <p style="margin:0; font-size:0.92rem;">Probeer een ander zoekwoord of zet de filters terug op <em>Alle</em>.</p>
-        </div>
-      `;
-      return;
-    }
-
-    modelsGrid.innerHTML = filtered
-      .map((m) => {
-        const btnLabel = m.is3D ? '3D-model' : 'Animatie';
-        const btnClass = m.is3D ? 'card-action-btn is-3d' : 'card-action-btn';
-        const previewHtml = m.previewImage
-          ? `<img class="card-preview-img" src="${escapeHtml(m.previewImage)}" alt="Voorbeeld van ${escapeHtml(m.title)}" loading="lazy" />`
-          : `<canvas class="card-preview-canvas" data-preview-model="${m.id}" aria-hidden="true"></canvas>`;
-
-        return `
-          <article class="model-card" data-model-id="${m.id}" tabindex="0" role="button" aria-label="Open ${escapeHtml(m.title)}">
-            <div class="card-preview">
-              ${previewHtml}
-            </div>
-            <div class="card-body">
-              <h2 class="card-title">${escapeHtml(m.title)}</h2>
-              <button type="button" class="${btnClass}" tabindex="-1">${btnLabel}</button>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
-
-    // Render live previews op elke 2D-modelkaart
-    modelsGrid.querySelectorAll('canvas[data-preview-model]').forEach((previewCanvas) => {
-      drawCardPreview(previewCanvas, previewCanvas.dataset.previewModel);
-    });
-
-    modelsGrid.querySelectorAll('.model-card').forEach((card) => {
-      const openHandler = () => openModel(card.dataset.modelId, true);
-      card.addEventListener('click', openHandler);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openHandler();
-        }
-      });
-    });
-  }
 
   function escapeHtml(str) {
     return String(str)
@@ -166,9 +60,194 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Canvas scherp schalen op elke schermresolutie / digibord
+  function normalizeGrade(raw) {
+    if (!raw) return null;
+    const cleaned = String(raw).trim().toLowerCase().replace(/^klas\s*/, '');
+    return VALID_GRADES.includes(cleaned) ? cleaned : null;
+  }
+
+  function getInitialGrade() {
+    // 1. URL-parameter (?klas=1, ?klas=2, ?klas=3 of ?klas=alles) heeft altijd voorrang
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = normalizeGrade(params.get('klas'));
+      if (fromUrl) return fromUrl;
+    } catch (_) {
+      // Negeer als URLSearchParams niet beschikbaar is
+    }
+
+    // 2. Laatst gekozen klas uit localStorage
+    try {
+      const fromStorage = normalizeGrade(localStorage.getItem(STORAGE_KEY));
+      if (fromStorage) return fromStorage;
+    } catch (_) {
+      // Negeer als localStorage geblokkeerd is
+    }
+
+    // 3. Standaard: Klas 1
+    return '1';
+  }
+
+  function persistGrade(klas, updateUrl) {
+    try {
+      localStorage.setItem(STORAGE_KEY, klas);
+    } catch (_) {
+      // Negeer opslagfouten in privémodus
+    }
+
+    if (updateUrl) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('klas', klas);
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {
+        // Op lokale file:// URLs kan replaceState beperkt zijn; gewoon negeren
+      }
+    }
+  }
+
+  function getBadgeClass(type) {
+    const t = String(type || '').toLowerCase();
+    if (t.includes('3d')) return 'type-badge type-3d';
+    if (t.includes('animatie')) return 'type-badge type-animatie';
+    if (t.includes('opdracht')) return 'type-badge type-opdracht';
+    return 'type-badge type-uitleg';
+  }
+
+  function formatCount(count) {
+    return count === 1 ? '1 onderdeel' : `${count} onderdelen`;
+  }
+
+  function renderChapters() {
+    const groups =
+      state.selectedKlas === 'alles'
+        ? curriculum
+        : curriculum.filter((g) => g.klas === state.selectedKlas);
+
+    const showGroupHeadings = state.selectedKlas === 'alles';
+
+    chaptersContainer.innerHTML = groups
+      .map((group) => {
+        const headingHtml = showGroupHeadings
+          ? `<h2 class="grade-heading">${escapeHtml(group.label)}</h2>`
+          : '';
+
+        const chaptersHtml = group.chapters
+          .map((chapter) => {
+            const links = Array.isArray(chapter.links) ? chapter.links : [];
+            const countClass = links.length > 0 ? 'chapter-count has-items' : 'chapter-count';
+            const descHtml = chapter.description
+              ? `<span class="chapter-desc">${escapeHtml(chapter.description)}</span>`
+              : '';
+
+            let bodyContent = '';
+            if (links.length === 0) {
+              bodyContent =
+                '<p class="chapter-empty">Binnenkort nieuwe modellen en opdrachten</p>';
+            } else {
+              const itemsHtml = links
+                .map((item) => {
+                  const isExternal = Boolean(item.external) || /^https?:\/\//i.test(item.url || '');
+                  const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                  const arrow = isExternal ? '&#8599;' : '&rarr;';
+                  const noteHtml = item.note
+                    ? `<span class="resource-note">${escapeHtml(item.note)}</span>`
+                    : '';
+                  const badgeHtml = item.type
+                    ? `<span class="${getBadgeClass(item.type)}">${escapeHtml(item.type)}</span>`
+                    : '';
+
+                  return `
+                    <li>
+                      <a class="resource-link" href="${escapeHtml(item.url || '#')}"${targetAttrs}>
+                        <span class="resource-main">
+                          <span class="resource-title">${escapeHtml(item.title)}</span>
+                          ${noteHtml}
+                        </span>
+                        <span class="resource-meta">
+                          ${badgeHtml}
+                          <span class="resource-arrow" aria-hidden="true">${arrow}</span>
+                        </span>
+                      </a>
+                    </li>
+                  `;
+                })
+                .join('');
+
+              bodyContent = `<ul class="resource-list">${itemsHtml}</ul>`;
+            }
+
+            return `
+              <details class="chapter-card" data-klas="${escapeHtml(group.klas)}" data-chapter-id="${escapeHtml(chapter.id)}">
+                <summary class="chapter-summary">
+                  <span class="chapter-summary-left">
+                    <span class="chapter-title">${escapeHtml(chapter.title)}</span>
+                    ${descHtml}
+                  </span>
+                  <span class="chapter-summary-right">
+                    <span class="${countClass}">${formatCount(links.length)}</span>
+                    <svg class="chapter-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </span>
+                </summary>
+                <div class="chapter-body">
+                  ${bodyContent}
+                </div>
+              </details>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="grade-section" data-grade-section="${escapeHtml(group.klas)}">
+            ${headingHtml}
+            <div class="chapters-list">
+              ${chaptersHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    // Vang interne #model=... links op zodat 2D-animaties direct in de studio openen
+    chaptersContainer.querySelectorAll('a.resource-link').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#model=')) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const modelId = decodeURIComponent(href.slice('#model='.length));
+          openModel(modelId, true);
+        });
+      }
+    });
+  }
+
+  function selectGrade(klas, updateUrl) {
+    const valid = normalizeGrade(klas) || '1';
+    state.selectedKlas = valid;
+
+    gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
+      const active = btn.dataset.klas === valid;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (footerShareHint) {
+      footerShareHint.textContent =
+        valid === 'alles' ? 'Directe link: ?klas=alles' : `Directe link: ?klas=${valid}`;
+    }
+
+    persistGrade(valid, updateUrl);
+    renderChapters();
+  }
+
+  // =========================================================================
+  // Optionele 2D-Model Studio (behoudt bestaande #model=... animaties)
+  // =========================================================================
+
   function resizeCanvas() {
-    if (!canvas) return;
+    if (!canvas || !ctx) return;
     const rect = canvas.parentElement.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -177,40 +256,49 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // Animatieloop
   function startLoop() {
     stopLoop();
-    appState.lastTs = performance.now();
+    state.lastTs = performance.now();
     function tick(now) {
-      const dt = Math.min(0.05, Math.max(0, (now - appState.lastTs) / 1000));
-      appState.lastTs = now;
+      const dt = Math.min(0.05, Math.max(0, (now - state.lastTs) / 1000));
+      state.lastTs = now;
 
-      if (appState.activeInstance) {
-        if (appState.isPlaying) {
-          appState.activeInstance.update(dt);
+      if (state.activeInstance && ctx) {
+        if (state.isPlaying) {
+          state.activeInstance.update(dt);
         }
         const rect = canvas.parentElement.getBoundingClientRect();
-        appState.activeInstance.draw(ctx, rect.width, rect.height, {
-          showLabels: appState.showLabels,
-          boardMode: appState.boardMode
+        state.activeInstance.draw(ctx, rect.width, rect.height, {
+          showLabels: state.showLabels,
+          boardMode: state.boardMode
         });
       }
 
-      appState.rafId = requestAnimationFrame(tick);
+      state.rafId = requestAnimationFrame(tick);
     }
-    appState.rafId = requestAnimationFrame(tick);
+    state.rafId = requestAnimationFrame(tick);
   }
 
   function stopLoop() {
-    if (appState.rafId !== null) {
-      cancelAnimationFrame(appState.rafId);
-      appState.rafId = null;
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
     }
   }
 
-  // Open een specifiek aardrijkskunde-model
+  function updatePlayPauseButton() {
+    if (playPauseLabel) {
+      playPauseLabel.textContent = state.isPlaying ? 'Pauzeren' : 'Afspelen';
+    }
+    if (playPauseIcon) {
+      playPauseIcon.innerHTML = state.isPlaying
+        ? '<rect x="6" y="4" width="4" height="16" rx="0.5"></rect><rect x="14" y="4" width="4" height="16" rx="0.5"></rect>'
+        : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    }
+  }
+
   function openModel(modelId, pushHash) {
-    const modelData = models.find((m) => m.id === modelId);
+    const modelData = studioModels.find((m) => m.id === modelId);
     if (!modelData) return;
     if (modelData.externalUrl) {
       window.location.href = modelData.externalUrl;
@@ -219,15 +307,14 @@
     const factory = window.GEO_MODELS && window.GEO_MODELS[modelId];
     if (!factory) return;
 
-    appState.activeModelId = modelId;
-    appState.isPlaying = true;
-    appState.allTermsCollapsed = false;
+    state.activeModelId = modelId;
+    state.isPlaying = true;
+    state.allTermsCollapsed = false;
     toggleAllTermsBtn.textContent = 'Alles inklappen';
     updatePlayPauseButton();
 
-    // UI overschakelen naar studio
-    homeView.classList.add('hidden');
-    studioView.classList.add('active');
+    homeView.hidden = true;
+    studioView.hidden = false;
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (pushHash) {
@@ -238,26 +325,22 @@
       }
     }
 
-    // Header & metadata
     studioTitle.textContent = modelData.title;
     studioMeta.innerHTML = `
-      <span class="meta-tag meta-tag-green">${escapeHtml(modelData.gradeLabel)}</span>
-      <span class="meta-tag meta-tag-blue">${escapeHtml(modelData.themeLabel)}</span>
-      <span class="meta-tag meta-tag-lila">${modelData.glossary.length} begrippen</span>
+      <span class="type-badge type-3d">${escapeHtml(modelData.gradeLabel)}</span>
+      <span class="type-badge type-animatie">${escapeHtml(modelData.themeLabel)}</span>
     `;
 
-    // Model-instantie aanmaken
-    appState.activeInstance = factory.create((captionHtml) => {
+    state.activeInstance = factory.create((captionHtml) => {
       stageCaptionText.innerHTML = captionHtml;
     });
 
     modelModeControls.innerHTML = '';
     modelSubControls.innerHTML = '';
-    appState.activeInstance.renderModeControls(modelModeControls);
-    appState.activeInstance.renderSubControls(modelSubControls);
-    stageCaptionText.innerHTML = appState.activeInstance.getCaption();
+    state.activeInstance.renderModeControls(modelModeControls);
+    state.activeInstance.renderSubControls(modelSubControls);
+    stageCaptionText.innerHTML = state.activeInstance.getCaption();
 
-    // Uitlegstappen renderen
     lessonSteps.innerHTML = modelData.steps
       .map(
         (s, idx) => `
@@ -272,7 +355,6 @@
       )
       .join('');
 
-    // Begrippenkaarten (flashcards) renderen
     lessonGlossary.innerHTML = modelData.glossary
       .map(
         (g) => `
@@ -302,11 +384,10 @@
       });
     });
 
-    // Checkvragen / Klasvragen renderen
     if (modelData.questions && modelData.questions.length > 0) {
       lessonQuiz.style.display = '';
       lessonQuiz.innerHTML =
-        '<h3 class="quiz-heading">Checkvragen voor in de klas</h3>' +
+        '<h3 class="quiz-heading">Checkvragen</h3>' +
         modelData.questions
           .map(
             (q, idx) => `
@@ -331,166 +412,109 @@
       lessonQuiz.style.display = 'none';
     }
 
-    // Canvas initialiseren en starten
     resizeCanvas();
     startLoop();
   }
 
   function closeModel() {
     stopLoop();
-    appState.activeModelId = null;
-    appState.activeInstance = null;
-    studioView.classList.remove('active');
-    homeView.classList.remove('hidden');
+    state.activeModelId = null;
+    state.activeInstance = null;
+    studioView.hidden = true;
+    homeView.hidden = false;
     try {
-      history.replaceState(null, '', '#modellen');
+      const url = new URL(window.location.href);
+      history.replaceState(null, '', url.pathname + url.search);
     } catch (_) {
-      window.location.hash = 'modellen';
-    }
-  }
-
-  function stepModel(delta) {
-    if (!appState.activeModelId) return;
-    const studioModels = models.filter((m) => !m.externalUrl);
-    const idx = studioModels.findIndex((m) => m.id === appState.activeModelId);
-    if (idx === -1) return;
-    const nextIdx = (idx + delta + studioModels.length) % studioModels.length;
-    openModel(studioModels[nextIdx].id, true);
-  }
-
-  function updatePlayPauseButton() {
-    if (playPauseLabel) {
-      playPauseLabel.textContent = appState.isPlaying ? 'Pauzeren' : 'Afspelen';
-    }
-    if (playPauseIcon) {
-      playPauseIcon.innerHTML = appState.isPlaying
-        ? '<rect x="6" y="4" width="4" height="16" rx="0.5"></rect><rect x="14" y="4" width="4" height="16" rx="0.5"></rect>'
-        : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      window.location.hash = '';
     }
   }
 
   function toggleBoardMode() {
-    appState.boardMode = !appState.boardMode;
-    document.body.classList.toggle('board-mode', appState.boardMode);
-    globalBoardModeBtn.classList.toggle('active', appState.boardMode);
-    boardModeLabel.textContent = appState.boardMode ? 'Digibord: aan' : 'Digibord';
-
-    if (appState.boardMode && !appState.activeModelId) {
-      const firstStudioModel = models.find((m) => !m.externalUrl);
-      if (firstStudioModel) openModel(firstStudioModel.id, true);
-    } else if (appState.activeModelId) {
+    state.boardMode = !state.boardMode;
+    document.body.classList.toggle('board-mode', state.boardMode);
+    globalBoardModeBtn.classList.toggle('active', state.boardMode);
+    globalBoardModeBtn.setAttribute('aria-pressed', String(state.boardMode));
+    boardModeLabel.textContent = state.boardMode ? 'Digibord: aan' : 'Digibord';
+    if (state.activeModelId) {
       setTimeout(resizeCanvas, 40);
     }
   }
 
   // Event listeners
-  gradeFilters.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      gradeFilters.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-      appState.selectedGrade = chip.dataset.grade;
-      renderModelCards();
+  gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectGrade(btn.dataset.klas, true);
     });
-  });
-
-  themeFilters.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      themeFilters.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-      appState.selectedTheme = chip.dataset.theme;
-      renderModelCards();
-    });
-  });
-
-  searchInput.addEventListener('input', () => {
-    appState.searchQuery = searchInput.value;
-    renderModelCards();
   });
 
   globalBoardModeBtn.addEventListener('click', toggleBoardMode);
 
   brandHomeBtn.addEventListener('click', (e) => {
-    if (appState.activeModelId) {
+    if (state.activeModelId) {
       e.preventDefault();
       closeModel();
     }
   });
 
-  openQuickDemoBtn.addEventListener('click', () => {
-    openModel('plate-tectonics', true);
-  });
-
   backToOverviewBtn.addEventListener('click', closeModel);
-  prevModelBtn.addEventListener('click', () => stepModel(-1));
-  nextModelBtn.addEventListener('click', () => stepModel(1));
 
   playPauseBtn.addEventListener('click', () => {
-    appState.isPlaying = !appState.isPlaying;
+    state.isPlaying = !state.isPlaying;
     updatePlayPauseButton();
   });
 
   resetModelBtn.addEventListener('click', () => {
-    if (appState.activeInstance) {
-      appState.activeInstance.reset();
+    if (state.activeInstance) {
+      state.activeInstance.reset();
       modelSubControls.innerHTML = '';
-      appState.activeInstance.renderSubControls(modelSubControls);
+      state.activeInstance.renderSubControls(modelSubControls);
       modelModeControls.innerHTML = '';
-      appState.activeInstance.renderModeControls(modelModeControls);
-      stageCaptionText.innerHTML = appState.activeInstance.getCaption();
+      state.activeInstance.renderModeControls(modelModeControls);
+      stageCaptionText.innerHTML = state.activeInstance.getCaption();
     }
   });
 
   toggleLabelsCheckbox.addEventListener('change', () => {
-    appState.showLabels = toggleLabelsCheckbox.checked;
+    state.showLabels = toggleLabelsCheckbox.checked;
   });
 
   toggleAllTermsBtn.addEventListener('click', () => {
-    appState.allTermsCollapsed = !appState.allTermsCollapsed;
-    toggleAllTermsBtn.textContent = appState.allTermsCollapsed ? 'Alles tonen' : 'Alles inklappen';
+    state.allTermsCollapsed = !state.allTermsCollapsed;
+    toggleAllTermsBtn.textContent = state.allTermsCollapsed ? 'Alles tonen' : 'Alles inklappen';
     lessonGlossary.querySelectorAll('.glossary-card').forEach((card) => {
-      card.classList.toggle('collapsed', appState.allTermsCollapsed);
-      card.setAttribute('aria-expanded', String(!appState.allTermsCollapsed));
-      card.querySelector('.glossary-hint').textContent = appState.allTermsCollapsed ? 'Toon' : 'Verberg';
+      card.classList.toggle('collapsed', state.allTermsCollapsed);
+      card.setAttribute('aria-expanded', String(!state.allTermsCollapsed));
+      card.querySelector('.glossary-hint').textContent = state.allTermsCollapsed ? 'Toon' : 'Verberg';
     });
   });
 
-  // Handige sneltoetsen voor docent op het digibord
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-    if (appState.activeModelId && e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+    if (state.activeModelId && e.code === 'Space' && e.target.tagName !== 'BUTTON') {
       e.preventDefault();
-      appState.isPlaying = !appState.isPlaying;
+      state.isPlaying = !state.isPlaying;
       updatePlayPauseButton();
-    } else if (e.key === 'Escape' && appState.activeModelId) {
+    } else if (e.key === 'Escape' && state.activeModelId) {
       closeModel();
     }
   });
 
   window.addEventListener('resize', () => {
-    if (appState.activeModelId) resizeCanvas();
+    if (state.activeModelId) resizeCanvas();
   });
 
-  // Directe links ondersteunen (#model=orographic-rain etc.)
   function checkInitialHash() {
     const hash = window.location.hash || '';
     if (hash.startsWith('#model=')) {
       const id = decodeURIComponent(hash.slice('#model='.length));
-      if (models.some((m) => m.id === id)) {
+      if (studioModels.some((m) => m.id === id)) {
         openModel(id, false);
       }
     }
   }
 
-  // Initialisatie (herteken previews zodra webfonts geladen zijn voor vlijmscherpe labels)
-  renderModelCards();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      if (!appState.activeModelId) {
-        modelsGrid.querySelectorAll('canvas[data-preview-model]').forEach((previewCanvas) => {
-          drawCardPreview(previewCanvas, previewCanvas.dataset.previewModel);
-        });
-      }
-    });
-  }
+  // Initialisatie
+  selectGrade(getInitialGrade(), false);
   checkInitialHash();
 })();
