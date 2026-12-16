@@ -1810,11 +1810,11 @@
       ctx.closePath();
       ctx.fill();
 
-      // Draw iconic flat-topped mesas / buttes on the plateau surface
-      drawMesa(W * 0.17, lerp(horizonY, rimY, 0.38), 64, 17, '#c79b6f', '#a67a50');
-      drawMesa(W * 0.30, lerp(horizonY, rimY, 0.24), 48, 12, '#c8a378', '#a88358');
-      drawMesa(W * 0.80, lerp(horizonY, rimY, 0.34), 68, 16, '#c79e72', '#a2794f');
-      drawMesa(W * 0.24, lerp(horizonY, rimY, 0.66), 44, 11, '#bfa174', '#9a7b51');
+      // Draw iconic flat-topped mesas / buttes on the plateau surface (placed safely outside max canyon rim)
+      drawMesa(W * 0.13, lerp(horizonY, rimY, 0.44), 60, 16, '#c79b6f', '#a67a50');
+      drawMesa(W * 0.26, lerp(horizonY, rimY, 0.22), 46, 11, '#c8a378', '#a88358');
+      drawMesa(W * 0.85, lerp(horizonY, rimY, 0.36), 66, 16, '#c79e72', '#a2794f');
+      drawMesa(W * 0.17, lerp(horizonY, rimY, 0.72), 42, 10, '#bfa174', '#9a7b51');
 
       // Subtle rim vegetation & plateau contour lines
       ctx.strokeStyle = 'rgba(110, 92, 62, 0.22)';
@@ -1836,8 +1836,8 @@
         const sc = scaleAt(s);
         const cx = riverCenterX(s);
         const hw = getSteppedHalfWidth(z, zBot, maxHalfW) * sc;
-        // Slight organic canyon rim indentation along s
-        const jag = Math.sin(s * 22 + side * 1.4 + z * 5) * 3.2 * sc * (1 - z / (zBot + 0.01));
+        // Slight organic canyon rim indentation along s (zero at s=0 for seamless join with front face)
+        const jag = Math.sin(s * 22 + side * 1.4 + z * 5) * 3.4 * sc * smoothstep(0, 0.12, s) * (1 - z / (zBot + 0.01));
         const x = cx + side * (hw + jag);
         const y = surfYAt(s) + z * stackHeight * sc;
         return { x, y };
@@ -2053,12 +2053,27 @@
         }
       }
 
-      // Draw iconic dark Vishnu basement tilted fault lines & light granite veins (like Reference Image 1!)
+      // Draw iconic dark Vishnu basement tilted fault lines & light granite veins (clipped strictly to uncut basement rock)
       const baseTopY = rimY + 0.90 * stackHeight;
       if (baseTopY < blockBottom) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(blockLeft, baseTopY, blockWidth, blockBottom - baseTopY);
+        if (zBot <= 0.90) {
+          ctx.rect(blockLeft, baseTopY, blockWidth, blockBottom - baseTopY);
+        } else {
+          const hwBaseTop = getSteppedHalfWidth(0.90, zBot, maxHalfW);
+          const hwBaseBot = getSteppedHalfWidth(zBot, zBot, maxHalfW);
+          const cutY = Math.min(blockBottom, rimY + zBot * stackHeight);
+          ctx.moveTo(blockLeft, baseTopY);
+          ctx.lineTo(frontCX - hwBaseTop, baseTopY);
+          ctx.lineTo(frontCX - hwBaseBot, cutY);
+          ctx.lineTo(frontCX + hwBaseBot, cutY);
+          ctx.lineTo(frontCX + hwBaseTop, baseTopY);
+          ctx.lineTo(blockRight, baseTopY);
+          ctx.lineTo(blockRight, blockBottom);
+          ctx.lineTo(blockLeft, blockBottom);
+          ctx.closePath();
+        }
         ctx.clip();
 
         // Diagonal metamorphic foliation / fault bands
@@ -2217,7 +2232,7 @@
 
       /* ---------- J. EXPLORE MODE: LABELS, ARROWS & CLICKABLE HOTSPOTS ---------- */
       if (state.mode === 'explore') {
-        if (state.showLabels) {
+        if (state.showLabels && !state.showUdalCompare) {
           // Clean, non-overlapping educational labels with pointer lines
           drawCallout(hsVerwPt.x, hsVerwPt.y, Math.max(blockLeft + 88, hsVerwPt.x - 95), Math.max(horizonY + 26, rimY - 22), 'Verwering', 'Gesteente brokkelt af', '#d97706');
           drawCallout(hsErosPt.x, hsErosPt.y - 6, Math.min(blockRight - 108, frontCX + canyonTopHalfW + 86), rimY - 26, 'Erosie & transport', 'Rivier schuurt bodem uit', '#0284c7');
@@ -2948,6 +2963,27 @@
       const hit = hitTestHotspot(pt.x, pt.y);
       if (hit) {
         selectHotspot(hit);
+      }
+    });
+
+    // Keyboard shortcuts (Space = play/pause in Explore; 1-3 / A-C + Enter in Quiz)
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (state.mode === 'explore') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!state.playing);
+        }
+      } else if (state.mode === 'quiz' && !state.quizFinished) {
+        const keyMap = { '1': 0, 'a': 0, 'A': 0, '2': 1, 'b': 1, 'B': 1, '3': 2, 'c': 2, 'C': 2 };
+        if (!state.quizAnswered && e.key in keyMap) {
+          const idx = keyMap[e.key];
+          if (idx < QUIZ_QUESTIONS[state.quizIndex].options.length) {
+            handleQuizAnswer(idx);
+          }
+        } else if (state.quizAnswered && e.key === 'Enter') {
+          btnQuizNext.click();
+        }
       }
     });
 
