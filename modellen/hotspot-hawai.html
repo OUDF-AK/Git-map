@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontstaan van de eilandenketen Hawaï · Hotspotvulkanisme</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f8;
+      --bg-panel: #ffffff;
+      --bg-subtle: #edf1f5;
+      --ink-main: #102029;
+      --ink-sec: #435763;
+      --ink-muted: #677b87;
+      --border: #d5dfe6;
+      --border-strong: #b6c5d0;
+
+      --primary: #0f4c5c;
+      --primary-hover: #0a3844;
+      --primary-soft: #e6f2f5;
+
+      --lava: #d9381e;
+      --lava-bright: #ff6b2b;
+      --lava-soft: #fef0ec;
+      --lava-border: #f8c4b4;
+
+      --future: #6d28d9;
+      --future-soft: #f3e8ff;
+
+      --green-badge: #157347;
+      --green-soft: #e7f6ee;
+      --amber-badge: #b45309;
+      --amber-soft: #fef3c7;
+      --slate-badge: #475569;
+      --slate-soft: #eef2f6;
+
+      --shadow-sm: 0 2px 6px rgba(16, 32, 41, 0.06);
+      --shadow-md: 0 10px 28px rgba(16, 32, 41, 0.14);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* ==================== TOP HEADER ==================== */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f4c5c 0%, #1c7288 55%, #e85d22 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      color: #ffffff;
+    }
+
+    .title-text {
+      min-width: 0;
+    }
+
+    .title-text h1 {
+      font-size: clamp(1rem, 1.45vw, 1.32rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-sub {
+      font-size: clamp(0.72rem, 0.9vw, 0.84rem);
+      color: var(--ink-sec);
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: clamp(0.8rem, 0.95vw, 0.92rem);
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(15, 76, 92, 0.35);
+      outline-offset: 1px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-lava {
+      background: var(--lava-soft);
+      border-color: var(--lava-border);
+      color: #a62511;
+    }
+
+    .btn-lava:hover {
+      background: #fde0d6;
+      border-color: var(--lava);
+    }
+
+    .btn-toggle-off {
+      background: #fff7ed;
+      border-color: #f59e0b;
+      color: #9a3412;
+    }
+
+    .btn-toggle-off:hover {
+      background: #ffedd5;
+      border-color: #d97706;
+    }
+
+    /* ==================== MAIN CANVAS STAGE ==================== */
+    .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      background: linear-gradient(180deg, #e7f2f8 0%, #f5f8fa 56%, #eef2f5 100%);
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+      touch-action: manipulation;
+    }
+
+    /* Live status pill top-left */
+    .status-banner {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(182, 197, 208, 0.85);
+      border-radius: 12px;
+      padding: 7px 13px;
+      box-shadow: var(--shadow-sm);
+      max-width: min(560px, calc(100% - 32px));
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lava-bright);
+      box-shadow: 0 0 0 3px rgba(255, 107, 43, 0.22);
+      flex-shrink: 0;
+    }
+
+    .status-dot.future {
+      background: var(--future);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.22);
+    }
+
+    .status-dot.still {
+      background: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24);
+    }
+
+    .status-copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      line-height: 1.25;
+    }
+
+    .status-time {
+      font-weight: 800;
+      font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+      color: var(--ink-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-desc {
+      font-size: clamp(0.76rem, 0.92vw, 0.88rem);
+      color: var(--ink-sec);
+      font-weight: 500;
+    }
+
+    /* Click hint pill */
+    .click-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 32, 41, 0.82);
+      color: #ffffff;
+      font-size: clamp(0.74rem, 0.88vw, 0.84rem);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: var(--shadow-sm);
+      z-index: 7;
+      transition: opacity 0.25s ease;
+    }
+
+    .click-hint.hidden {
+      opacity: 0;
+    }
+
+    /* Compact Floating Info Card */
+    .info-card {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      width: min(370px, calc(100% - 32px));
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 14px 16px;
+      z-index: 15;
+      display: none;
+      animation: cardIn 0.16s ease-out;
+    }
+
+    .info-card.dock-left {
+      right: auto;
+      left: 16px;
+      top: 58px;
+    }
+
+    .info-card.open {
+      display: block;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .info-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .info-title {
+      font-size: clamp(1rem, 1.25vw, 1.15rem);
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.2;
+    }
+
+    .info-close {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--ink-sec);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .info-close:hover {
+      background: #dce5ec;
+      color: var(--ink-main);
+    }
+
+    .info-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-active {
+      background: var(--lava-soft);
+      color: #b42318;
+      border: 1px solid var(--lava-border);
+    }
+
+    .badge-dormant {
+      background: var(--amber-soft);
+      color: var(--amber-badge);
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-extinct {
+      background: var(--slate-soft);
+      color: var(--slate-badge);
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-layer {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b5d6df;
+    }
+
+    .badge-age {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .info-body {
+      font-size: clamp(0.84rem, 0.96vw, 0.92rem);
+      line-height: 1.48;
+      color: var(--ink-main);
+    }
+
+    .info-body strong {
+      color: #0b3b49;
+    }
+
+    .info-extra {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-sec);
+      line-height: 1.4;
+    }
+
+    /* Begrippen modal drawer */
+    .glossary-panel {
+      position: absolute;
+      inset: 12px 16px auto auto;
+      width: min(520px, calc(100% - 32px));
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 16px 18px;
+      z-index: 18;
+      display: none;
+    }
+
+    .glossary-panel.open {
+      display: block;
+      animation: cardIn 0.16s ease-out;
+    }
+
+    .glossary-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .glossary-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #f6f9fb;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      line-height: 1.42;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .glossary-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .glossary-term {
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* ==================== BOTTOM CONTROL DECK ==================== */
+    .controls-deck {
+      flex: 0 0 auto;
+      background: var(--bg-panel);
+      border-top: 1.5px solid var(--border);
+      padding: 10px 18px 12px;
+      display: grid;
+      grid-template-columns: auto minmax(260px, 1.55fr) minmax(220px, 1fr);
+      gap: 12px 22px;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .playback-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-play {
+      min-width: 132px;
+      padding: 10px 16px;
+      font-size: clamp(0.86rem, 1vw, 0.96rem);
+    }
+
+    .btn-reset {
+      padding: 10px 13px;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: clamp(0.76rem, 0.9vw, 0.86rem);
+      font-weight: 700;
+      color: var(--ink-sec);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .slider-value {
+      font-size: clamp(0.82rem, 0.98vw, 0.94rem);
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slider-value.future-val {
+      background: var(--future-soft);
+      color: var(--future);
+    }
+
+    .slider-track-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 28px;
+    }
+
+    /* Highlighted future zone behind timeline slider (-6 to +1 => 6/7 = 85.71% is Heden) */
+    .timeline-future-bg {
+      position: absolute;
+      left: 85.71%;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, rgba(109, 40, 217, 0.28), rgba(109, 40, 217, 0.55));
+      border-radius: 0 999px 999px 0;
+      pointer-events: none;
+    }
+
+    .timeline-now-marker {
+      position: absolute;
+      left: 85.71%;
+      top: 3px;
+      bottom: 3px;
+      width: 2.5px;
+      background: var(--lava);
+      border-radius: 2px;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #d9e3ea;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    input[type="range"].timeline-range {
+      background: linear-gradient(90deg, #c6d7e3 0%, #c6d7e3 85.71%, rgba(109, 40, 217, 0.25) 85.71%, rgba(109, 40, 217, 0.4) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 32, 41, 0.35);
+      cursor: grab;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 32, 41, 0.35);
+      cursor: grab;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .tick-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .tick-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-main);
+    }
+
+    .tick-btn.active-chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tick-btn.future-chip {
+      color: var(--future);
+    }
+
+    .tick-btn.future-chip:hover,
+    .tick-btn.future-chip.active-chip {
+      background: var(--future-soft);
+      color: var(--future);
+    }
+
+    .tick-btn.heden-chip {
+      color: #b42318;
+    }
+
+    .tick-btn.heden-chip:hover,
+    .tick-btn.heden-chip.active-chip {
+      background: var(--lava-soft);
+      color: #b42318;
+    }
+
+    /* ==================== RESPONSIVE ADJUSTMENTS ==================== */
+    @media (max-width: 1020px) {
+      .controls-deck {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px;
+        padding: 8px 14px 10px;
+      }
+
+      .playback-group {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+      }
+
+      .btn-play {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .top-bar {
+        padding: 8px 12px;
+      }
+
+      .title-sub {
+        display: none;
+      }
+
+      .btn span.hide-sm {
+        display: none;
+      }
+
+      .status-banner {
+        top: 8px;
+        left: 10px;
+        padding: 5px 10px;
+      }
+
+      .status-desc {
+        display: none;
+      }
+
+      .controls-deck {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .info-card {
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-height: 48%;
+        overflow-y: auto;
+      }
+
+      .click-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HEADER ==================== -->
+    <header class="top-bar">
+      <div class="title-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19h18" />
+            <path d="M5 19l5.5-10h3L19 19" />
+            <path d="M12 9V4" />
+            <path d="M9.5 6.5c.8-1.2 1.6-2 2.5-2.5.9.5 1.7 1.3 2.5 2.5" />
+          </svg>
+        </div>
+        <div class="title-text">
+          <h1>Ontstaan van de eilandenketen Hawaï</h1>
+          <div class="title-sub">Hotspotvulkanisme &amp; plaatbeweging · Aardrijkskunde HAVO/VWO</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-lava" id="btnPresetHawaii" title="Toon de herkenbare huidige situatie van Hawaï (10 cm/jaar, heden)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span>Hawaï (heden)</span>
+        </button>
+
+        <button type="button" class="btn" id="btnToggleLabels" aria-pressed="true" title="Labels op de tekening tonen of verbergen (handig voor overhoren op het digibord)">
+          <svg id="iconLabels" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="labelToggleText">Labels verbergen</span>
+        </button>
+
+        <button type="button" class="btn" id="btnGlossary" aria-expanded="false" title="Overzicht van de kernbegrippen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span class="hide-sm">Begrippen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== INTERACTIVE STAGE ==================== -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="simCanvas" role="img" aria-label="Interactieve 2,5D-dwarsdoorsnede van de eilandenketen Hawaï boven een stationaire mantelpluim"></canvas>
+
+      <!-- Live context banner -->
+      <div class="status-banner" id="statusBanner" aria-live="polite">
+        <span class="status-dot" id="statusDot"></span>
+        <div class="status-copy">
+          <span class="status-time" id="statusTime">Heden (0,0 mln. jaar)</span>
+          <span class="status-desc" id="statusDesc">Hawaiʻi ligt actief boven de hotspot; oudere eilanden schuiven naar NW.</span>
+        </div>
+      </div>
+
+      <!-- Subtle click cue -->
+      <div class="click-hint" id="clickHint">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <span>Klik op een eiland of aardlaag voor uitleg</span>
+      </div>
+
+      <!-- Compact Info Card for clicked island or geological layer -->
+      <aside class="info-card" id="infoCard" aria-live="polite">
+        <div class="info-card-head">
+          <h2 class="info-title" id="infoTitle">Titel</h2>
+          <button type="button" class="info-close" id="btnCloseInfo" aria-label="Sluit infokaartje">&times;</button>
+        </div>
+        <div class="info-badges" id="infoBadges"></div>
+        <div class="info-body" id="infoBody"></div>
+        <div class="info-extra" id="infoExtra"></div>
+      </aside>
+
+      <!-- Core Definitions Panel -->
+      <aside class="glossary-panel" id="glossaryPanel" aria-label="Kernbegrippen">
+        <div class="info-card-head">
+          <h2 class="info-title">Kernbegrippen hotspotvulkanisme</h2>
+          <button type="button" class="info-close" id="btnCloseGlossary" aria-label="Sluit begrippen">&times;</button>
+        </div>
+        <p style="font-size:0.8rem;color:var(--ink-sec);margin-bottom:4px;">Klik op een begrip om het onderdeel in de dwarsdoorsnede uit te lichten.</p>
+        <div class="glossary-list">
+          <div class="glossary-item" data-focus="mantelpluim">
+            <span class="glossary-term">Mantelpluim:</span> Opstijgend magma vanaf een vaste plek in de aardmantel (stationair).
+          </div>
+          <div class="glossary-item" data-focus="hotspot">
+            <span class="glossary-term">Hotspot:</span> De plaats aan het aardoppervlak waar een mantelpluim door de aardkorst is gebroken.
+          </div>
+          <div class="glossary-item" data-focus="lithosfeer">
+            <span class="glossary-term">Lithosfeer (Pacifische plaat):</span> De oceanische aardplaat die langzaam richting het noordwesten (NW) beweegt over de asthenosfeer (standaard ca. 10 cm/jaar).
+          </div>
+          <div class="glossary-item" data-focus="asthenosfeer">
+            <span class="glossary-term">Asthenosfeer:</span> De plastische laag onder de lithosfeer waar de mantelpluim doorheen omhoogkomt.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ==================== CONTROL DECK ==================== -->
+    <footer class="controls-deck">
+      <!-- Playback -->
+      <div class="playback-group">
+        <button type="button" class="btn btn-primary btn-play" id="btnPlayPause" title="Animatie afspelen of pauzeren (spatiebalk)">
+          <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6,4 20,12 6,20" />
+          </svg>
+          <span id="playText">Afspelen</span>
+        </button>
+
+        <button type="button" class="btn btn-reset" id="btnReset" title="Terug naar 6,0 miljoen jaar geleden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <!-- Timeline Slider -->
+      <div class="slider-block">
+        <div class="slider-header">
+          <label class="slider-label" for="timeSlider">Tijdlijn (geologische tijd)</label>
+          <span class="slider-value" id="timeReadout">Heden (0,0 mln. jr)</span>
+        </div>
+        <div class="slider-track-wrap">
+          <div class="timeline-future-bg" aria-hidden="true"></div>
+          <div class="timeline-now-marker" aria-hidden="true"></div>
+          <input type="range" id="timeSlider" class="timeline-range" min="-6.0" max="1.0" step="0.02" value="0.0" aria-label="Tijdlijn van 6,0 miljoen jaar geleden tot 1,0 miljoen jaar in de toekomst" />
+        </div>
+        <div class="slider-ticks">
+          <button type="button" class="tick-btn" data-time="-6.0">6,0 mln. jr</button>
+          <button type="button" class="tick-btn" data-time="-4.9">Kauaʻi</button>
+          <button type="button" class="tick-btn" data-time="-3.4">Oʻahu</button>
+          <button type="button" class="tick-btn" data-time="-1.8">Molokaʻi</button>
+          <button type="button" class="tick-btn" data-time="-1.3">Maui</button>
+          <button type="button" class="tick-btn heden-chip active-chip" data-time="0.0">Heden</button>
+          <button type="button" class="tick-btn future-chip" data-time="1.0">+1 mln. jr</button>
+        </div>
+      </div>
+
+      <!-- Plate Speed Slider -->
+      <div class="slider-block">
+        <div class="slider-header">
+          <label class="slider-label" for="speedSlider">Plaatsnelheid (NW)</label>
+          <span class="slider-value" id="speedReadout">10 cm/jaar</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" id="speedSlider" min="0" max="20" step="1" value="10" aria-label="Snelheid van de Pacifische plaat in centimeter per jaar" />
+        </div>
+        <div class="slider-ticks">
+          <button type="button" class="tick-btn" data-speed="0">0 cm (stil)</button>
+          <button type="button" class="tick-btn" data-speed="5">5 cm</button>
+          <button type="button" class="tick-btn active-chip" data-speed="10">10 cm (Hawaï)</button>
+          <button type="button" class="tick-btn" data-speed="20">20 cm (snel)</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. GEOLOGICAL DATA & EDUCATIONAL DEFINITIONS (EXACT DUTCH TERMS)
+         ===================================================================== */
+      const LAYER_INFO = {
+        mantelpluim: {
+          title: "Stationaire mantelpluim",
+          category: "Aardmantel · Magmabron",
+          badgeClass: "badge-active",
+          statusText: "Stationair & actief",
+          body: "<strong>Mantelpluim:</strong> Opstijgend magma vanaf een vaste plek in de aardmantel (stationair). De pluim blijft op dezelfde positie terwijl de Pacifische plaat er langzaam overheen schuift.",
+          extra: "Doordat heet, minder dicht mantelgesteente omhoogkomt, smelt materiaal onderaan de lithosfeer en ontstaat er continu nieuw magma."
+        },
+        hotspot: {
+          title: "Hotspot",
+          category: "Vulkanisch centrum",
+          badgeClass: "badge-active",
+          statusText: "Actieve doorbraak",
+          body: "<strong>Hotspot:</strong> De plaats aan het aardoppervlak waar een mantelpluim door de aardkorst is gebroken.",
+          extra: "Boven de hotspot ontstaat een actieve schildvulkaan. Zodra de aardplaat het eiland wegschuift van de hotspot, dooft de vulkaan uit en vormt zich een nieuw eiland."
+        },
+        lithosfeer: {
+          title: "Lithosfeer (Pacifische plaat)",
+          category: "Oceanische aardplaat",
+          badgeClass: "badge-layer",
+          statusText: "Beweegt naar NW",
+          body: "<strong>Lithosfeer / Pacifische plaat:</strong> De oceanische aardplaat die langzaam richting het noordwesten (NW) beweegt over de asthenosfeer (standaard ca. 10 cm/jaar).",
+          extra: "10 cm/jaar lijkt weinig, maar in 1 miljoen jaar verplaatst de plaat zich 100 kilometer! Daardoor ontstaat een hele keten van vulkanische eilanden."
+        },
+        asthenosfeer: {
+          title: "Asthenosfeer",
+          category: "Bovenste aardmantel",
+          badgeClass: "badge-layer",
+          statusText: "Plastisch vervormbaar",
+          body: "<strong>Asthenosfeer:</strong> De plastische laag onder de lithosfeer waar de mantelpluim doorheen omhoogkomt.",
+          extra: "Omdat gesteente in de asthenosfeer taai-vloeibaar (plastisch) is, kan de stijve lithosfeer er langzaam overheen glijden."
+        },
+        oceaan: {
+          title: "Grote Oceaan",
+          category: "Hydrosfeer",
+          badgeClass: "badge-layer",
+          statusText: "Gem. ~4.000 m diep",
+          body: "<strong>Grote Oceaan:</strong> De vulkanische eilanden van Hawaï beginnen als onderzeese vulkanen op de diepe oceaanbodem en groeien door opeenvolgende lavastromen boven zeeniveau uit.",
+          extra: "Wanneer een uitgedoofd eiland ouder wordt, eroderen golven en regen het gesteente en zakt de afkoelende zeebodem langzaam in."
+        }
+      };
+
+      /*
+       * Textbook Hawaiian island chain (NW/oud -> ZO/jong)
+       * birthTime: miljoen jaar ten opzichte van heden (negatief = verleden, 0 = heden)
+       * textbookAge: exacte weergave bij Hawaï (heden, 10 cm/jaar)
+       */
+      const ISLANDS = [
+        {
+          id: "nihoa_kauai",
+          name: "Nihoa & Kauaʻi",
+          shortLabel: "Nihoa · Kauaʻi",
+          birthTime: -5.15,
+          nihoaOffsetMln: 0.52, // Nihoa ligt net ten NW van Kauaʻi (ca. 5,6 mln jr)
+          textbookAge: "5,6 – 4,9 mln. jaar",
+          baseHeight: 0.72,
+          baseWidth: 1.02,
+          depthFrac: 0.44,
+          isCompositePair: true,
+          description: "De oudste eilanden van de afgebeelde keten. Ze liggen ver ten noordwesten van de hotspot en zijn al miljoenen jaren uitgedoofd.",
+          extra: "Door langdurige verwering, neerslag, golfslag en het inzakken van de afkoelende oceaanbodem zijn Nihoa en Kauaʻi sterk geërodeerd, lager geworden en weelderig begroeid."
+        },
+        {
+          id: "oahu",
+          name: "Oʻahu",
+          shortLabel: "Oʻahu",
+          birthTime: -3.4,
+          textbookAge: "3,4 mln. jaar",
+          baseHeight: 0.80,
+          baseWidth: 1.06,
+          depthFrac: 0.46,
+          description: "Uitgedoofd vulkanisch eiland ten zuidoosten van Kauaʻi. Het magmakanaal onder het eiland is volledig gestold tot hard gesteente.",
+          extra: "Oʻahu is dicht begroeid en door erosie zijn diepe dalen en steile kliffen ontstaan. Hier ligt ook de hoofdstad Honolulu."
+        },
+        {
+          id: "molokai",
+          name: "Molokaʻi",
+          shortLabel: "Molokaʻi",
+          birthTime: -1.8,
+          textbookAge: "1,8 mln. jaar",
+          baseHeight: 0.72,
+          baseWidth: 0.86,
+          depthFrac: 0.48,
+          description: "Uitgedoofd eiland in het middendeel van de keten. De Pacifische plaat heeft Molokaʻi al ruim 180 km weggevoerd van de hotspot.",
+          extra: "Zonder aanvoer van nieuw magma wint de erosie (regen en golven) het langzaam van de vulkaanbouw."
+        },
+        {
+          id: "maui",
+          name: "Maui",
+          shortLabel: "Maui",
+          birthTime: -1.3,
+          textbookAge: "1,3 mln. jaar",
+          baseHeight: 0.88,
+          baseWidth: 0.98,
+          depthFrac: 0.50,
+          description: "Op één na jongste grote eiland. Maui is grotendeels uitgedoofd / slapend omdat het inmiddels voorbij de kern van de hotspot is geschoven.",
+          extra: "De grote schildvulkaan Haleakalā is minder sterk geërodeerd dan de oudere eilanden, maar krijgt nauwelijks nog nieuwe magma-aanvoer."
+        },
+        {
+          id: "hawaii",
+          name: "Hawaiʻi (Big Island)",
+          shortLabel: "Hawaiʻi",
+          birthTime: -0.45,
+          textbookAge: "0,7 – 0 mln. jaar (heden)",
+          baseHeight: 1.24,
+          baseWidth: 1.56,
+          depthFrac: 0.53,
+          isHawaiiComplex: true,
+          description: "Het jongste en grootste eiland, recht boven de actieve hotspot. Bestaat uit krachtige schildvulkanen: Mauna Kea (slapend), Mauna Loa en Kīlauea (zeer actief).",
+          extra: "Vanaf de oceaanbodem gemeten is Mauna Kea ruim 10 km hoog! Zolang Hawaiʻi boven de mantelpluim ligt, blijft het eiland door nieuwe lavastromen groeien."
+        },
+        {
+          id: "loihi",
+          name: "Kamaʻehuakanaloa (Lōʻihi)",
+          shortLabel: "Onderzeese vulkaan",
+          birthTime: 0.22, // breekt boven zeeniveau uit in de toekomst (~+0,2 tot +1,0 mln jr)
+          emergeStart: -0.25,
+          textbookAge: "0 mln. jaar (onderzees)",
+          baseHeight: 0.92,
+          baseWidth: 0.96,
+          depthFrac: 0.55,
+          isSubmarineFuture: true,
+          description: "Een beginnende onderzeese vulkaan aan de zuidoostkant van Hawaiʻi. De top ligt nu nog circa 975 meter onder zeeniveau.",
+          extra: "Schuif de tijdlijn naar de toekomst (+1,0 mln. jaar): terwijl Hawaiʻi naar NW wegschuift en uitdooft, groeit deze vulkaan boven de hotspot uit tot het nieuwste eiland!"
+        }
+      ];
+
+      /* =====================================================================
+         2. APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        time: 0.0,          // -6.0 (mln. jaar geleden) .. 0.0 (heden) .. +1.0 (toekomst)
+        speed: 10,          // 0 .. 20 cm/jaar (standaard 10 cm/jaar)
+        playing: false,
+        showLabels: true,
+        selectedId: null,   // id van eiland, "megavulkaan", of laag ("mantelpluim", ...)
+        hoveredId: null,
+        animClock: 0,       // continue seconden voor lava, rook, golven, pijlen
+        lastFrameTs: 0,
+        hitRegions: [],     // bijgewerkt per frame voor nauwkeurige klikdetectie
+        smokeParticles: []  // lichte animatie van rook/aspluim boven actieve vulkaan
+      };
+
+      // Initialiseer subtiele rookdeeltjes
+      for (let i = 0; i < 24; i++) {
+        state.smokeParticles.push({
+          phase: i / 24,
+          driftSeed: (Math.sin(i * 12.7) * 0.5 + 0.5),
+          sizeSeed: (Math.cos(i * 7.3) * 0.5 + 0.5)
+        });
+      }
+
+      /* =====================================================================
+         3. DOM REFERENCES
+         ===================================================================== */
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageWrap = document.getElementById("stageWrap");
+
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const iconPlay = document.getElementById("iconPlay");
+      const playText = document.getElementById("playText");
+      const btnReset = document.getElementById("btnReset");
+      const btnPresetHawaii = document.getElementById("btnPresetHawaii");
+      const btnToggleLabels = document.getElementById("btnToggleLabels");
+      const labelToggleText = document.getElementById("labelToggleText");
+      const iconLabels = document.getElementById("iconLabels");
+      const btnGlossary = document.getElementById("btnGlossary");
+      const glossaryPanel = document.getElementById("glossaryPanel");
+      const btnCloseGlossary = document.getElementById("btnCloseGlossary");
+
+      const timeSlider = document.getElementById("timeSlider");
+      const timeReadout = document.getElementById("timeReadout");
+      const speedSlider = document.getElementById("speedSlider");
+      const speedReadout = document.getElementById("speedReadout");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusTime = document.getElementById("statusTime");
+      const statusDesc = document.getElementById("statusDesc");
+      const clickHint = document.getElementById("clickHint");
+
+      const infoCard = document.getElementById("infoCard");
+      const infoTitle = document.getElementById("infoTitle");
+      const infoBadges = document.getElementById("infoBadges");
+      const infoBody = document.getElementById("infoBody");
+      const infoExtra = document.getElementById("infoExtra");
+      const btnCloseInfo = document.getElementById("btnCloseInfo");
+
+      const timeTickBtns = Array.from(document.querySelectorAll("[data-time]"));
+      const speedTickBtns = Array.from(document.querySelectorAll("[data-speed]"));
+      const glossaryItems = Array.from(document.querySelectorAll(".glossary-item"));
+
+      /* =====================================================================
+         4. HELPERS & FORMATTING
+         ===================================================================== */
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      function fmtNum(val, decimals = 1) {
+        return val.toFixed(decimals).replace(".", ",");
+      }
+
+      function formatTimeLabel(t) {
+        if (Math.abs(t) < 0.03) return "Heden (0,0 mln. jr)";
+        if (t < 0) return `${fmtNum(Math.abs(t), 1)} mln. jaar geleden`;
+        return `+${fmtNum(t, 1)} mln. jaar (toekomst)`;
+      }
+
+      function formatTimeShort(t) {
+        if (Math.abs(t) < 0.03) return "Heden (0,0 mln. jaar)";
+        if (t < 0) return `${fmtNum(Math.abs(t), 1)} mln. jaar geleden`;
+        return `+${fmtNum(t, 1)} mln. jaar in de toekomst`;
+      }
+
+      function mixColor(c1, c2, t) {
+        const k = clamp(t, 0, 1);
+        const r = Math.round(lerp(c1[0], c2[0], k));
+        const g = Math.round(lerp(c1[1], c2[1], k));
+        const b = Math.round(lerp(c1[2], c2[2], k));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function pointInPoly(px, py, pts) {
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const xi = pts[i][0], yi = pts[i][1];
+          const xj = pts[j][0], yj = pts[j][1];
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function roundedRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      /* =====================================================================
+         5. DYNAMIC SIMULATION MODEL (ISLANDS, SPEED & EROSION)
+         ===================================================================== */
+      function getLayout(W, H) {
+        const compact = W < 760 || H < 440;
+        const leftX = W * (compact ? 0.045 : 0.052);
+        const rightX = W * (compact ? 0.895 : 0.885);
+        const blockW = rightX - leftX;
+
+        // 2,5D oblique diepte (naar achteren-rechts, zoals het aardrijkskundeboek)
+        const depthX = Math.min(W * 0.072, 82);
+        const depthY = Math.min(H * 0.125, 76);
+
+        const yWaterFront = H * 0.485;
+        const yWaterBack = yWaterFront - depthY;
+        const ySeafloor = H * 0.562;
+        const yLithoBottom = H * 0.70;
+        const yAsthenoBottom = H * 0.942;
+
+        // Stationaire hotspot & mantelpluim aan de ZO-kant (~76% vanaf NW)
+        const hotspotX = leftX + blockW * 0.755;
+
+        // Bij standaard 10 cm/jaar ligt Kauaʻi (5,15 mln jr) links rond ~16% van de plaatbreedte
+        const pxPerMlnYrAt10 = (blockW * 0.585) / 5.15;
+
+        return {
+          W, H, compact,
+          leftX, rightX, blockW,
+          depthX, depthY,
+          yWaterFront, yWaterBack,
+          ySeafloor, yLithoBottom, yAsthenoBottom,
+          hotspotX, pxPerMlnYrAt10
+        };
+      }
+
+      /**
+       * Bereken alle zichtbare vulkanische structuren bij huidige state.time en state.speed.
+       * - Bij speed === 0: één enorme schildvulkaan die continu doorgroeit boven de hotspot.
+       * - Bij speed > 0: eilandenketen waarbij afstand evenredig schaalt met snelheid en
+       *   omvang/hoogte afneemt naarmate de plaat sneller over de hotspot schuift.
+       */
+      function computeVolcanoes(L) {
+        const t = state.time;
+        const v = state.speed;
+        const speedRatio = v / 10; // 1.0 bij standaard Hawaï-snelheid
+
+        // Speciale modus bij stilstaande plaat (0 cm/jaar) of bijna stil (< 0.5 cm/jaar)
+        if (v < 0.5) {
+          const totalDuration = clamp(t - (-6.0), 0.15, 7.0); // 0.15 .. 7.0 mln jr opbouw
+          const growth = smoothstep(0, 6.2, totalDuration);
+          const heightScale = 0.78 + growth * 1.12; // groeit uit tot megavulkaan
+          const widthScale = 1.18 + growth * 1.05;
+
+          return [{
+            id: "megavulkaan",
+            name: "Één enorme vulkaan",
+            shortLabel: "Megavulkaan (plaat staat stil)",
+            x: L.hotspotX,
+            age: totalDuration,
+            activeLevel: 1.0,
+            emerged: 1.0,
+            erosion: 0.0,
+            vegetation: 0.04,
+            subsidencePx: 0,
+            heightPx: (L.ySeafloor - L.yWaterFront) * 1.38 + heightScale * (L.H * 0.145),
+            widthPx: Math.min(L.blockW * 0.34, (L.blockW * 0.14) * widthScale),
+            depthFrac: 0.52,
+            isMegavolcano: true,
+            isHawaiiComplex: false,
+            isSubmarineFuture: false,
+            isCompositePair: false,
+            status: "Continu actief",
+            statusClass: "badge-active",
+            ageDisplay: `${fmtNum(totalDuration, 1)} mln. jaar actief`,
+            description: "Omdat de Pacifische plaat stilstaat (0 cm/jaar), blijft dezelfde plek van de aardkorst miljoenen jaren boven de stationaire mantelpluim liggen.",
+            extra: "Er ontstaat geen eilandenketen, maar één reusachtige schildvulkaan (vergelijkbaar met Olympus Mons op Mars, waar platentektoniek ontbreekt)."
+          }];
+        }
+
+        // Volumefactor door verblijftijd boven de mantelpluim:
+        // Lagere snelheid -> langer boven hotspot -> grotere eilanden;
+        // Hogere snelheid -> korter boven hotspot -> merkbaar kleinere eilanden verder uit elkaar.
+        const sizeFactor = clamp(Math.pow(10 / Math.max(v, 2.8), 0.42), 0.66, 1.34);
+
+        const list = [];
+
+        for (const isl of ISLANDS) {
+          const startT = isl.isSubmarineFuture ? isl.emergeStart : (isl.birthTime - 0.52);
+          if (t < startT) continue;
+
+          const age = t - isl.birthTime; // negatief tijdens onderzeese opbouwfase
+          const driftAge = Math.max(0, t - (isl.isHawaiiComplex ? -0.02 : isl.birthTime));
+
+          // Voor Hawaiʻi bij t=0 ligt de actieve kern (Mauna Loa/Kīlauea) recht boven hotspotX;
+          // Lōʻihi schuift volledig continu vanaf de ZO-flank de hotspot op in de toekomst.
+          let x;
+          if (isl.isSubmarineFuture) {
+            x = L.hotspotX - (t - 0.58) * speedRatio * L.pxPerMlnYrAt10;
+          } else if (isl.isHawaiiComplex) {
+            // Vloeiende beweging: bij t=-0.7 iets ten ZO, bij t=0 recht boven hotspotX, bij t>0 naar NW
+            const hawaiiDrift = (t < 0 ? t * 0.25 : t) * speedRatio * L.pxPerMlnYrAt10;
+            x = L.hotspotX - hawaiiDrift;
+          } else {
+            x = L.hotspotX - driftAge * speedRatio * L.pxPerMlnYrAt10;
+          }
+
+          // Sla eilanden over die ver buiten het linkerkader (NW) zijn weggeschoven
+          if (x < L.leftX - L.blockW * 0.09) continue;
+
+          // Bepaal hoe dicht bij de actieve hotspot het eiland nog ligt
+          const distFromHotspot = Math.abs(x - L.hotspotX);
+          const hotspotRadius = L.blockW * 0.095;
+          let activeLevel = 1 - smoothstep(hotspotRadius * 0.35, hotspotRadius * 1.25, distFromHotspot);
+
+          // Maui (1,3 mln jr) is bij Hawaï (heden) grotendeels uitgedoofd/slapend
+          if (isl.id === "maui" && Math.abs(t) < 0.15 && v === 10) {
+            activeLevel = 0.08;
+          }
+          // Lōʻihi is actief onderzees zodra hij verschijnt
+          if (isl.isSubmarineFuture && distFromHotspot < hotspotRadius * 1.15) {
+            activeLevel = Math.max(activeLevel, 0.88);
+          }
+
+          // Opbouw boven zeeniveau
+          let growth;
+          if (isl.isSubmarineFuture) {
+            // Bij t = 0 nog onder water (ca. 72% van waterdiepte), groeit tussen t=0.05 en t=0.75 boven water uit
+            growth = smoothstep(-0.25, 0.68, t);
+          } else if (isl.isHawaiiComplex) {
+            growth = smoothstep(-0.85, -0.05, t);
+          } else {
+            growth = smoothstep(isl.birthTime - 0.52, isl.birthTime + 0.14, t);
+          }
+
+          // Erosie, vegetatie en isostatisch inzakken naarmate het eiland ouder wordt
+          const postActiveAge = Math.max(0, age - 0.35);
+          const erosion = smoothstep(0.3, 5.5, postActiveAge);
+          const vegetation = smoothstep(0.35, 2.3, postActiveAge) * (1 - erosion * 0.15);
+          const subsidencePx = erosion * (L.ySeafloor - L.yWaterFront) * 0.42;
+
+          // Hoogte vanaf zeebodem
+          const waterDepth = L.ySeafloor - L.yWaterFront;
+          const maxAboveWater = L.H * 0.125 * isl.baseHeight * sizeFactor;
+
+          let heightPx;
+          if (isl.isSubmarineFuture) {
+            // Onder water tot t ≈ 0.16, daarna echt vulkanisch eiland!
+            const subBase = waterDepth * 0.42;
+            const aboveWaterFuture = smoothstep(0.12, 0.85, t) * (L.H * 0.105 * sizeFactor);
+            const preBreak = smoothstep(-0.25, 0.16, t) * (waterDepth * 0.46);
+            heightPx = subBase + preBreak + aboveWaterFuture;
+          } else {
+            const fullH = waterDepth * 1.05 + maxAboveWater;
+            // Oudere eilanden zakken & eroderen omlaag
+            const erodedFactor = 1 - erosion * 0.44;
+            heightPx = fullH * (0.28 + 0.72 * growth) * erodedFactor;
+          }
+
+          const widthPx = (L.blockW * 0.088) * isl.baseWidth * sizeFactor * (0.65 + 0.35 * growth) * (1 - erosion * 0.16);
+
+          // Bepaal actuele status & leeftijdslabel
+          const isTextbookNow = Math.abs(t) < 0.04 && v === 10;
+          let status, statusClass;
+          if (isl.isSubmarineFuture && t < 0.16) {
+            status = "Actief (onderzees)";
+            statusClass = "badge-active";
+          } else if (activeLevel > 0.45) {
+            status = "Actief boven hotspot";
+            statusClass = "badge-active";
+          } else if (isl.id === "maui" && postActiveAge < 1.5) {
+            status = "Grotendeels uitgedoofd / slapend";
+            statusClass = "badge-dormant";
+          } else if (postActiveAge > 3.6) {
+            status = "Uitgedoofd & sterk geërodeerd";
+            statusClass = "badge-extinct";
+          } else {
+            status = "Uitgedoofd";
+            statusClass = "badge-extinct";
+          }
+
+          let ageDisplay;
+          if (isTextbookNow) {
+            ageDisplay = isl.textbookAge;
+          } else if (isl.isSubmarineFuture) {
+            ageDisplay = t < 0.16
+              ? "Beginnende onderzeese vulkaan"
+              : `${fmtNum(Math.max(0.1, t - 0.1), 1)} mln. jaar (nieuw eiland)`;
+          } else if (age <= 0.12) {
+            ageDisplay = "Nu in opbouw";
+          } else {
+            ageDisplay = `${fmtNum(age, 1)} mln. jaar oud`;
+          }
+
+          list.push({
+            ...isl,
+            x,
+            age,
+            activeLevel,
+            growth,
+            erosion,
+            vegetation,
+            subsidencePx,
+            heightPx,
+            widthPx,
+            sizeFactor,
+            status,
+            statusClass,
+            ageDisplay,
+            isTextbookNow
+          });
+        }
+
+        return list;
+      }
+
+      /* =====================================================================
+         6. 2.5D BLOCK DIAGRAM RENDERING (CANVAS)
+         ===================================================================== */
+      function drawScene() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = stageWrap.getBoundingClientRect();
+        const W = Math.max(320, Math.round(rect.width));
+        const H = Math.max(260, Math.round(rect.height));
+
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const L = getLayout(W, H);
+        const volcanoes = computeVolcanoes(L);
+        state.hitRegions = [];
+
+        // 1. Lucht / subtiele achtergrond
+        drawBackdrop(L);
+
+        // 2. Rechter 2,5D zijwand van het geologische blok (oceaan + lithosfeer + asthenosfeer)
+        drawRightSideBlock(L);
+
+        // 3. Achtervlak & bovenvlak van de Grote Oceaan (wateroppervlak)
+        drawOceanTopSurface(L, volcanoes);
+
+        // 4. Voorvlak van Asthenosfeer + Stationaire Mantelpluim (met animatiepijlen)
+        drawAsthenosphereAndPlume(L);
+
+        // 5. Voorvlak van Lithosfeer (Pacifische plaat) met bewegende textuur & rode NW-pijlen
+        drawLithosphereFront(L);
+
+        // 6. Vulkanische eilanden + onderzeese hellingen + magmakanalen (actief oranje vs. gestold grijs)
+        drawVolcanoesAndConduits(L, volcanoes);
+
+        // 7. Halftransparante voorwand van de Grote Oceaan (zodat onderzeese hellingen zichtbaar blijven!)
+        drawOceanFrontGlass(L);
+
+        // 8. Selectie-/hover-accent op lagen
+        drawLayerHighlight(L);
+
+        // 9. Kompas (NW / ZO) en optionele educatieve labels
+        drawCompassAndScale(L);
+        if (state.showLabels) {
+          drawAllLabels(L, volcanoes);
+        }
+
+        ctx.restore();
+      }
+
+      function drawBackdrop(L) {
+        const sky = ctx.createLinearGradient(0, 0, 0, L.yWaterFront);
+        sky.addColorStop(0, "#e2eff7");
+        sky.addColorStop(0.75, "#f2f7fa");
+        sky.addColorStop(1, "#f7f9fb");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, L.W, L.H);
+
+        // Zachte slagschaduw onder het 2,5D blokdiagram
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 32, 41, 0.11)";
+        ctx.beginPath();
+        ctx.moveTo(L.leftX + 12, L.yAsthenoBottom + 10);
+        ctx.lineTo(L.rightX + 8, L.yAsthenoBottom + 12);
+        ctx.lineTo(L.rightX + L.depthX + 10, L.yAsthenoBottom - L.depthY + 14);
+        ctx.lineTo(L.rightX + L.depthX - 18, L.yAsthenoBottom - L.depthY + 2);
+        ctx.lineTo(L.leftX + 26, L.yAsthenoBottom - 2);
+        ctx.closePath();
+        ctx.filter = "blur(10px)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRightSideBlock(L) {
+        const rx = L.rightX;
+        const bx = L.rightX + L.depthX;
+        const dy = L.depthY;
+
+        // Rechter zijwand: Asthenosfeer (donkerder 3D schaduwzijde)
+        const astSideGrad = ctx.createLinearGradient(rx, L.yLithoBottom, rx, L.yAsthenoBottom);
+        astSideGrad.addColorStop(0, "#b86b42");
+        astSideGrad.addColorStop(1, "#873c1c");
+        ctx.fillStyle = astSideGrad;
+        ctx.beginPath();
+        ctx.moveTo(rx, L.yLithoBottom);
+        ctx.lineTo(bx, L.yLithoBottom - dy);
+        ctx.lineTo(bx, L.yAsthenoBottom - dy);
+        ctx.lineTo(rx, L.yAsthenoBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rechter zijwand: Lithosfeer
+        const lithSideGrad = ctx.createLinearGradient(rx, L.ySeafloor, rx, L.yLithoBottom);
+        lithSideGrad.addColorStop(0, "#8f857b");
+        lithSideGrad.addColorStop(1, "#726860");
+        ctx.fillStyle = lithSideGrad;
+        ctx.beginPath();
+        ctx.moveTo(rx, L.ySeafloor);
+        ctx.lineTo(bx, L.ySeafloor - dy);
+        ctx.lineTo(bx, L.yLithoBottom - dy);
+        ctx.lineTo(rx, L.yLithoBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rechter zijwand: Oceaanwater
+        const watSideGrad = ctx.createLinearGradient(rx, L.yWaterFront, rx, L.ySeafloor);
+        watSideGrad.addColorStop(0, "rgba(38, 134, 186, 0.78)");
+        watSideGrad.addColorStop(1, "rgba(18, 86, 134, 0.88)");
+        ctx.fillStyle = watSideGrad;
+        ctx.beginPath();
+        ctx.moveTo(rx, L.yWaterFront);
+        ctx.lineTo(bx, L.yWaterFront - dy);
+        ctx.lineTo(bx, L.ySeafloor - dy);
+        ctx.lineTo(rx, L.ySeafloor);
+        ctx.closePath();
+        ctx.fill();
+
+        // Strakke 2,5D zijranden
+        ctx.strokeStyle = "rgba(16, 32, 41, 0.35)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(rx, L.yWaterFront);
+        ctx.lineTo(bx, L.yWaterFront - dy);
+        ctx.lineTo(bx, L.yAsthenoBottom - dy);
+        ctx.lineTo(rx, L.yAsthenoBottom);
+        ctx.stroke();
+
+        // Stippellijn grens lithosfeer-asthenosfeer op zijwand
+        ctx.save();
+        ctx.strokeStyle = "rgba(55, 30, 18, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rx, L.yLithoBottom);
+        ctx.lineTo(bx, L.yLithoBottom - dy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawOceanTopSurface(L, volcanoes) {
+        const lx = L.leftX;
+        const rx = L.rightX;
+        const dx = L.depthX;
+        const dy = L.depthY;
+
+        const oceanPoly = [
+          [lx, L.yWaterFront],
+          [lx + dx, L.yWaterBack],
+          [rx + dx, L.yWaterBack],
+          [rx, L.yWaterFront]
+        ];
+
+        // Water bovenvlak met diepte- en zonlichtverloop
+        const surfGrad = ctx.createLinearGradient(lx, L.yWaterBack, lx, L.yWaterFront);
+        surfGrad.addColorStop(0, "#1d7cb8");
+        surfGrad.addColorStop(0.45, "#34a0d6");
+        surfGrad.addColorStop(0.82, "#57bde6");
+        surfGrad.addColorStop(1, "#77d0f0");
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(oceanPoly[0][0], oceanPoly[0][1]);
+        for (let i = 1; i < oceanPoly.length; i++) ctx.lineTo(oceanPoly[i][0], oceanPoly[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = surfGrad;
+        ctx.fill();
+        ctx.clip();
+
+        // Onderzeese vulkaanrug / rifschaduw langs de eilandenketen op het wateroppervlak
+        for (const v of volcanoes) {
+          const surfaceY = lerp(L.yWaterFront, L.yWaterBack, v.depthFrac);
+          const surfaceX = v.x + dx * v.depthFrac;
+          const haloR = v.widthPx * 0.92;
+          const halo = ctx.createRadialGradient(surfaceX, surfaceY, haloR * 0.12, surfaceX, surfaceY, haloR);
+          halo.addColorStop(0, "rgba(128, 240, 232, 0.58)");
+          halo.addColorStop(0.55, "rgba(52, 186, 206, 0.25)");
+          halo.addColorStop(1, "rgba(29, 124, 184, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.ellipse(surfaceX, surfaceY, haloR, haloR * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtiele geanimeerde zeegolven die meebewegen
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 1.2;
+        const waveDrift = (state.animClock * 12) % 90;
+        for (let row = 0; row < 5; row++) {
+          const frac = (row + 0.5) / 5.2;
+          const wy = lerp(L.yWaterBack + 6, L.yWaterFront - 6, frac);
+          const xStart = lx + dx * (1 - frac);
+          for (let x = xStart - 90 + waveDrift; x < rx + dx; x += 90) {
+            ctx.beginPath();
+            ctx.moveTo(x, wy);
+            ctx.quadraticCurveTo(x + 18, wy - 2.2, x + 36, wy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Buitenrand wateroppervlak
+        ctx.strokeStyle = "rgba(15, 76, 117, 0.45)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(lx, L.yWaterFront);
+        ctx.lineTo(lx + dx, L.yWaterBack);
+        ctx.lineTo(rx + dx, L.yWaterBack);
+        ctx.lineTo(rx, L.yWaterFront);
+        ctx.stroke();
+
+        // Registreer oceaan klikgebied (laagste prioriteit op wateroppervlak)
+        state.hitRegions.push({
+          id: "oceaan",
+          type: "layer",
+          priority: 1,
+          poly: oceanPoly
+        });
+      }
+
+      function drawAsthenosphereAndPlume(L) {
+        const lx = L.leftX;
+        const rx = L.rightX;
+        const topY = L.yLithoBottom;
+        const botY = L.yAsthenoBottom;
+        const astH = botY - topY;
+
+        ctx.save();
+        // Basis asthenosfeer-laag
+        const astGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        astGrad.addColorStop(0, "#e89c68");
+        astGrad.addColorStop(0.55, "#d87c47");
+        astGrad.addColorStop(1, "#bd5c2e");
+        ctx.fillStyle = astGrad;
+        ctx.fillRect(lx, topY, L.blockW, astH);
+
+        // Clip binnen asthenosfeer
+        ctx.beginPath();
+        ctx.rect(lx, topY, L.blockW, astH);
+        ctx.clip();
+
+        // Subtiele plastische mantelstromingslijnen
+        ctx.strokeStyle = "rgba(130, 48, 16, 0.14)";
+        ctx.lineWidth = 1.5;
+        for (let i = 1; i <= 4; i++) {
+          const y = topY + (astH * i) / 5;
+          ctx.beginPath();
+          for (let x = lx; x <= rx; x += 28) {
+            const wave = Math.sin(x * 0.018 + i * 1.4) * 3.2;
+            if (x === lx) ctx.moveTo(x, y + wave);
+            else ctx.lineTo(x, y + wave);
+          }
+          ctx.stroke();
+        }
+
+        // ============ STATIONAIRE MANTELPLUIM ============
+        const px = L.hotspotX;
+        const pulse = 1 + Math.sin(state.animClock * 2.4) * 0.025;
+        // Lichte asymmetrische uitwaaiering richting NW wanneer plaat beweegt (zoals in het boek!)
+        const nwTailExtra = (state.speed / 10) * L.blockW * 0.135;
+        const headLeft = px - L.blockW * 0.12 - nwTailExtra;
+        const headRight = px + L.blockW * 0.105;
+        const stemHalfW = Math.max(22, L.blockW * 0.042);
+
+        // Buitenste warme thermische gloed
+        const glowGrad = ctx.createRadialGradient(
+          px, topY + astH * 0.45, stemHalfW * 0.4,
+          px - nwTailExtra * 0.35, topY + astH * 0.45, L.blockW * 0.24 + nwTailExtra * 0.55
+        );
+        glowGrad.addColorStop(0, "rgba(255, 224, 90, 0.92)");
+        glowGrad.addColorStop(0.45, "rgba(255, 118, 24, 0.62)");
+        glowGrad.addColorStop(0.8, "rgba(220, 52, 18, 0.22)");
+        glowGrad.addColorStop(1, "rgba(220, 52, 18, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(lx, topY, L.blockW, astH);
+
+        // Hoofdvorm mantelpluim (paddenstoelvormige opstijgende kolom)
+        const plumePath = () => {
+          ctx.beginPath();
+          ctx.moveTo(px - stemHalfW * 1.15, botY + 6);
+          ctx.bezierCurveTo(
+            px - stemHalfW * 0.9, topY + astH * 0.55,
+            px - L.blockW * 0.075, topY + astH * 0.48,
+            headLeft, topY + astH * 0.34
+          );
+          ctx.bezierCurveTo(
+            headLeft - 14, topY + astH * 0.14,
+            headLeft + 18, topY + 2,
+            px - L.blockW * 0.04, topY + 2
+          );
+          ctx.lineTo(px + L.blockW * 0.055, topY + 2);
+          ctx.bezierCurveTo(
+            headRight + 10, topY + 4,
+            headRight + 12, topY + astH * 0.44,
+            px + stemHalfW * 1.05, topY + astH * 0.58
+          );
+          ctx.bezierCurveTo(
+            px + stemHalfW * 0.95, topY + astH * 0.78,
+            px + stemHalfW * 1.25, botY + 4,
+            px + stemHalfW * 1.3, botY + 6
+          );
+          ctx.closePath();
+        };
+
+        const plumeGrad = ctx.createLinearGradient(px, botY, px, topY);
+        plumeGrad.addColorStop(0, "#e63900");
+        plumeGrad.addColorStop(0.38, "#ff6e14");
+        plumeGrad.addColorStop(0.76, "#ffb71b");
+        plumeGrad.addColorStop(1, "#ffe97a");
+
+        ctx.save();
+        plumePath();
+        ctx.fillStyle = plumeGrad;
+        ctx.shadowColor = "rgba(255, 92, 18, 0.72)";
+        ctx.shadowBlur = 16 * pulse;
+        ctx.fill();
+        ctx.restore();
+
+        // Hete binnenkern van de mantelpluim
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(px - stemHalfW * 0.48, botY + 4);
+        ctx.quadraticCurveTo(px - stemHalfW * 0.35, topY + astH * 0.45, px - L.blockW * 0.075 - nwTailExtra * 0.35, topY + astH * 0.18);
+        ctx.quadraticCurveTo(px, topY + 4, px + L.blockW * 0.058, topY + astH * 0.22);
+        ctx.quadraticCurveTo(px + stemHalfW * 0.38, topY + astH * 0.52, px + stemHalfW * 0.52, botY + 4);
+        ctx.closePath();
+        const coreGrad = ctx.createLinearGradient(px, botY, px, topY);
+        coreGrad.addColorStop(0, "rgba(255, 190, 48, 0.65)");
+        coreGrad.addColorStop(0.6, "rgba(255, 232, 118, 0.85)");
+        coreGrad.addColorStop(1, "rgba(255, 250, 196, 0.92)");
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Subtiele omhooggerichte convectie-/magmapijlen in de mantelpluim
+        drawConvectionArrow(px - 6, botY - 4, px - 14, topY + astH * 0.38, headLeft + 34, topY + astH * 0.25);
+        drawConvectionArrow(px + 8, botY - 4, px + 14, topY + astH * 0.42, headRight - 14, topY + astH * 0.25);
+
+        ctx.restore();
+
+        // Kaders van asthenosfeer
+        ctx.strokeStyle = "rgba(45, 28, 20, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(lx, topY, L.blockW, astH);
+
+        // Registreer klikgebieden (Mantelpluim hogere prioriteit dan Asthenosfeer)
+        state.hitRegions.push({
+          id: "asthenosfeer",
+          type: "layer",
+          priority: 2,
+          poly: [[lx, topY], [rx, topY], [rx, botY], [lx, botY]]
+        });
+
+        state.hitRegions.push({
+          id: "mantelpluim",
+          type: "layer",
+          priority: 5,
+          poly: [
+            [headLeft, topY + 2],
+            [headRight + 8, topY + 2],
+            [headRight + 6, topY + astH * 0.46],
+            [px + stemHalfW * 1.4, botY],
+            [px - stemHalfW * 1.4, botY],
+            [headLeft, topY + astH * 0.46]
+          ]
+        });
+      }
+
+      function drawConvectionArrow(x0, y0, cx, cy, x1, y1) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(182, 28, 12, 0.72)";
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, x1, y1);
+        ctx.stroke();
+
+        // Bewegend lichtpuntje langs de convectiepijl om opstijgend magma voelbaar te maken
+        const u = (state.animClock * 0.38) % 1;
+        const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1;
+        const by = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
+        ctx.fillStyle = "rgba(255, 255, 230, 0.92)";
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pijlpunt aan het uiteinde
+        const ang = Math.atan2(y1 - cy, x1 - cx);
+        const headLen = 9;
+        ctx.fillStyle = "rgba(182, 28, 12, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 - headLen * Math.cos(ang - 0.42), y1 - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(x1 - headLen * Math.cos(ang + 0.42), y1 - headLen * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLithosphereFront(L) {
+        const lx = L.leftX;
+        const rx = L.rightX;
+        const topY = L.ySeafloor;
+        const botY = L.yLithoBottom;
+        const lithH = botY - topY;
+
+        ctx.save();
+        // Basis oceanische lithosfeer (basaltische korst + bovenste stijve mantel)
+        const lithGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        lithGrad.addColorStop(0, "#978d84");
+        lithGrad.addColorStop(0.28, "#b7ada4");
+        lithGrad.addColorStop(0.75, "#d2c3b7");
+        lithGrad.addColorStop(1, "#c7b2a2");
+        ctx.fillStyle = lithGrad;
+        ctx.fillRect(lx, topY, L.blockW, lithH);
+
+        // Clip voor bewegende gesteentetextuur (beweegt mee met tijd & snelheid naar NW!)
+        ctx.beginPath();
+        ctx.rect(lx, topY, L.blockW, lithH);
+        ctx.clip();
+
+        // Donkere oceanische basaltkorst helemaal bovenaan
+        ctx.fillStyle = "rgba(74, 68, 63, 0.28)";
+        ctx.fillRect(lx, topY, L.blockW, lithH * 0.24);
+
+        // Bewegende gesteentemarkeringen in de plaat (zichtbare verschuiving bij afspelen/snelheid!)
+        const plateScroll = ((state.time + 6.0) * (state.speed / 10) * L.pxPerMlnYrAt10) % 56;
+        ctx.fillStyle = "rgba(82, 70, 62, 0.14)";
+        for (let gx = lx - plateScroll; gx < rx + 56; gx += 56) {
+          ctx.fillRect(gx, topY + lithH * 0.28, 22, 3);
+          ctx.fillRect(gx + 26, topY + lithH * 0.62, 18, 3);
+          ctx.beginPath();
+          ctx.arc(gx + 14, topY + lithH * 0.78, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lichte opwarming onderaan de lithosfeer direct boven de mantelpluim
+        const heatW = L.blockW * 0.17;
+        const heatGrad = ctx.createRadialGradient(L.hotspotX, botY + 2, 6, L.hotspotX, botY + 2, heatW);
+        heatGrad.addColorStop(0, "rgba(255, 110, 26, 0.55)");
+        heatGrad.addColorStop(0.6, "rgba(235, 88, 22, 0.18)");
+        heatGrad.addColorStop(1, "rgba(235, 88, 22, 0)");
+        ctx.fillStyle = heatGrad;
+        ctx.fillRect(L.hotspotX - heatW, topY, heatW * 2, lithH);
+
+        // Duidelijke rode pijlen naar NW (links) in de onderste strook van de lithosfeer (vrij van magmakamers)
+        if (state.speed > 0) {
+          const arrowPositions = [0.095, 0.305, 0.515, 0.655];
+          const slidePulse = ((state.animClock * (0.18 + state.speed * 0.032)) % 1) * 14;
+          const arrowScale = clamp(0.76 + (state.speed / 10) * 0.22, 0.76, 1.15);
+          for (const frac of arrowPositions) {
+            const ax = lx + L.blockW * frac - slidePulse * 0.55;
+            const ay = topY + lithH * 0.72;
+            drawPlateArrow(ax, ay, 40 * arrowScale, 14 * arrowScale);
+          }
+        } else {
+          // Bij 0 cm/jaar: duidelijke "plaat staat stil"-indicator
+          ctx.save();
+          const cx = lx + L.blockW * 0.25;
+          const cy = topY + lithH * 0.52;
+          ctx.fillStyle = "rgba(180, 83, 9, 0.14)";
+          roundedRectPath(ctx, cx - 82, cy - 13, 164, 26, 13);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.55)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = "#92400e";
+          ctx.font = "700 12px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Plaat staat stil (0 cm/jr)", cx, cy + 0.5);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Kaders & gestippelde ondergrens (LAB)
+        ctx.strokeStyle = "rgba(45, 36, 32, 0.5)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(lx, topY);
+        ctx.lineTo(lx, botY);
+        ctx.moveTo(rx, topY);
+        ctx.lineTo(rx, botY);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(62, 34, 20, 0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(lx, botY);
+        ctx.lineTo(rx, botY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Registreer lithosfeer klikgebied
+        state.hitRegions.push({
+          id: "lithosfeer",
+          type: "layer",
+          priority: 3,
+          poly: [[lx, topY], [rx, topY], [rx, botY], [lx, botY]]
+        });
+      }
+
+      function drawPlateArrow(x, y, len, h) {
+        const shaftH = h * 0.44;
+        const headW = h * 0.92;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x - len / 2, y); // punt links (NW)
+        ctx.lineTo(x - len / 2 + headW, y - h / 2);
+        ctx.lineTo(x - len / 2 + headW, y - shaftH / 2);
+        ctx.lineTo(x + len / 2, y - shaftH / 2);
+        ctx.lineTo(x + len / 2, y + shaftH / 2);
+        ctx.lineTo(x - len / 2 + headW, y + shaftH / 2);
+        ctx.lineTo(x - len / 2 + headW, y + h / 2);
+        ctx.closePath();
+
+        ctx.fillStyle = "#e02424";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawVolcanoesAndConduits(L, volcanoes) {
+        // Sorteer van achter naar voor (voor een correcte 2,5D overlapping)
+        const sorted = [...volcanoes].sort((a, b) => a.x - b.x);
+
+        for (const v of sorted) {
+          if (v.isCompositePair) {
+            // Teken Nihoa (kleine oudere piek net ten NW) en Kauaʻi samen als 1 klikbare groep
+            const nihoaX = v.x - Math.max(24, v.nihoaOffsetMln * (state.speed / 10) * L.pxPerMlnYrAt10);
+            if (nihoaX > L.leftX + 10) {
+              drawSingleEdifice(L, {
+                ...v,
+                x: nihoaX,
+                heightPx: v.heightPx * 0.72,
+                widthPx: v.widthPx * 0.56,
+                erosion: clamp(v.erosion + 0.16, 0, 1),
+                vegetation: v.vegetation * 0.75,
+                isSubPart: true
+              });
+            }
+            drawSingleEdifice(L, v);
+          } else if (v.isHawaiiComplex) {
+            drawHawaiiComplex(L, v);
+          } else if (v.isMegavolcano) {
+            drawMegavolcano(L, v);
+          } else {
+            drawSingleEdifice(L, v);
+          }
+        }
+
+        // Hotspot klikgebied direct rond de doorbraak door de aardkorst + het Hotspot-label
+        const hsR = Math.max(28, L.blockW * 0.048);
+        state.hitRegions.push({
+          id: "hotspot",
+          type: "layer",
+          priority: 12,
+          poly: [
+            [L.hotspotX - hsR, L.ySeafloor + 12],
+            [L.hotspotX + hsR, L.ySeafloor + 12],
+            [L.hotspotX + hsR, L.yLithoBottom + 8],
+            [L.hotspotX - hsR, L.yLithoBottom + 8]
+          ]
+        });
+        if (state.showLabels) {
+          const hsLabelX = Math.min(L.rightX - 44, L.hotspotX + L.blockW * 0.145);
+          const hsLabelY = lerp(L.ySeafloor, L.yLithoBottom, 0.56);
+          state.hitRegions.push({
+            id: "hotspot",
+            type: "layer",
+            priority: 13,
+            poly: [
+              [hsLabelX - 44, hsLabelY - 18],
+              [hsLabelX + 44, hsLabelY - 18],
+              [hsLabelX + 44, hsLabelY + 18],
+              [hsLabelX - 44, hsLabelY + 18]
+            ]
+          });
+        }
+      }
+
+      function drawSingleEdifice(L, v) {
+        const baseY = L.ySeafloor + v.subsidencePx * 0.35;
+        const peakY = baseY - v.heightPx;
+        const halfW = v.widthPx * 0.52;
+        const waterY = L.yWaterFront;
+        const isSelected = state.selectedId === v.id;
+        const isHovered = state.hoveredId === v.id;
+
+        // 0. 2,5D achterland / eilandmassa op het wateroppervlak achter de doorsnede (zoals in het lesboek!)
+        if (peakY < waterY - 2) {
+          const aboveH = waterY - peakY;
+          const backX = v.x + L.depthX * 0.24;
+          const backY = waterY - L.depthY * 0.22;
+          ctx.save();
+          // Kust- en rifring op wateroppervlak
+          ctx.fillStyle = "rgba(180, 245, 240, 0.45)";
+          ctx.beginPath();
+          ctx.ellipse(backX, backY + 2, halfW * 0.78, Math.max(5, L.depthY * 0.22), -0.06, 0, Math.PI * 2);
+          ctx.fill();
+          // 2,5D eilandlichaam op zee
+          const landCol = mixColor([106, 98, 92], [92, 152, 74], v.vegetation);
+          ctx.fillStyle = landCol;
+          ctx.beginPath();
+          ctx.ellipse(backX, backY, halfW * 0.62, Math.max(4, Math.min(aboveH * 0.45, L.depthY * 0.16)), -0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 1. Onderzeese + bovenzeese vulkaanvorm (schildvulkaanprofiel)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(v.x - halfW * 1.15, L.ySeafloor + 2);
+        ctx.bezierCurveTo(
+          v.x - halfW * 0.58, baseY - v.heightPx * 0.32,
+          v.x - halfW * 0.28, peakY + v.heightPx * 0.12,
+          v.x - halfW * 0.08, peakY
+        );
+        ctx.quadraticCurveTo(v.x, peakY - (v.erosion > 0.4 ? 1 : 3.5), v.x + halfW * 0.08, peakY);
+        ctx.bezierCurveTo(
+          v.x + halfW * 0.28, peakY + v.heightPx * 0.12,
+          v.x + halfW * 0.58, baseY - v.heightPx * 0.32,
+          v.x + halfW * 1.15, L.ySeafloor + 2
+        );
+        ctx.closePath();
+
+        // Kleur gaat van donker basalt -> begroeid groen op oudere eilanden
+        const rockTop = mixColor([118, 108, 101], [82, 134, 68], v.vegetation);
+        const rockMid = mixColor([102, 93, 88], [108, 148, 78], v.vegetation * 0.85);
+        const rockBot = "#7f766f";
+        const coneGrad = ctx.createLinearGradient(0, peakY, 0, L.ySeafloor + 2);
+        coneGrad.addColorStop(0, rockTop);
+        coneGrad.addColorStop(0.45, rockMid);
+        coneGrad.addColorStop(0.68, "#8e837a");
+        coneGrad.addColorStop(1, rockBot);
+
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // 3D schaduw aan rechterflank (ZO)
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "rgba(18, 28, 34, 0.17)";
+        ctx.beginPath();
+        ctx.moveTo(v.x, peakY - 4);
+        ctx.lineTo(v.x + halfW * 1.2, L.ySeafloor + 4);
+        ctx.lineTo(v.x, L.ySeafloor + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Groene begroeiingstextuur boven water voor uitgebluste eilanden
+        if (v.vegetation > 0.12 && peakY < waterY - 3) {
+          ctx.fillStyle = `rgba(68, 134, 58, ${0.42 * v.vegetation})`;
+          ctx.beginPath();
+          ctx.ellipse(v.x - halfW * 0.12, Math.min(waterY - 4, peakY + (waterY - peakY) * 0.55), halfW * 0.44, Math.max(4, (waterY - peakY) * 0.42), -0.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Kustlijn / branding als het eiland boven water uitsteekt
+        if (peakY < waterY - 2) {
+          ctx.fillStyle = "rgba(232, 249, 255, 0.72)";
+          ctx.fillRect(v.x - halfW * 0.9, waterY - 2.2, halfW * 1.8, 3.2);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = isSelected ? "#0f4c5c" : (isHovered ? "rgba(15, 76, 92, 0.7)" : "rgba(45, 38, 34, 0.45)");
+        ctx.lineWidth = isSelected ? 2.6 : 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Magmakanaal & magmakamer (gloeiend oranje bij actief -> gestold grijs bij uitgedoofd!)
+        drawMagmaConduit(L, v.x, peakY + 2, v.activeLevel, v.isSubmarineFuture ? 0.68 : 0.88);
+
+        // 3. Actieve lavagloed & rookpluim indien actief en boven zeeniveau
+        if (v.activeLevel > 0.45 && peakY < waterY - 4) {
+          drawLavaAndSmoke(v.x, peakY, v.activeLevel, 0.82);
+        } else if (v.isSubmarineFuture && v.activeLevel > 0.4 && peakY >= waterY - 4) {
+          // Onderzeese bubbels / hydrothermale pluim onder water
+          drawSubmarineBubbles(v.x, peakY, waterY);
+        }
+
+        // 4. Subtiel erosiewolkje met regen op geërodeerde oudere eilanden (verwijzing naar lesboek!)
+        if (!v.isSubPart && v.erosion > 0.35 && v.erosion < 0.95 && peakY < waterY - 5 && (v.id === "oahu" || v.id === "nihoa_kauai")) {
+          drawErosionCloud(v.x + halfW * 0.14, peakY - 16, v.erosion);
+        }
+
+        // Registreer klikgebied (alleen hoofd-eiland of ruime bounding box voor Nihoa & Kauaʻi)
+        if (!v.isSubPart) {
+          const padX = v.isCompositePair ? halfW * 1.55 : halfW * 1.05;
+          const leftBound = v.isCompositePair ? v.x - padX * 1.35 : v.x - padX;
+          state.hitRegions.push({
+            id: v.id,
+            type: "island",
+            data: v,
+            priority: 10,
+            poly: [
+              [leftBound, Math.min(peakY - 14, waterY - 14)],
+              [v.x + padX, Math.min(peakY - 14, waterY - 14)],
+              [v.x + padX, L.yLithoBottom - 4],
+              [leftBound, L.yLithoBottom - 4]
+            ]
+          });
+        }
+      }
+
+      /**
+       * Hawaiʻi (Big Island) met de 3 karakteristieke toppen: Mauna Kea, Mauna Loa en Kīlauea
+       */
+      function drawHawaiiComplex(L, v) {
+        const halfW = v.widthPx * 0.56;
+        const waterY = L.yWaterFront;
+        const baseY = L.ySeafloor + v.subsidencePx * 0.25;
+        const mainPeakY = baseY - v.heightPx;
+        const mkX = v.x - halfW * 0.33;
+        const mlX = v.x + halfW * 0.02;
+        const kilX = v.x + halfW * 0.42;
+
+        const mkPeakY = mainPeakY + v.heightPx * 0.08;
+        const mlPeakY = mainPeakY;
+        const kilPeakY = mainPeakY + v.heightPx * 0.25;
+
+        const isSelected = state.selectedId === v.id;
+        const isHovered = state.hoveredId === v.id;
+
+        // 0. 2,5D achterland van Big Island Hawaiʻi op het wateroppervlak
+        if (mlPeakY < waterY - 4) {
+          const backX = v.x + L.depthX * 0.26;
+          const backY = waterY - L.depthY * 0.24;
+          ctx.save();
+          ctx.fillStyle = "rgba(165, 242, 238, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(backX, backY + 2, halfW * 0.92, Math.max(7, L.depthY * 0.28), -0.05, 0, Math.PI * 2);
+          ctx.fill();
+          const hiLand = ctx.createLinearGradient(backX - halfW * 0.7, backY, backX + halfW * 0.7, backY);
+          hiLand.addColorStop(0, "#63a352");
+          hiLand.addColorStop(0.45, "#7d7269");
+          hiLand.addColorStop(1, "#5c504a");
+          ctx.fillStyle = hiLand;
+          ctx.beginPath();
+          ctx.ellipse(backX, backY, halfW * 0.78, Math.max(6, L.depthY * 0.21), -0.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 1. Breed schildvulkaan-profiel van Hawaiʻi
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(v.x - halfW * 1.18, L.ySeafloor + 2);
+        // Linkerflank richting Mauna Kea
+        ctx.bezierCurveTo(
+          v.x - halfW * 0.85, baseY - v.heightPx * 0.38,
+          mkX - halfW * 0.22, mkPeakY + 12,
+          mkX, mkPeakY
+        );
+        // Zadel naar Mauna Loa
+        ctx.quadraticCurveTo((mkX + mlX) * 0.5, mkPeakY + 14, mlX, mlPeakY);
+        // Flank naar Kīlauea
+        ctx.quadraticCurveTo((mlX + kilX) * 0.5, kilPeakY + 5, kilX, kilPeakY);
+        // Rechterflank naar oceaanbodem
+        ctx.bezierCurveTo(
+          kilX + halfW * 0.36, baseY - v.heightPx * 0.36,
+          v.x + halfW * 0.98, L.ySeafloor - 6,
+          v.x + halfW * 1.14, L.ySeafloor + 2
+        );
+        ctx.closePath();
+
+        const rockTop = mixColor([110, 99, 92], [86, 134, 68], v.vegetation);
+        const coneGrad = ctx.createLinearGradient(0, mlPeakY, 0, L.ySeafloor + 2);
+        coneGrad.addColorStop(0, "#756a63");
+        coneGrad.addColorStop(0.32, rockTop);
+        coneGrad.addColorStop(0.62, "#8f837a");
+        coneGrad.addColorStop(1, "#7c726a");
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Details binnen vulkaansilhouet
+        ctx.save();
+        ctx.clip();
+        // Lichte begroeiing op oudere NW-voet van Mauna Kea
+        if (mkPeakY < waterY - 8) {
+          ctx.fillStyle = `rgba(82, 146, 62, ${0.42 + v.vegetation * 0.3})`;
+          ctx.beginPath();
+          ctx.ellipse(mkX - halfW * 0.22, waterY - 6, halfW * 0.32, 12, -0.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // 3D schaduw aan ZO-zijde
+        ctx.fillStyle = "rgba(18, 26, 32, 0.16)";
+        ctx.beginPath();
+        ctx.moveTo(mlX, mlPeakY);
+        ctx.lineTo(v.x + halfW * 1.2, L.ySeafloor + 4);
+        ctx.lineTo(mlX, L.ySeafloor + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gloeiende lavastromen op flanken van Mauna Loa & Kīlauea indien actief
+        if (v.activeLevel > 0.35 && mlPeakY < waterY - 4) {
+          const glowAlpha = 0.55 + Math.sin(state.animClock * 4) * 0.2;
+          ctx.strokeStyle = `rgba(255, 98, 22, ${glowAlpha * v.activeLevel})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(mlX, mlPeakY + 3);
+          ctx.quadraticCurveTo(mlX + 10, mlPeakY + 18, mlX + 18, waterY - 4);
+          ctx.moveTo(kilX, kilPeakY + 2);
+          ctx.quadraticCurveTo(kilX + 8, kilPeakY + 12, kilX + 16, waterY - 3);
+          ctx.stroke();
+        }
+
+        // Kustbranding
+        if (mlPeakY < waterY - 2) {
+          ctx.fillStyle = "rgba(235, 250, 255, 0.72)";
+          ctx.fillRect(v.x - halfW * 0.98, waterY - 2.2, halfW * 1.96, 3.2);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = isSelected ? "#0f4c5c" : (isHovered ? "rgba(15, 76, 92, 0.75)" : "rgba(42, 35, 31, 0.52)");
+        ctx.lineWidth = isSelected ? 2.8 : 1.3;
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Drie magmakanalen onder Hawaiʻi (Mauna Kea zwakker/slapend, Mauna Loa & Kīlauea actief!)
+        drawMagmaConduit(L, mkX, mkPeakY + 3, v.activeLevel * 0.32, 0.62);
+        drawMagmaConduit(L, mlX, mlPeakY + 3, v.activeLevel, 1.02);
+        drawMagmaConduit(L, kilX, kilPeakY + 3, v.activeLevel * 0.96, 0.80);
+
+        // 3. Rookpluim & actieve uitbarsting boven Mauna Loa & Kīlauea
+        if (v.activeLevel > 0.42 && mlPeakY < waterY - 5) {
+          drawLavaAndSmoke(mlX, mlPeakY, v.activeLevel, 1.05);
+          drawLavaAndSmoke(kilX, kilPeakY, v.activeLevel * 0.75, 0.6);
+        }
+
+        // Bewaar sub-posities voor labels
+        v._peaks = { mkX, mkPeakY, mlX, mlPeakY, kilX, kilPeakY };
+
+        // Klikgebied Hawaiʻi (vulkaanlichaam + bovenste magmakamers)
+        state.hitRegions.push({
+          id: v.id,
+          type: "island",
+          data: v,
+          priority: 11,
+          poly: [
+            [v.x - halfW * 1.08, mlPeakY - 18],
+            [v.x + halfW * 1.08, mlPeakY - 18],
+            [v.x + halfW * 1.08, L.ySeafloor + 18],
+            [v.x - halfW * 1.08, L.ySeafloor + 18]
+          ]
+        });
+      }
+
+      /**
+       * Één enorme schildvulkaan wanneer de plaat stilstaat (0 cm/jaar)
+       */
+      function drawMegavolcano(L, v) {
+        const halfW = v.widthPx * 0.56;
+        const baseY = L.ySeafloor;
+        const peakY = Math.max(L.H * 0.14, baseY - v.heightPx);
+        const waterY = L.yWaterFront;
+        const isSelected = state.selectedId === v.id;
+        const isHovered = state.hoveredId === v.id;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(v.x - halfW * 1.12, baseY + 2);
+        ctx.bezierCurveTo(
+          v.x - halfW * 0.66, baseY - v.heightPx * 0.35,
+          v.x - halfW * 0.28, peakY + 14,
+          v.x - 12, peakY
+        );
+        ctx.lineTo(v.x + 12, peakY);
+        ctx.bezierCurveTo(
+          v.x + halfW * 0.28, peakY + 14,
+          v.x + halfW * 0.66, baseY - v.heightPx * 0.35,
+          v.x + halfW * 1.12, baseY + 2
+        );
+        ctx.closePath();
+
+        const megaGrad = ctx.createLinearGradient(0, peakY, 0, baseY + 2);
+        megaGrad.addColorStop(0, "#5c504a");
+        megaGrad.addColorStop(0.45, "#786b64");
+        megaGrad.addColorStop(1, "#6f645e");
+        ctx.fillStyle = megaGrad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.clip();
+        // Opeengestapelde lavalagen zichtbaar in de flank
+        ctx.strokeStyle = "rgba(255, 110, 32, 0.32)";
+        ctx.lineWidth = 2;
+        for (let k = 1; k <= 4; k++) {
+          const ly = lerp(peakY + 16, baseY - 12, k / 5);
+          ctx.beginPath();
+          ctx.moveTo(v.x - halfW * (0.2 + k * 0.18), ly + 8);
+          ctx.quadraticCurveTo(v.x, ly - 10, v.x + halfW * (0.2 + k * 0.18), ly + 8);
+          ctx.stroke();
+        }
+        // Actieve lavastromen langs beide flanken
+        ctx.strokeStyle = "rgba(255, 92, 18, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(v.x - 4, peakY + 2);
+        ctx.quadraticCurveTo(v.x - 24, (peakY + waterY) * 0.5, v.x - 42, waterY - 3);
+        ctx.moveTo(v.x + 5, peakY + 2);
+        ctx.quadraticCurveTo(v.x + 26, (peakY + waterY) * 0.52, v.x + 48, waterY - 3);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(235, 250, 255, 0.72)";
+        ctx.fillRect(v.x - halfW * 0.98, waterY - 2.2, halfW * 1.96, 3.2);
+        ctx.restore();
+
+        ctx.strokeStyle = isSelected ? "#0f4c5c" : (isHovered ? "rgba(15, 76, 92, 0.8)" : "rgba(40, 32, 28, 0.6)");
+        ctx.lineWidth = isSelected ? 3 : 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Enorm actief magmakanaal & brede magmakamer
+        drawMagmaConduit(L, v.x, peakY + 2, 1.0, 1.38);
+        drawLavaAndSmoke(v.x, peakY, 1.0, 1.25);
+
+        v._peakY = peakY;
+
+        state.hitRegions.push({
+          id: v.id,
+          type: "island",
+          data: v,
+          priority: 12,
+          poly: [
+            [v.x - halfW, peakY - 14],
+            [v.x + halfW, peakY - 14],
+            [v.x + halfW, L.ySeafloor + 18],
+            [v.x - halfW, L.ySeafloor + 18]
+          ]
+        });
+      }
+
+      /**
+       * Magmakamer + opstijgend kanaal door de lithosfeer.
+       * activeLevel 1.0 => gloeiend magma verbonden met de mantelpluim.
+       * activeLevel 0.0 => losgekoppeld, grijs/gestold gesteente!
+       */
+      function drawMagmaConduit(L, x, topY, activeLevel, scale = 1.0) {
+        const botY = L.yLithoBottom;
+        const chamberY = lerp(L.ySeafloor, botY, 0.26);
+        const pulse = 1 + Math.sin(state.animClock * 3.2 + x * 0.03) * 0.07;
+        const chamberR = (7.2 * scale) * (0.78 + 0.35 * activeLevel) * (activeLevel > 0.3 ? pulse : 1);
+
+        const conduitColor = mixColor([92, 99, 105], [255, 86, 20], activeLevel);
+        const coreColor = mixColor([132, 140, 147], [255, 224, 96], activeLevel);
+
+        ctx.save();
+        // Voedingskanaal vanuit de mantelpluim (verdwijnt zodra eiland losraakt van hotspot!)
+        if (activeLevel > 0.08) {
+          ctx.strokeStyle = `rgba(255, 90, 22, ${clamp(activeLevel * 1.05, 0, 0.95)})`;
+          ctx.lineWidth = (3.6 * scale) * (0.55 + 0.55 * activeLevel);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x, botY + 2);
+          ctx.quadraticCurveTo(x + Math.sin(x) * 3, (botY + chamberY) * 0.5, x, chamberY);
+          ctx.stroke();
+
+          // Zijtakjes naar de krater (zoals op de schoolplaat!)
+          if (activeLevel > 0.45) {
+            ctx.lineWidth = 1.5 * scale;
+            ctx.beginPath();
+            ctx.moveTo(x, chamberY - chamberR * 0.5);
+            ctx.quadraticCurveTo(x - 10 * scale, (chamberY + topY) * 0.52, x - 14 * scale, topY + 14);
+            ctx.moveTo(x, chamberY - chamberR * 0.5);
+            ctx.quadraticCurveTo(x + 10 * scale, (chamberY + topY) * 0.52, x + 14 * scale, topY + 14);
+            ctx.stroke();
+          }
+        } else {
+          // Restant van uitgedoofde voedingsgang onderin korst (dun gestold grijs)
+          ctx.strokeStyle = "rgba(88, 95, 102, 0.52)";
+          ctx.lineWidth = 2.0 * scale;
+          ctx.beginPath();
+          ctx.moveTo(x, botY - 8);
+          ctx.lineTo(x, chamberY);
+          ctx.stroke();
+        }
+
+        // Hoofdkanaal van kamer naar top
+        ctx.strokeStyle = conduitColor;
+        ctx.lineWidth = (3.4 * scale) * (0.75 + 0.35 * activeLevel);
+        ctx.beginPath();
+        ctx.moveTo(x, chamberY);
+        ctx.lineTo(x, topY);
+        ctx.stroke();
+
+        // Magmakamer (druppelvormig)
+        if (activeLevel > 0.35) {
+          ctx.shadowColor = "rgba(255, 84, 18, 0.8)";
+          ctx.shadowBlur = 11 * activeLevel;
+        }
+        ctx.fillStyle = conduitColor;
+        ctx.beginPath();
+        ctx.ellipse(x, chamberY, chamberR * 0.85, chamberR * 1.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Kern van kamer & kanaal
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = coreColor;
+        ctx.beginPath();
+        ctx.ellipse(x, chamberY, chamberR * 0.44, chamberR * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = coreColor;
+        ctx.lineWidth = 1.35 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x, chamberY);
+        ctx.lineTo(x, topY + 1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLavaAndSmoke(x, peakY, intensity, scale = 1.0) {
+        ctx.save();
+        // Gloeiende kratermond
+        const r = (5.5 + Math.sin(state.animClock * 5.2 + x) * 1.4) * scale;
+        const glow = ctx.createRadialGradient(x, peakY, 1, x, peakY, r * 2.1);
+        glow.addColorStop(0, `rgba(255, 240, 140, ${0.95 * intensity})`);
+        glow.addColorStop(0.5, `rgba(255, 92, 20, ${0.72 * intensity})`);
+        glow.addColorStop(1, "rgba(255, 60, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, peakY, r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lichte rook-/aspluim die zacht met de passaatwind richting NW waait
+        for (const p of state.smokeParticles) {
+          const life = (p.phase + state.animClock * 0.14) % 1;
+          const rise = life * 58 * scale;
+          const windX = -Math.pow(life, 1.35) * 32 * scale + (p.driftSeed - 0.5) * 10 * life;
+          const px = x + windX;
+          const py = peakY - 4 - rise;
+          const rad = (4.2 + life * 13.5 * (0.75 + p.sizeSeed * 0.45)) * scale;
+          const alpha = Math.sin(life * Math.PI) * 0.34 * intensity;
+
+          ctx.fillStyle = `rgba(88, 96, 106, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSubmarineBubbles(x, peakY, waterY) {
+        ctx.save();
+        // Subtiele onderzeese lavagloed
+        const glow = ctx.createRadialGradient(x, peakY, 1, x, peakY, 11);
+        glow.addColorStop(0, "rgba(255, 196, 68, 0.9)");
+        glow.addColorStop(0.55, "rgba(255, 86, 20, 0.5)");
+        glow.addColorStop(1, "rgba(255, 86, 20, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, peakY, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stijgende gasbelletjes naar zeeniveau
+        ctx.fillStyle = "rgba(220, 248, 255, 0.72)";
+        for (let i = 0; i < 5; i++) {
+          const u = (state.animClock * 0.45 + i * 0.2) % 1;
+          const by = lerp(peakY - 2, waterY + 2, u);
+          const bx = x + Math.sin(u * 8 + i) * 3.5;
+          ctx.beginPath();
+          ctx.arc(bx, by, 1.5 + (1 - u) * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawErosionCloud(x, y, erosion) {
+        ctx.save();
+        const alpha = clamp(0.45 + erosion * 0.3, 0, 0.78);
+        ctx.globalAlpha = alpha;
+        // Klein strak wolkje
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x - 8, y, 6, 0, Math.PI * 2);
+        ctx.arc(x, y - 3, 7.5, 0, Math.PI * 2);
+        ctx.arc(x + 9, y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtiele regenstreepjes (erosie door neerslag)
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1.2;
+        const dropShift = (state.animClock * 18) % 8;
+        for (let i = -1; i <= 1; i++) {
+          const rx = x + i * 5.5;
+          const ry = y + 6 + (dropShift + (i + 1) * 2.5) % 8;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 1.5, ry + 4.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawOceanFrontGlass(L) {
+        const lx = L.leftX;
+        const topY = L.yWaterFront;
+        const botY = L.ySeafloor;
+
+        // Halftransparante blauwe waterkolom aan de voorzijde
+        const glassGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        glassGrad.addColorStop(0, "rgba(78, 184, 232, 0.34)");
+        glassGrad.addColorStop(0.6, "rgba(32, 126, 182, 0.42)");
+        glassGrad.addColorStop(1, "rgba(18, 86, 138, 0.50)");
+        ctx.fillStyle = glassGrad;
+        ctx.fillRect(lx, topY, L.blockW, botY - topY);
+
+        // Heldere waterlijn bovenaan de voorzijde
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(lx, topY);
+        ctx.lineTo(L.rightX, topY);
+        ctx.stroke();
+
+        // Subtiele zeebodemlijn
+        ctx.strokeStyle = "rgba(20, 56, 82, 0.45)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(lx, botY);
+        ctx.lineTo(L.rightX, botY);
+        ctx.stroke();
+      }
+
+      function drawLayerHighlight(L) {
+        const activeId = state.selectedId || state.hoveredId;
+        if (!activeId || !LAYER_INFO[activeId]) return;
+
+        const region = state.hitRegions.find(r => r.id === activeId);
+        if (!region || !region.poly) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(region.poly[0][0], region.poly[0][1]);
+        for (let i = 1; i < region.poly.length; i++) {
+          ctx.lineTo(region.poly[i][0], region.poly[i][1]);
+        }
+        ctx.closePath();
+
+        const isSel = state.selectedId === activeId;
+        ctx.strokeStyle = isSel ? "#0f4c5c" : "rgba(15, 76, 92, 0.55)";
+        ctx.lineWidth = isSel ? 3 : 2;
+        if (activeId === "hotspot") {
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = "#fff176";
+        }
+        ctx.stroke();
+        ctx.fillStyle = isSel ? "rgba(255, 255, 255, 0.12)" : "rgba(255, 255, 255, 0.06)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCompassAndScale(L) {
+        const yCompass = L.yWaterBack - 12;
+        const fontSize = L.compact ? 14 : 17;
+
+        ctx.save();
+        ctx.font = `800 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+        ctx.fillStyle = "#14303d";
+        ctx.textBaseline = "bottom";
+
+        // NW links
+        ctx.textAlign = "left";
+        ctx.fillText("NW", L.leftX + 2, yCompass);
+
+        // ZO rechts
+        ctx.textAlign = "right";
+        ctx.fillText("ZO", L.rightX + L.depthX - 2, yCompass);
+
+        // Subtiele richtingslijn / pijl tussen NW en ZO (helemaal bovenin bij genoeg ruimte)
+        ctx.strokeStyle = "rgba(20, 48, 61, 0.25)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(L.leftX + 34, yCompass - 7);
+        ctx.lineTo(L.leftX + 74, yCompass - 7);
+        ctx.moveTo(L.leftX + 34, yCompass - 7);
+        ctx.lineTo(L.leftX + 41, yCompass - 11);
+        ctx.moveTo(L.leftX + 34, yCompass - 7);
+        ctx.lineTo(L.leftX + 41, yCompass - 3);
+        ctx.stroke();
+
+        // Korte legenda voor magmakanaal linksonder buiten blok als er ruimte is
+        ctx.font = `600 ${L.compact ? 11 : 12.5}px 'Segoe UI', Arial, sans-serif`;
+        ctx.fillStyle = "#435763";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        const legY = L.yAsthenoBottom + 7;
+        if (legY + 14 < L.H) {
+          // Oranje stip actief
+          ctx.fillStyle = "#ff5a1f";
+          ctx.beginPath();
+          ctx.arc(L.leftX + 7, legY + 7, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#334752";
+          ctx.fillText("Actief magmakanaal", L.leftX + 17, legY);
+
+          // Grijze stip uitgedoofd
+          ctx.fillStyle = "#6c757d";
+          ctx.beginPath();
+          ctx.arc(L.leftX + 162, legY + 7, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#334752";
+          ctx.fillText("Uitgedoofd (gestold gesteente)", L.leftX + 172, legY);
+        }
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         7. HIGH-CONTRAST CLASSROOM LABELS
+         ===================================================================== */
+      function drawPillLabel(text, x, y, opts = {}) {
+        const {
+          fontSize = 13,
+          weight = 700,
+          bg = "rgba(255, 255, 255, 0.92)",
+          fg = "#102029",
+          border = "rgba(16, 32, 41, 0.22)",
+          align = "center",
+          padX = 8,
+          padY = 4
+        } = opts;
+
+        ctx.save();
+        ctx.font = `${weight} ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+        const tw = ctx.measureText(text).width;
+        const bw = tw + padX * 2;
+        const bh = fontSize + padY * 2;
+        let bx = x - bw / 2;
+        if (align === "left") bx = x;
+        if (align === "right") bx = x - bw;
+        const by = y - bh / 2;
+
+        roundedRectPath(ctx, bx, by, bw, bh, 7);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        if (border) {
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+        ctx.restore();
+        return { bx, by, bw, bh };
+      }
+
+      function drawAllLabels(L, volcanoes) {
+        const fsMain = L.compact ? 12 : 14;
+        const fsSub = L.compact ? 10.5 : 12;
+
+        // 1. Laaglabels: Grote Oceaan, Lithosfeer, Asthenosfeer, Mantelpluim, Hotspot
+        drawPillLabel("GROTE OCEAAN", L.leftX + L.blockW * 0.19, lerp(L.yWaterBack, L.yWaterFront, 0.52), {
+          fontSize: L.compact ? 11 : 12.5,
+          weight: 800,
+          bg: "rgba(14, 72, 114, 0.65)",
+          fg: "#ffffff",
+          border: "rgba(255, 255, 255, 0.45)",
+          padX: 10,
+          padY: 3.5
+        });
+
+        // Lithosfeer + snelheid (bovenste strook, vrij van rode pijlen)
+        const lithTopBandY = lerp(L.ySeafloor, L.yLithoBottom, 0.30);
+        drawPillLabel("Lithosfeer (Pacifische plaat)", L.leftX + L.blockW * 0.25, lithTopBandY, {
+          fontSize: fsMain - 1,
+          weight: 800,
+          bg: "rgba(255, 255, 255, 0.92)",
+          fg: "#1d2932"
+        });
+
+        const moveTxt = state.speed === 0
+          ? "0 cm/jaar (plaat staat stil)"
+          : `Bewegingsrichting NW (${state.speed} cm/jaar)`;
+        drawPillLabel(moveTxt, L.leftX + L.blockW * 0.25, lerp(L.yLithoBottom, L.yAsthenoBottom, 0.19), {
+          fontSize: fsSub - 0.5,
+          weight: 700,
+          bg: state.speed === 0 ? "rgba(254, 243, 199, 0.96)" : "rgba(254, 240, 236, 0.96)",
+          fg: state.speed === 0 ? "#92400e" : "#b42318",
+          border: state.speed === 0 ? "#f59e0b" : "#f3b5b4",
+          padX: 8,
+          padY: 2.5
+        });
+
+        // Asthenosfeer
+        drawPillLabel("Asthenosfeer", L.leftX + L.blockW * 0.25, lerp(L.yLithoBottom, L.yAsthenoBottom, 0.58), {
+          fontSize: fsMain,
+          weight: 800,
+          bg: "rgba(255, 255, 255, 0.90)",
+          fg: "#3a1e10",
+          border: "rgba(120, 50, 20, 0.35)"
+        });
+
+        // Stationaire mantelpluim
+        drawPillLabel("Stationaire mantelpluim", L.hotspotX, lerp(L.yLithoBottom, L.yAsthenoBottom, 0.72), {
+          fontSize: fsMain,
+          weight: 800,
+          bg: "rgba(68, 16, 4, 0.86)",
+          fg: "#fff5cc",
+          border: "rgba(255, 214, 102, 0.65)",
+          padX: 11,
+          padY: 4.5
+        });
+
+        // Hotspot (aanwijspijl naar de doorbraak door de aardkorst/zeebodem)
+        const hsLabelX = Math.min(L.rightX - 44, L.hotspotX + L.blockW * 0.145);
+        const hsLabelY = lerp(L.ySeafloor, L.yLithoBottom, 0.56);
+        ctx.save();
+        ctx.strokeStyle = "#102029";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(hsLabelX - 28, hsLabelY);
+        ctx.lineTo(L.hotspotX + 6, L.ySeafloor + 6);
+        ctx.stroke();
+        ctx.fillStyle = "#d9381e";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(L.hotspotX + 6, L.ySeafloor + 6, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        drawPillLabel("Hotspot", hsLabelX, hsLabelY, {
+          fontSize: fsMain,
+          weight: 800,
+          bg: "#d9381e",
+          fg: "#ffffff",
+          border: "#ffffff",
+          padX: 10,
+          padY: 4
+        });
+
+        // 2. Eilandlabels + ouderdommen (met botsingspreventie)
+        const labelItems = [];
+        for (const v of volcanoes) {
+          if (v.x < L.leftX + 14 || v.x > L.rightX - 10) continue;
+          const peakY = v.isMegavolcano
+            ? v._peakY
+            : (L.ySeafloor + v.subsidencePx * 0.35 - v.heightPx);
+
+          // Toon Lōʻihi onderzees met een subtiel label rechtsonder/boven de waterlijn
+          if (v.isSubmarineFuture && state.time < 0.16) {
+            const subX = Math.min(L.rightX - 66, v.x + 14);
+            const subY = L.yWaterFront - 28;
+            ctx.save();
+            ctx.strokeStyle = "rgba(16, 32, 41, 0.55)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(v.x, peakY);
+            ctx.lineTo(subX, subY + 12);
+            ctx.stroke();
+            ctx.restore();
+            drawPillLabel("Lōʻihi (onderzees)", subX, subY, {
+              fontSize: fsSub - 1,
+              weight: 700,
+              bg: "rgba(255, 255, 255, 0.9)",
+              fg: "#0f4c5c",
+              border: "rgba(15, 76, 92, 0.35)",
+              padX: 7,
+              padY: 3
+            });
+            continue;
+          }
+
+          labelItems.push({ v, peakY });
+        }
+
+        // Sorteer van links naar rechts en wissel verticaal af bij korte onderlinge afstand
+        labelItems.sort((a, b) => a.v.x - b.v.x);
+        const minGap = L.compact ? 82 : 108;
+        let prevX = -999;
+        let stagger = 0;
+
+        for (const item of labelItems) {
+          const { v, peakY } = item;
+          if (v.x - prevX < minGap) {
+            stagger = (stagger + 1) % 2;
+          } else {
+            stagger = 0;
+          }
+          prevX = v.x;
+
+          const baseLabelY = Math.min(L.yWaterBack - 20, peakY - 30);
+          const labelY = Math.max(82, baseLabelY - stagger * (L.compact ? 30 : 38));
+
+          // Verbindingslijn naar vulkaantop
+          ctx.save();
+          ctx.strokeStyle = "rgba(20, 42, 54, 0.48)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(v.x, peakY - 4);
+          ctx.lineTo(v.x, labelY + 15);
+          ctx.stroke();
+          ctx.restore();
+
+          // Eilandnaam
+          const titleText = v.isMegavolcano
+            ? "Enorme schildvulkaan"
+            : (v.isSubmarineFuture ? "Nieuw eiland (Lōʻihi)" : v.shortLabel);
+
+          drawPillLabel(titleText, v.x, labelY - 6, {
+            fontSize: fsMain,
+            weight: 800,
+            bg: state.selectedId === v.id ? "#0f4c5c" : "rgba(255, 255, 255, 0.94)",
+            fg: state.selectedId === v.id ? "#ffffff" : "#102029",
+            border: state.selectedId === v.id ? "#0f4c5c" : "rgba(16, 32, 41, 0.25)",
+            padX: 9,
+            padY: 3.5
+          });
+
+          // Ouderdoms-sublabel
+          const ageShort = v.isTextbookNow
+            ? (v.id === "nihoa_kauai" ? "5,6 – 4,9 mln. jr"
+              : v.id === "hawaii" ? "0,7 – 0 mln. jr"
+              : v.textbookAge.replace("jaar", "jr"))
+            : v.ageDisplay.replace("jaar", "jr");
+
+          drawPillLabel(ageShort, v.x, labelY + 14, {
+            fontSize: fsSub - 0.5,
+            weight: 700,
+            bg: v.activeLevel > 0.45 ? "rgba(254, 240, 236, 0.96)" : "rgba(241, 245, 249, 0.94)",
+            fg: v.activeLevel > 0.45 ? "#b42318" : "#334155",
+            border: v.activeLevel > 0.45 ? "#f8c4b4" : "#cbd5e1",
+            padX: 7,
+            padY: 2
+          });
+
+          // Specifieke sub-labels voor Mauna Kea, Mauna Loa & Kīlauea op Hawaiʻi (wanneer breed genoeg)
+          if (v.isHawaiiComplex && v._peaks && !L.compact) {
+            const { mkX, mkPeakY, mlX, mlPeakY, kilX, kilPeakY } = v._peaks;
+            ctx.save();
+            ctx.font = "700 10.5px 'Segoe UI', Arial, sans-serif";
+            ctx.fillStyle = "#162d38";
+            ctx.textAlign = "right";
+            ctx.fillText("Mauna Kea", mkX - 6, mkPeakY - 2);
+            ctx.textAlign = "left";
+            ctx.fillText("Mauna Loa", mlX + 9, mlPeakY - 4);
+            ctx.fillText("Kīlauea", kilX + 9, kilPeakY + 1);
+            ctx.restore();
+          }
+        }
+      }
+
+      /* =====================================================================
+         8. UI SYNC, STATUS BANNER & INFO CARD
+         ===================================================================== */
+      function updateUI() {
+        // Tijdlijn readout
+        timeSlider.value = state.time.toFixed(2);
+        timeReadout.textContent = formatTimeLabel(state.time);
+        timeReadout.classList.toggle("future-val", state.time > 0.03);
+
+        // Plaatsnelheid readout
+        speedSlider.value = String(state.speed);
+        speedReadout.textContent = `${state.speed} cm/jaar`;
+
+        // Actieve tick-chips
+        timeTickBtns.forEach(btn => {
+          const val = parseFloat(btn.dataset.time);
+          btn.classList.toggle("active-chip", Math.abs(state.time - val) < 0.08);
+        });
+        speedTickBtns.forEach(btn => {
+          const val = parseFloat(btn.dataset.speed);
+          btn.classList.toggle("active-chip", state.speed === val);
+        });
+
+        // Statusbalk bovenin de stage
+        statusTime.textContent = formatTimeShort(state.time);
+        statusDot.className = "status-dot";
+        if (state.speed === 0) {
+          statusDot.classList.add("still");
+          statusDesc.textContent = "Plaat staat stil (0 cm/jaar) → al het magma stapelt op één plek tot één enorme vulkaan.";
+        } else if (state.time > 0.05) {
+          statusDot.classList.add("future");
+          statusDesc.textContent = "Toekomstblik: Hawaiʻi schuift naar NW weg en onderzeese vulkaan Lōʻihi groeit uit tot een nieuw eiland!";
+        } else if (state.speed >= 15) {
+          statusDesc.textContent = `Hoge plaatsnelheid (${state.speed} cm/jaar): eilanden blijven kleiner en liggen verder uit elkaar.`;
+        } else if (state.speed <= 5) {
+          statusDesc.textContent = `Lage plaatsnelheid (${state.speed} cm/jaar): eilanden liggen dichter op elkaar en groeien breder uit.`;
+        } else if (Math.abs(state.time) < 0.05) {
+          statusDesc.textContent = "Hawaiʻi ligt actief boven de hotspot; oudere eilanden zijn uitgedoofd en geërodeerd.";
+        } else if (state.time < -4.4) {
+          statusDesc.textContent = "Nihoa en Kauaʻi ontstaan als actieve vulkanische eilanden boven de stationaire mantelpluim.";
+        } else if (state.time < -2.3) {
+          statusDesc.textContent = "Kauaʻi schuift naar NW en dooft uit; boven de hotspot groeit Oʻahu.";
+        } else if (state.time < -0.9) {
+          statusDesc.textContent = "Molokaʻi en Maui ontstaan boven de hotspot terwijl oudere eilanden begroeid raken en eroderen.";
+        } else {
+          statusDesc.textContent = "De grote schildvulkanen van Hawaiʻi (Mauna Kea, Mauna Loa, Kīlauea) breken boven zeeniveau uit.";
+        }
+
+        // Play/Pause knop
+        if (state.playing) {
+          playText.textContent = "Pauzeren";
+          iconPlay.innerHTML = '<rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/>';
+        } else {
+          playText.textContent = "Afspelen";
+          iconPlay.innerHTML = '<polygon points="6,4 20,12 6,20"/>';
+        }
+
+        // Labels knop
+        btnToggleLabels.setAttribute("aria-pressed", String(state.showLabels));
+        btnToggleLabels.classList.toggle("btn-toggle-off", !state.showLabels);
+        labelToggleText.textContent = state.showLabels ? "Labels verbergen" : "Labels tonen";
+        iconLabels.innerHTML = state.showLabels
+          ? '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
+          : '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+        // Als er een infokaartje open staat, werk dynamische ouderdom/status live bij
+        if (state.selectedId) {
+          refreshInfoCard();
+        }
+      }
+
+      function openInfoCard(id) {
+        state.selectedId = id;
+        glossaryPanel.classList.remove("open");
+        btnGlossary.setAttribute("aria-expanded", "false");
+        clickHint.classList.add("hidden");
+        // Plaats het infokaartje slim aan de tegenovergestelde zijde van het aangeklikte onderdeel
+        const dockLeftIds = new Set(["hawaii", "loihi", "megavulkaan", "hotspot", "mantelpluim"]);
+        infoCard.classList.toggle("dock-left", dockLeftIds.has(id));
+        refreshInfoCard();
+      }
+
+      function closeInfoCard() {
+        state.selectedId = null;
+        infoCard.classList.remove("open");
+        clickHint.classList.remove("hidden");
+      }
+
+      function refreshInfoCard() {
+        const id = state.selectedId;
+        if (!id) return;
+
+        // 1. Geologische laag / begrip
+        if (LAYER_INFO[id]) {
+          const item = LAYER_INFO[id];
+          infoTitle.textContent = item.title;
+          infoBadges.innerHTML = `
+            <span class="badge ${item.badgeClass}">${item.statusText}</span>
+            <span class="badge badge-age">${item.category}</span>
+          `;
+          infoBody.innerHTML = item.body;
+          infoExtra.textContent = item.extra;
+          infoCard.classList.add("open");
+          return;
+        }
+
+        // 2. Eiland / Megavulkaan
+        const rect = stageWrap.getBoundingClientRect();
+        const L = getLayout(Math.max(320, rect.width), Math.max(260, rect.height));
+        const volcanoes = computeVolcanoes(L);
+        const v = volcanoes.find(x => x.id === id);
+
+        if (!v) {
+          // Eiland bestaat nog niet op dit tijdstip of is uit beeld
+          closeInfoCard();
+          return;
+        }
+
+        infoTitle.textContent = v.name;
+        infoBadges.innerHTML = `
+          <span class="badge ${v.statusClass}">${v.status}</span>
+          <span class="badge badge-age">${v.ageDisplay}</span>
+        `;
+        infoBody.textContent = v.description;
+        infoExtra.textContent = v.extra;
+        infoCard.classList.add("open");
+      }
+
+      /* =====================================================================
+         9. HIT-TESTING & EVENT LISTENERS
+         ===================================================================== */
+      function hitTest(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+
+        // Zoek het object met de hoogste prioriteit onder de cursor
+        let best = null;
+        for (const r of state.hitRegions) {
+          if (pointInPoly(px, py, r.poly)) {
+            if (!best || r.priority > best.priority) {
+              best = r;
+            }
+          }
+        }
+        return best;
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        const hit = hitTest(e.clientX, e.clientY);
+        state.hoveredId = hit ? hit.id : null;
+        canvas.style.cursor = hit ? "pointer" : "default";
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        state.hoveredId = null;
+        canvas.style.cursor = "default";
+      });
+
+      canvas.addEventListener("click", (e) => {
+        const hit = hitTest(e.clientX, e.clientY);
+        if (hit) {
+          openInfoCard(hit.id);
+        } else {
+          closeInfoCard();
+        }
+      });
+
+      btnCloseInfo.addEventListener("click", closeInfoCard);
+
+      // Play / Pause
+      function togglePlay() {
+        if (!state.playing && state.time >= 0.98) {
+          state.time = -6.0;
+        }
+        state.playing = !state.playing;
+        updateUI();
+      }
+
+      btnPlayPause.addEventListener("click", togglePlay);
+
+      // Reset naar 6,0 mln. jaar geleden
+      btnReset.addEventListener("click", () => {
+        state.playing = false;
+        state.time = -6.0;
+        closeInfoCard();
+        updateUI();
+      });
+
+      // Preset: Hawaï (heden) -> 0,0 mln. jaar, 10 cm/jaar, labels aan
+      btnPresetHawaii.addEventListener("click", () => {
+        state.playing = false;
+        state.time = 0.0;
+        state.speed = 10;
+        state.showLabels = true;
+        openInfoCard("hawaii");
+        updateUI();
+      });
+
+      // Labels tonen / verbergen (digibord-overhoormodus)
+      btnToggleLabels.addEventListener("click", () => {
+        state.showLabels = !state.showLabels;
+        updateUI();
+      });
+
+      // Begrippen-overzicht
+      btnGlossary.addEventListener("click", () => {
+        const opening = !glossaryPanel.classList.contains("open");
+        glossaryPanel.classList.toggle("open", opening);
+        btnGlossary.setAttribute("aria-expanded", String(opening));
+        if (opening) {
+          infoCard.classList.remove("open");
+        }
+      });
+
+      btnCloseGlossary.addEventListener("click", () => {
+        glossaryPanel.classList.remove("open");
+        btnGlossary.setAttribute("aria-expanded", "false");
+      });
+
+      glossaryItems.forEach(item => {
+        item.addEventListener("click", () => {
+          const target = item.dataset.focus;
+          if (target) openInfoCard(target);
+        });
+      });
+
+      // Tijdlijn-slider & snelknoppen
+      timeSlider.addEventListener("input", () => {
+        state.playing = false;
+        state.time = parseFloat(timeSlider.value);
+        updateUI();
+      });
+
+      timeTickBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.playing = false;
+          state.time = parseFloat(btn.dataset.time);
+          updateUI();
+        });
+      });
+
+      // Plaatsnelheid-slider & snelknoppen
+      speedSlider.addEventListener("input", () => {
+        state.speed = parseInt(speedSlider.value, 10);
+        if (state.speed === 0 && state.selectedId && !LAYER_INFO[state.selectedId]) {
+          state.selectedId = "megavulkaan";
+        } else if (state.speed > 0 && state.selectedId === "megavulkaan") {
+          state.selectedId = "hawaii";
+        }
+        updateUI();
+      });
+
+      speedTickBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.speed = parseInt(btn.dataset.speed, 10);
+          if (state.speed === 0) {
+            openInfoCard("megavulkaan");
+          } else if (state.selectedId === "megavulkaan") {
+            openInfoCard("hawaii");
+          }
+          updateUI();
+        });
+      });
+
+      // Handige sneltoetsen voor op het digibord / laptop
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === "l" || e.key === "L") {
+          state.showLabels = !state.showLabels;
+          updateUI();
+        } else if (e.key === "Escape") {
+          closeInfoCard();
+          glossaryPanel.classList.remove("open");
+          btnGlossary.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        drawScene();
+      });
+
+      /* =====================================================================
+         10. ANIMATION LOOP
+         ===================================================================== */
+      function tick(ts) {
+        if (!state.lastFrameTs) state.lastFrameTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        state.animClock += dt;
+
+        if (state.playing) {
+          // ~0.42 mln jaar per seconde => ~16,5 seconden voor het volledige traject van -6,0 naar +1,0
+          state.time += dt * 0.42;
+          if (state.time >= 1.0) {
+            state.time = 1.0;
+            state.playing = false;
+          }
+          updateUI();
+        }
+
+        drawScene();
+        requestAnimationFrame(tick);
+      }
+
+      // Start direct in de herkenbare huidige situatie van Hawaï (heden, 10 cm/jaar)
+      updateUI();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
