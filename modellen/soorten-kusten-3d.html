@@ -1,0 +1,3856 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Soorten kusten 3D — Aanslibbingskust &amp; Afbraakkust (Klas 2 havo/vwo)</title>
+  <meta name="description" content="Interactief 3D-lesmodel voor aardrijkskunde klas 2 havo/vwo (Hoofdstuk 2): aanslibbingskusten, afbraakkusten, opdrachten in 3D, begrippenlijst en eindquiz." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23214037'/%3E%3Cpath d='M8 44c6 0 9-4 15-4s9 4 15 4 9-4 18-4v14H8z' fill='%233d8aa8'/%3E%3Cpath d='M26 42c6-9 12-18 20-19 4-.5 7 6 10 17v4H26z' fill='%23d8c39b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       Soorten kusten 3D — GeoAtlas Editorial & Museum Theme (Klas 2 havo/vwo)
+       ========================================================================== */
+    :root {
+      --bg-paper: #F6F4EE;
+      --bg-paper-elevated: #FAF9F5;
+      --bg-paper-tint: #ECE8DD;
+      --bg-panel: rgba(250, 249, 245, 0.95);
+      --bg-panel-solid: #FAF9F5;
+
+      --ink-ocean: #122634;
+      --ink-ocean-deep: #0D1C27;
+      --ink-ocean-soft: #243C4C;
+      --green-deep: #214037;
+      --green-hover: #173028;
+      --green-tint: rgba(33, 64, 55, 0.09);
+      --sand-accent: #C9B28A;
+      --sand-deep: #967D54;
+      --sand-soft: #EDE3CF;
+      --slate-muted: #5A646B;
+      --sea-accent: #1E5A78;
+      --sea-soft: #E5F1F6;
+      --terra-accent: #A94D36;
+      --terra-soft: #FBECE8;
+
+      --good: #186A42;
+      --good-bg: #E7F5EE;
+      --good-border: #9FD4B8;
+      --bad: #B02A20;
+      --bad-bg: #FDEEEC;
+      --bad-border: #F2B8B2;
+      --amber: #9A5B0A;
+      --amber-bg: #FDF4E3;
+      --amber-border: #EAC98A;
+
+      --border-hairline: rgba(18, 38, 52, 0.14);
+      --border-strong: rgba(18, 38, 52, 0.24);
+
+      --radius-xs: 4px;
+      --radius-sm: 7px;
+      --radius-md: 10px;
+      --shadow-panel: 0 2px 8px rgba(18, 38, 52, 0.08), 0 12px 28px rgba(18, 38, 52, 0.13);
+      --shadow-subtle: 0 2px 10px rgba(18, 38, 52, 0.10);
+
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-paper); color: var(--ink-ocean);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--green-deep); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    #viewport-container {
+      position: relative; width: 100vw; height: 100dvh; overflow: hidden;
+      background: linear-gradient(180deg, #b8d3e6 0%, #dbe9f2 60%, #edf2f5 100%);
+    }
+
+    #scene-canvas {
+      display: block; width: 100%; height: 100%;
+      cursor: grab; touch-action: none;
+    }
+    #scene-canvas.is-dragging { cursor: grabbing; }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-panel);
+      color: var(--ink-ocean);
+    }
+
+    .glass-pill {
+      background: rgba(13, 28, 39, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(246, 244, 238, 0.2);
+      border-radius: var(--radius-xs);
+      box-shadow: var(--shadow-subtle);
+      color: var(--bg-paper-elevated);
+    }
+
+    /* ==========================================================================
+       TOP BAR & MODE SWITCHER
+       ========================================================================== */
+    #top-bar {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 35;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 12px; min-height: 50px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-xs);
+      background: var(--bg-paper-tint); border: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--green-deep); flex-shrink: 0;
+    }
+    .brand h1 {
+      font-family: var(--font-serif); font-size: 16.5px; font-weight: 600;
+      letter-spacing: -0.015em; line-height: 1.08; color: var(--ink-ocean);
+    }
+    .brand-sub { font-size: 11px; color: var(--slate-muted); line-height: 1.2; }
+
+    /* 3-Standen Wisselknop */
+    .mode-switcher {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--bg-paper-tint); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: var(--radius-xs);
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-ocean-soft); font-size: 12.4px; font-weight: 600;
+      white-space: nowrap; transition: all 150ms ease;
+    }
+    .mode-btn:hover { background: rgba(255,255,255,0.65); color: var(--ink-ocean); }
+    .mode-btn.active {
+      background: var(--green-deep); color: var(--bg-paper-elevated);
+      border-color: var(--green-deep); box-shadow: 0 1px 4px rgba(18, 38, 52, 0.18);
+    }
+    .mode-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+    .mode-dot.sand { background: #D9BE87; }
+    .mode-dot.cliff { background: #C26B52; }
+    .mode-dot.quiz { background: #6DB39B; }
+    .mode-btn.active .mode-dot { border-color: rgba(255,255,255,0.6); }
+
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 9px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: var(--bg-paper);
+      color: var(--ink-ocean); font-size: 11.8px; font-weight: 500;
+      white-space: nowrap; text-decoration: none;
+      transition: all 140ms ease;
+    }
+    .icon-btn:hover { background: var(--bg-paper-tint); border-color: var(--green-deep); }
+    .icon-btn.active {
+      background: var(--green-deep); color: var(--bg-paper-elevated);
+      border-color: var(--green-deep);
+    }
+    .icon-btn.accent-btn {
+      background: var(--sand-soft); border-color: var(--sand-deep); color: var(--ink-ocean);
+      font-weight: 600;
+    }
+    .icon-btn.accent-btn:hover { background: #e3d4b8; }
+    .icon-btn.accent-btn.active {
+      background: var(--amber); border-color: var(--amber); color: #fff;
+    }
+    .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ==========================================================================
+       SLIM PHASE STRIP (Below Top Bar in 3D Modes)
+       ========================================================================== */
+    #phase-strip {
+      position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 28; display: flex; align-items: center; gap: 3px;
+      padding: 4px 6px; max-width: calc(100vw - 380px);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    #phase-strip::-webkit-scrollbar { display: none; }
+    body.panel-open #phase-strip { left: calc(50% + 168px); }
+    @media (max-width: 1220px) {
+      body.panel-open #phase-strip { left: calc(352px + (100vw - 364px)/2); max-width: calc(100vw - 376px); }
+    }
+
+    .sec-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 9px; border-radius: var(--radius-xs);
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-ocean-soft); font-size: 11.8px; font-weight: 500;
+      white-space: nowrap; flex-shrink: 0; transition: all 140ms ease;
+    }
+    .sec-pill .sec-num {
+      width: 17px; height: 17px; border-radius: 2px;
+      background: var(--bg-paper-tint); color: var(--ink-ocean);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sec-pill .sec-check {
+      color: var(--good); font-size: 11px; font-weight: 700; display: none;
+    }
+    .sec-pill.checked .sec-check { display: inline; }
+    .sec-pill:hover { background: var(--bg-paper-tint); color: var(--ink-ocean); }
+    .sec-pill.active {
+      background: var(--green-deep); color: var(--bg-paper-elevated);
+      border-color: var(--green-deep);
+    }
+    .sec-pill.active .sec-num { background: var(--sand-accent); color: var(--ink-ocean); }
+    .sec-pill.active .sec-check { color: #b5f0cf; }
+
+    /* ==========================================================================
+       LEFT COLLAPSIBLE SIDEBAR
+       ========================================================================== */
+    #info-panel {
+      position: absolute; top: 68px; left: 12px; bottom: 12px; width: 332px;
+      z-index: 26; display: flex; flex-direction: column; overflow: hidden;
+      transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    #info-panel.collapsed { transform: translateX(-356px); }
+
+    #btn-reopen-panel {
+      position: absolute; top: 68px; left: 12px; z-index: 25;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; font-size: 12.4px; font-weight: 600;
+    }
+
+    .panel-header {
+      padding: 12px 14px 10px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      background: var(--bg-paper-elevated);
+    }
+    .section-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--green-deep); background: var(--green-tint);
+      padding: 2px 7px; border-radius: 3px; margin-bottom: 5px;
+    }
+    .panel-header h2 {
+      font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+      line-height: 1.15; color: var(--ink-ocean);
+    }
+    .mini-btn {
+      width: 28px; height: 28px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: var(--bg-paper);
+      color: var(--ink-ocean); display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 15px; font-weight: 600; transition: all 130ms ease;
+    }
+    .mini-btn:hover { background: var(--bg-paper-tint); border-color: var(--green-deep); }
+
+    #panel-body {
+      flex: 1; overflow-y: auto; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      user-select: text;
+    }
+    .phase-text {
+      font-size: 13.3px; line-height: 1.52; color: var(--ink-ocean-soft);
+    }
+    .phase-text strong { color: var(--ink-ocean); font-weight: 600; }
+
+    /* Balance Card */
+    .balance-card {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xs); padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .balance-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--slate-muted);
+    }
+    .balance-pill {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      padding: 2px 6px; border-radius: 3px; text-transform: none; letter-spacing: 0;
+    }
+    .balance-pill.grow { background: var(--good-bg); color: var(--good); }
+    .balance-pill.erode { background: var(--terra-soft); color: var(--terra-accent); }
+    .balance-bar-track {
+      height: 8px; border-radius: 99px; background: var(--bg-paper-tint);
+      overflow: hidden; display: flex;
+    }
+    .balance-bar-fill-a { background: var(--green-deep); transition: width 260ms ease; }
+    .balance-bar-fill-b { background: var(--terra-accent); transition: width 260ms ease; }
+    .balance-caption {
+      display: flex; justify-content: space-between; font-size: 11.2px; color: var(--slate-muted);
+    }
+
+    /* Compact Metrics & Tide Toggle */
+    .metrics-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .metric-card {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xs); padding: 7px 9px;
+    }
+    .metric-label {
+      font-family: var(--font-mono); font-size: 9.8px; letter-spacing: 0.05em;
+      color: var(--slate-muted); text-transform: uppercase; margin-bottom: 2px;
+    }
+    .metric-value {
+      font-size: 13.5px; font-weight: 700; color: var(--ink-ocean);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-value.green { color: var(--green-deep); }
+    .metric-value.terra { color: var(--terra-accent); }
+    .metric-value.sea { color: var(--sea-accent); }
+
+    /* Interactive Tide Toggle (Waddenkust) */
+    .tide-box {
+      background: var(--sea-soft); border: 1px solid rgba(30, 90, 120, 0.28);
+      border-radius: var(--radius-xs); padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tide-label { font-size: 12px; font-weight: 600; color: var(--ink-ocean); }
+    .tide-sub { font-size: 11px; color: var(--slate-muted); }
+    .tide-btns { display: inline-flex; gap: 3px; background: #fff; padding: 2px; border-radius: 4px; border: 1px solid var(--border-hairline); }
+    .tide-btn {
+      border: 0; background: transparent; padding: 4px 9px; border-radius: 3px;
+      font-size: 11.5px; font-weight: 600; color: var(--ink-ocean-soft);
+    }
+    .tide-btn.active { background: var(--sea-accent); color: #fff; }
+
+    /* Term chips */
+    .terms-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .term-chip {
+      border: 1px solid var(--border-strong); background: var(--bg-paper);
+      color: var(--green-deep); font-size: 11.5px; font-weight: 600;
+      padding: 3px 8px; border-radius: 99px; transition: all 130ms ease;
+    }
+    .term-chip:hover { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+
+    /* Check jezelf card inside sidebar */
+    .check-card {
+      background: #fff; border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--green-deep);
+      border-radius: var(--radius-xs); padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 7px;
+      margin-top: auto;
+    }
+    .check-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .check-kicker {
+      font-family: var(--font-mono); font-size: 10.2px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--green-deep);
+    }
+    .check-status {
+      font-size: 10.8px; font-weight: 600; color: var(--slate-muted);
+    }
+    .check-q { font-size: 12.8px; font-weight: 600; line-height: 1.38; color: var(--ink-ocean); }
+    .check-options { display: flex; flex-direction: column; gap: 5px; }
+    .check-opt {
+      text-align: left; padding: 7px 9px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: var(--bg-paper-elevated);
+      font-size: 12.2px; font-weight: 500; line-height: 1.3; color: var(--ink-ocean);
+      transition: all 130ms ease;
+    }
+    .check-opt:hover:not(:disabled) { border-color: var(--green-deep); background: var(--green-tint); }
+    .check-opt.is-correct {
+      background: var(--good-bg); border-color: var(--good-border); color: var(--good); font-weight: 600;
+    }
+    .check-opt.is-wrong {
+      background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad);
+    }
+    .check-feedback {
+      font-size: 12px; line-height: 1.42; padding: 7px 8px;
+      border-radius: var(--radius-xs);
+    }
+    .check-feedback.good { background: var(--good-bg); color: #124d30; border: 1px solid var(--good-border); }
+    .check-feedback.bad { background: var(--bad-bg); color: #7f1d1d; border: 1px solid var(--bad-border); }
+
+    .panel-footer {
+      padding: 9px 12px; border-top: 1px solid var(--border-hairline);
+      background: var(--bg-paper-elevated); display: flex; gap: 8px;
+    }
+    .nav-step-btn {
+      flex: 1; height: 34px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: #fff;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-ocean);
+      transition: all 130ms ease;
+    }
+    .nav-step-btn:hover:not(:disabled) { border-color: var(--green-deep); background: var(--bg-paper-tint); }
+    .nav-step-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .nav-step-primary {
+      background: var(--green-deep); color: var(--bg-paper-elevated); border-color: var(--green-deep);
+    }
+    .nav-step-primary:hover:not(:disabled) { background: var(--green-hover); }
+
+    /* ==========================================================================
+       3D HOTSPOTS / LABELS & PRACTICE ("ZOEK IN 3D") BANNER
+       ========================================================================== */
+    #hotspots-layer {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15;
+    }
+    .hotspot-pin {
+      position: absolute; left: 0; top: 0; pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 9px; border-radius: 4px;
+      background: rgba(15, 31, 41, 0.90); color: #FAF9F5;
+      border: 1px solid rgba(250, 249, 245, 0.28);
+      font-size: 11.8px; font-weight: 600; white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(10, 22, 30, 0.28);
+      backdrop-filter: blur(4px);
+      transform: translate(-50%, -50%);
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+    .hotspot-pin:hover, .hotspot-pin.selected {
+      background: var(--green-deep); border-color: var(--sand-accent); z-index: 18;
+    }
+    .hotspot-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--sand-accent); flex-shrink: 0;
+    }
+
+    /* Practice mode "?" pins */
+    .hotspot-pin.practice-pin {
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      justify-content: center; font-family: var(--font-mono); font-size: 15px; font-weight: 700;
+      background: rgba(18, 38, 52, 0.94); border: 2px solid var(--sand-accent);
+      color: #fff; box-shadow: 0 0 0 4px rgba(201, 178, 138, 0.28), 0 4px 12px rgba(0,0,0,0.3);
+      animation: pinPulse 2s ease-in-out infinite;
+    }
+    .hotspot-pin.practice-pin:hover { background: var(--amber); border-color: #fff; }
+    .hotspot-pin.practice-found {
+      width: auto; height: auto; padding: 4px 10px; border-radius: 99px;
+      background: var(--good); border: 2px solid #fff; animation: none; font-family: var(--font-sans); font-size: 11.8px;
+    }
+    .hotspot-pin.practice-wrong {
+      background: var(--bad) !important; border-color: #fff !important;
+    }
+    @keyframes pinPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(201, 178, 138, 0.25), 0 4px 10px rgba(0,0,0,0.28); }
+      50% { box-shadow: 0 0 0 8px rgba(201, 178, 138, 0.10), 0 4px 14px rgba(0,0,0,0.35); }
+    }
+
+    /* Practice Assignment Floating Card */
+    #practice-banner {
+      position: absolute; top: 112px; left: 50%; transform: translateX(-50%);
+      z-index: 27; width: min(500px, calc(100vw - 380px));
+      padding: 11px 14px; display: flex; flex-direction: column; gap: 7px;
+      border-left: 4px solid var(--amber);
+    }
+    body.panel-open #practice-banner { left: calc(50% + 168px); }
+    .practice-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .practice-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border);
+      padding: 2px 7px; border-radius: 3px;
+    }
+    .practice-score { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--green-deep); }
+    .practice-prompt { font-size: 13.8px; font-weight: 600; line-height: 1.38; color: var(--ink-ocean); }
+    .practice-feedback {
+      font-size: 12.3px; line-height: 1.4; padding: 6px 9px; border-radius: var(--radius-xs);
+    }
+    .practice-feedback.good { background: var(--good-bg); color: #124d30; border: 1px solid var(--good-border); }
+    .practice-feedback.bad { background: var(--bad-bg); color: #7f1d1d; border: 1px solid var(--bad-border); }
+    .practice-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    /* Hotspot Info Popup (Top Right) */
+    #hotspot-popup {
+      position: absolute; top: 112px; right: 12px; width: 292px; max-width: calc(100vw - 24px);
+      z-index: 27; padding: 12px 14px; user-select: text;
+    }
+    .popup-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .popup-title-wrap { display: flex; align-items: center; gap: 7px; }
+    .popup-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green-deep); }
+    #popup-title { font-family: var(--font-serif); font-size: 17px; font-weight: 600; color: var(--ink-ocean); }
+    #popup-text { font-size: 12.8px; line-height: 1.48; color: var(--ink-ocean-soft); }
+
+    /* ==========================================================================
+       BOTTOM CAMERA & TIMELINE BAR
+       ========================================================================== */
+    #camera-bar {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 26; display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px; max-width: calc(100vw - 24px);
+      flex-wrap: nowrap;
+    }
+    body.panel-open #camera-bar { left: calc(50% + 168px); max-width: calc(100vw - 368px); }
+
+    .cam-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .cam-group-label {
+      font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--slate-muted); margin-right: 2px;
+    }
+    .cam-btn {
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-ocean-soft); border-radius: var(--radius-xs);
+      padding: 5px 8px; font-size: 11.8px; font-weight: 600; white-space: nowrap;
+      transition: all 130ms ease;
+    }
+    .cam-btn:hover { background: var(--bg-paper-tint); color: var(--ink-ocean); }
+    .cam-btn.active { background: var(--green-deep); color: var(--bg-paper-elevated); }
+    .cam-divider { width: 1px; height: 22px; background: var(--border-hairline); flex-shrink: 0; }
+
+    .timeline-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sim-slider {
+      width: 148px; accent-color: var(--green-deep); cursor: pointer;
+    }
+    .speed-group {
+      display: inline-flex; background: var(--bg-paper-tint); padding: 2px;
+      border-radius: var(--radius-xs); border: 1px solid var(--border-hairline);
+    }
+    .speed-btn {
+      border: 0; background: transparent; padding: 3px 6px; border-radius: 3px;
+      font-family: var(--font-mono); font-size: 10.8px; font-weight: 500; color: var(--ink-ocean-soft);
+    }
+    .speed-btn.active { background: var(--green-deep); color: #fff; }
+    .ctrl-sm-btn {
+      height: 28px; padding: 0 9px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: var(--bg-paper);
+      font-size: 11.6px; font-weight: 600; color: var(--ink-ocean);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .ctrl-sm-btn:hover { background: var(--bg-paper-tint); border-color: var(--green-deep); }
+    .ctrl-sm-btn.playing { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+
+    #controls-hint {
+      position: absolute; bottom: 60px; right: 14px; z-index: 20;
+      padding: 4px 9px; font-size: 11px; pointer-events: none; opacity: 0.88;
+    }
+
+    /* ==========================================================================
+       TAB 3: VERGELIJKEN & QUIZ OVERLAY
+       ========================================================================== */
+    #compare-quiz-view {
+      position: absolute; inset: 0; z-index: 30;
+      background: var(--bg-paper);
+      padding: 72px 18px 18px;
+      overflow-y: auto; user-select: text;
+    }
+    .cq-shell {
+      max-width: 1160px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .cq-subnav {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border-hairline);
+    }
+    .cq-title-group h2 {
+      font-family: var(--font-serif); font-size: 24px; font-weight: 600; color: var(--ink-ocean);
+    }
+    .cq-title-group p { font-size: 13.5px; color: var(--slate-muted); margin-top: 2px; }
+    .cq-tabs {
+      display: inline-flex; gap: 4px; background: var(--bg-paper-tint);
+      padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);
+    }
+    .cq-tab {
+      border: 0; background: transparent; padding: 7px 14px; border-radius: var(--radius-xs);
+      font-size: 13px; font-weight: 600; color: var(--ink-ocean-soft);
+    }
+    .cq-tab.active { background: var(--green-deep); color: #fff; }
+
+    /* Comparison Layout */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .compare-card {
+      background: var(--bg-paper-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(18, 38, 52, 0.05);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .compare-card.sand-card { border-top: 4px solid var(--green-deep); }
+    .compare-card.cliff-card { border-top: 4px solid var(--terra-accent); }
+    .compare-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .compare-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+    .compare-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 3px;
+    }
+    .compare-tag.grow { background: var(--good-bg); color: var(--good); }
+    .compare-tag.erode { background: var(--terra-soft); color: var(--terra-accent); }
+
+    .compare-rows { display: flex; flex-direction: column; gap: 7px; }
+    .compare-row {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xs); padding: 8px 10px;
+      font-size: 13px; line-height: 1.44;
+    }
+    .compare-row > strong:first-child { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-muted); margin-bottom: 2px; }
+    .compare-row strong { color: var(--ink-ocean); font-weight: 600; }
+
+    .wave-factors-card {
+      background: var(--bg-paper-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 14px 18px;
+      display: grid; grid-template-columns: 240px repeat(3, 1fr); gap: 12px; align-items: center;
+    }
+    .wf-intro h4 { font-family: var(--font-serif); font-size: 17px; margin-bottom: 3px; }
+    .wf-intro p { font-size: 12.5px; color: var(--slate-muted); line-height: 1.4; }
+    .wf-item {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xs); padding: 10px 12px;
+    }
+    .wf-num {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--sea-accent);
+      margin-bottom: 3px;
+    }
+    .wf-item strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .wf-item span { font-size: 12px; color: var(--slate-muted); line-height: 1.35; display: block; }
+
+    /* Quiz Panel */
+    .quiz-layout {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.9fr); gap: 16px;
+      align-items: start;
+    }
+    .quiz-card {
+      background: var(--bg-paper-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 20px 22px;
+      box-shadow: 0 3px 12px rgba(18, 38, 52, 0.06);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .quiz-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .quiz-type-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 3px;
+      background: var(--green-tint); color: var(--green-deep);
+    }
+    .quiz-score-pill {
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 99px;
+      background: var(--bg-paper-tint); border: 1px solid var(--border-hairline);
+      color: var(--ink-ocean);
+    }
+    .quiz-progress-bar {
+      height: 6px; background: var(--bg-paper-tint); border-radius: 99px; overflow: hidden;
+    }
+    .quiz-progress-fill { height: 100%; background: var(--green-deep); transition: width 240ms ease; }
+    .quiz-question {
+      font-family: var(--font-serif); font-size: 21px; font-weight: 600;
+      line-height: 1.28; color: var(--ink-ocean);
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt-btn {
+      text-align: left; padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff;
+      font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink-ocean);
+      display: flex; align-items: center; gap: 10px; transition: all 140ms ease;
+    }
+    .quiz-opt-key {
+      width: 24px; height: 24px; border-radius: 4px; flex-shrink: 0;
+      background: var(--bg-paper-tint); font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .quiz-opt-btn:hover:not(:disabled) { border-color: var(--green-deep); background: var(--green-tint); }
+    .quiz-opt-btn.is-correct { background: var(--good-bg); border-color: var(--good-border); color: var(--good); font-weight: 600; }
+    .quiz-opt-btn.is-correct .quiz-opt-key { background: var(--good); color: #fff; }
+    .quiz-opt-btn.is-wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+    .quiz-opt-btn.is-wrong .quiz-opt-key { background: var(--bad); color: #fff; }
+
+    .quiz-feedback {
+      padding: 12px 14px; border-radius: var(--radius-sm); font-size: 13.5px; line-height: 1.48;
+    }
+    .quiz-feedback.good { background: var(--good-bg); border: 1px solid var(--good-border); color: #124d30; }
+    .quiz-feedback.bad { background: var(--bad-bg); border: 1px solid var(--bad-border); color: #7f1d1d; }
+
+    .quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Visual context card beside quiz */
+    .quiz-visual-card {
+      background: var(--bg-paper-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .quiz-svg-wrap {
+      background: #dcebf4; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm); overflow: hidden; height: 172px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .quiz-svg-wrap svg { width: 100%; height: 100%; display: block; }
+    .quiz-hint-text { font-size: 12.6px; color: var(--slate-muted); line-height: 1.45; }
+
+    /* Quiz Summary & Begrippencheck */
+    .result-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 16px 18px; border-radius: var(--radius-sm);
+      background: var(--green-tint); border: 1px solid rgba(33, 64, 55, 0.25);
+    }
+    .result-score-big {
+      font-family: var(--font-serif); font-size: 32px; font-weight: 700; color: var(--green-deep);
+    }
+    .check-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+    }
+    .concept-check-item {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm); padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .concept-check-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .concept-check-name { font-weight: 700; font-size: 14px; color: var(--ink-ocean); }
+    .concept-pill {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+    }
+    .concept-pill.ok { background: var(--good-bg); color: var(--good); }
+    .concept-pill.review { background: var(--amber-bg); color: var(--amber); }
+    .concept-check-def { font-size: 12.2px; color: var(--slate-muted); line-height: 1.4; }
+    .jump-3d-btn {
+      align-self: flex-start; border: 1px solid var(--border-strong); background: var(--bg-paper);
+      color: var(--green-deep); font-size: 12px; font-weight: 600;
+      padding: 5px 10px; border-radius: var(--radius-xs); transition: all 130ms ease;
+    }
+    .jump-3d-btn:hover { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+
+    /* ==========================================================================
+       GLOSSARY MODAL (BEGRIPPENLIJST)
+       ========================================================================== */
+    #glossary-modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(13, 28, 39, 0.45); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .glossary-dialog {
+      width: min(820px, 100%); max-height: min(86dvh, 720px);
+      display: flex; flex-direction: column; overflow: hidden; user-select: text;
+      background: var(--bg-paper-elevated);
+    }
+    .glossary-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .glossary-header h2 { font-family: var(--font-serif); font-size: 21px; font-weight: 600; }
+    .glossary-toolbar {
+      padding: 10px 18px; border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-paper); display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .glossary-search {
+      flex: 1 1 220px; height: 34px; padding: 0 11px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
+      background: #fff; font-family: inherit; font-size: 13px; color: var(--ink-ocean);
+    }
+    .glossary-filters { display: inline-flex; gap: 4px; }
+    .gloss-filter-btn {
+      height: 34px; padding: 0 11px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong); background: #fff;
+      font-size: 12.4px; font-weight: 600; color: var(--ink-ocean-soft);
+    }
+    .gloss-filter-btn.active { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+    .glossary-list {
+      overflow-y: auto; padding: 14px 18px 18px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px;
+    }
+    .gloss-card {
+      background: #fff; border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm); padding: 12px 13px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .gloss-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .gloss-card h3 { font-family: var(--font-serif); font-size: 16.5px; font-weight: 600; color: var(--green-deep); }
+    .gloss-cat {
+      font-family: var(--font-mono); font-size: 10px; color: var(--slate-muted);
+      background: var(--bg-paper-tint); padding: 2px 5px; border-radius: 3px; white-space: nowrap;
+    }
+    .gloss-card p { font-size: 12.8px; line-height: 1.44; color: var(--ink-ocean-soft); flex: 1; }
+
+    /* Loading Overlay */
+    #loading-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: var(--bg-paper); display: flex; align-items: center; justify-content: center;
+      transition: opacity 280ms ease;
+    }
+    #loading-overlay.fade-out { opacity: 0; pointer-events: none; }
+    .loader-card {
+      background: var(--bg-paper-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 24px 28px; text-align: center;
+      max-width: 380px; box-shadow: var(--shadow-panel);
+    }
+    .loader-spinner {
+      width: 34px; height: 34px; margin: 0 auto 14px;
+      border: 3px solid var(--bg-paper-tint); border-top-color: var(--green-deep);
+      border-radius: 50%; animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-card h2 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 6px; }
+    .loader-card p { font-size: 13px; color: var(--slate-muted); line-height: 1.45; }
+
+    /* Responsive adjustments for Chromebooks, iPads & smaller viewports */
+    @media (max-width: 1120px) {
+      .brand-sub { display: none; }
+      .icon-btn span.hide-md { display: none; }
+      .cam-group-label { display: none; }
+      .sim-slider { width: 112px; }
+      .wave-factors-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      #info-panel { width: 292px; }
+      body.panel-open #phase-strip,
+      body.panel-open #camera-bar,
+      body.panel-open #practice-banner { left: calc(50% + 148px); max-width: calc(100vw - 320px); }
+      .compare-grid, .quiz-layout { grid-template-columns: 1fr; }
+      #controls-hint { display: none; }
+    }
+    @media (max-width: 720px) {
+      #top-bar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+      #phase-strip { top: 104px; left: 50% !important; max-width: calc(100vw - 24px) !important; }
+      #info-panel { top: auto; bottom: 64px; left: 10px; right: 10px; width: auto; max-height: 40dvh; }
+      #info-panel.collapsed { transform: translateY(120%); }
+      #camera-bar { left: 50% !important; max-width: calc(100vw - 16px) !important; overflow-x: auto; }
+      #camera-bar .cam-zoom-group, #camera-bar .cam-zoom-divider { display: none; }
+      #practice-banner { top: 146px; left: 50% !important; width: calc(100vw - 24px) !important; }
+    }
+  </style>
+</head>
+<body class="panel-open">
+  <div id="viewport-container">
+    <!-- 3D WebGL Canvas -->
+    <canvas id="scene-canvas" aria-label="Interactief 3D-lesmodel soorten kusten"></canvas>
+
+    <!-- 3D Hotspots / Labels Layer -->
+    <div id="hotspots-layer" aria-label="Interactieve 3D-labels"></div>
+
+    <!-- Top Navigation Bar -->
+    <header id="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18c2.2 0 3.2-1.3 5.2-1.3s3 1.3 5.2 1.3 3-1.3 5.2-1.3 2.4.7 4.4 1.1" stroke="#1E5A78" />
+            <path d="M7 16.5C10.5 13 13.5 7.5 16.5 7c2-.3 3.4 4.2 5.5 9.5" stroke="#214037" />
+          </svg>
+        </div>
+        <div>
+          <h1>Soorten kusten 3D</h1>
+          <p class="brand-sub">Klas 2 havo/vwo &middot; Hoofdstuk 2</p>
+        </div>
+      </div>
+
+      <!-- 3-Standen Wisselknop -->
+      <nav class="mode-switcher" role="tablist" aria-label="Kies kusttype of quiz">
+        <button type="button" class="mode-btn active" data-mode="aanslibbing" role="tab" aria-selected="true">
+          <span class="mode-dot sand" aria-hidden="true"></span>
+          <span>Aanslibbingskust</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="afbraak" role="tab" aria-selected="false">
+          <span class="mode-dot cliff" aria-hidden="true"></span>
+          <span>Afbraakkust</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="quiz" role="tab" aria-selected="false">
+          <span class="mode-dot quiz" aria-hidden="true"></span>
+          <span>Vergelijken &amp; Quiz</span>
+        </button>
+      </nav>
+
+      <!-- Actieknoppen rechts -->
+      <div class="top-actions">
+        <button type="button" id="btn-practice-3d" class="icon-btn accent-btn" aria-pressed="false" title="Verberg labels en zoek begrippen aan in het 3D-model">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.8-1.1 1.8"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+          <span>Oefen: klik aan in 3D</span>
+        </button>
+
+        <button type="button" id="btn-toggle-refline" class="icon-btn active hidden" aria-pressed="true" title="Oorspronkelijke kustlijn en terugwijkingspijlen aan/uit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19L20 5" stroke-dasharray="3 3"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="2"/></svg>
+          <span class="hide-md">Kustlijn</span>
+        </button>
+
+        <button type="button" id="btn-toggle-labels" class="icon-btn active" aria-pressed="true" title="3D-labels tonen of verbergen (L)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg>
+          <span class="hide-md">Labels</span>
+        </button>
+
+        <button type="button" id="btn-glossary" class="icon-btn" title="Begrippenlijst klas 2 H2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Begrippen</span>
+        </button>
+
+        <a href="../index.html?klas=2" class="icon-btn" title="Terug naar overzicht Klas 2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span class="hide-md">Overzicht</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Slim Phase Strip -->
+    <nav id="phase-strip" class="glass-panel" aria-label="Fasen van het kustmodel"></nav>
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="info-panel" class="glass-panel" aria-label="Uitleg en checkvraag">
+      <div class="panel-header">
+        <div>
+          <span id="phase-badge" class="section-badge">Fase 1 / 5</span>
+          <h2 id="phase-title">Golven en flauwe kust</h2>
+        </div>
+        <button type="button" id="btn-collapse-panel" class="mini-btn" title="Paneel inklappen (I)" aria-label="Paneel inklappen">&lsaquo;</button>
+      </div>
+
+      <div id="panel-body">
+        <p id="phase-text" class="phase-text"></p>
+
+        <!-- Visuele procesbalans (Opbouw vs Afbraak) -->
+        <div class="balance-card" aria-live="polite">
+          <div class="balance-top">
+            <span>Procesbalans</span>
+            <span id="balance-pill" class="balance-pill grow">Opbouw overheerst</span>
+          </div>
+          <div class="balance-bar-track">
+            <div id="balance-fill-a" class="balance-bar-fill-a" style="width:76%"></div>
+            <div id="balance-fill-b" class="balance-bar-fill-b" style="width:24%"></div>
+          </div>
+          <div class="balance-caption">
+            <span id="balance-left">Sedimentatie (aanvoer)</span>
+            <span id="balance-right">Afbraak (afvoer)</span>
+          </div>
+        </div>
+
+        <!-- Compacte live-indicatoren -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-label" id="metric-1-lbl">KUSTLIJN</div>
+            <div class="metric-value green" id="metric-1-val">Groeit zeewaarts</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" id="metric-2-lbl">TERUGSTROOM</div>
+            <div class="metric-value sea" id="metric-2-val">Zwak</div>
+          </div>
+        </div>
+
+        <!-- Eb / Vloed mini-schakelaar (zichtbaar bij Aanslibbingskust) -->
+        <div id="tide-control-box" class="tide-box">
+          <div>
+            <div class="tide-label">Getijden (waddenkust)</div>
+            <div class="tide-sub" id="tide-desc">Vloed: wadden staan onder water</div>
+          </div>
+          <div class="tide-btns" role="group" aria-label="Kies eb of vloed">
+            <button type="button" class="tide-btn" data-tide="eb">Eb</button>
+            <button type="button" class="tide-btn active" data-tide="vloed">Vloed</button>
+          </div>
+        </div>
+
+        <!-- Klikbare kernbegrippen in deze fase -->
+        <div id="phase-terms-wrap">
+          <div class="metric-label" style="margin-bottom:4px;">KERNBEGRIPPEN IN DEZE FASE</div>
+          <div id="phase-terms" class="terms-row"></div>
+        </div>
+
+        <!-- Korte "Check jezelf"-vraag per fase -->
+        <section class="check-card" id="check-card" aria-label="Check jezelf vraag">
+          <div class="check-head">
+            <span class="check-kicker">Check jezelf</span>
+            <span class="check-status" id="check-progress">0 / 5 gedaan</span>
+          </div>
+          <p class="check-q" id="check-question"></p>
+          <div class="check-options" id="check-options"></div>
+          <div class="check-feedback hidden" id="check-feedback"></div>
+        </section>
+      </div>
+
+      <div class="panel-footer">
+        <button type="button" id="btn-prev-phase" class="nav-step-btn">&larr; Vorige</button>
+        <button type="button" id="btn-next-phase" class="nav-step-btn nav-step-primary">Volgende &rarr;</button>
+      </div>
+    </aside>
+
+    <!-- Reopen Sidebar Button -->
+    <button type="button" id="btn-reopen-panel" class="glass-pill hidden" title="Uitlegpaneel openen (I)">&rsaquo; Uitleg openen</button>
+
+    <!-- Practice ("Zoek in 3D") Floating Assignment Card -->
+    <section id="practice-banner" class="glass-panel hidden" aria-live="polite">
+      <div class="practice-top">
+        <span class="practice-badge" id="practice-step-badge">Zoek in 3D &middot; Opdracht 1 / 6</span>
+        <span class="practice-score" id="practice-score-text">Score: 0 / 6</span>
+      </div>
+      <p class="practice-prompt" id="practice-prompt-text"></p>
+      <div class="practice-feedback hidden" id="practice-feedback"></div>
+      <div class="practice-actions">
+        <button type="button" id="btn-practice-next" class="ctrl-sm-btn playing hidden">Volgende opdracht &rarr;</button>
+        <button type="button" id="btn-practice-restart" class="ctrl-sm-btn hidden">&#8634; Opnieuw oefenen</button>
+        <button type="button" id="btn-practice-exit" class="ctrl-sm-btn">Stoppen</button>
+      </div>
+    </section>
+
+    <!-- Hotspot Detail Popup (Top Right) -->
+    <aside id="hotspot-popup" class="glass-panel hidden" aria-live="polite">
+      <div class="popup-header">
+        <div class="popup-title-wrap">
+          <span class="popup-dot" aria-hidden="true"></span>
+          <h3 id="popup-title">Begrip</h3>
+        </div>
+        <button type="button" id="popup-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+      </div>
+      <p id="popup-text"></p>
+    </aside>
+
+    <!-- Bottom Camera & Timeline Bar -->
+    <div id="camera-bar" class="glass-panel" aria-label="Camerastandpunten en tijdlijn">
+      <div class="cam-group" id="camera-presets-group">
+        <span class="cam-group-label">Standpunt</span>
+      </div>
+      <div class="cam-divider"></div>
+      <div class="timeline-group">
+        <button type="button" id="btn-play" class="ctrl-sm-btn" title="Afspelen of pauzeren (Spatie)">
+          <span id="play-ico">&#9654;</span>
+          <span id="play-txt">Afspelen</span>
+        </button>
+        <input id="timeline-slider" class="sim-slider" type="range" min="0" max="4" step="0.005" value="0" aria-label="Tijdlijn van kustontwikkeling" />
+        <div class="speed-group" role="group" aria-label="Snelheid">
+          <button type="button" class="speed-btn" data-speed="0.5">0,5&times;</button>
+          <button type="button" class="speed-btn active" data-speed="1">1&times;</button>
+          <button type="button" class="speed-btn" data-speed="2">2&times;</button>
+        </div>
+        <button type="button" id="btn-reset" class="ctrl-sm-btn" title="Terug naar fase 1">Reset</button>
+      </div>
+      <div class="cam-divider cam-zoom-divider"></div>
+      <div class="cam-group cam-zoom-group">
+        <button type="button" id="btn-zoom-in" class="mini-btn" aria-label="Inzoomen" title="Inzoomen">+</button>
+        <button type="button" id="btn-zoom-out" class="mini-btn" aria-label="Uitzoomen" title="Uitzoomen">&minus;</button>
+      </div>
+    </div>
+
+    <div id="controls-hint" class="glass-pill">Sleep om te draaien &bull; Scroll om te zoomen &bull; Rechtermuisknop om te verschuiven</div>
+
+    <!-- ======================================================================
+         TAB 3: VERGELIJKEN & QUIZ
+         ====================================================================== -->
+    <section id="compare-quiz-view" class="hidden" aria-label="Vergelijken en eindquiz">
+      <div class="cq-shell">
+        <div class="cq-subnav">
+          <div class="cq-title-group">
+            <h2>Vergelijken &amp; Eindquiz — Soorten kusten</h2>
+            <p>Zet de aanslibbingskust en afbraakkust naast elkaar en test je kennis met 10 vragen.</p>
+          </div>
+          <div class="cq-tabs" role="tablist">
+            <button type="button" class="cq-tab active" data-cq="compare" role="tab" aria-selected="true">Vergelijkingsoverzicht</button>
+            <button type="button" class="cq-tab" data-cq="quiz" role="tab" aria-selected="false">Eindquiz (10 vragen)</button>
+          </div>
+        </div>
+
+        <!-- Sub-view A: Vergelijkingsoverzicht -->
+        <div id="cq-compare-pane">
+          <div class="compare-grid">
+            <article class="compare-card sand-card">
+              <div class="compare-head">
+                <h3>Aanslibbingskust</h3>
+                <span class="compare-tag grow">De zee bouwt op</span>
+              </div>
+              <div class="compare-rows">
+                <div class="compare-row">
+                  <strong>Hoofdproces</strong>
+                  <strong>Sedimentatie / aanslibbing</strong> overheerst: er wordt meer zand en klei aangevoerd dan afgevoerd.
+                </div>
+                <div class="compare-row">
+                  <strong>Golven en terugstroom</strong>
+                  Op een vlakke, schuine kust glijden golven het land op. De <strong>terugstroom is zwak</strong>, zodat sediment blijft liggen.
+                </div>
+                <div class="compare-row">
+                  <strong>Beweging van de kustlijn</strong>
+                  <strong>Zeewaarts</strong> — het strand wordt breder en de kust groeit aan.
+                </div>
+                <div class="compare-row">
+                  <strong>Kenmerkende vormen</strong>
+                  Zandstrand, <strong>kustduinen</strong> (door de wind op een hoop geblazen), <strong>strandwal</strong> (rug evenwijdig aan de waterlijn) en droogvallende wadden.
+                </div>
+                <div class="compare-row">
+                  <strong>Voorbeeld uit het leerboek</strong>
+                  De Nederlandse <strong>waddenkust</strong> (eilanden met zeegaten ertussen; eb = droogvallen, vloed = overstromen) en zandstranden met duinen.
+                </div>
+              </div>
+              <div>
+                <button type="button" class="jump-3d-btn" data-jump-coast="aanslibbing" data-jump-phase="3">Bekijk aanslibbingskust in 3D &rarr;</button>
+              </div>
+            </article>
+
+            <article class="compare-card cliff-card">
+              <div class="compare-head">
+                <h3>Afbraakkust (Klifkust)</h3>
+                <span class="compare-tag erode">De zee breekt af</span>
+              </div>
+              <div class="compare-rows">
+                <div class="compare-row">
+                  <strong>Hoofdproces</strong>
+                  <strong>Kusterosie (afbraak)</strong> overheerst: getijden, golven en stromingen slaan materiaal weg.
+                </div>
+                <div class="compare-row">
+                  <strong>Golven en terugstroom</strong>
+                  In ondiep water slaan golven over de kop (<strong>branding</strong>). De <strong>terugstroom is sterk</strong> en voert materiaal mee terug naar zee.
+                </div>
+                <div class="compare-row">
+                  <strong>Beweging van de kustlijn</strong>
+                  <strong>Landinwaarts</strong> — de steile rotswand brokkelt af, stort in en de kustlijn wijkt terug.
+                </div>
+                <div class="compare-row">
+                  <strong>Kenmerkende vormen</strong>
+                  Steile <strong>klifkust</strong>, uitgeholde <strong>gaten en grotten (brandingsnis)</strong>, uitstekende <strong>rotskaap</strong> (hard gesteente), rustige <strong>baaien</strong> (zacht gesteente, waar sedimentatie plaatsvindt) en een <strong>keienstrand</strong>.
+                </div>
+                <div class="compare-row">
+                  <strong>Voorbeelden uit het leerboek</strong>
+                  De <strong>Kliffen van Moher</strong> in West-Ierland (&gt; 200 m hoog, ca. 8 km lang) en de kusten van <strong>Frankrijk</strong> en <strong>Groot-Brittannië</strong>.
+                </div>
+              </div>
+              <div>
+                <button type="button" class="jump-3d-btn" data-jump-coast="afbraak" data-jump-phase="2">Bekijk afbraakkust in 3D &rarr;</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- 3 factoren voor golfhoogte uit het leerboek -->
+          <div class="wave-factors-card" style="margin-top:14px;">
+            <div class="wf-intro">
+              <h4>Hoe ontstaan hoge golven?</h4>
+              <p>Een <strong>golf</strong> is een rimpel in het water door de wind. De hoogte en kracht hangen af van 3 factoren:</p>
+            </div>
+            <div class="wf-item">
+              <div class="wf-num">FACTOR 1</div>
+              <strong>Kracht van de wind</strong>
+              <span>Hoe sterker de wind waait, hoe hoger de golf wordt.</span>
+            </div>
+            <div class="wf-item">
+              <div class="wf-num">FACTOR 2</div>
+              <strong>Duur van de wind</strong>
+              <span>Hoe langer de wind waait, hoe hoger en krachtiger de golf is.</span>
+            </div>
+            <div class="wf-item">
+              <div class="wf-num">FACTOR 3</div>
+              <strong>Afgelegde afstand</strong>
+              <span>Hoe groter de afstand die de golven over zee hebben afgelegd, hoe krachtiger ze zijn.</span>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button type="button" id="btn-start-quiz-from-compare" class="nav-step-btn nav-step-primary" style="flex:0 0 auto; padding:0 18px; height:38px;">Start de eindquiz (10 vragen) &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Interactieve Eindquiz -->
+        <div id="cq-quiz-pane" class="hidden">
+          <div id="quiz-active-wrap" class="quiz-layout">
+            <div class="quiz-card">
+              <div class="quiz-meta">
+                <span class="quiz-type-badge" id="quiz-type-badge">Kusttype herkennen</span>
+                <span class="quiz-score-pill" id="quiz-score-pill">Vraag 1 / 10 &middot; Score: 0 / 10</span>
+              </div>
+              <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:10%"></div>
+              </div>
+              <h3 class="quiz-question" id="quiz-question-text"></h3>
+              <div class="quiz-options" id="quiz-options-list"></div>
+              <div class="quiz-feedback hidden" id="quiz-feedback-box"></div>
+              <div class="quiz-foot">
+                <span style="font-size:12px; color:var(--slate-muted);" id="quiz-step-hint">Kies het beste antwoord</span>
+                <button type="button" id="btn-quiz-next" class="nav-step-btn nav-step-primary hidden" style="flex:0 0 auto; padding:0 18px;">Volgende vraag &rarr;</button>
+              </div>
+            </div>
+
+            <aside class="quiz-visual-card">
+              <span class="section-badge" id="quiz-visual-badge">Visuele hulpkaart</span>
+              <div class="quiz-svg-wrap" id="quiz-svg-wrap"></div>
+              <p class="quiz-hint-text" id="quiz-visual-caption"></p>
+              <button type="button" id="btn-quiz-peek-3d" class="jump-3d-btn">Bekijk bijbehorende fase in 3D &rarr;</button>
+            </aside>
+          </div>
+
+          <!-- Eindresultaat + Begrippencheck -->
+          <div id="quiz-result-wrap" class="quiz-card hidden">
+            <div class="result-hero">
+              <div>
+                <span class="section-badge">Eindquiz afgerond</span>
+                <div class="result-score-big" id="result-score-big">8 / 10</div>
+                <p id="result-summary-text" style="font-size:13.8px; color:var(--ink-ocean-soft); margin-top:3px;"></p>
+              </div>
+              <button type="button" id="btn-quiz-retry" class="nav-step-btn nav-step-primary" style="flex:0 0 auto; padding:0 18px; height:38px;">&#8634; Quiz opnieuw maken</button>
+            </div>
+            <div>
+              <h3 style="font-family:var(--font-serif); font-size:19px; margin-bottom:4px;">Jouw begrippencheck</h3>
+              <p style="font-size:13px; color:var(--slate-muted); margin-bottom:10px;">Zie direct welke begrippen je al goed kent en welke je nog even in 3D kunt bekijken.</p>
+              <div class="check-grid" id="result-concept-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BEGRIPPENLIJST MODAL (Strikt de 9 leerboekbegrippen)
+         ====================================================================== -->
+    <div id="glossary-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+      <div class="glossary-dialog glass-panel">
+        <div class="glossary-header">
+          <div>
+            <span class="section-badge" id="glossary-count">Begrippenlijst &middot; Klas 2 H2 (9 begrippen)</span>
+            <h2 id="glossary-title">Begrippen: Soorten kusten</h2>
+          </div>
+          <button type="button" id="glossary-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+        </div>
+        <div class="glossary-toolbar">
+          <input id="glossary-search" class="glossary-search" type="search" placeholder="Zoek een begrip of uitleg..." aria-label="Zoek een begrip" />
+          <div class="glossary-filters" role="group" aria-label="Filter op kusttype">
+            <button type="button" class="gloss-filter-btn active" data-filter="all">Alle</button>
+            <button type="button" class="gloss-filter-btn" data-filter="aanslibbing">Aanslibbingskust</button>
+            <button type="button" class="gloss-filter-btn" data-filter="afbraak">Afbraakkust</button>
+          </div>
+        </div>
+        <div id="glossary-list" class="glossary-list"></div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" role="status" aria-live="polite">
+      <div class="loader-card">
+        <div class="loader-spinner" aria-hidden="true"></div>
+        <h2>3D-kustmodellen opbouwen...</h2>
+        <p>Aanslibbingskust, kustduinen, waddenstrook, klifkust en branding worden klaargezet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r147 UMD met multi-CDN fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      if (window.THREE) return;
+      var urls = [
+        'https://unpkg.com/three@0.147.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r147/three.min.js'
+      ];
+      window.__waitForThree = true;
+      function tryNext(idx) {
+        if (window.THREE) {
+          if (typeof window.initSoortenKustenApp === 'function') window.initSoortenKustenApp();
+          return;
+        }
+        if (idx >= urls.length) {
+          var box = document.querySelector('#loading-overlay .loader-card');
+          if (box) {
+            box.innerHTML = '<h2>3D-bibliotheek kon niet laden</h2><p>Controleer je internetverbinding of herlaad de pagina (Ctrl+F5).</p>';
+          }
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = urls[idx];
+        s.onload = function () {
+          if (typeof window.initSoortenKustenApp === 'function') window.initSoortenKustenApp();
+        };
+        s.onerror = function () { tryNext(idx + 1); };
+        document.head.appendChild(s);
+      }
+      tryNext(0);
+    })();
+  </script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ========================================================================
+       1. DETERMINISTIC NOISE & MATH UTILITIES
+       ======================================================================== */
+    var M = {
+      clamp: function (v, a, b) { return v < a ? a : (v > b ? b : v); },
+      lerp: function (a, b, t) { return a + (b - a) * t; },
+      smoothstep: function (e0, e1, x) {
+        var t = M.clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
+        return t * t * (3 - 2 * t);
+      },
+      smootherstep: function (e0, e1, x) {
+        var t = M.clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      },
+      createRNG: function (seed) {
+        var s = seed >>> 0;
+        return function () {
+          s = (s + 0x6D2B79F5) >>> 0;
+          var t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      },
+      hash2: function (ix, iz) {
+        var h = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      },
+      noise2D: function (x, z) {
+        var ix = Math.floor(x), iz = Math.floor(z);
+        var fx = x - ix, fz = z - iz;
+        var ux = fx * fx * (3 - 2 * fx);
+        var uz = fz * fz * (3 - 2 * fz);
+        var a = M.hash2(ix, iz), b = M.hash2(ix + 1, iz);
+        var c = M.hash2(ix, iz + 1), d = M.hash2(ix + 1, iz + 1);
+        return (a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz) * 2 - 1;
+      },
+      fbm2D: function (x, z, oct) {
+        var sum = 0, amp = 0.5, freq = 1, norm = 0;
+        for (var i = 0; i < (oct || 3); i++) {
+          sum += M.noise2D(x * freq, z * freq) * amp;
+          norm += amp;
+          amp *= 0.5;
+          freq *= 2.02;
+        }
+        return sum / (norm || 1);
+      }
+    };
+
+    /* ========================================================================
+       2. CURRICULUM DATA — STRICTLY KLAS 2 HAVO/VWO (H2 SOORTEN KUSTEN)
+       ======================================================================== */
+    var GLOSSARY = [
+      {
+        id: 'aanslibbingskust',
+        term: 'aanslibbingskust',
+        cat: 'aanslibbing',
+        catLabel: 'Aanslibbingskust',
+        def: 'Kust waar meer zand en klei wordt aangevoerd dan afgevoerd.',
+        target: { coast: 'aanslibbing', phase: 1, preset: 'strand', hotspot: 'strand' }
+      },
+      {
+        id: 'afbraakkust',
+        term: 'afbraakkust',
+        cat: 'afbraak',
+        catLabel: 'Afbraakkust',
+        def: 'Kust waarbij het wegslaan van materiaal overheerst.',
+        target: { coast: 'afbraak', phase: 1, preset: 'overzicht', hotspot: 'klifkust' }
+      },
+      {
+        id: 'branding',
+        term: 'branding',
+        cat: 'both',
+        catLabel: 'Beide kusten',
+        def: 'De breking van golven in ondiep water (aan de kust).',
+        target: { coast: 'afbraak', phase: 1, preset: 'brandingsnis', hotspot: 'branding' }
+      },
+      {
+        id: 'golf',
+        term: 'golf',
+        cat: 'both',
+        catLabel: 'Beide kusten',
+        def: 'Rimpel in het water die meestal wordt veroorzaakt door de wind die over het wateroppervlak waait.',
+        target: { coast: 'aanslibbing', phase: 0, preset: 'zeezijde', hotspot: 'golf' }
+      },
+      {
+        id: 'klifkust',
+        term: 'klifkust',
+        cat: 'afbraak',
+        catLabel: 'Afbraakkust',
+        def: 'Steile kust die ontstaat doordat de zee de onderkant afbrokkelt en afkalft.',
+        target: { coast: 'afbraak', phase: 0, preset: 'overzicht', hotspot: 'klifkust' }
+      },
+      {
+        id: 'kustduin',
+        term: 'kustduin',
+        cat: 'aanslibbing',
+        catLabel: 'Aanslibbingskust',
+        def: 'Heuvel die is ontstaan doordat de wind zand op een hoop heeft geblazen.',
+        target: { coast: 'aanslibbing', phase: 3, preset: 'duinen', hotspot: 'kustduin' }
+      },
+      {
+        id: 'kusterosie',
+        term: 'kusterosie',
+        cat: 'afbraak',
+        catLabel: 'Afbraakkust',
+        def: 'Afbraak van de kustlijn door de invloed van getijden, golven en stromingen.',
+        target: { coast: 'afbraak', phase: 2, preset: 'brandingsnis', hotspot: 'brandingsnis' }
+      },
+      {
+        id: 'strandwal',
+        term: 'strandwal',
+        cat: 'aanslibbing',
+        catLabel: 'Aanslibbingskust',
+        def: 'Langgerekt hoger gelegen gebied (een rug) evenwijdig aan de waterlijn.',
+        target: { coast: 'aanslibbing', phase: 3, preset: 'overzicht', hotspot: 'strandwal' }
+      },
+      {
+        id: 'waddenkust',
+        term: 'waddenkust',
+        cat: 'aanslibbing',
+        catLabel: 'Aanslibbingskust',
+        def: 'Gebied met aan de zeekant eilanden met zeegaten ertussen, waarin tijdens eb grote oppervlakken droogvallen en die tijdens vloed overstromen.',
+        target: { coast: 'aanslibbing', phase: 4, preset: 'zeezijde', hotspot: 'wadden' }
+      }
+    ];
+
+    var COAST_DATA = {
+      aanslibbing: {
+        name: 'Aanslibbingskust',
+        maxPhase: 4,
+        presets: [
+          { id: 'overzicht', label: 'Overzicht', pos: [-62, 40, 58], target: [2, 2, -2] },
+          { id: 'strand', label: 'Strand', pos: [-34, 14, 30], target: [-6, 1.5, 4] },
+          { id: 'duinen', label: 'Duinen', pos: [4, 18, 36], target: [12, 4.5, 0] },
+          { id: 'zeezijde', label: 'Zeezijde', pos: [-62, 24, -36], target: [-6, 2, -16] }
+        ],
+        phases: [
+          {
+            short: 'Golven & kust',
+            title: 'Golven op een flauwe kust',
+            text: 'Bij een kust ontmoeten land en zee elkaar. De wind veroorzaakt rimpels in het water: <strong>golven</strong>. Hoe sterker en langer de wind waait, en hoe groter de afgelegde afstand is, hoe hoger en krachtiger de golven worden.',
+            balanceLabel: 'Aanvoer start',
+            balanceGrow: true,
+            balancePct: 62,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Flauwe helling',
+            m2Lbl: 'TERUGSTROOM', m2Val: 'Zwak',
+            terms: ['golf', 'branding'],
+            check: {
+              q: 'Zijn golven en wind voorbeelden van exogene of endogene krachten?',
+              options: ['Exogene krachten (van buitenaf)', 'Endogene krachten (van binnenuit)'],
+              correct: 0,
+              feedbackGood: 'Goed! Golven, wind en getijden werken van buitenaf op het aardoppervlak en zijn dus exogene krachten.',
+              feedbackBad: 'Niet helemaal. Endogene krachten komen uit het binnenste van de aarde; golven en wind werken van buitenaf (exogeen).'
+            }
+          },
+          {
+            short: 'Zandaanvoer',
+            title: 'Zandaanvoer en vorming van een strand',
+            text: 'Op deze vlakke, schuine kust glijden de golven het land op en zetten <strong>sediment</strong> (zand en klei) af. Doordat de <strong>terugstroom zwak</strong> is, blijft er meer zand liggen dan het water weer meeneemt. Zo groeit een breed strand: een <strong>aanslibbingskust</strong>.',
+            balanceLabel: 'Sedimentatie overheerst',
+            balanceGrow: true,
+            balancePct: 80,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Groeit zeewaarts',
+            m2Lbl: 'HOOFDPROCES', m2Val: 'Sedimentatie',
+            terms: ['aanslibbingskust', 'branding'],
+            check: {
+              q: 'Welk proces overheerst bij een aanslibbingskust?',
+              options: ['Sedimentatie (afzetting van zand en klei)', 'Erosie (afbraak van materiaal)'],
+              correct: 0,
+              feedbackGood: 'Precies! Door de zwakke terugstroom wordt er meer zand aangevoerd en afgezet dan afgevoerd.',
+              feedbackBad: 'Kijk nog eens naar de kustlijn: het strand wordt breder, dus sedimentatie (afzetting) overheerst hier.'
+            }
+          },
+          {
+            short: 'Begin duinen',
+            title: 'Droog zand en eerste kustduinen',
+            text: 'Zodra een deel van het zandstrand niet meer overstroomt en opdroogt, neemt de <strong>wind</strong> het over. De wind pakt het droge zand op en legt het neer achter stukken hout of kleine planten. Deze hoopjes zand zijn het begin van <strong>kustduinen</strong>.',
+            balanceLabel: 'Zee + wind bouwen op',
+            balanceGrow: true,
+            balancePct: 84,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Breed zandstrand',
+            m2Lbl: 'KRACHT OP LAND', m2Val: 'Wind verplaatst zand',
+            terms: ['kustduin', 'aanslibbingskust'],
+            check: {
+              q: 'In welke volgorde ontstaan een strand en de eerste kustduinen?',
+              options: ['Eerst zet de zee zand af, daarna blaast de wind droog zand op hopen', 'Eerst maakt de wind duinen, daarna brengt de zee water'],
+              correct: 0,
+              feedbackGood: 'Klopt! Eerst bouwt de zee het zandstrand op, en zodra dat opdroogt blaast de wind het zand tot duinen.',
+              feedbackBad: 'Andersom werkt het niet: de zee moet eerst zand aanvoeren, pas als dat strand droog ligt kan de wind er duinen van blazen.'
+            }
+          },
+          {
+            short: 'Duinen & strandwal',
+            title: 'Kustduinen en een hoge strandwal',
+            text: 'Helmgras houdt het stuivende zand goed vast, waardoor de <strong>kustduinen</strong> steeds hoger groeien. Samen vormen het strand en de duinen een langgerekte rug evenwijdig aan de waterlijn: een <strong>strandwal</strong>. Achter de strandwal ligt beschut land met bos.',
+            balanceLabel: 'Kust groeit zeewaarts',
+            balanceGrow: true,
+            balancePct: 88,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Duidelijke kustaanwas',
+            m2Lbl: 'KUSTVORM', m2Val: 'Strandwal & duinen',
+            terms: ['kustduin', 'strandwal'],
+            check: {
+              q: 'Beweegt de kustlijn bij een aanslibbingskust zeewaarts of landinwaarts?',
+              options: ['Zeewaarts (de kust wordt breder)', 'Landinwaarts (de kust wijkt terug)'],
+              correct: 0,
+              feedbackGood: 'Helemaal goed! Doordat er steeds meer zand wordt afgezet dan afgevoerd, schuift de kust zeewaarts op.',
+              feedbackBad: 'Let op: bij een aanslibbingskust komt er juist land bij, dus de kustlijn beweegt zeewaarts.'
+            }
+          },
+          {
+            short: 'Waddenkust',
+            title: 'Brede aanslibbingskust & waddenkust',
+            text: 'Ook de Nederlandse <strong>waddenkust</strong> is een aanslibbingskust (zie de zijstrook met eilanden en zeegaten). Sterke getijdenstromen verplaatsen zand en slib. Bij <strong>eb</strong> vallen de wadden droog; bij <strong>vloed</strong> stromen ze weer onder water.',
+            balanceLabel: 'Opbouw door zee & getij',
+            balanceGrow: true,
+            balancePct: 86,
+            m1Lbl: 'VOORBEELD', m1Val: 'Waddenkust (NL)',
+            m2Lbl: 'GETIJDEN', m2Val: 'Eb & vloed',
+            terms: ['waddenkust', 'aanslibbingskust', 'strandwal'],
+            check: {
+              q: 'Wat gebeurt er op de waddenkust tijdens eb en tijdens vloed?',
+              options: ['Bij eb vallen grote stukken droog, bij vloed overstromen ze', 'Bij eb overstromen de wadden, bij vloed vallen ze droog'],
+              correct: 0,
+              feedbackGood: 'Top! Bij eb zakt het zeewater weg en vallen de zand- en slikplaten droog; bij vloed komt het water terug.',
+              feedbackBad: 'Precies andersom: bij eb is het laagwater (droogvallen) en bij vloed is het hoogwater (overstromen).'
+            }
+          }
+        ],
+        hotspots: [
+          {
+            id: 'golf',
+            label: 'Golf',
+            pos: function () { return [-35, 1.6, 18]; },
+            desc: 'Een golf is een rimpel in het water die meestal door de wind wordt veroorzaakt. Windkracht, duur en afstand bepalen hoe hoog de golf wordt.',
+            practicePhase: 0,
+            practicePrompt: 'Klik op de plek waar de wind rimpels op open zee maakt (golven).'
+          },
+          {
+            id: 'branding',
+            label: 'Branding',
+            pos: function (p) { return [-16 - M.smoothstep(0, 3, p) * 9, 1.5, 6]; },
+            desc: 'In ondiep water wordt de onderkant van golven geremd en slaan ze om: de branding. Op een flauwe kust glijdt het water daarna rustig het strand op.',
+            practicePhase: 1,
+            practicePrompt: 'Klik op de plek waar golven in ondiep water breken (de branding).'
+          },
+          {
+            id: 'strand',
+            label: 'Strand (sedimentatie)',
+            pos: function (p) { return [-6 - M.smoothstep(0, 3, p) * 6, 1.8, 22]; },
+            desc: 'Door de zwakke terugstroom blijft hier steeds meer zand en klei achter. De kust groeit zeewaarts aan: een aanslibbingskust.',
+            practicePhase: 1,
+            practicePrompt: 'Klik op het groeiende zandstrand waar door de zwakke terugstroom sediment achterblijft.'
+          },
+          {
+            id: 'kustduin',
+            label: 'Kustduin',
+            pos: function (p) { return [11, 3.4 + M.smoothstep(1.5, 3.8, p) * 7.2, 14]; },
+            desc: 'Droog strandzand wordt door de wind opgeblazen en vastgehouden door planten (zoals helmgras). Zo groeit een kustduin.',
+            practicePhase: 3,
+            practicePrompt: 'Klik op de plek waar droog zand door de wind wordt vastgehouden tot een kustduin.'
+          },
+          {
+            id: 'strandwal',
+            label: 'Strandwal',
+            pos: function (p) { return [10, 3.0 + M.smoothstep(1.5, 3.8, p) * 6.5, -5]; },
+            desc: 'Het brede strand en de rij kustduinen vormen samen een langgerekt hoger gelegen gebied (een rug) evenwijdig aan de waterlijn: de strandwal.',
+            practicePhase: 3,
+            practicePrompt: 'Klik op de langgerekte rug van strand en duinen evenwijdig aan de waterlijn (de strandwal).'
+          },
+          {
+            id: 'wadden',
+            label: 'Waddenkust (eb & vloed)',
+            pos: function () { return [-8, 2.0, -25]; },
+            desc: 'Gebied achter eilanden met zeegaten ertussen. Getijdenstromen zetten zand en slib af; bij eb vallen de wadden droog en bij vloed overstromen ze.',
+            practicePhase: 4,
+            practicePrompt: 'Klik op het getijdengebied achter de eilanden dat bij eb droogvalt en bij vloed overstroomt (waddenkust).'
+          }
+        ]
+      },
+
+      afbraak: {
+        name: 'Afbraakkust',
+        maxPhase: 5,
+        presets: [
+          { id: 'overzicht', label: 'Overzicht', pos: [-52, 34, 48], target: [2, 5, 0] },
+          { id: 'brandingsnis', label: 'Brandingsnis', pos: [-22, 8, 16], target: [2, 3.5, -1] },
+          { id: 'rotskaap', label: 'Rotskaap', pos: [-28, 14, 40], target: [-6, 5, 19] },
+          { id: 'klifrand', label: 'Klifrand', pos: [-16, 22, -24], target: [8, 10, -2] }
+        ],
+        phases: [
+          {
+            short: 'Beginsituatie',
+            title: 'Beginsituatie — Steile klifkust',
+            text: 'Hier zie je een steile <strong>klifkust</strong> met een huisje op het plateau. De rotswand bestaat uit <strong>hard gesteente</strong> (rechts bij de kaap) en <strong>zacht gesteente</strong> (in het midden). Bij een <strong>afbraakkust</strong> overheerst het wegslaan van materiaal.',
+            balanceLabel: 'Afbraak staat klaar',
+            balanceGrow: false,
+            balancePct: 35,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Oorspronkelijke rand',
+            m2Lbl: 'GESTEENTE', m2Val: 'Hard & zacht',
+            terms: ['klifkust', 'afbraakkust'],
+            check: {
+              q: 'Welk gesteente heeft de meeste weerstand tegen erosie door golven?',
+              options: ['Hard gesteente', 'Zacht gesteente'],
+              correct: 0,
+              feedbackGood: 'Juist! Hard gesteente slijt minder snel weg en gaat daardoor als een rotskaap uitsteken.',
+              feedbackBad: 'Zacht gesteente verdwijnt juist sneller. Hard gesteente biedt meer weerstand tegen de golven.'
+            }
+          },
+          {
+            short: 'Erosie door golfslag',
+            title: 'Branding en erosie door golfslag',
+            text: 'In ondiep water wordt de onderkant van een <strong>golf</strong> geremd en slaat hij over de kop: de <strong>branding</strong>. Door een <strong>sterke terugstroom</strong> voeren golven en stromingen materiaal weg (<strong>kusterosie</strong>). Het zachte gesteente verdwijnt sneller, zodat een rustigere <strong>baai</strong> ontstaat.',
+            balanceLabel: 'Kusterosie overheerst',
+            balanceGrow: false,
+            balancePct: 22,
+            m1Lbl: 'HOOFDPROCES', m1Val: 'Kusterosie',
+            m2Lbl: 'TERUGSTROOM', m2Val: 'Sterk',
+            terms: ['branding', 'kusterosie', 'afbraakkust'],
+            check: {
+              q: 'Welk proces overheerst bij een kust met een sterke terugstroom?',
+              options: ['Erosie (afbraak van de kust)', 'Sedimentatie (opbouw van de kust)'],
+              correct: 0,
+              feedbackGood: 'Goed! Bij een sterke terugstroom sleurt het teruglopende water veel materiaal mee naar zee.',
+              feedbackBad: 'Bij een sterke terugstroom blijft materiaal niet liggen, maar wordt het weggeslagen: erosie.'
+            }
+          },
+          {
+            short: 'Brandingsnis',
+            title: 'Ondermijning en brandingsnis',
+            text: 'De golven ondermijnen steeds de onderkant van het klif. Door de kracht van het water ontstaan <strong>gaten en grotten</strong> en een diepe uitholling: een <strong>brandingsnis</strong>. Daarboven hangt een zwaar <strong>overhangend deel</strong> met scheuren bij het huisje.',
+            balanceLabel: 'Klif wordt ondermijnd',
+            balanceGrow: false,
+            balancePct: 16,
+            m1Lbl: 'ONDERKANT', m1Val: 'Diepe brandingsnis',
+            m2Lbl: 'KLIFRAND', m2Val: 'Hangt over (scheuren)',
+            terms: ['klifkust', 'kusterosie', 'branding'],
+            check: {
+              q: 'Op welke plek breekt de zee een klifkust het eerst af?',
+              options: ['Aan de onderkant, rond de waterlijn', 'Helemaal bovenop de top van de klif'],
+              correct: 0,
+              feedbackGood: 'Precies! De golven slaan onderaan tegen het klif en hollen daar gaten, grotten en een brandingsnis uit.',
+              feedbackBad: 'De golven komen niet tot de top; ze vallen de klif juist aan de onderkant aan.'
+            }
+          },
+          {
+            short: 'Instorting',
+            title: 'Instorting van het overhangende deel',
+            text: 'Na verloop van tijd kan het <strong>overhangende deel</strong> zijn eigen gewicht niet meer dragen. Het breekt af en stort met donderend geraas in zee — ook het huisje aan de rand stort mee. De steile rotswand schuift direct landinwaarts op.',
+            balanceLabel: 'Afkalving & instorting',
+            balanceGrow: false,
+            balancePct: 12,
+            m1Lbl: 'GEVOLG', m1Val: 'Klif stort in zee',
+            m2Lbl: 'BEBOUWING', m2Val: 'Huisje afgekalfd',
+            terms: ['klifkust', 'afbraakkust'],
+            check: {
+              q: 'Waarom stort de bovenkant van de klif uiteindelijk in?',
+              options: ['De onderkant is uitgehold, waardoor het overhangende deel zijn steun verliest', 'De wind duwt de hele rotswand in één keer om'],
+              correct: 0,
+              feedbackGood: 'Klopt! Doordat golven de onderkant ondermijnen, hangt het bovenste stuk los en breekt het af.',
+              feedbackBad: 'Niet door de wind, maar omdat de golven de onderkant hebben uitgehold tot een brandingsnis.'
+            }
+          },
+          {
+            short: 'Puin & keienstrand',
+            title: 'Afvoer van puin en groeiend keienstrand',
+            text: 'De golven voeren het fijnere <strong>puin</strong> weg met de sterke terugstroom en beginnen opnieuw te schuren. Na meerdere instortingen vormt het vallende puin een oplopend <strong>keienstrand</strong>. Dit keienstrand breekt de kracht van de golven en remt de afbraak voorlopig af.',
+            balanceLabel: 'Keien remmen golven',
+            balanceGrow: false,
+            balancePct: 30,
+            m1Lbl: 'KLIFVOET', m1Val: 'Keienstrand van puin',
+            m2Lbl: 'EFFECT', m2Val: 'Breekt golfkracht',
+            terms: ['kusterosie', 'branding'],
+            check: {
+              q: 'Welke invloed heeft een groot keienstrand op de afbraak van de rotswand?',
+              options: ['Het breekt de kracht van de golven, dus de afbraak vertraagt voorlopig', 'Het maakt de golven sterker zodat de klif sneller instort'],
+              correct: 0,
+              feedbackGood: 'Goed onthouden! Het oplopende keienstrand vangt de golven op en beschermt de rotswand tijdelijk.',
+              feedbackBad: 'Juist omgekeerd: de keien breken de kracht van de golven, waardoor de rotswand voorlopig minder snel afbreekt.'
+            }
+          },
+          {
+            short: 'Terugwijkende kustlijn',
+            title: 'Terugwijkende kustlijn, rotskaap & baai',
+            text: 'Door herhaalde instortingen wijkt de hele kustlijn ver landinwaarts terug (zet <strong>Kustlijn</strong> aan om het verschil te zien). Het harde gesteente steekt uit als <strong>rotskaap</strong> met grotten; in de rustigere <strong>baai</strong> vindt juist wat <strong>sedimentatie</strong> plaats. Voorbeelden: de <strong>Kliffen van Moher</strong> (West-Ierland, &gt; 200 m hoog) en Frankrijk/Groot-Brittannië.',
+            balanceLabel: 'Kustlijn wijkt terug',
+            balanceGrow: false,
+            balancePct: 18,
+            m1Lbl: 'KUSTLIJN', m1Val: 'Landinwaarts opgeschoven',
+            m2Lbl: 'VOORBEELD', m2Val: 'Kliffen van Moher',
+            terms: ['afbraakkust', 'klifkust', 'kusterosie'],
+            check: {
+              q: 'Beweegt de kustlijn bij een afbraakkust zeewaarts of landinwaarts?',
+              options: ['Landinwaarts (de kust wijkt terug)', 'Zeewaarts (de kust groeit aan)'],
+              correct: 0,
+              feedbackGood: 'Helemaal juist! Door kusterosie en instortingen schuift de kustlijn steeds verder landinwaarts op.',
+              feedbackBad: 'Kijk naar de rode pijlen bij "Kustlijn": de kust brokkelt af en schuift landinwaarts terug.'
+            }
+          }
+        ],
+        hotspots: [
+          {
+            id: 'branding',
+            label: 'Branding',
+            pos: function () { return [-20, 1.8, 8]; },
+            desc: 'In ondiep water wordt de onderkant van de golven geremd en slaan ze over de kop: de branding. De sterke terugstroom voert materiaal weg.',
+            practicePhase: 1,
+            practicePrompt: 'Klik op de plek waar golven in ondiep water omvallen (de branding).'
+          },
+          {
+            id: 'brandingsnis',
+            label: 'Brandingsnis',
+            pos: function (p) {
+              var ret = M.smoothstep(2.9, 3.6, p) * 5.2 + M.smoothstep(4.0, 5.0, p) * 5.5;
+              return [1.0 + ret, 3.0, 4];
+            },
+            desc: 'De golven ondermijnen de onderkant van het klif. Door de uitschurende werking ontstaan gaten, grotten en een holle brandingsnis.',
+            practicePhase: 2,
+            practicePrompt: 'Klik op de plek waar de golven de onderkant van de klif uithollen (brandingsnis).'
+          },
+          {
+            id: 'klifkust',
+            label: 'Klifkust (steile rotswand)',
+            pos: function (p) {
+              var ret = M.smoothstep(2.9, 3.6, p) * 5.2 + M.smoothstep(4.0, 5.0, p) * 5.5;
+              return [6 + ret, 13.0, -7];
+            },
+            desc: 'Steile kust die ontstaat doordat de zee de onderkant afbrokkelt en het overhangende deel steeds afkalft (zoals de Kliffen van Moher in Ierland).',
+            practicePhase: 0,
+            practicePrompt: 'Klik op de steile rotswand die door afbrokkelen en afkalven ontstaat (klifkust).'
+          },
+          {
+            id: 'rotskaap',
+            label: 'Rotskaap (hard gesteente)',
+            pos: function () { return [-10, 9.6, 21.0]; },
+            desc: 'Hard gesteente biedt meer weerstand tegen erosie en gaat uitsteken als een rotskaap. Golven slaan ook hier gaten en grotten in de rots.',
+            practicePhase: 2,
+            practicePrompt: 'Klik op het uitstekende deel van hard gesteente waarin golven gaten en grotten slaan (rotskaap).'
+          },
+          {
+            id: 'baai',
+            label: 'Baai (zacht gesteente)',
+            pos: function (p) { return [-2 + M.smoothstep(1, 5, p) * 6, 2.0, -18]; },
+            desc: 'Waar zacht gesteente sneller verdwijnt, ontstaat tussen uitstekende kliffen een baai. Omdat golven en stroming daar rustiger zijn, vindt er sedimentatie plaats.',
+            practicePhase: 5,
+            practicePrompt: 'Klik op de rustige inham waar zacht gesteente sneller verdween en wat zand blijft liggen (baai).'
+          },
+          {
+            id: 'keienstrand',
+            label: 'Keienstrand (puin)',
+            pos: function (p) { return [-3.5 + M.smoothstep(3.5, 5.0, p) * 4, 1.5, -7]; },
+            desc: 'Na meerdere instortingen vormt het vallende puin een oplopend keienstrand. Dat breekt de kracht van de golven en remt verdere afbraak af.',
+            practicePhase: 4,
+            practicePrompt: 'Klik op het oplopende puin aan de voet van de klif dat de golfkracht breekt (keienstrand).'
+          }
+        ]
+      }
+    };
+
+    /* ========================================================================
+       3. END QUIZ (10 VARIED QUESTIONS ALIGNED WITH KLAS 2 TEXTBOOK & GLOSSARY)
+       ======================================================================== */
+    var QUIZ_QUESTIONS = [
+      {
+        type: 'Kusttype herkennen',
+        concept: 'aanslibbingskust',
+        q: 'Aan een vlakke, schuine kust is de terugstroom zwak, zodat er meer zand en klei blijft liggen dan er wegspoelt. Welk kusttype ontstaat hier?',
+        options: ['Aanslibbingskust', 'Afbraakkust'],
+        correct: 0,
+        explain: 'Bij een aanslibbingskust wordt meer zand en klei aangevoerd dan afgevoerd, waardoor de kust wordt opgebouwd.',
+        visual: 'aanslibbing',
+        visualCaption: 'Opbouwende kust: golven zetten sediment af en de kustlijn groeit zeewaarts.',
+        target: { coast: 'aanslibbing', phase: 1, preset: 'strand' }
+      },
+      {
+        type: 'Kusttype herkennen',
+        concept: 'klifkust',
+        q: 'De Kliffen van Moher in West-Ierland zijn meer dan 200 meter hoog en verliezen stukken rots door de kracht van de golven. Wat voor kust is dit?',
+        options: ['Afbraakkust (klifkust)', 'Aanslibbingskust'],
+        correct: 0,
+        explain: 'De Kliffen van Moher zijn een beroemd voorbeeld van een klifkust: een steile afbraakkust waar de zee de onderkant afbrokkelt.',
+        visual: 'klif',
+        visualCaption: 'Steile rotswand aan zee: de golven ondermijnen de onderkant van het klif.',
+        target: { coast: 'afbraak', phase: 5, preset: 'overzicht' }
+      },
+      {
+        type: 'Kusttype herkennen',
+        concept: 'waddenkust',
+        q: 'Langs de Nederlandse Waddenzee liggen eilanden met zeegaten ertussen. Bij eb vallen grote stukken droog en bij vloed stromen ze onder. Bij welk kusttype hoort dit?',
+        options: ['Aanslibbingskust', 'Afbraakkust'],
+        correct: 0,
+        explain: 'De Nederlandse waddenkust is een voorbeeld van een aanslibbingskust: getijdenstromen zetten hier zand en slib af.',
+        visual: 'wadden',
+        visualCaption: 'Eilanden met zeegaten ertussen en droogvallende zand- en slikplaten.',
+        target: { coast: 'aanslibbing', phase: 4, preset: 'zeezijde' }
+      },
+      {
+        type: 'Proces koppelen',
+        concept: 'kusterosie',
+        q: 'Tijdens vloed en storm slaan golven met een sterke terugstroom zand en rotsmateriaal weg van de kustlijn. Welk proces is dit?',
+        options: ['Erosie (kusterosie)', 'Sedimentatie / aanslibbing', 'Verwering'],
+        correct: 0,
+        explain: 'Kusterosie is de afbraak en afvoer van materiaal van de kustlijn door getijden, golven en stromingen.',
+        visual: 'erosie',
+        visualCaption: 'Sterke golven en een krachtige terugstroom voeren materiaal weg van de kust.',
+        target: { coast: 'afbraak', phase: 1, preset: 'brandingsnis' }
+      },
+      {
+        type: 'Proces koppelen',
+        concept: 'strandwal',
+        q: 'In een rustige baai tussen twee uitstekende kliffen zijn de golven en stroming veel zwakker, waardoor zand op de bodem blijft liggen. Welk proces vindt daar plaats?',
+        options: ['Sedimentatie / aanslibbing', 'Erosie', 'Verwering'],
+        correct: 0,
+        explain: 'Zodra water rustiger stroomt, laat het zand en slib achter: dat heet sedimentatie (afzetting).',
+        visual: 'aanslibbing',
+        visualCaption: 'Waar de stroming zwak is, bezinkt zand op de zeebodem en vormt zich een strand.',
+        target: { coast: 'afbraak', phase: 5, preset: 'overzicht' }
+      },
+      {
+        type: 'Proces koppelen',
+        concept: 'afbraakkust',
+        q: 'Rotsen bovenaan een klif barsten langzaam los door regen, zout en temperatuurverschillen, nog voordat de zee het puin wegvoert. Welk proces is dat?',
+        options: ['Verwering', 'Erosie', 'Sedimentatie / aanslibbing'],
+        correct: 0,
+        explain: 'Verwering is het langzaam uiteenvallen van gesteente op zijn plek (door weer en klimaat). Pas als water of wind het materiaal wegschuurt en afvoert, heet het erosie.',
+        visual: 'klif',
+        visualCaption: 'Gesteente verzwakt eerst op zijn plek door weer en water; daarna voert de zee het af.',
+        target: { coast: 'afbraak', phase: 3, preset: 'klifrand' }
+      },
+      {
+        type: 'Krachten herkennen',
+        concept: 'golf',
+        q: 'Golven, getijden en wind veranderen voortdurend het uiterlijk van de kust. Wat voor krachten zijn dit?',
+        options: ['Exogene krachten', 'Endogene krachten'],
+        correct: 0,
+        explain: 'Exogene krachten (zoals wind, golven, getijden en rivieren) werken van buitenaf op het aardoppervlak.',
+        visual: 'golven',
+        visualCaption: 'Wind blaast over zee en veroorzaakt golven die de kust van buitenaf veranderen.',
+        target: { coast: 'aanslibbing', phase: 0, preset: 'zeezijde' }
+      },
+      {
+        type: 'Oorzaak & gevolg',
+        concept: 'golf',
+        q: 'De hoogte en kracht van een golf hangen af van drie factoren. Wanneer zijn golven het hoogst?',
+        options: [
+          'Als de wind sterk waait, lang waait en de golven een grote afstand hebben afgelegd',
+          'Als de wind maar heel kort waait over een klein, ondiep meer',
+          'Als het eb is en er bijna geen wind staat'
+        ],
+        correct: 0,
+        explain: 'Hoe sterker de wind, hoe langer hij waait en hoe groter de afgelegde afstand, des te hoger en krachtiger de golf.',
+        visual: 'golven',
+        visualCaption: 'Kracht van de wind + duur van de wind + afgelegde afstand = golfhoogte.',
+        target: { coast: 'aanslibbing', phase: 0, preset: 'zeezijde' }
+      },
+      {
+        type: 'Oorzaak & gevolg',
+        concept: 'branding',
+        q: 'Waarom slaan golven in ondiep water vlak bij de kust over de kop (de branding)?',
+        options: [
+          'De onderkant wordt geremd door de bodem, waardoor de bovenkant topzwaar wordt en omslaat',
+          'Het water wordt bij de kust warmer en stijgt daardoor omhoog',
+          'De wind draait vlak bij het strand plotseling om'
+        ],
+        correct: 0,
+        explain: 'In ondiep water remt de zeebodem de onderkant van de golf af. De bovenkant gaat sneller, wordt topzwaar en slaat om: dat is de branding.',
+        visual: 'erosie',
+        visualCaption: 'Onderkant geremd + bovenkant topzwaar = brekende golf in ondiep water.',
+        target: { coast: 'afbraak', phase: 1, preset: 'brandingsnis' }
+      },
+      {
+        type: 'Volgorde in 3D',
+        concept: 'kustduin',
+        q: 'Wat is de juiste volgorde bij het ontstaan van een strandwal met kustduinen?',
+        options: [
+          '1. Zee zet zand af tot een strand → 2. Zand droogt op → 3. Wind blaast zand achter planten tot duinen',
+          '1. Wind maakt eerst hoge duinen in zee → 2. Zee spoelt de duinen plat tot een klif',
+          '1. Klif stort in tot keien → 2. Keien veranderen in zandduinen'
+        ],
+        correct: 0,
+        explain: 'Eerst vormt de zee een zandstrand. Zodra dat niet meer overstroomt en opdroogt, blaast de wind het zand achter hout of planten tot kustduinen en een strandwal.',
+        visual: 'duinen',
+        visualCaption: 'Strand en duinen vormen samen een langgerekte strandwal evenwijdig aan de waterlijn.',
+        target: { coast: 'aanslibbing', phase: 3, preset: 'duinen' }
+      }
+    ];
+
+    /* ========================================================================
+       4. PROCEDURAL CANVAS TEXTURES (NO EXTERNAL IMAGES NEEDED)
+       ======================================================================== */
+    function buildTextures() {
+      // Soft radial particle texture (spray, mist, blowing sand)
+      var pCanvas = document.createElement('canvas');
+      pCanvas.width = 64; pCanvas.height = 64;
+      var pCtx = pCanvas.getContext('2d');
+      var g = pCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.45)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      pCtx.fillStyle = g;
+      pCtx.fillRect(0, 0, 64, 64);
+      var softParticle = new THREE.CanvasTexture(pCanvas);
+
+      // Water bump texture
+      var wCanvas = document.createElement('canvas');
+      wCanvas.width = 256; wCanvas.height = 256;
+      var wCtx = wCanvas.getContext('2d');
+      var wImg = wCtx.createImageData(256, 256);
+      for (var y = 0; y < 256; y++) {
+        for (var x = 0; x < 256; x++) {
+          var v = 0.5 + 0.25 * Math.sin(x * 0.147 + Math.sin(y * 0.073) * 1.4) +
+                  0.18 * Math.cos(y * 0.196 - x * 0.049) +
+                  0.12 * M.noise2D(x * 0.08, y * 0.08);
+          var c = Math.max(0, Math.min(255, Math.floor(v * 255)));
+          var idx = (y * 256 + x) * 4;
+          wImg.data[idx] = c; wImg.data[idx + 1] = c; wImg.data[idx + 2] = c; wImg.data[idx + 3] = 255;
+        }
+      }
+      wCtx.putImageData(wImg, 0, 0);
+      var waterBump = new THREE.CanvasTexture(wCanvas);
+      waterBump.wrapS = THREE.RepeatWrapping;
+      waterBump.wrapT = THREE.RepeatWrapping;
+      waterBump.repeat.set(6, 6);
+
+      // Sand ripple bump texture
+      var sCanvas = document.createElement('canvas');
+      sCanvas.width = 256; sCanvas.height = 256;
+      var sCtx = sCanvas.getContext('2d');
+      var sImg = sCtx.createImageData(256, 256);
+      for (var sy = 0; sy < 256; sy++) {
+        for (var sx = 0; sx < 256; sx++) {
+          var ripple = 0.5 + 0.26 * Math.sin(sx * 0.295 + Math.sin(sy * 0.073) * 1.1) +
+                       0.15 * M.noise2D(sx * 0.15, sy * 0.15);
+          var sc = Math.max(0, Math.min(255, Math.floor(ripple * 255)));
+          var si = (sy * 256 + sx) * 4;
+          sImg.data[si] = sc; sImg.data[si + 1] = sc; sImg.data[si + 2] = sc; sImg.data[si + 3] = 255;
+        }
+      }
+      sCtx.putImageData(sImg, 0, 0);
+      var sandBump = new THREE.CanvasTexture(sCanvas);
+      sandBump.wrapS = THREE.RepeatWrapping;
+      sandBump.wrapT = THREE.RepeatWrapping;
+      sandBump.repeat.set(8, 8);
+
+      // Rock strata bump texture
+      var rCanvas = document.createElement('canvas');
+      rCanvas.width = 256; rCanvas.height = 256;
+      var rCtx = rCanvas.getContext('2d');
+      var rImg = rCtx.createImageData(256, 256);
+      for (var ry = 0; ry < 256; ry++) {
+        for (var rx = 0; rx < 256; rx++) {
+          var strata = 0.5 + 0.24 * Math.sin(ry * 0.22 + M.noise2D(rx * 0.05, ry * 0.05) * 2.2) +
+                       0.18 * M.fbm2D(rx * 0.09, ry * 0.09, 3);
+          var rc = Math.max(0, Math.min(255, Math.floor(strata * 255)));
+          var ri = (ry * 256 + rx) * 4;
+          rImg.data[ri] = rc; rImg.data[ri + 1] = rc; rImg.data[ri + 2] = rc; rImg.data[ri + 3] = 255;
+        }
+      }
+      rCtx.putImageData(rImg, 0, 0);
+      var rockBump = new THREE.CanvasTexture(rCanvas);
+      rockBump.wrapS = THREE.RepeatWrapping;
+      rockBump.wrapT = THREE.RepeatWrapping;
+      rockBump.repeat.set(5, 3);
+
+      return { softParticle: softParticle, waterBump: waterBump, sandBump: sandBump, rockBump: rockBump };
+    }
+
+    /* ========================================================================
+       5. SCENE 1: AANSLIBBINGSKUST (BEACH GROWTH, DUNES, STRANDWAL, WADDEN)
+       ======================================================================== */
+    function createAanslibbingScene(textures) {
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xcde2f0);
+      scene.fog = new THREE.FogExp2(0xd5e6f2, 0.0052);
+
+      // Editorial warm sunlight + sky fill
+      var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8d7d63, 0.78);
+      scene.add(hemi);
+      var sun = new THREE.DirectionalLight(0xfff5e4, 1.15);
+      sun.position.set(-48, 56, 36);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 180;
+      sun.shadow.camera.left = -56; sun.shadow.camera.right = 56;
+      sun.shadow.camera.top = 56; sun.shadow.camera.bottom = -56;
+      sun.shadow.bias = -0.0005;
+      scene.add(sun);
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      // Maquette dimensions
+      var X_MIN = -52, X_MAX = 44, Z_MIN = -40, Z_MAX = 36;
+      var NX = 84, NZ = 72;
+      var BASE_Y = -6.5;
+
+      function getProfile(z, p) {
+        // p in [0..4]
+        var isWaddenZone = M.smoothstep(-16, -24, z); // north strip shows wadden tidal flat & barrier islands
+        var curve = Math.sin(z * 0.055) * 2.4;
+        var shoreGrow = M.smootherstep(0.2, 3.2, p);
+        var shorelineX = curve - 6.0 - shoreGrow * 12.5;
+        var beachWidth = M.lerp(7.5, 16.5, M.smootherstep(0.3, 2.6, p));
+        var duneFootX = shorelineX + beachWidth;
+        var crestX = curve + M.lerp(7.0, 12.0, M.smoothstep(1.2, 3.8, p)) + Math.sin(z * 0.09) * 1.6;
+        var duneHeight = M.lerp(0.5, 8.2, M.smootherstep(1.3, 3.4, p)) * (1.0 - isWaddenZone * 0.85);
+        // Natural variation along the dune ridge
+        duneHeight *= (0.82 + 0.18 * Math.cos(z * 0.13 + 0.4));
+        return {
+          shorelineX: shorelineX,
+          duneFootX: duneFootX,
+          crestX: crestX,
+          duneHeight: duneHeight,
+          isWaddenZone: isWaddenZone,
+          curve: curve
+        };
+      }
+
+      function sampleTerrain(x, z, p) {
+        var prof = getProfile(z, p);
+        var w = prof.isWaddenZone;
+        var y = 0;
+
+        // Regular beach + dune + woodland profile
+        var dShore = x - prof.shorelineX;
+        if (dShore < 0) {
+          y = Math.max(-4.8, dShore * 0.14);
+          // Shallow sandbar offshore
+          var barD = (x - (prof.shorelineX - 14)) / 6.5;
+          y += Math.exp(-barD * barD) * 1.15 * M.smoothstep(0.3, 2.2, p);
+        } else {
+          var bt = M.smoothstep(0, prof.duneFootX - prof.shorelineX, dShore);
+          y = M.lerp(0.0, 1.9, Math.pow(bt, 0.88));
+          if (x > prof.duneFootX) {
+            y += M.smoothstep(prof.duneFootX, X_MAX, x) * 1.3;
+          }
+        }
+
+        // Dune ridge (strandwal + kustduinen)
+        var duneAdd = 0;
+        if (prof.duneHeight > 0.25) {
+          var dx = x - prof.crestX;
+          var spread = dx < 0 ? Math.max(7.5, prof.crestX - prof.duneFootX) : 9.5;
+          var env = Math.exp(-Math.pow(dx / spread, 2) * 1.55);
+          var bumps = 0.86 + 0.22 * M.fbm2D(x * 0.11, z * 0.11, 2);
+          duneAdd = prof.duneHeight * env * bumps;
+        }
+        y += duneAdd;
+
+        // North waddenkust zone: shallow tidal flats behind barrier islands with a tidal inlet (zeegat)
+        if (w > 0.01) {
+          var wy = -0.35 + M.fbm2D(x * 0.08, z * 0.08, 2) * 0.28;
+          // Tidal mudflat plateau (exposed at eb, submerged at vloed)
+          var flatMask = M.smoothstep(-28, -16, x) * (1 - M.smoothstep(14, 24, x));
+          wy = M.lerp(wy, 0.12 + M.noise2D(x * 0.12, z * 0.12) * 0.16, flatMask);
+          // Barrier islands on the sea side (with a zeegat channel around z = -29)
+          var isl1 = Math.exp(-Math.pow((x + 28) / 5.2, 2) - Math.pow((z + 23.5) / 3.6, 2)) * 2.5;
+          var isl2 = Math.exp(-Math.pow((x + 27) / 5.0, 2) - Math.pow((z + 35.5) / 3.4, 2)) * 2.6;
+          // Tidal channel (zeegat) cutting between islands
+          var chan = Math.exp(-Math.pow((z + 29.5 + Math.sin(x * 0.1) * 1.5) / 2.2, 2)) * M.smoothstep(16, -34, x);
+          wy += isl1 + isl2 - chan * 1.6;
+          // Mainland dike/edge at right
+          wy += M.smoothstep(20, 32, x) * 2.2;
+          y = M.lerp(y, wy, w);
+        }
+
+        // Subtle natural ground detail
+        y += M.noise2D(x * 0.18, z * 0.18) * 0.12;
+        return { y: y, duneAdd: duneAdd, prof: prof };
+      }
+
+      // Main terrain mesh
+      var tGeom = new THREE.PlaneGeometry(X_MAX - X_MIN, Z_MAX - Z_MIN, NX, NZ);
+      tGeom.rotateX(-Math.PI / 2);
+      var tPos = tGeom.attributes.position;
+      var tColors = new Float32Array(tPos.count * 3);
+      var xOff = (X_MIN + X_MAX) * 0.5, zOff = (Z_MIN + Z_MAX) * 0.5;
+      var baseX = new Float32Array(tPos.count), baseZ = new Float32Array(tPos.count);
+      for (var i = 0; i < tPos.count; i++) {
+        baseX[i] = tPos.getX(i) + xOff;
+        baseZ[i] = tPos.getZ(i) + zOff;
+        tPos.setXYZ(i, baseX[i], 0, baseZ[i]);
+      }
+      tGeom.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+      var tMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        bumpMap: textures.sandBump,
+        bumpScale: 0.12,
+        roughness: 0.9,
+        metalness: 0.02
+      });
+      var terrainMesh = new THREE.Mesh(tGeom, tMat);
+      terrainMesh.castShadow = true;
+      terrainMesh.receiveShadow = true;
+      root.add(terrainMesh);
+
+      // Cutaway diorama block skirt (4 clean geological sides)
+      function buildSkirtMesh(len) {
+        var g = new THREE.BufferGeometry();
+        var verts = new Float32Array(len * 2 * 3);
+        var cols = new Float32Array(len * 2 * 3);
+        var indices = [];
+        for (var k = 0; k < len - 1; k++) {
+          var a = k * 2, b = a + 1, c = a + 2, d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+        g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        g.setIndex(indices);
+        var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+        var mesh = new THREE.Mesh(g, m);
+        root.add(mesh);
+        return g;
+      }
+      var skirtSouth = buildSkirtMesh(NX + 1);
+      var skirtNorth = buildSkirtMesh(NX + 1);
+      var skirtEast = buildSkirtMesh(NZ + 1);
+      var skirtWest = buildSkirtMesh(NZ + 1);
+
+      // Bottom plate
+      var bottomMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(X_MAX - X_MIN, Z_MAX - Z_MIN).rotateX(Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: 0x3b352d, roughness: 1 })
+      );
+      bottomMesh.position.set(xOff, BASE_Y, zOff);
+      root.add(bottomMesh);
+
+      // Animated Ocean Mesh
+      var oNX = 64, oNZ = 56;
+      var oGeom = new THREE.PlaneGeometry(X_MAX - X_MIN - 2, Z_MAX - Z_MIN - 0.3, oNX, oNZ);
+      oGeom.rotateX(-Math.PI / 2);
+      var oPos = oGeom.attributes.position;
+      var oBaseX = new Float32Array(oPos.count), oBaseZ = new Float32Array(oPos.count);
+      var oCols = new Float32Array(oPos.count * 3);
+      for (var oi = 0; oi < oPos.count; oi++) {
+        oBaseX[oi] = oPos.getX(oi) + xOff - 1;
+        oBaseZ[oi] = oPos.getZ(oi) + zOff;
+        oPos.setXYZ(oi, oBaseX[oi], 0, oBaseZ[oi]);
+      }
+      oGeom.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
+      var oMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        bumpMap: textures.waterBump,
+        bumpScale: 0.14,
+        roughness: 0.22,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.88
+      });
+      var oceanMesh = new THREE.Mesh(oGeom, oMat);
+      oceanMesh.receiveShadow = true;
+      root.add(oceanMesh);
+
+      // Instanced Coastal Pines behind the strandwal
+      var rng = M.createRNG(42109);
+      var treeData = [];
+      for (var ti = 0; ti < 150; ti++) {
+        var tx = M.lerp(21, 41, rng());
+        var tz = M.lerp(-14, 33, rng());
+        treeData.push({ x: tx, z: tz, h: 3.0 + rng() * 2.2, s: 0.85 + rng() * 0.55, rot: rng() * 6.28 });
+      }
+      var trunkGeom = new THREE.CylinderGeometry(0.14, 0.24, 1, 6);
+      trunkGeom.translate(0, 0.5, 0);
+      var trunkInst = new THREE.InstancedMesh(trunkGeom, new THREE.MeshStandardMaterial({ color: 0x6f533e, roughness: 0.92 }), treeData.length);
+      var crownGeom = new THREE.DodecahedronGeometry(1.5, 1);
+      crownGeom.scale(1.15, 0.72, 1.15);
+      var crownInst = new THREE.InstancedMesh(crownGeom, new THREE.MeshStandardMaterial({ color: 0x2c563c, roughness: 0.86 }), treeData.length);
+      trunkInst.castShadow = true; crownInst.castShadow = true;
+      root.add(trunkInst); root.add(crownInst);
+
+      // Instanced Helmgras (Marram grass) tufts on dunes & barrier islands
+      var grassData = [];
+      for (var gi = 0; gi < 420; gi++) {
+        var gz = M.lerp(-15, 33, rng());
+        var gx = M.lerp(-2, 22, rng());
+        grassData.push({ x: gx, z: gz, s: 0.55 + rng() * 0.65, rot: rng() * 6.28, isIsland: false });
+      }
+      for (var g2 = 0; g2 < 45; g2++) {
+        var pickIsl = g2 % 2 === 0;
+        grassData.push({
+          x: -28 + (rng() - 0.5) * 6,
+          z: (pickIsl ? -23.5 : -35.5) + (rng() - 0.5) * 4.5,
+          s: 0.5 + rng() * 0.4, rot: rng() * 6.28, isIsland: true
+        });
+      }
+      var grassGeom = new THREE.ConeGeometry(0.32, 1.15, 5);
+      grassGeom.translate(0, 0.5, 0);
+      var grassInst = new THREE.InstancedMesh(grassGeom, new THREE.MeshStandardMaterial({ color: 0x6a8652, roughness: 0.88 }), grassData.length);
+      root.add(grassInst);
+
+      // Driftwood pieces (begin van kustduinen in Fase 3!)
+      var driftGroup = new THREE.Group();
+      var driftMat = new THREE.MeshStandardMaterial({ color: 0x8b7760, roughness: 0.95 });
+      var driftCoords = [[4, 10], [6, -2], [3, 21], [5, -10]];
+      driftCoords.forEach(function (dc, idx) {
+        var log = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6), driftMat);
+        log.rotation.z = Math.PI / 2;
+        log.rotation.y = 0.25 + idx * 0.5;
+        log.userData = { x: dc[0], z: dc[1] };
+        driftGroup.add(log);
+      });
+      root.add(driftGroup);
+
+      // Wind-blown sand & sediment supply particles
+      var sandCount = 220;
+      var sandPos = new Float32Array(sandCount * 3);
+      var sandMeta = [];
+      for (var si = 0; si < sandCount; si++) {
+        sandMeta.push({ u: rng(), z: M.lerp(-14, 32, rng()), spd: 0.16 + rng() * 0.18, h: 0.4 + rng() * 1.5, isWater: si < 90 });
+      }
+      var sandGeom = new THREE.BufferGeometry();
+      sandGeom.setAttribute('position', new THREE.BufferAttribute(sandPos, 3));
+      var sandMat = new THREE.PointsMaterial({
+        size: 1.15, map: textures.softParticle, color: 0xf4e3b8,
+        transparent: true, opacity: 0.65, depthWrite: false
+      });
+      var sandPoints = new THREE.Points(sandGeom, sandMat);
+      root.add(sandPoints);
+
+      // Subtle coastline growth arrows (showing seaward kustaanwas)
+      var growthArrows = new THREE.Group();
+      var arrowMat = new THREE.MeshStandardMaterial({ color: 0x214037, emissive: 0x173028, emissiveIntensity: 0.35, roughness: 0.5 });
+      [-8, 6, 20].forEach(function (az) {
+        var ag = new THREE.Group();
+        var shaft = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.25, 0.55), arrowMat);
+        var head = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.8, 4), arrowMat);
+        head.rotation.z = Math.PI / 2;
+        head.position.x = -2.8;
+        ag.add(shaft); ag.add(head);
+        ag.position.set(-10, 1.35, az);
+        growthArrows.add(ag);
+      });
+      root.add(growthArrows);
+
+      var dummy = new THREE.Object3D();
+      var lastP = -1;
+      var tideTarget = 0.38; // 0.38 = vloed, -0.42 = eb
+      var tideLevel = 0.38;
+      var time = 0;
+
+      function setSkirt(geom, samples, bottomColor) {
+        var pos = geom.attributes.position;
+        var col = geom.attributes.color;
+        for (var k = 0; k < samples.length; k++) {
+          var s = samples[k];
+          pos.setXYZ(k * 2, s.x, s.y, s.z);
+          pos.setXYZ(k * 2 + 1, s.x, BASE_Y, s.z);
+          col.setXYZ(k * 2, s.r * 0.82, s.g * 0.80, s.b * 0.74);
+          col.setXYZ(k * 2 + 1, bottomColor[0], bottomColor[1], bottomColor[2]);
+        }
+        pos.needsUpdate = true;
+        col.needsUpdate = true;
+        geom.computeVertexNormals();
+      }
+
+      function rebuildTerrain(p) {
+        lastP = p;
+        var colAttr = tGeom.attributes.color;
+        for (var i = 0; i < tPos.count; i++) {
+          var x = baseX[i], z = baseZ[i];
+          var res = sampleTerrain(x, z, p);
+          tPos.setY(i, res.y);
+
+          var prof = res.prof;
+          var r, g, b;
+          if (prof.isWaddenZone > 0.45 && x < 20) {
+            // Wadden mudflat / barrier island sand
+            if (res.y > 0.7) { r = 0.84; g = 0.77; b = 0.61; }
+            else { r = 0.56; g = 0.54; b = 0.46; } // slib & zandplaat
+          } else if (x > prof.crestX + 9.5) {
+            // Woodland & hinterland behind strandwal
+            var n = M.noise2D(x * 0.14, z * 0.14) * 0.05;
+            r = 0.34 + n; g = 0.46 + n; b = 0.28 + n;
+          } else if (res.y < 0.25) {
+            // Wet sand / shallow seabed
+            r = 0.64; g = 0.57; b = 0.45;
+          } else {
+            // Dry beach & dune sand
+            var warm = M.smoothstep(1.5, 6.5, res.y);
+            r = M.lerp(0.84, 0.90, warm);
+            g = M.lerp(0.76, 0.81, warm);
+            b = M.lerp(0.58, 0.62, warm);
+            // Light green grass tint on stabilized dune slopes
+            if (p > 2.2 && res.duneAdd > 1.2) {
+              var gMix = M.smoothstep(2.2, 3.8, p) * 0.26 * M.smoothstep(0.0, 4.0, x - prof.crestX + 4);
+              r = M.lerp(r, 0.48, gMix); g = M.lerp(g, 0.58, gMix); b = M.lerp(b, 0.38, gMix);
+            }
+          }
+          colAttr.setXYZ(i, r, g, b);
+        }
+        tPos.needsUpdate = true;
+        colAttr.needsUpdate = true;
+        tGeom.computeVertexNormals();
+
+        // Update diorama cutaway skirts
+        var southS = [], northS = [], eastS = [], westS = [];
+        for (var ix = 0; ix <= NX; ix++) {
+          var sx = M.lerp(X_MIN, X_MAX, ix / NX);
+          var rS = sampleTerrain(sx, Z_MAX, p);
+          southS.push({ x: sx, y: rS.y, z: Z_MAX, r: 0.76, g: 0.67, b: 0.52 });
+          var rN = sampleTerrain(sx, Z_MIN, p);
+          northS.push({ x: sx, y: rN.y, z: Z_MIN, r: 0.62, g: 0.58, b: 0.49 });
+        }
+        for (var iz = 0; iz <= NZ; iz++) {
+          var sz = M.lerp(Z_MIN, Z_MAX, iz / NZ);
+          var rE = sampleTerrain(X_MAX, sz, p);
+          eastS.push({ x: X_MAX, y: rE.y, z: sz, r: 0.56, g: 0.53, b: 0.44 });
+          var rW = sampleTerrain(X_MIN, sz, p);
+          westS.push({ x: X_MIN, y: rW.y, z: sz, r: 0.46, g: 0.45, b: 0.40 });
+        }
+        var darkSoil = [0.30, 0.27, 0.22];
+        setSkirt(skirtSouth, southS, darkSoil);
+        setSkirt(skirtNorth, northS, darkSoil);
+        setSkirt(skirtEast, eastS, darkSoil);
+        setSkirt(skirtWest, westS, darkSoil);
+
+        // Update trees
+        for (var t = 0; t < treeData.length; t++) {
+          var td = treeData[t];
+          var ty = sampleTerrain(td.x, td.z, p).y;
+          dummy.position.set(td.x, ty - 0.1, td.z);
+          dummy.rotation.set(0, td.rot, 0);
+          dummy.scale.set(1, td.h, 1);
+          dummy.updateMatrix();
+          trunkInst.setMatrixAt(t, dummy.matrix);
+
+          dummy.position.set(td.x, ty + td.h * 0.92, td.z);
+          dummy.scale.set(td.s, td.s, td.s);
+          dummy.updateMatrix();
+          crownInst.setMatrixAt(t, dummy.matrix);
+        }
+        trunkInst.instanceMatrix.needsUpdate = true;
+        crownInst.instanceMatrix.needsUpdate = true;
+
+        // Update helmgras (grows from phase 2 onwards)
+        var grassGrowth = M.smoothstep(1.35, 3.3, p);
+        for (var gIdx = 0; gIdx < grassData.length; gIdx++) {
+          var gd = grassData[gIdx];
+          var gSample = sampleTerrain(gd.x, gd.z, p);
+          var visibleScale = gd.isIsland ? gd.s : (gSample.y > 2.2 ? gd.s * grassGrowth : 0.0001);
+          dummy.position.set(gd.x, gSample.y - 0.08, gd.z);
+          dummy.rotation.set(0, gd.rot, 0);
+          dummy.scale.set(visibleScale, visibleScale, visibleScale);
+          dummy.updateMatrix();
+          grassInst.setMatrixAt(gIdx, dummy.matrix);
+        }
+        grassInst.instanceMatrix.needsUpdate = true;
+
+        // Update driftwood logs
+        driftGroup.children.forEach(function (log) {
+          var s = sampleTerrain(log.userData.x, log.userData.z, p);
+          log.position.set(log.userData.x, s.y + 0.14, log.userData.z);
+          log.visible = p >= 1.2 && p <= 3.5;
+        });
+
+        // Coast growth arrows visible in phases 2-5
+        growthArrows.visible = p >= 0.7;
+        growthArrows.position.x = -M.smoothstep(0.5, 3.2, p) * 6.0;
+      }
+
+      function setTide(mode) {
+        tideTarget = mode === 'eb' ? -0.34 : 0.44;
+      }
+
+      function update(dt, p) {
+        time += Math.min(dt, 0.05);
+        tideLevel = M.lerp(tideLevel, tideTarget, Math.min(1, dt * 3.5));
+
+        if (Math.abs(p - lastP) > 0.004) {
+          rebuildTerrain(p);
+        }
+
+        // Animate ocean waves & branding foam
+        var oCol = oGeom.attributes.color;
+        for (var i = 0; i < oPos.count; i++) {
+          var x = oBaseX[i], z = oBaseZ[i];
+          var prof = getProfile(z, p);
+          var distSea = prof.shorelineX - x; // >0 in sea
+          var isWad = prof.isWaddenZone > 0.4;
+
+          var waveAmp = isWad ? 0.10 : M.clamp(distSea * 0.028, 0.06, 0.42);
+          var wave = Math.sin(x * 0.34 - time * 2.3 + Math.sin(z * 0.08) * 1.1) * waveAmp +
+                     Math.sin(x * 0.62 - time * 3.4 + z * 0.16) * (waveAmp * 0.35);
+          var baseWaterY = isWad ? tideLevel : (0.08 + tideLevel * 0.35);
+          oPos.setY(i, baseWaterY + wave);
+
+          // Water color: deep blue -> shallow turquoise -> white breaking foam
+          var shallow = 1.0 - M.smoothstep(0.5, 22, Math.max(0, distSea));
+          var foamZone = !isWad ? (Math.exp(-Math.pow((distSea - 2.6) / 2.2, 2)) * (0.55 + 0.45 * Math.sin(x * 0.6 - time * 3.0))) : 0;
+          var r = M.lerp(0.11, 0.25, shallow);
+          var g = M.lerp(0.32, 0.56, shallow);
+          var b = M.lerp(0.46, 0.63, shallow);
+          if (isWad) { r = 0.19; g = 0.41; b = 0.48; }
+          r = M.lerp(r, 0.94, M.clamp(foamZone, 0, 0.92));
+          g = M.lerp(g, 0.96, M.clamp(foamZone, 0, 0.92));
+          b = M.lerp(b, 0.97, M.clamp(foamZone, 0, 0.92));
+          oCol.setXYZ(i, r, g, b);
+        }
+        oPos.needsUpdate = true;
+        oCol.needsUpdate = true;
+        textures.waterBump.offset.x = -time * 0.08;
+
+        // Animate sediment supply (in water) and blowing sand (on dry beach -> dunes)
+        var sPos = sandGeom.attributes.position;
+        var windActive = M.smoothstep(1.2, 2.2, p);
+        for (var j = 0; j < sandCount; j++) {
+          var sm = sandMeta[j];
+          sm.u = (sm.u + dt * sm.spd) % 1.0;
+          var prof2 = getProfile(sm.z, p);
+          if (sm.isWater) {
+            // Sand arriving in shallow water
+            var wx = M.lerp(prof2.shorelineX - 22, prof2.shorelineX + 1, sm.u);
+            sPos.setXYZ(j, wx, 0.38 + Math.sin(sm.u * 6.28) * 0.2, sm.z);
+          } else {
+            // Wind blowing dry beach sand onto dunes
+            var bx = M.lerp(prof2.shorelineX + 5, prof2.crestX + 3, sm.u);
+            var by = sampleTerrain(bx, sm.z, p).y + 0.35 + Math.sin(sm.u * Math.PI) * sm.h * windActive;
+            sPos.setXYZ(j, bx, windActive > 0.05 ? by : -20, sm.z);
+          }
+        }
+        sPos.needsUpdate = true;
+        sandMat.opacity = 0.45 + 0.35 * windActive;
+      }
+
+      rebuildTerrain(0);
+      return { scene: scene, update: update, setTide: setTide };
+    }
+
+    /* ========================================================================
+       6. SCENE 2: AFBRAAKKUST (KLIFKUST, BRANDINGSNIS, HUISJE, ROTSKAAP, KUSTLIJN)
+       ======================================================================== */
+    function createAfbraakScene(textures) {
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xc5dce9);
+      scene.fog = new THREE.FogExp2(0xd0e2ee, 0.0056);
+
+      var hemi = new THREE.HemisphereLight(0xeef6fc, 0x6f685d, 0.78);
+      scene.add(hemi);
+      var sun = new THREE.DirectionalLight(0xfff4e2, 1.18);
+      sun.position.set(-46, 54, 34);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.near = 10; sun.shadow.camera.far = 170;
+      sun.shadow.camera.left = -50; sun.shadow.camera.right = 50;
+      sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50;
+      sun.shadow.bias = -0.0005;
+      scene.add(sun);
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      // Folded 3D cross-section profile grid (u, v) for real overhanging brandingsnis!
+      var Z_MIN = -36, Z_MAX = 32;
+      var X_SEA = -46, X_LAND = 38, BASE_Y = -7.5;
+      var NZ = 68, NU = 44;
+
+      function getInitialCoastX(z) {
+        return Math.sin(z * 0.07) * 0.8 + Math.cos(z * 0.14) * 0.4;
+      }
+
+      function getLandY(x, z) {
+        var hills = M.fbm2D(x * 0.04 + 2.1, z * 0.04 - 1.2, 3) * 3.0;
+        var inland = M.smoothstep(2, 36, x) * 3.2;
+        return 10.6 + hills + inland;
+      }
+
+      function getCliffState(z, p) {
+        // p in [0..5]
+        // Soft bay around z = -19 erodes faster; hard rock near z = +18 resists more
+        var bayWeight = Math.exp(-Math.pow((z + 19) / 10.5, 2));
+        var softness = 0.86 + bayWeight * 0.55;
+        var initX = getInitialCoastX(z);
+
+        // Notch grows in phases 2-3 (p = 1..2.8)
+        var notchPre = (M.smoothstep(0.6, 1.5, p) * 1.6 + M.smoothstep(1.5, 2.6, p) * 3.8) * softness;
+
+        // Collapse in phase 4 (p = 2.85..3.55)
+        var collapse = M.smoothstep(2.85, 3.45, p);
+        var retreatP4 = collapse * 5.2 * softness;
+
+        // Further retreat cycles in phase 5-6 (p = 3.8..5.0)
+        var retreatP6 = M.smoothstep(3.8, 5.0, p) * (5.6 * softness + bayWeight * 3.4);
+
+        var totalRetreat = retreatP4 + retreatP6;
+        var currentNotch = notchPre * (1.0 - collapse) + M.smoothstep(3.9, 5.0, p) * 1.9 * softness;
+        var notchHeight = 2.6 + M.clamp(currentNotch * 0.25, 0, 1.3);
+
+        var footX = initX + totalRetreat;
+        var topX = initX + totalRetreat;
+        var topY = getLandY(topX, z);
+
+        return {
+          initX: initX,
+          footX: footX,
+          topX: topX,
+          topY: topY,
+          notchDepth: currentNotch,
+          notchHeight: notchHeight,
+          retreat: totalRetreat,
+          collapse: collapse,
+          bayWeight: bayWeight
+        };
+      }
+
+      // Compute folded profile point (x, y) for u in [0..1]
+      function evalProfile(u, z, st, p) {
+        var x, y, zone = 0; // 0=seabed, 1=notch/cliff, 2=grass top
+        if (u < 0.28) {
+          // Seabed & sloping rocky floor up to footX
+          var t0 = u / 0.28;
+          x = M.lerp(X_SEA, st.footX, t0);
+          y = M.lerp(-5.2, 0.05, Math.pow(t0, 0.72));
+          // In the sheltered bay (soft rock), light sandy sediment settles on seabed
+          if (st.bayWeight > 0.25 && t0 > 0.65) {
+            y += st.bayWeight * 0.65 * M.smoothstep(1.5, 5.0, p);
+          }
+          zone = 0;
+        } else if (u < 0.44) {
+          // Brandingsnis (inward undercut in +X!)
+          var t1 = (u - 0.28) / 0.16;
+          var indent = Math.sin(t1 * Math.PI) * st.notchDepth;
+          x = st.footX + indent + M.noise2D(z * 0.25, t1 * 4) * 0.18;
+          y = M.lerp(0.05, st.notchHeight, t1);
+          zone = 1;
+        } else if (u < 0.64) {
+          // Steep cliff face (slightly overhanging above notch!)
+          var t2 = (u - 0.44) / 0.20;
+          var strataLedge = Math.sin(t2 * 14 + M.noise2D(z * 0.14, 2.3)) * 0.22;
+          x = M.lerp(st.footX, st.topX, t2) + strataLedge;
+          y = M.lerp(st.notchHeight, st.topY, t2);
+          zone = 1;
+        } else {
+          // Grassy coastal plateau & hinterland
+          var t3 = (u - 0.64) / 0.36;
+          x = M.lerp(st.topX, X_LAND, t3);
+          y = getLandY(x, z);
+          zone = 2;
+        }
+        return { x: x, y: y, zone: zone };
+      }
+
+      // Main cliff mesh
+      var vertCount = (NZ + 1) * (NU + 1);
+      var cPos = new Float32Array(vertCount * 3);
+      var cCol = new Float32Array(vertCount * 3);
+      var cUv = new Float32Array(vertCount * 2);
+      var cIdx = [];
+      for (var iz = 0; iz < NZ; iz++) {
+        for (var iu = 0; iu < NU; iu++) {
+          var a = iz * (NU + 1) + iu;
+          var b = a + 1;
+          var c = a + (NU + 1);
+          var d = c + 1;
+          cIdx.push(a, c, b, b, c, d);
+        }
+      }
+      var cliffGeom = new THREE.BufferGeometry();
+      cliffGeom.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+      cliffGeom.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+      cliffGeom.setAttribute('uv', new THREE.BufferAttribute(cUv, 2));
+      cliffGeom.setIndex(cIdx);
+      var cliffMat = new THREE.MeshStandardMaterial({
+        vertexColors: true, bumpMap: textures.rockBump, bumpScale: 0.24, roughness: 0.92, metalness: 0.02
+      });
+      var cliffMesh = new THREE.Mesh(cliffGeom, cliffMat);
+      cliffMesh.castShadow = true;
+      cliffMesh.receiveShadow = true;
+      root.add(cliffMesh);
+
+      // Cutaway side walls (north & south geological cross-sections + east back)
+      function makeWall(segCount) {
+        var g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((segCount + 1) * 2 * 3), 3));
+        g.setAttribute('color', new THREE.BufferAttribute(new Float32Array((segCount + 1) * 2 * 3), 3));
+        var idx = [];
+        for (var k = 0; k < segCount; k++) {
+          var a = k * 2, b = a + 1, c = a + 2, d = a + 3;
+          idx.push(a, b, c, b, d, c);
+        }
+        g.setIndex(idx);
+        var mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, side: THREE.DoubleSide }));
+        root.add(mesh);
+        return g;
+      }
+      var wallNorth = makeWall(NU);
+      var wallSouth = makeWall(NU);
+      var wallEast = makeWall(NZ);
+
+      // Protruding Hard-Rock Headland (Rotskaap) on the right (Z = +19.5) with sea cave & arch!
+      var headlandGroup = new THREE.Group();
+      headlandGroup.position.set(0, 0, 19.5);
+      root.add(headlandGroup);
+
+      function makeRockBlock(rx, ry, rz, seed, colHex) {
+        var g = new THREE.CylinderGeometry(rx * 0.86, rx, ry, 18, 10);
+        g.translate(0, ry * 0.5, 0);
+        var pos = g.attributes.position;
+        for (var i = 0; i < pos.count; i++) {
+          var vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          var n = M.fbm2D(vx * 0.22 + seed, vy * 0.25 + vz * 0.22, 2) * 0.65;
+          var strata = Math.sin(vy * 1.9 + seed) * 0.14;
+          pos.setXYZ(i, vx + (vx >= 0 ? 1 : -1) * (n * 0.5 + strata), vy, vz * (rz / rx) + n * 0.45);
+        }
+        g.computeVertexNormals();
+        var m = new THREE.MeshStandardMaterial({ color: colHex || 0x7c7468, bumpMap: textures.rockBump, bumpScale: 0.22, roughness: 0.92 });
+        var mesh = new THREE.Mesh(g, m);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      // Inner headland attached to cliff + outer hard-rock pillar + connecting arch bridge (gaten & grotten!)
+      var innerKaap = makeRockBlock(5.2, 10.6, 5.2, 1.3, 0x6f685d);
+      innerKaap.position.set(-2.5, -1.2, 0);
+      headlandGroup.add(innerKaap);
+
+      var outerPillar = makeRockBlock(3.8, 10.2, 4.0, 5.7, 0x6b6459);
+      outerPillar.position.set(-14.5, -1.2, 0);
+      headlandGroup.add(outerPillar);
+
+      var grassCapInner = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.6, 0.7, 14), new THREE.MeshStandardMaterial({ color: 0x4e6c3f, roughness: 0.9 }));
+      grassCapInner.position.set(-2.5, 9.4, 0);
+      headlandGroup.add(grassCapInner);
+
+      var grassCapOuter = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.2, 0.65, 14), new THREE.MeshStandardMaterial({ color: 0x4e6c3f, roughness: 0.9 }));
+      grassCapOuter.position.set(-14.5, 9.0, 0);
+      headlandGroup.add(grassCapOuter);
+
+      // Arch bridge connecting inner headland and outer pillar (hollows out as sea cave/grot, collapses in phase 4!)
+      var archBridge = new THREE.Mesh(
+        new THREE.BoxGeometry(9.6, 3.1, 6.2, 10, 4, 4),
+        new THREE.MeshStandardMaterial({ color: 0x756d61, bumpMap: textures.rockBump, bumpScale: 0.22, roughness: 0.92 })
+      );
+      archBridge.position.set(-8.5, 7.6, 0);
+      archBridge.castShadow = true; archBridge.receiveShadow = true;
+      headlandGroup.add(archBridge);
+
+      var archGrass = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.55, 5.6), new THREE.MeshStandardMaterial({ color: 0x4e6c3f, roughness: 0.9 }));
+      archGrass.position.set(-8.5, 9.3, 0);
+      headlandGroup.add(archGrass);
+
+      // Dark cave core block that fades away as the sea cave opens in phase 2-3
+      var caveFill = new THREE.Mesh(
+        new THREE.BoxGeometry(8.8, 6.4, 5.8),
+        new THREE.MeshStandardMaterial({ color: 0x635d53, roughness: 0.95 })
+      );
+      caveFill.position.set(-8.5, 2.8, 0);
+      headlandGroup.add(caveFill);
+
+      // Coastal Cottage (Huisje bij de klifrand) — tilts in phase 3, collapses in phase 4!
+      var houseGroup = new THREE.Group();
+      var houseBaseX = getInitialCoastX(-1.5) + 3.2;
+      var houseBaseY = getLandY(houseBaseX, -1.5);
+      houseGroup.position.set(houseBaseX, houseBaseY, -1.5);
+      root.add(houseGroup);
+
+      var hPlinth = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.4, 3.6), new THREE.MeshStandardMaterial({ color: 0x867e72, roughness: 0.92 }));
+      hPlinth.position.y = -0.35;
+      houseGroup.add(hPlinth);
+      var hWalls = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.9, 3.3), new THREE.MeshStandardMaterial({ color: 0xeae3d6, roughness: 0.88 }));
+      hWalls.position.y = 1.25; hWalls.castShadow = true;
+      houseGroup.add(hWalls);
+      var hRoof = new THREE.Mesh(new THREE.ConeGeometry(2.45, 1.65, 4), new THREE.MeshStandardMaterial({ color: 0x8c4a38, roughness: 0.84 }));
+      hRoof.position.y = 2.95; hRoof.rotation.y = Math.PI / 4; hRoof.scale.set(0.95, 1, 1.18); hRoof.castShadow = true;
+      houseGroup.add(hRoof);
+      var hWinMat = new THREE.MeshStandardMaterial({ color: 0x263f4e, roughness: 0.25 });
+      [-0.85, 0.85].forEach(function (wz) {
+        var win = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.55), hWinMat);
+        win.position.set(-1.25, 1.35, wz);
+        houseGroup.add(win);
+      });
+      // Small safety fence posts along the cliff edge
+      var fenceMat = new THREE.MeshStandardMaterial({ color: 0x5c4734, roughness: 0.9 });
+      var fencePosts = new THREE.Group();
+      [-7.5, -5.0, 2.5, 5.5, 8.5].forEach(function (fz) {
+        var fx = getInitialCoastX(fz) + 2.5;
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.1, 6), fenceMat);
+        post.position.set(fx, getLandY(fx, fz) + 0.45, fz);
+        fencePosts.add(post);
+      });
+      root.add(fencePosts);
+
+      // Tension crack line behind the house (visible in Phase 3)
+      var crackMat = new THREE.MeshBasicMaterial({ color: 0x1b1512 });
+      var crackMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 11.5), crackMat);
+      crackMesh.position.set(houseBaseX + 2.1, houseBaseY + 0.18, -1.5);
+      crackMesh.visible = false;
+      root.add(crackMesh);
+
+      // Falling Rockfall & Growing Keienstrand (boulder beach at cliff foot!)
+      var rng = M.createRNG(88421);
+      var boulderCount = 135;
+      var boulderGeom = new THREE.DodecahedronGeometry(0.85, 0);
+      var boulderMat = new THREE.MeshStandardMaterial({ color: 0x7e7669, roughness: 0.94 });
+      var boulderInst = new THREE.InstancedMesh(boulderGeom, boulderMat, boulderCount);
+      boulderInst.castShadow = true; boulderInst.receiveShadow = true;
+      var boulderData = [];
+      for (var bi = 0; bi < boulderCount; bi++) {
+        var bz = M.lerp(-28, 22, rng());
+        var bxOff = M.lerp(-6.5, 1.5, rng());
+        boulderData.push({
+          z: bz,
+          xOff: bxOff,
+          s: 0.45 + rng() * 1.15,
+          rotX: rng() * 6.28, rotY: rng() * 6.28,
+          isFreshFall: bi < 45,
+          startX: getInitialCoastX(bz) + 1.5,
+          startY: 8.5 + rng() * 2.5
+        });
+      }
+      root.add(boulderInst);
+
+      // Original Coastline Reference Line + Red Retreat Arrows ("Kustlijn"-toggle!)
+      var refGroup = new THREE.Group();
+      var refPts = [];
+      for (var rz = Z_MIN + 1; rz <= Z_MAX - 1; rz += 1.6) {
+        refPts.push(new THREE.Vector3(getInitialCoastX(rz), 0.75, rz));
+      }
+      var refGeom = new THREE.BufferGeometry().setFromPoints(refPts);
+      var refLine = new THREE.Line(refGeom, new THREE.LineDashedMaterial({ color: 0xd9483b, dashSize: 1.4, gapSize: 0.85 }));
+      refLine.computeLineDistances();
+      refGroup.add(refLine);
+
+      // Glowing ribbon markers + landward retreat arrows
+      var retArrowMat = new THREE.MeshStandardMaterial({ color: 0xd9483b, emissive: 0x8f2218, emissiveIntensity: 0.4, roughness: 0.4 });
+      var retreatArrows = [];
+      [-20, -6, 6].forEach(function (az) {
+        var ag = new THREE.Group();
+        var shaft = new THREE.Mesh(new THREE.BoxGeometry(1, 0.25, 0.55), retArrowMat);
+        shaft.position.x = 0.5;
+        var head = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.8, 4), retArrowMat);
+        head.rotation.z = -Math.PI / 2;
+        ag.add(shaft); ag.add(head);
+        ag.userData = { z: az, shaft: shaft, head: head };
+        retreatArrows.push(ag);
+        refGroup.add(ag);
+      });
+      root.add(refGroup);
+
+      // Animated Ocean & Crashing Waves (Branding)
+      var oNX = 60, oNZ = 52;
+      var oGeom = new THREE.PlaneGeometry(X_LAND - X_SEA - 12, Z_MAX - Z_MIN - 0.3, oNX, oNZ);
+      oGeom.rotateX(-Math.PI / 2);
+      var oPos = oGeom.attributes.position;
+      var oBaseX = new Float32Array(oPos.count), oBaseZ = new Float32Array(oPos.count);
+      var oCol = new Float32Array(oPos.count * 3);
+      for (var oi = 0; oi < oPos.count; oi++) {
+        oBaseX[oi] = oPos.getX(oi) - 10;
+        oBaseZ[oi] = oPos.getZ(oi) - 2;
+        oPos.setXYZ(oi, oBaseX[oi], 0, oBaseZ[oi]);
+      }
+      oGeom.setAttribute('color', new THREE.BufferAttribute(oCol, 3));
+      var oMat = new THREE.MeshStandardMaterial({
+        vertexColors: true, bumpMap: textures.waterBump, bumpScale: 0.18,
+        roughness: 0.20, metalness: 0.10, transparent: true, opacity: 0.89
+      });
+      var oceanMesh = new THREE.Mesh(oGeom, oMat);
+      root.add(oceanMesh);
+
+      // Spray Mist Particles at the Cliff Base
+      var sprayCount = 160;
+      var sprayPos = new Float32Array(sprayCount * 3);
+      var sprayMeta = [];
+      for (var sp = 0; sp < sprayCount; sp++) {
+        sprayMeta.push({ z: M.lerp(-30, 24, rng()), ph: rng(), spd: 0.55 + rng() * 0.65, h: 1.4 + rng() * 2.4 });
+      }
+      var sprayGeom = new THREE.BufferGeometry();
+      sprayGeom.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
+      var sprayPoints = new THREE.Points(sprayGeom, new THREE.PointsMaterial({
+        size: 1.9, map: textures.softParticle, color: 0xf4f9fc, transparent: true, opacity: 0.5, depthWrite: false
+      }));
+      root.add(sprayPoints);
+
+      var dummy = new THREE.Object3D();
+      var lastP = -1;
+      var showRefLine = true;
+      var time = 0;
+
+      function rebuildCliff(p) {
+        lastP = p;
+        var pos = cliffGeom.attributes.position;
+        var col = cliffGeom.attributes.color;
+        var uv = cliffGeom.attributes.uv;
+
+        var northPts = [], southPts = [], eastPts = [];
+
+        for (var iz = 0; iz <= NZ; iz++) {
+          var z = M.lerp(Z_MIN, Z_MAX, iz / NZ);
+          var st = getCliffState(z, p);
+          for (var iu = 0; iu <= NU; iu++) {
+            var u = iu / NU;
+            var pt = evalProfile(u, z, st, p);
+            var idx = iz * (NU + 1) + iu;
+            pos.setXYZ(idx, pt.x, pt.y, z);
+            uv.setXY(idx, (pt.x + z) * 0.05, pt.y * 0.09);
+
+            // Color by geological zone & strata
+            var r, g, b;
+            if (pt.zone === 2) {
+              // Coastal grass plateau
+              var gn = M.noise2D(pt.x * 0.14, z * 0.14) * 0.05;
+              r = 0.34 + gn; g = 0.49 + gn; b = 0.27 + gn;
+            } else if (pt.zone === 0) {
+              // Seabed (sandier in sheltered bay!)
+              var sandMix = st.bayWeight * M.smoothstep(1.2, 5.0, p);
+              r = M.lerp(0.42, 0.78, sandMix);
+              g = M.lerp(0.41, 0.71, sandMix);
+              b = M.lerp(0.36, 0.54, sandMix);
+            } else {
+              // Layered rock strata: harder bands darker/warmer, softer bay rock lighter ochre
+              var strata = Math.sin(pt.y * 1.85 + M.noise2D(pt.x * 0.12, z * 0.12) * 1.1);
+              var band = M.smoothstep(-0.2, 0.8, strata);
+              var softTint = st.bayWeight * 0.12;
+              r = 0.54 + band * 0.14 + softTint;
+              g = 0.50 + band * 0.12 + softTint * 0.7;
+              b = 0.43 + band * 0.09 - softTint * 0.3;
+              // Dark wet base inside brandingsnis
+              var wet = 1.0 - M.smoothstep(0.0, 2.8, pt.y);
+              r -= wet * 0.16; g -= wet * 0.15; b -= wet * 0.12;
+            }
+            col.setXYZ(idx, M.clamp(r, 0.12, 0.92), M.clamp(g, 0.12, 0.92), M.clamp(b, 0.12, 0.92));
+
+            if (iz === 0) northPts.push({ x: pt.x, y: pt.y, z: z });
+            if (iz === NZ) southPts.push({ x: pt.x, y: pt.y, z: z });
+            if (iu === NU) eastPts.push({ x: pt.x, y: pt.y, z: z });
+          }
+        }
+        pos.needsUpdate = true; col.needsUpdate = true; uv.needsUpdate = true;
+        cliffGeom.computeVertexNormals();
+
+        // Update cutaway walls
+        function fillWall(wGeom, pts) {
+          var wp = wGeom.attributes.position, wc = wGeom.attributes.color;
+          for (var k = 0; k < pts.length; k++) {
+            wp.setXYZ(k * 2, pts[k].x, pts[k].y, pts[k].z);
+            wp.setXYZ(k * 2 + 1, pts[k].x, BASE_Y, pts[k].z);
+            wc.setXYZ(k * 2, 0.56, 0.51, 0.44);
+            wc.setXYZ(k * 2 + 1, 0.27, 0.25, 0.23);
+          }
+          wp.needsUpdate = true; wc.needsUpdate = true;
+          wGeom.computeVertexNormals();
+        }
+        fillWall(wallNorth, northPts);
+        fillWall(wallSouth, southPts);
+        fillWall(wallEast, eastPts);
+
+        // Update Headland (Rotskaap: intact -> sea cave/grot opens -> arch collapses into boulders!)
+        var caveOpen = M.smoothstep(0.7, 2.3, p);
+        caveFill.scale.set(1.0 - caveOpen * 0.98, 1.0 - caveOpen * 0.5, 1);
+        caveFill.visible = caveOpen < 0.92;
+
+        var archCollapse = M.smoothstep(3.05, 3.6, p);
+        archBridge.position.y = M.lerp(7.6, -2.5, archCollapse);
+        archBridge.rotation.z = archCollapse * 0.55;
+        archBridge.visible = archCollapse < 0.95;
+        archGrass.visible = archCollapse < 0.35;
+        // Outer pillar narrows slightly in phase 6
+        var pillarWear = 1.0 - M.smoothstep(3.8, 5.0, p) * 0.25;
+        outerPillar.scale.set(pillarWear, 1.0 - M.smoothstep(4.2, 5.0, p) * 0.22, pillarWear);
+        grassCapOuter.position.y = 9.0 * (1.0 - M.smoothstep(4.2, 5.0, p) * 0.22);
+        grassCapOuter.scale.set(pillarWear, 1, pillarWear);
+
+        // Update Coastal House (tilts in phase 3, collapses with rockfall in phase 4!)
+        var tilt = M.smoothstep(1.8, 2.85, p);
+        var fall = M.smoothstep(2.92, 3.45, p);
+        houseGroup.position.set(
+          houseBaseX - fall * 7.8,
+          houseBaseY - fall * 10.6 - tilt * 0.25,
+          -1.5
+        );
+        houseGroup.rotation.z = tilt * 0.14 + fall * 1.15;
+        houseGroup.rotation.x = fall * 0.35;
+        houseGroup.visible = p < 4.15;
+        crackMesh.visible = p >= 1.65 && p < 3.15;
+        fencePosts.visible = p < 3.1;
+
+        // Update Rockfall & Growing Keienstrand
+        var fallT = M.smoothstep(2.85, 3.65, p);
+        var keienGrow = M.smoothstep(3.0, 4.8, p);
+        for (var i = 0; i < boulderCount; i++) {
+          var bd = boulderData[i];
+          var stB = getCliffState(bd.z, p);
+          var sc = 0.0001;
+          var bx = stB.footX + bd.xOff, by = 0.2;
+          if (bd.isFreshFall) {
+            if (p >= 2.85) {
+              sc = bd.s * (0.65 + 0.35 * fallT) * (1.0 - M.smoothstep(4.1, 5.0, p) * 0.25);
+              bx = M.lerp(bd.startX, stB.footX + bd.xOff, fallT);
+              by = M.lerp(bd.startY, 0.28 + Math.max(0, bd.xOff) * 0.22, fallT * fallT);
+            }
+          } else {
+            // Sloping keienstrand builds up at cliff foot from repeated collapses
+            sc = bd.s * keienGrow;
+            by = 0.18 + M.clamp((bd.xOff + 6.5) / 8.0, 0, 1) * 1.45 * keienGrow;
+          }
+          dummy.position.set(bx, by, bd.z);
+          dummy.rotation.set(bd.rotX + fallT * 2.2, bd.rotY, 0);
+          dummy.scale.set(sc, sc * 0.72, sc);
+          dummy.updateMatrix();
+          boulderInst.setMatrixAt(i, dummy.matrix);
+        }
+        boulderInst.instanceMatrix.needsUpdate = true;
+
+        // Update Original Coastline Reference & Retreat Arrows
+        refGroup.visible = showRefLine && p > 0.35;
+        retreatArrows.forEach(function (ag) {
+          var az = ag.userData.z;
+          var stA = getCliffState(az, p);
+          var len = Math.max(0.01, stA.retreat - 1.2);
+          ag.visible = stA.retreat > 1.8;
+          ag.position.set(stA.initX + 0.5, stA.topY + 1.25, az);
+          ag.userData.shaft.scale.x = len;
+          ag.userData.shaft.position.x = len * 0.5;
+          ag.userData.head.position.x = len + 0.6;
+        });
+      }
+
+      function setShowRefLine(val) {
+        showRefLine = !!val;
+        refGroup.visible = showRefLine && lastP > 0.35;
+      }
+
+      function update(dt, p) {
+        time += Math.min(dt, 0.05);
+        if (Math.abs(p - lastP) > 0.004) {
+          rebuildCliff(p);
+        }
+
+        // Energetic breaking waves (branding)
+        var col = oGeom.attributes.color;
+        for (var i = 0; i < oPos.count; i++) {
+          var x = oBaseX[i], z = oBaseZ[i];
+          var st = getCliffState(z, p);
+          var distSea = st.footX - x;
+          // Calmer waves inside the sheltered bay
+          var calm = 1.0 - st.bayWeight * 0.45;
+          var amp = M.clamp(distSea * 0.04, 0.14, 0.62) * calm;
+          var y = 0.25 + Math.sin(x * 0.38 - time * 2.9 + Math.sin(z * 0.1) * 0.8) * amp +
+                  Math.cos(x * 0.75 - time * 4.1 + z * 0.18) * (amp * 0.38);
+          oPos.setY(i, y);
+
+          var shallow = 1.0 - M.smoothstep(0, 18, Math.max(0, distSea));
+          var crashFoam = Math.exp(-Math.pow((distSea - 2.0) / 3.0, 2)) * (0.62 + 0.38 * Math.sin(x * 0.7 - time * 4.2)) * calm;
+          var r = M.lerp(0.09, 0.22, shallow);
+          var g = M.lerp(0.28, 0.49, shallow);
+          var b = M.lerp(0.41, 0.58, shallow);
+          r = M.lerp(r, 0.96, M.clamp(crashFoam, 0, 0.95));
+          g = M.lerp(g, 0.98, M.clamp(crashFoam, 0, 0.95));
+          b = M.lerp(b, 0.99, M.clamp(crashFoam, 0, 0.95));
+          col.setXYZ(i, r, g, b);
+        }
+        oPos.needsUpdate = true;
+        col.needsUpdate = true;
+        textures.waterBump.offset.x = -time * 0.12;
+
+        // Crashing spray mist at cliff foot
+        var spPos = sprayGeom.attributes.position;
+        for (var s = 0; s < sprayCount; s++) {
+          var sm = sprayMeta[s];
+          sm.ph = (sm.ph + dt * sm.spd) % 1.0;
+          var stS = getCliffState(sm.z, p);
+          var arc = Math.sin(sm.ph * Math.PI);
+          spPos.setXYZ(s, stS.footX - 1.2 - sm.ph * 2.5, 0.5 + arc * sm.h, sm.z);
+        }
+        spPos.needsUpdate = true;
+      }
+
+      rebuildCliff(0);
+      return { scene: scene, update: update, setShowRefLine: setShowRefLine };
+    }
+
+    /* ========================================================================
+       7. MAIN APPLICATION CONTROLLER
+       ======================================================================== */
+    function initSoortenKustenApp() {
+      if (window.__soortenKustenInitialized || !window.THREE) return;
+      window.__soortenKustenInitialized = true;
+
+      var canvas = document.getElementById('scene-canvas');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+
+      var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 420);
+
+      var textures = buildTextures();
+      var scenes = {
+        aanslibbing: createAanslibbingScene(textures),
+        afbraak: createAfbraakScene(textures)
+      };
+
+      // App State
+      var state = {
+        mode: 'aanslibbing', // 'aanslibbing' | 'afbraak' | 'quiz'
+        progress: { aanslibbing: 0.0, afbraak: 0.0 },
+        phaseIdx: { aanslibbing: 0, afbraak: 0 },
+        playing: false,
+        speed: 1.0,
+        labelsOn: true,
+        refLineOn: true,
+        tide: 'vloed',
+        panelOpen: true,
+        // Per-phase "Check jezelf" answers: { 'aanslibbing-0': selectedIdx, ... }
+        checksDone: {},
+        // "Zoek in 3D" practice state
+        practice: { active: false, queue: [], idx: 0, score: 0, solvedCurrent: false, foundIds: {} },
+        // End quiz state
+        quiz: { idx: 0, score: 0, answered: false, results: [] },
+        // Glossary filter
+        glossaryFilter: 'all'
+      };
+
+      /* ---- Smooth Orbit + Touch Camera Controller ---- */
+      var camCtrl = {
+        target: new THREE.Vector3(4, 2, -2),
+        goalTarget: new THREE.Vector3(4, 2, -2),
+        spherical: new THREE.Spherical(82, 1.08, -0.78),
+        goalSpherical: new THREE.Spherical(82, 1.08, -0.78),
+        isDragging: false,
+        dragBtn: 0,
+        prevX: 0, prevY: 0,
+        pinchDist: 0,
+        setPreset: function (posArr, tgtArr, instant) {
+          var tgt = new THREE.Vector3(tgtArr[0], tgtArr[1], tgtArr[2]);
+          var offset = new THREE.Vector3(posArr[0] - tgt.x, posArr[1] - tgt.y, posArr[2] - tgt.z);
+          var sph = new THREE.Spherical().setFromVector3(offset);
+          this.goalTarget.copy(tgt);
+          this.goalSpherical.copy(sph);
+          if (instant) {
+            this.target.copy(tgt);
+            this.spherical.copy(sph);
+          }
+        },
+        zoomBy: function (factor) {
+          this.goalSpherical.radius = M.clamp(this.goalSpherical.radius * factor, 16, 130);
+        },
+        update: function (dt) {
+          var k = Math.min(1, dt * 7.5);
+          this.target.lerp(this.goalTarget, k);
+          this.spherical.radius = M.lerp(this.spherical.radius, this.goalSpherical.radius, k);
+          this.spherical.phi = M.lerp(this.spherical.phi, this.goalSpherical.phi, k);
+          // Shortest angular interpolation for theta
+          var dTheta = this.goalSpherical.theta - this.spherical.theta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+          this.spherical.theta += dTheta * k;
+
+          var pos = new THREE.Vector3().setFromSpherical(this.spherical).add(this.target);
+          camera.position.copy(pos);
+          camera.lookAt(this.target);
+        }
+      };
+
+      // Mouse & Touch listeners on canvas
+      canvas.addEventListener('pointerdown', function (e) {
+        if (state.mode === 'quiz') return;
+        camCtrl.isDragging = true;
+        camCtrl.dragBtn = e.button;
+        camCtrl.prevX = e.clientX;
+        camCtrl.prevY = e.clientY;
+        canvas.classList.add('is-dragging');
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!camCtrl.isDragging) return;
+        var dx = e.clientX - camCtrl.prevX;
+        var dy = e.clientY - camCtrl.prevY;
+        camCtrl.prevX = e.clientX; camCtrl.prevY = e.clientY;
+        if (camCtrl.dragBtn === 2 || e.shiftKey) {
+          var panSpeed = camCtrl.goalSpherical.radius * 0.0014;
+          var right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+          var fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2);
+          fwd.y = 0; fwd.normalize();
+          camCtrl.goalTarget.addScaledVector(right, -dx * panSpeed);
+          camCtrl.goalTarget.addScaledVector(fwd, -dy * panSpeed);
+          camCtrl.goalTarget.x = M.clamp(camCtrl.goalTarget.x, -30, 30);
+          camCtrl.goalTarget.z = M.clamp(camCtrl.goalTarget.z, -30, 30);
+        } else {
+          camCtrl.goalSpherical.theta -= dx * 0.0065;
+          camCtrl.goalSpherical.phi = M.clamp(camCtrl.goalSpherical.phi - dy * 0.0055, 0.25, 1.44);
+        }
+      });
+      function endDrag() { camCtrl.isDragging = false; canvas.classList.remove('is-dragging'); }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      canvas.addEventListener('wheel', function (e) {
+        if (state.mode === 'quiz') return;
+        e.preventDefault();
+        camCtrl.zoomBy(e.deltaY > 0 ? 1.09 : 0.91);
+      }, { passive: false });
+
+      // Pinch zoom on iPad/tablets
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          camCtrl.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2 && camCtrl.pinchDist > 0) {
+          var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          camCtrl.zoomBy(camCtrl.pinchDist / (d || 1));
+          camCtrl.pinchDist = d;
+        }
+      }, { passive: true });
+
+      /* ---- DOM References ---- */
+      var elPhaseStrip = document.getElementById('phase-strip');
+      var elInfoPanel = document.getElementById('info-panel');
+      var elReopenPanel = document.getElementById('btn-reopen-panel');
+      var elCameraBar = document.getElementById('camera-bar');
+      var elCamPresets = document.getElementById('camera-presets-group');
+      var elControlsHint = document.getElementById('controls-hint');
+      var elHotspotsLayer = document.getElementById('hotspots-layer');
+      var elPopup = document.getElementById('hotspot-popup');
+      var elSlider = document.getElementById('timeline-slider');
+      var elBtnPlay = document.getElementById('btn-play');
+      var elBtnRefline = document.getElementById('btn-toggle-refline');
+      var elBtnLabels = document.getElementById('btn-toggle-labels');
+      var elBtnPractice = document.getElementById('btn-practice-3d');
+      var elPracticeBanner = document.getElementById('practice-banner');
+      var elCompareQuiz = document.getElementById('compare-quiz-view');
+
+      /* ---- 3D Hotspot Elements Pool ---- */
+      var hotspotEls = [];
+      function rebuildHotspotPins() {
+        elHotspotsLayer.innerHTML = '';
+        hotspotEls = [];
+        if (state.mode === 'quiz') return;
+        var list = COAST_DATA[state.mode].hotspots;
+        list.forEach(function (hs) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hotspot-pin';
+          btn.dataset.id = hs.id;
+          btn.addEventListener('click', function () { onHotspotClick(hs, btn); });
+          elHotspotsLayer.appendChild(btn);
+          hotspotEls.push({ hs: hs, el: btn });
+        });
+        refreshHotspotAppearance();
+      }
+
+      function refreshHotspotAppearance() {
+        var inPractice = state.practice.active;
+        elHotspotsLayer.classList.toggle('hidden', state.mode === 'quiz' || (!inPractice && !state.labelsOn));
+        hotspotEls.forEach(function (item) {
+          var el = item.el, hs = item.hs;
+          el.classList.remove('practice-pin', 'practice-found', 'practice-wrong', 'selected');
+          if (inPractice) {
+            if (state.practice.foundIds[hs.id]) {
+              el.classList.add('practice-found');
+              el.innerHTML = '&#10003; ' + hs.label;
+            } else {
+              el.classList.add('practice-pin');
+              el.textContent = '?';
+              el.title = 'Klik om deze plek aan te wijzen';
+            }
+          } else {
+            el.innerHTML = '<span class="hotspot-dot"></span><span>' + hs.label + '</span>';
+            el.title = 'Klik voor uitleg over ' + hs.label;
+          }
+        });
+      }
+
+      function onHotspotClick(hs, btn) {
+        if (state.practice.active) {
+          handlePracticePinClick(hs, btn);
+          return;
+        }
+        hotspotEls.forEach(function (it) { it.el.classList.toggle('selected', it.hs.id === hs.id); });
+        document.getElementById('popup-title').textContent = hs.label;
+        document.getElementById('popup-text').textContent = hs.desc;
+        elPopup.classList.remove('hidden');
+      }
+
+      var projVec = new THREE.Vector3();
+      function projectHotspots() {
+        if (state.mode === 'quiz' || elHotspotsLayer.classList.contains('hidden')) return;
+        var p = state.progress[state.mode];
+        var w = window.innerWidth, h = window.innerHeight;
+        for (var i = 0; i < hotspotEls.length; i++) {
+          var item = hotspotEls[i];
+          var coords = item.hs.pos(p);
+          projVec.set(coords[0], coords[1], coords[2]).project(camera);
+          var visible = projVec.z >= -1 && projVec.z <= 1;
+          var sx = (projVec.x * 0.5 + 0.5) * w;
+          var sy = (-projVec.y * 0.5 + 0.5) * h;
+          if (!visible || sx < -40 || sx > w + 40 || sy < 56 || sy > h - 52) {
+            item.el.style.visibility = 'hidden';
+          } else {
+            item.el.style.visibility = 'visible';
+            item.el.style.transform = 'translate(-50%, -50%) translate(' + Math.round(sx) + 'px,' + Math.round(sy) + 'px)';
+          }
+        }
+      }
+
+      /* ---- UI Rendering for Current 3D Coast & Phase ---- */
+      function buildPhaseStrip() {
+        if (state.mode === 'quiz') return;
+        var data = COAST_DATA[state.mode];
+        elPhaseStrip.innerHTML = '';
+        data.phases.forEach(function (ph, idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sec-pill' + (idx === state.phaseIdx[state.mode] ? ' active' : '');
+          if (state.checksDone[state.mode + '-' + idx] !== undefined) btn.classList.add('checked');
+          btn.innerHTML = '<span class="sec-num">' + (idx + 1) + '</span><span>' + ph.short + '</span><span class="sec-check" title="Checkvraag beantwoord">&#10003;</span>';
+          btn.addEventListener('click', function () {
+            state.playing = false;
+            updatePlayBtn();
+            goToPhase(idx);
+          });
+          elPhaseStrip.appendChild(btn);
+        });
+      }
+
+      function buildCameraPresets() {
+        if (state.mode === 'quiz') return;
+        var presets = COAST_DATA[state.mode].presets;
+        elCamPresets.innerHTML = '<span class="cam-group-label">Standpunt</span>';
+        presets.forEach(function (pr, idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cam-btn' + (idx === 0 ? ' active' : '');
+          btn.dataset.preset = pr.id;
+          btn.textContent = pr.label;
+          btn.addEventListener('click', function () {
+            selectCameraPreset(pr.id);
+          });
+          elCamPresets.appendChild(btn);
+        });
+      }
+
+      function selectCameraPreset(presetId, instant) {
+        if (state.mode === 'quiz') return;
+        var presets = COAST_DATA[state.mode].presets;
+        var found = presets.find(function (pr) { return pr.id === presetId; }) || presets[0];
+        camCtrl.setPreset(found.pos, found.target, !!instant);
+        elCamPresets.querySelectorAll('.cam-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.preset === found.id);
+        });
+      }
+
+      function renderSidebarPhase() {
+        if (state.mode === 'quiz') return;
+        var coast = state.mode;
+        var data = COAST_DATA[coast];
+        var idx = state.phaseIdx[coast];
+        var ph = data.phases[idx];
+
+        document.getElementById('phase-badge').textContent = 'Fase ' + (idx + 1) + ' / ' + data.phases.length;
+        document.getElementById('phase-title').textContent = ph.title;
+        document.getElementById('phase-text').innerHTML = ph.text;
+
+        // Balance bar
+        var pill = document.getElementById('balance-pill');
+        pill.textContent = ph.balanceLabel;
+        pill.className = 'balance-pill ' + (ph.balanceGrow ? 'grow' : 'erode');
+        document.getElementById('balance-fill-a').style.width = ph.balancePct + '%';
+        document.getElementById('balance-fill-b').style.width = (100 - ph.balancePct) + '%';
+
+        // Metrics
+        document.getElementById('metric-1-lbl').textContent = ph.m1Lbl;
+        var m1 = document.getElementById('metric-1-val');
+        m1.textContent = ph.m1Val;
+        m1.className = 'metric-value ' + (ph.balanceGrow ? 'green' : 'terra');
+        document.getElementById('metric-2-lbl').textContent = ph.m2Lbl;
+        document.getElementById('metric-2-val').textContent = ph.m2Val;
+
+        // Tide toggle only in Aanslibbingskust
+        document.getElementById('tide-control-box').classList.toggle('hidden', coast !== 'aanslibbing');
+
+        // Core terms chips
+        var termsBox = document.getElementById('phase-terms');
+        termsBox.innerHTML = '';
+        ph.terms.forEach(function (tid) {
+          var g = GLOSSARY.find(function (item) { return item.id === tid; });
+          if (!g) return;
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'term-chip';
+          chip.textContent = g.term;
+          chip.addEventListener('click', function () {
+            document.getElementById('popup-title').textContent = g.term;
+            document.getElementById('popup-text').textContent = g.def;
+            elPopup.classList.remove('hidden');
+          });
+          termsBox.appendChild(chip);
+        });
+
+        // "Check jezelf" question
+        var key = coast + '-' + idx;
+        var doneCount = 0;
+        for (var c = 0; c < data.phases.length; c++) {
+          if (state.checksDone[coast + '-' + c] !== undefined) doneCount++;
+        }
+        document.getElementById('check-progress').textContent = doneCount + ' / ' + data.phases.length + ' gedaan';
+        document.getElementById('check-question').textContent = ph.check.q;
+
+        var optWrap = document.getElementById('check-options');
+        var fbEl = document.getElementById('check-feedback');
+        optWrap.innerHTML = '';
+        var chosen = state.checksDone[key];
+
+        ph.check.options.forEach(function (optText, oi) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'check-opt';
+          b.textContent = optText;
+          if (chosen !== undefined) {
+            if (oi === ph.check.correct) b.classList.add('is-correct');
+            else if (oi === chosen) b.classList.add('is-wrong');
+          }
+          b.addEventListener('click', function () {
+            state.checksDone[key] = oi;
+            renderSidebarPhase();
+            buildPhaseStrip();
+          });
+          optWrap.appendChild(b);
+        });
+
+        if (chosen !== undefined) {
+          var isRight = chosen === ph.check.correct;
+          fbEl.className = 'check-feedback ' + (isRight ? 'good' : 'bad');
+          fbEl.textContent = isRight ? ph.check.feedbackGood : ph.check.feedbackBad;
+          fbEl.classList.remove('hidden');
+        } else {
+          fbEl.classList.add('hidden');
+        }
+
+        // Prev / Next buttons
+        document.getElementById('btn-prev-phase').disabled = idx === 0;
+        document.getElementById('btn-next-phase').disabled = idx === data.phases.length - 1;
+
+        // Sync active phase pill
+        elPhaseStrip.querySelectorAll('.sec-pill').forEach(function (pBtn, pIdx) {
+          pBtn.classList.toggle('active', pIdx === idx);
+        });
+      }
+
+      function goToPhase(idx) {
+        if (state.mode === 'quiz') return;
+        var maxP = COAST_DATA[state.mode].maxPhase;
+        idx = M.clamp(idx, 0, maxP);
+        state.phaseIdx[state.mode] = idx;
+        state.progress[state.mode] = idx;
+        elSlider.value = idx;
+        renderSidebarPhase();
+      }
+
+      function updatePlayBtn() {
+        document.getElementById('play-ico').innerHTML = state.playing ? '&#10074;&#10074;' : '&#9654;';
+        document.getElementById('play-txt').textContent = state.playing ? 'Pauze' : 'Afspelen';
+        elBtnPlay.classList.toggle('playing', state.playing);
+      }
+
+      /* ---- Mode Switching (Aanslibbingskust | Afbraakkust | Vergelijken & Quiz) ---- */
+      function setMode(newMode, opts) {
+        opts = opts || {};
+        if (state.practice.active && newMode !== state.mode) {
+          stopPractice3D(true);
+        }
+        state.mode = newMode;
+        state.playing = false;
+        updatePlayBtn();
+        elPopup.classList.add('hidden');
+
+        // Update 3-mode switcher
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          var active = b.dataset.mode === newMode;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        var isQuiz = newMode === 'quiz';
+        elCompareQuiz.classList.toggle('hidden', !isQuiz);
+        elPhaseStrip.classList.toggle('hidden', isQuiz);
+        elInfoPanel.classList.toggle('hidden', isQuiz);
+        elReopenPanel.classList.toggle('hidden', isQuiz || state.panelOpen);
+        elCameraBar.classList.toggle('hidden', isQuiz);
+        elControlsHint.classList.toggle('hidden', isQuiz);
+        elBtnPractice.classList.toggle('hidden', isQuiz);
+        elBtnLabels.classList.toggle('hidden', isQuiz);
+        elBtnRefline.classList.toggle('hidden', newMode !== 'afbraak');
+
+        if (!isQuiz) {
+          var data = COAST_DATA[newMode];
+          elSlider.max = data.maxPhase;
+          if (typeof opts.phase === 'number') {
+            state.phaseIdx[newMode] = opts.phase;
+            state.progress[newMode] = opts.phase;
+          }
+          elSlider.value = state.progress[newMode];
+          buildPhaseStrip();
+          buildCameraPresets();
+          renderSidebarPhase();
+          rebuildHotspotPins();
+          selectCameraPreset(opts.preset || data.presets[0].id, !!opts.instantCam);
+
+          if (opts.hotspot) {
+            var hs = data.hotspots.find(function (h) { return h.id === opts.hotspot; });
+            if (hs) {
+              document.getElementById('popup-title').textContent = hs.label;
+              document.getElementById('popup-text').textContent = hs.desc;
+              elPopup.classList.remove('hidden');
+            }
+          }
+        } else {
+          elHotspotsLayer.classList.add('hidden');
+        }
+      }
+
+      /* ---- "Oefen: klik aan in 3D" Mode ---- */
+      function startPractice3D() {
+        if (state.mode === 'quiz') return;
+        state.playing = false;
+        updatePlayBtn();
+        elPopup.classList.add('hidden');
+
+        var list = COAST_DATA[state.mode].hotspots.slice();
+        state.practice = {
+          active: true,
+          queue: list,
+          idx: 0,
+          score: 0,
+          solvedCurrent: false,
+          foundIds: {}
+        };
+        elBtnPractice.classList.add('active');
+        elBtnPractice.setAttribute('aria-pressed', 'true');
+        elBtnLabels.disabled = true;
+        elPracticeBanner.classList.remove('hidden');
+        showCurrentPracticeStep();
+      }
+
+      function stopPractice3D(silent) {
+        state.practice.active = false;
+        elBtnPractice.classList.remove('active');
+        elBtnPractice.setAttribute('aria-pressed', 'false');
+        elBtnLabels.disabled = false;
+        elPracticeBanner.classList.add('hidden');
+        if (!silent) refreshHotspotAppearance();
+      }
+
+      function showCurrentPracticeStep() {
+        var pr = state.practice;
+        var item = pr.queue[pr.idx];
+        pr.solvedCurrent = false;
+        // Move to helpful phase so the landform is clearly visible
+        goToPhase(item.practicePhase);
+        selectCameraPreset('overzicht');
+        refreshHotspotAppearance();
+
+        document.getElementById('practice-step-badge').textContent = 'Zoek in 3D · Opdracht ' + (pr.idx + 1) + ' / ' + pr.queue.length;
+        document.getElementById('practice-score-text').textContent = 'Gevonden: ' + pr.score + ' / ' + pr.queue.length;
+        document.getElementById('practice-prompt-text').textContent = item.practicePrompt;
+        document.getElementById('practice-feedback').classList.add('hidden');
+        document.getElementById('btn-practice-next').classList.add('hidden');
+        document.getElementById('btn-practice-restart').classList.add('hidden');
+      }
+
+      function handlePracticePinClick(hs, btn) {
+        var pr = state.practice;
+        if (pr.solvedCurrent) return;
+        var target = pr.queue[pr.idx];
+        var fb = document.getElementById('practice-feedback');
+
+        if (hs.id === target.id) {
+          pr.solvedCurrent = true;
+          pr.score++;
+          pr.foundIds[hs.id] = true;
+          refreshHotspotAppearance();
+          document.getElementById('practice-score-text').textContent = 'Gevonden: ' + pr.score + ' / ' + pr.queue.length;
+          fb.className = 'practice-feedback good';
+          fb.textContent = 'Goed gevonden! Dat is inderdaad: ' + target.label + '. ' + target.desc;
+          fb.classList.remove('hidden');
+          if (pr.idx < pr.queue.length - 1) {
+            document.getElementById('btn-practice-next').classList.remove('hidden');
+          } else {
+            document.getElementById('practice-prompt-text').textContent = 'Alle plekken in dit 3D-model gevonden! Knap gedaan!';
+            document.getElementById('btn-practice-restart').classList.remove('hidden');
+          }
+        } else {
+          btn.classList.add('practice-wrong');
+          setTimeout(function () { btn.classList.remove('practice-wrong'); }, 550);
+          fb.className = 'practice-feedback bad';
+          fb.textContent = 'Dat is niet de juiste plek (daar ligt: ' + hs.label + '). Kijk goed naar het model en probeer een andere ?-pin!';
+          fb.classList.remove('hidden');
+        }
+      }
+
+      /* ---- Tab 3: End Quiz + Visual SVG Cards + Begrippencheck ---- */
+      function getQuizVisualSVG(kind) {
+        if (kind === 'aanslibbing' || kind === 'duinen') {
+          return '<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#d8ebf5"/><rect y="118" width="140" height="52" fill="#2b7a9b"/><path d="M0 118 Q35 110 70 118 T135 118" stroke="#fff" stroke-width="3" fill="none"/><path d="M95 130 Q145 114 195 102 Q232 68 265 76 Q292 84 320 100 L320 170 L95 170 Z" fill="#e2cb98"/><path d="M210 82 Q235 66 262 76" stroke="#4d7a42" stroke-width="3" fill="none" stroke-dasharray="4 3"/><path d="M164 102 L114 102 M124 96 L113 102 L124 108" stroke="#214037" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="24" font-size="12" font-weight="700" fill="#122634">Aanslibbingskust: opbouw &amp; duinen</text><text x="16" y="148" font-size="11" fill="#fff">Zwakke terugstroom</text><text x="206" y="60" font-size="11" font-weight="600" fill="#214037">Kustduin / strandwal</text></svg>';
+        }
+        if (kind === 'wadden') {
+          return '<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#d8ebf5"/><rect y="95" width="320" height="75" fill="#3a86a4"/><ellipse cx="78" cy="112" rx="46" ry="11" fill="#e2cb98"/><ellipse cx="215" cy="112" rx="52" ry="12" fill="#e2cb98"/><rect x="20" y="138" width="280" height="14" rx="6" fill="#a89e82"/><text x="16" y="24" font-size="12" font-weight="700" fill="#122634">Waddenkust: eilanden &amp; zeegaten</text><text x="128" y="114" font-size="10" font-weight="700" fill="#fff">Zeegat</text><text x="86" y="149" font-size="10" font-weight="600" fill="#122634">Wadden: droog bij eb, nat bij vloed</text></svg>';
+        }
+        if (kind === 'golven') {
+          return '<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#d8ebf5"/><path d="M24 52 L135 52 M125 46 L136 52 L125 58" stroke="#1E5A78" stroke-width="3" fill="none"/><path d="M40 72 L175 72 M165 66 L176 72 L165 78" stroke="#1E5A78" stroke-width="2.5" fill="none"/><path d="M0 120 Q28 104 56 120 T112 118 T170 112 T232 104 T298 96 L320 110 L320 170 L0 170 Z" fill="#267396"/><text x="16" y="24" font-size="12" font-weight="700" fill="#122634">Wind maakt golven steeds hoger</text><text x="24" y="44" font-size="11" fill="#1E5A78">Windkracht + duur + afstand</text></svg>';
+        }
+        if (kind === 'erosie') {
+          return '<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#d8ebf5"/><path d="M0 112 Q55 100 100 108 Q135 88 158 104 Q148 118 166 126 L166 170 L0 170 Z" fill="#257396"/><path d="M166 56 L320 56 L320 170 L166 170 L166 130 Q188 118 166 104 Z" fill="#9a8b77"/><rect x="166" y="50" width="154" height="10" fill="#4f7041"/><path d="M126 98 Q144 86 156 102" stroke="#fff" stroke-width="3.5" fill="none"/><text x="16" y="24" font-size="12" font-weight="700" fill="#122634">Branding &amp; kusterosie</text><text x="18" y="148" font-size="11" fill="#fff">Sterke terugstroom voert materiaal af</text></svg>';
+        }
+        return '<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#d8ebf5"/><rect y="122" width="185" height="48" fill="#246f91"/><path d="M150 48 L320 48 L320 170 L150 170 L150 128 Q178 118 150 104 Z" fill="#938470"/><rect x="150" y="42" width="170" height="10" fill="#4e6e40"/><line x1="126" y1="48" x2="126" y2="145" stroke="#d9483b" stroke-width="2" stroke-dasharray="4 3"/><text x="16" y="24" font-size="12" font-weight="700" fill="#122634">Klifkust: terugwijkende kustlijn</text><text x="174" y="120" font-size="10.5" fill="#fff">Brandingsnis</text></svg>';
+      }
+
+      function renderQuizQuestion() {
+        var qz = state.quiz;
+        var item = QUIZ_QUESTIONS[qz.idx];
+        document.getElementById('quiz-active-wrap').classList.remove('hidden');
+        document.getElementById('quiz-result-wrap').classList.add('hidden');
+
+        document.getElementById('quiz-type-badge').textContent = item.type;
+        document.getElementById('quiz-score-pill').textContent = 'Vraag ' + (qz.idx + 1) + ' / ' + QUIZ_QUESTIONS.length + ' · Score: ' + qz.score + ' / ' + QUIZ_QUESTIONS.length;
+        document.getElementById('quiz-progress-fill').style.width = (((qz.idx + 1) / QUIZ_QUESTIONS.length) * 100) + '%';
+        document.getElementById('quiz-question-text').textContent = item.q;
+        document.getElementById('quiz-svg-wrap').innerHTML = getQuizVisualSVG(item.visual);
+        document.getElementById('quiz-visual-caption').textContent = item.visualCaption;
+
+        var peekBtn = document.getElementById('btn-quiz-peek-3d');
+        peekBtn.onclick = function () {
+          setMode(item.target.coast, { phase: item.target.phase, preset: item.target.preset });
+        };
+
+        var optsEl = document.getElementById('quiz-options-list');
+        var fbEl = document.getElementById('quiz-feedback-box');
+        var nextBtn = document.getElementById('btn-quiz-next');
+        optsEl.innerHTML = '';
+        fbEl.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        document.getElementById('quiz-step-hint').textContent = 'Kies het beste antwoord';
+        qz.answered = false;
+
+        var letters = ['A', 'B', 'C', 'D'];
+        item.options.forEach(function (optText, oi) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn';
+          btn.innerHTML = '<span class="quiz-opt-key">' + letters[oi] + '</span><span>' + optText + '</span>';
+          btn.addEventListener('click', function () {
+            if (qz.answered) return;
+            qz.answered = true;
+            var isGood = oi === item.correct;
+            if (isGood) qz.score++;
+            qz.results.push({ concept: item.concept, ok: isGood, target: item.target });
+
+            optsEl.querySelectorAll('.quiz-opt-btn').forEach(function (ob, idx2) {
+              ob.disabled = true;
+              if (idx2 === item.correct) ob.classList.add('is-correct');
+              else if (idx2 === oi) ob.classList.add('is-wrong');
+            });
+
+            document.getElementById('quiz-score-pill').textContent = 'Vraag ' + (qz.idx + 1) + ' / ' + QUIZ_QUESTIONS.length + ' · Score: ' + qz.score + ' / ' + QUIZ_QUESTIONS.length;
+            fbEl.className = 'quiz-feedback ' + (isGood ? 'good' : 'bad');
+            fbEl.innerHTML = '<strong>' + (isGood ? 'Goed antwoord! ' : 'Helaas, niet juist. ') + '</strong>' + item.explain;
+            fbEl.classList.remove('hidden');
+            nextBtn.textContent = qz.idx < QUIZ_QUESTIONS.length - 1 ? 'Volgende vraag →' : 'Bekijk uitslag & begrippencheck →';
+            nextBtn.classList.remove('hidden');
+            document.getElementById('quiz-step-hint').textContent = 'Klik op volgende om verder te gaan';
+          });
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function renderQuizResult() {
+        var qz = state.quiz;
+        document.getElementById('quiz-active-wrap').classList.add('hidden');
+        document.getElementById('quiz-result-wrap').classList.remove('hidden');
+
+        document.getElementById('result-score-big').textContent = 'Score: ' + qz.score + ' / ' + QUIZ_QUESTIONS.length;
+        var msg = qz.score >= 9 ? 'Uitstekend! Je kent de begrippen over aanslibbingskusten en afbraakkusten heel goed.'
+          : qz.score >= 7 ? 'Goed gedaan! Bekijk hieronder nog even de begrippen die je wilt herhalen.'
+          : 'Goed geprobeerd! Gebruik de knoppen hieronder om de lastige begrippen nog eens in 3D te bekijken.';
+        document.getElementById('result-summary-text').textContent = msg;
+
+        // Aggregate per concept
+        var statusByConcept = {};
+        qz.results.forEach(function (r) {
+          if (statusByConcept[r.concept] === undefined) statusByConcept[r.concept] = true;
+          if (!r.ok) statusByConcept[r.concept] = false;
+        });
+
+        var grid = document.getElementById('result-concept-grid');
+        grid.innerHTML = '';
+        Object.keys(statusByConcept).forEach(function (cid) {
+          var g = GLOSSARY.find(function (item) { return item.id === cid; });
+          if (!g) return;
+          var ok = statusByConcept[cid];
+          var card = document.createElement('div');
+          card.className = 'concept-check-item';
+          card.innerHTML =
+            '<div class="concept-check-top">' +
+              '<span class="concept-check-name">' + g.term + '</span>' +
+              '<span class="concept-pill ' + (ok ? 'ok' : 'review') + '">' + (ok ? 'Ken je goed' : 'Nog even herhalen') + '</span>' +
+            '</div>' +
+            '<p class="concept-check-def">' + g.def + '</p>' +
+            '<button type="button" class="jump-3d-btn">Bekijk in 3D &rarr;</button>';
+          card.querySelector('.jump-3d-btn').addEventListener('click', function () {
+            setMode(g.target.coast, { phase: g.target.phase, preset: g.target.preset, hotspot: g.target.hotspot });
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function resetQuiz() {
+        state.quiz = { idx: 0, score: 0, answered: false, results: [] };
+        renderQuizQuestion();
+      }
+
+      /* ---- Begrippenlijst Modal ---- */
+      var elGlossaryModal = document.getElementById('glossary-modal');
+      var elGlossarySearch = document.getElementById('glossary-search');
+      var elGlossaryList = document.getElementById('glossary-list');
+
+      function renderGlossary() {
+        var q = (elGlossarySearch.value || '').trim().toLowerCase();
+        var filt = state.glossaryFilter;
+        var filtered = GLOSSARY.filter(function (g) {
+          var matchCat = filt === 'all' || g.cat === filt || g.cat === 'both';
+          var matchText = !q || g.term.toLowerCase().indexOf(q) !== -1 || g.def.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchText;
+        });
+
+        document.getElementById('glossary-count').textContent = 'Begrippenlijst · Klas 2 H2 (' + filtered.length + ' van ' + GLOSSARY.length + ' begrippen)';
+        elGlossaryList.innerHTML = '';
+        if (filtered.length === 0) {
+          elGlossaryList.innerHTML = '<p style="grid-column:1/-1; color:var(--slate-muted); font-size:13.5px;">Geen begrippen gevonden voor deze zoekopdracht.</p>';
+          return;
+        }
+        filtered.forEach(function (g) {
+          var card = document.createElement('article');
+          card.className = 'gloss-card';
+          card.innerHTML =
+            '<div class="gloss-card-head"><h3>' + g.term + '</h3><span class="gloss-cat">' + g.catLabel + '</span></div>' +
+            '<p>' + g.def + '</p>' +
+            '<button type="button" class="jump-3d-btn">Bekijk in 3D &rarr;</button>';
+          card.querySelector('.jump-3d-btn').addEventListener('click', function () {
+            elGlossaryModal.classList.add('hidden');
+            setMode(g.target.coast, { phase: g.target.phase, preset: g.target.preset, hotspot: g.target.hotspot });
+          });
+          elGlossaryList.appendChild(card);
+        });
+      }
+
+      /* ---- Wire Up All Controls & Events ---- */
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { setMode(btn.dataset.mode); });
+      });
+
+      function updateCameraViewportOffset() {
+        var w = window.innerWidth, h = window.innerHeight;
+        if (state.panelOpen && w > 720) {
+          var panelW = w <= 900 ? 304 : 344;
+          camera.setViewOffset(w, h, -Math.round(panelW * 0.5), 0, w, h);
+        } else {
+          camera.clearViewOffset();
+        }
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+
+      document.getElementById('btn-collapse-panel').addEventListener('click', function () {
+        state.panelOpen = false;
+        elInfoPanel.classList.add('collapsed');
+        document.body.classList.remove('panel-open');
+        elReopenPanel.classList.remove('hidden');
+        updateCameraViewportOffset();
+      });
+      elReopenPanel.addEventListener('click', function () {
+        state.panelOpen = true;
+        elInfoPanel.classList.remove('collapsed');
+        document.body.classList.add('panel-open');
+        elReopenPanel.classList.add('hidden');
+        updateCameraViewportOffset();
+      });
+
+      document.getElementById('btn-prev-phase').addEventListener('click', function () {
+        state.playing = false; updatePlayBtn();
+        goToPhase(state.phaseIdx[state.mode] - 1);
+      });
+      document.getElementById('btn-next-phase').addEventListener('click', function () {
+        state.playing = false; updatePlayBtn();
+        goToPhase(state.phaseIdx[state.mode] + 1);
+      });
+
+      elSlider.addEventListener('input', function () {
+        if (state.mode === 'quiz') return;
+        state.playing = false; updatePlayBtn();
+        var v = parseFloat(elSlider.value);
+        state.progress[state.mode] = v;
+        var rounded = Math.round(v);
+        if (rounded !== state.phaseIdx[state.mode]) {
+          state.phaseIdx[state.mode] = rounded;
+          renderSidebarPhase();
+        }
+      });
+
+      elBtnPlay.addEventListener('click', function () {
+        if (state.mode === 'quiz') return;
+        var maxP = COAST_DATA[state.mode].maxPhase;
+        if (!state.playing && state.progress[state.mode] >= maxP - 0.02) {
+          state.progress[state.mode] = 0;
+          state.phaseIdx[state.mode] = 0;
+          elSlider.value = 0;
+          renderSidebarPhase();
+        }
+        state.playing = !state.playing;
+        updatePlayBtn();
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        if (state.mode === 'quiz') return;
+        state.playing = false; updatePlayBtn();
+        goToPhase(0);
+        selectCameraPreset('overzicht');
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(function (sb) {
+        sb.addEventListener('click', function () {
+          state.speed = parseFloat(sb.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(function (x) { x.classList.toggle('active', x === sb); });
+        });
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', function () { camCtrl.zoomBy(0.84); });
+      document.getElementById('btn-zoom-out').addEventListener('click', function () { camCtrl.zoomBy(1.18); });
+
+      // Tide toggle (Eb / Vloed)
+      document.querySelectorAll('.tide-btn').forEach(function (tb) {
+        tb.addEventListener('click', function () {
+          state.tide = tb.dataset.tide;
+          scenes.aanslibbing.setTide(state.tide);
+          document.querySelectorAll('.tide-btn').forEach(function (x) { x.classList.toggle('active', x === tb); });
+          document.getElementById('tide-desc').textContent = state.tide === 'eb'
+            ? 'Eb: wadden vallen grotendeels droog'
+            : 'Vloed: wadden staan onder water';
+        });
+      });
+
+      // Top actions
+      elBtnLabels.addEventListener('click', function () {
+        if (state.practice.active) return;
+        state.labelsOn = !state.labelsOn;
+        elBtnLabels.classList.toggle('active', state.labelsOn);
+        elBtnLabels.setAttribute('aria-pressed', state.labelsOn ? 'true' : 'false');
+        refreshHotspotAppearance();
+      });
+
+      elBtnRefline.addEventListener('click', function () {
+        state.refLineOn = !state.refLineOn;
+        elBtnRefline.classList.toggle('active', state.refLineOn);
+        elBtnRefline.setAttribute('aria-pressed', state.refLineOn ? 'true' : 'false');
+        scenes.afbraak.setShowRefLine(state.refLineOn);
+      });
+
+      elBtnPractice.addEventListener('click', function () {
+        if (state.practice.active) stopPractice3D(false);
+        else startPractice3D();
+      });
+      document.getElementById('btn-practice-next').addEventListener('click', function () {
+        state.practice.idx++;
+        showCurrentPracticeStep();
+      });
+      document.getElementById('btn-practice-restart').addEventListener('click', startPractice3D);
+      document.getElementById('btn-practice-exit').addEventListener('click', function () { stopPractice3D(false); });
+
+      document.getElementById('popup-close').addEventListener('click', function () {
+        elPopup.classList.add('hidden');
+        hotspotEls.forEach(function (it) { it.el.classList.remove('selected'); });
+      });
+
+      // Glossary events
+      document.getElementById('btn-glossary').addEventListener('click', function () {
+        elGlossaryModal.classList.remove('hidden');
+        renderGlossary();
+        elGlossarySearch.focus();
+      });
+      document.getElementById('glossary-close').addEventListener('click', function () { elGlossaryModal.classList.add('hidden'); });
+      elGlossaryModal.addEventListener('click', function (e) { if (e.target === elGlossaryModal) elGlossaryModal.classList.add('hidden'); });
+      elGlossarySearch.addEventListener('input', renderGlossary);
+      document.querySelectorAll('.gloss-filter-btn').forEach(function (fb) {
+        fb.addEventListener('click', function () {
+          state.glossaryFilter = fb.dataset.filter;
+          document.querySelectorAll('.gloss-filter-btn').forEach(function (x) { x.classList.toggle('active', x === fb); });
+          renderGlossary();
+        });
+      });
+
+      // Compare & Quiz tab controls
+      function setCQSubTab(sub) {
+        document.querySelectorAll('.cq-tab').forEach(function (t) {
+          var a = t.dataset.cq === sub;
+          t.classList.toggle('active', a);
+          t.setAttribute('aria-selected', a ? 'true' : 'false');
+        });
+        document.getElementById('cq-compare-pane').classList.toggle('hidden', sub !== 'compare');
+        document.getElementById('cq-quiz-pane').classList.toggle('hidden', sub !== 'quiz');
+      }
+      document.querySelectorAll('.cq-tab').forEach(function (t) {
+        t.addEventListener('click', function () { setCQSubTab(t.dataset.cq); });
+      });
+      document.getElementById('btn-start-quiz-from-compare').addEventListener('click', function () {
+        setCQSubTab('quiz');
+      });
+      document.querySelectorAll('[data-jump-coast]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.dataset.jumpCoast, { phase: parseInt(btn.dataset.jumpPhase, 10) || 0 });
+        });
+      });
+      document.getElementById('btn-quiz-next').addEventListener('click', function () {
+        if (state.quiz.idx < QUIZ_QUESTIONS.length - 1) {
+          state.quiz.idx++;
+          renderQuizQuestion();
+        } else {
+          renderQuizResult();
+        }
+      });
+      document.getElementById('btn-quiz-retry').addEventListener('click', resetQuiz);
+
+      // Keyboard shortcuts (Space = play/pause, L = labels, Escape = close modal)
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'Escape') {
+          elGlossaryModal.classList.add('hidden');
+          elPopup.classList.add('hidden');
+        } else if (e.key === ' ' && state.mode !== 'quiz') {
+          e.preventDefault();
+          elBtnPlay.click();
+        } else if ((e.key === 'l' || e.key === 'L') && state.mode !== 'quiz') {
+          elBtnLabels.click();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateCameraViewportOffset();
+      });
+
+      /* ---- Initialize Starting State & Animation Loop ---- */
+      updateCameraViewportOffset();
+      resetQuiz();
+      setMode('aanslibbing', { phase: 0, preset: 'overzicht', instantCam: true });
+
+      var loader = document.getElementById('loading-overlay');
+      setTimeout(function () {
+        loader.classList.add('fade-out');
+        setTimeout(function () { loader.classList.add('hidden'); }, 300);
+      }, 150);
+
+      var prevTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        var dt = Math.min((now - prevTime) / 1000, 0.05);
+        prevTime = now;
+
+        if (state.mode !== 'quiz') {
+          var coast = state.mode;
+          var maxP = COAST_DATA[coast].maxPhase;
+          if (state.playing) {
+            state.progress[coast] += dt * 0.42 * state.speed;
+            if (state.progress[coast] >= maxP) {
+              state.progress[coast] = maxP;
+              state.playing = false;
+              updatePlayBtn();
+            }
+            elSlider.value = state.progress[coast];
+            var curIdx = Math.round(state.progress[coast]);
+            if (curIdx !== state.phaseIdx[coast]) {
+              state.phaseIdx[coast] = curIdx;
+              renderSidebarPhase();
+            }
+          }
+
+          scenes[coast].update(dt, state.progress[coast]);
+          camCtrl.update(dt);
+          renderer.render(scenes[coast].scene, camera);
+          projectHotspots();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.initSoortenKustenApp = initSoortenKustenApp;
+    if (window.THREE) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSoortenKustenApp);
+      else initSoortenKustenApp();
+    }
+  })();
+  </script>
+</body>
+</html>

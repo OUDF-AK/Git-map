@@ -100,6 +100,12 @@ window.CURRICULUM_DATA = [
             note: 'Van V-dal naar U-dal, firnbekken, morenen en terugtrekking'
           },
           {
+            title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',
+            url: 'modellen/soorten-kusten-3d.html',
+            type: '3D-model',
+            note: 'Aanslibbingskust, klifkust, waddenkust, opdrachten in 3D en eindquiz'
+          },
+          {
             title: 'Een reis langs de Rijn',
             url: 'https://arcg.is/1bX9101',
             type: 'Open StoryMap',
