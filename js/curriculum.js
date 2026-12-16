@@ -135,7 +135,14 @@ window.CURRICULUM_DATA = [
         id: 'k3-h1',
         title: 'H1 De Verenigde Staten in beeld',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Opbouw van een Amerikaanse stad (Chicago)',
+            url: 'modellen/chicago-opbouw.html',
+            type: 'Interactieve kaart',
+            note: 'Verken Downtown, de centrale stad en de suburbs rond Lake Michigan'
+          }
+        ]
       },
       {
         id: 'k3-h3',

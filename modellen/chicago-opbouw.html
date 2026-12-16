@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opbouw van een Amerikaanse stad (Chicago) · Meneer vd Oudenaller</title>
+  <meta name="description" content="Interactieve kaart over de opbouw van een Amerikaanse stad (Chicago): ontdek Downtown, de centrale stad en de suburbs rond Lake Michigan." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #fafaf8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f4f2;
+
+      --ink-primary: #142220;
+      --ink-secondary: #485854;
+      --ink-muted: #6c7a76;
+
+      --accent: #0b3d35;
+      --accent-hover: #072c26;
+      --accent-soft: #e9f2f0;
+      --accent-border: #bdd4ce;
+
+      --border-light: #e5e8e6;
+      --border-medium: #cfd7d4;
+
+      --zone-1: #e52521;
+      --zone-1-hover: #f03d39;
+      --zone-1-soft: #fdecec;
+      --zone-1-border: #f3b5b4;
+
+      --zone-2: #f7a623;
+      --zone-2-hover: #fbb53f;
+      --zone-2-soft: #fef5e4;
+      --zone-2-border: #f4d399;
+
+      --zone-3: #f9ee99;
+      --zone-3-hover: #fcf3b2;
+      --zone-3-soft: #fdfbe7;
+      --zone-3-border: #e5d777;
+
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --max-width-wide: 1200px;
+      --transition: 0.18s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-page);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width-wide);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ======================================================================
+       1. Bovenbalk (identiek aan hoofdwebsite)
+       ====================================================================== */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 248, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 62px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-globe-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(6, 26, 24, 0.16);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--accent-border);
+      background: var(--bg-surface);
+      color: var(--accent);
+      font-size: 0.87rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .back-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ======================================================================
+       2. Hoofdpagina & Titelblok
+       ====================================================================== */
+
+    .page-main {
+      flex: 1;
+      padding: 26px 0 48px;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .page-kicker {
+      margin: 0 0 5px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      max-width: 66ch;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .type-badge-muted {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-medium);
+    }
+
+    /* ======================================================================
+       3. Hoofdraster: Kaart (links) + Legenda & Foto (rechts)
+       ====================================================================== */
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: 0 1px 2px rgba(20, 34, 32, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .card-hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* ======================================================================
+       4. Interactieve SVG-kaart van Chicago
+       ====================================================================== */
+
+    .map-card-body {
+      padding: 16px 18px 18px;
+    }
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+      background: #f8f9f7;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .chicago-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .map-zone {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .map-zone .zone-fill {
+      transition: fill 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .map-zone[data-zone="1"] .zone-fill {
+      fill: var(--zone-1);
+    }
+    .map-zone[data-zone="2"] .zone-fill {
+      fill: var(--zone-2);
+    }
+    .map-zone[data-zone="3"] .zone-fill {
+      fill: var(--zone-3);
+    }
+
+    .map-zone[data-zone="1"]:hover .zone-fill,
+    .map-zone[data-zone="1"]:focus-visible .zone-fill {
+      fill: var(--zone-1-hover);
+      filter: brightness(1.06);
+    }
+    .map-zone[data-zone="2"]:hover .zone-fill,
+    .map-zone[data-zone="2"]:focus-visible .zone-fill {
+      fill: var(--zone-2-hover);
+      filter: brightness(1.05);
+    }
+    .map-zone[data-zone="3"]:hover .zone-fill,
+    .map-zone[data-zone="3"]:focus-visible .zone-fill {
+      fill: var(--zone-3-hover);
+      filter: brightness(1.03);
+    }
+
+    .map-zone .zone-active-glow {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 0;
+      opacity: 0;
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+      pointer-events: none;
+    }
+
+    .map-zone:hover .zone-active-glow,
+    .map-zone:focus-visible .zone-active-glow {
+      stroke: #0b3d35;
+      stroke-width: 3.5;
+      opacity: 0.45;
+    }
+
+    .map-zone.is-active .zone-active-glow {
+      stroke: #0b3d35;
+      stroke-width: 5.5;
+      opacity: 0.92;
+    }
+
+    .map-zone.is-active .zone-fill {
+      filter: brightness(1.04) saturate(1.08);
+    }
+
+    /* Ringomtrekken bovenop de kaart */
+    .ring-outline {
+      fill: none;
+      stroke: #1b2826;
+      stroke-width: 1.75;
+      pointer-events: none;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .ring-outline.is-highlighted {
+      stroke: var(--accent);
+      stroke-width: 3.1;
+    }
+
+    /* Nummermarkers 1, 2, 3 op de kaart */
+    .zone-pin {
+      pointer-events: none;
+      transition: transform 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .zone-pin-circle {
+      fill: rgba(255, 255, 255, 0.92);
+      stroke: #1b2826;
+      stroke-width: 1.4;
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .zone-pin-text {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      fill: #142220;
+      text-anchor: middle;
+      dominant-baseline: central;
+      transition: fill 0.18s ease;
+    }
+
+    .zone-pin-inner .zone-pin-text {
+      fill: #ffffff;
+      font-size: 13.5px;
+    }
+
+    .zone-pin.is-active .zone-pin-circle {
+      fill: var(--accent);
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+
+    .zone-pin.is-active .zone-pin-text {
+      fill: #ffffff;
+    }
+
+    .zone-pin.is-hovered {
+      transform: scale(1.1);
+    }
+
+    .zone-pin.is-active {
+      transform: scale(1.14);
+    }
+
+    .lake-label {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      font-weight: 500;
+      fill: #245c82;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .lake-sublabel {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      fill: #4b7c9e;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .map-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .map-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border-medium);
+      flex-shrink: 0;
+    }
+
+    .status-dot[data-zone="1"] { background: var(--zone-1); }
+    .status-dot[data-zone="2"] { background: var(--zone-2); }
+    .status-dot[data-zone="3"] { background: var(--zone-3); border: 1px solid #b5a545; }
+
+    /* ======================================================================
+       5. Rechterkolom: Legenda met ? + Fotopaneel
+       ====================================================================== */
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .legend-body {
+      padding: 16px 18px 18px;
+    }
+
+    .legend-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      background: var(--bg-page);
+      transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .legend-row.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(11, 61, 53, 0.09);
+    }
+
+    .legend-num-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      border-radius: var(--radius-xs);
+      border: 1.5px solid rgba(20, 34, 32, 0.45);
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+    }
+
+    .legend-num-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 3px 8px rgba(20, 34, 32, 0.14);
+    }
+
+    .legend-num-btn[data-zone="1"] {
+      background: var(--zone-1);
+      color: #ffffff;
+    }
+
+    .legend-num-btn[data-zone="2"] {
+      background: var(--zone-2);
+      color: #142220;
+    }
+
+    .legend-num-btn[data-zone="3"] {
+      background: var(--zone-3);
+      color: #142220;
+    }
+
+    .reveal-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-xs);
+      border: 1.5px dashed var(--border-medium);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .reveal-btn.is-revealed {
+      border-style: solid;
+      border-color: var(--accent-border);
+      background: var(--bg-surface);
+    }
+
+    .reveal-btn.is-revealed:hover {
+      background: #f5f9f8;
+    }
+
+    .reveal-hidden-state,
+    .reveal-shown-state {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      animation: fadeSlideIn 0.24s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-qmark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .reveal-prompt {
+      flex: 1;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .reveal-name {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .reveal-toggle-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .legend-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .legend-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-medium);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .legend-progress {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* ======================================================================
+       6. Fotopaneel per stadsdeel
+       ====================================================================== */
+
+    .photo-card {
+      overflow: hidden;
+    }
+
+    .photo-empty {
+      padding: 28px 22px;
+      text-align: center;
+      background: var(--bg-surface);
+    }
+
+    .photo-empty-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .photo-empty h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .photo-empty p {
+      margin: 0 auto 16px;
+      max-width: 38ch;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .quick-zone-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quick-zone-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-medium);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .quick-zone-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .photo-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-surface);
+    }
+
+    .photo-head-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .photo-zone-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-xs);
+      border: 1.5px solid rgba(20, 34, 32, 0.4);
+      font-weight: 700;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .photo-zone-chip[data-zone="1"] { background: var(--zone-1); color: #ffffff; }
+    .photo-zone-chip[data-zone="2"] { background: var(--zone-2); color: #142220; }
+    .photo-zone-chip[data-zone="3"] { background: var(--zone-3); color: #142220; }
+
+    .photo-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink-primary);
+    }
+
+    .photo-heading.is-revealed {
+      color: var(--accent);
+    }
+
+    .photo-subline {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #e9eeec;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .photo-frame img.is-loaded {
+      opacity: 1;
+    }
+
+    .photo-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      background: linear-gradient(110deg, #eef2f0 25%, #f6f8f7 50%, #eef2f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    .photo-loader[hidden] {
+      display: none;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      background: #f3f6f4;
+      color: var(--ink-secondary);
+    }
+
+    .photo-fallback[hidden] {
+      display: none;
+    }
+
+    .photo-fallback svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+
+    .photo-fallback p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .photo-fallback code {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      background: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border-light);
+      color: var(--accent);
+    }
+
+    .photo-body {
+      padding: 14px 18px 16px;
+      background: var(--bg-surface);
+    }
+
+    .mystery-prompt-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+
+    .mystery-prompt-box p {
+      margin: 0;
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .traits-section {
+      animation: fadeSlideIn 0.24s ease;
+    }
+
+    .traits-title {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .traits-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+
+    .traits-list li::marker {
+      color: var(--accent);
+    }
+
+    .photo-credit {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* ======================================================================
+       7. Footer
+       ====================================================================== */
+
+    .site-footer {
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 18px 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ======================================================================
+       8. Responsiveness (Tablet, Mobiel & Digibord)
+       ====================================================================== */
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chicago-svg {
+        max-height: 460px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .page-main {
+        padding: 18px 0 36px;
+      }
+
+      .card-header,
+      .map-card-body,
+      .legend-body,
+      .photo-head,
+      .photo-body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .legend-row {
+        grid-template-columns: 46px minmax(0, 1fr);
+      }
+
+      .reveal-toggle-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bovenbalk -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand">
+        <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe-img" width="36" height="36" />
+        <span class="brand-text">
+          <span class="brand-name">Meneer vd Oudenaller</span>
+          <span class="brand-sub">Aardrijkskunde · Onderbouw HAVO/VWO</span>
+        </span>
+      </a>
+
+      <a href="../index.html" class="back-btn">
+        <span aria-hidden="true">&larr;</span>
+        Terug naar overzicht
+      </a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <!-- Paginatitel -->
+      <div class="page-head">
+        <div>
+          <p class="page-kicker">Klas 3 · H1 De Verenigde Staten in beeld</p>
+          <h1 class="page-title">Opbouw van een Amerikaanse stad (Chicago)</h1>
+          <p class="page-subtitle">
+            Klik op een zone op de kaart om een foto van dat deel van Chicago te bekijken en raad hoe het stadsdeel heet.
+            Klik daarna op het <strong>?</strong> in de legenda om het antwoord te onthullen.
+          </p>
+        </div>
+        <div class="meta-badges">
+          <span class="type-badge">Interactieve kaart</span>
+          <span class="type-badge type-badge-muted">Chicago-model</span>
+        </div>
+      </div>
+
+      <!-- Interactieve werkruimte -->
+      <div class="workspace-grid">
+        <!-- Linkerkolom: Schematische SVG-kaart van Chicago -->
+        <section class="card" aria-labelledby="mapCardTitle">
+          <div class="card-header">
+            <h2 class="card-title" id="mapCardTitle">Schematische kaart van Chicago</h2>
+            <span class="card-hint">Klik op zone 1, 2 of 3</span>
+          </div>
+
+          <div class="map-card-body">
+            <div class="map-stage">
+              <svg
+                id="chicagoMap"
+                class="chicago-svg"
+                viewBox="0 0 540 500"
+                role="img"
+                aria-label="Schematische kaart van de opbouw van Chicago met drie concentrische zones langs Lake Michigan"
+              >
+                <defs>
+                  <!-- Zacht lichtblauw waterverloop voor Lake Michigan -->
+                  <radialGradient id="lakeGradient" cx="52%" cy="46%" r="62%" fx="56%" fy="44%">
+                    <stop offset="0%" stop-color="#a8d5f5" />
+                    <stop offset="65%" stop-color="#c3e3fa" />
+                    <stop offset="100%" stop-color="#d7eefc" />
+                  </radialGradient>
+
+                  <!-- Subtiele kustlijn-schaduw in het water -->
+                  <filter id="shoreGlow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur stdDeviation="4" />
+                  </filter>
+
+                  <!-- ClipPath voor het landgedeelte (alles ten westen en zuiden van Lake Michigan) -->
+                  <clipPath id="landClip">
+                    <path d="M 0 0 L 180 0 C 177 28, 170 58, 171 84 C 172 110, 184 134, 194 158 C 204 182, 212 200, 219 218 C 223 230, 226 244, 229 258 C 232 273, 238 292, 246 310 C 254 328, 261 339, 268 347 C 272 351, 276 346, 281 350 C 287 355, 282 362, 290 368 C 304 378, 330 378, 358 370 C 388 361, 418 344, 452 318 C 484 294, 514 268, 540 242 L 540 500 L 0 500 Z" />
+                  </clipPath>
+                </defs>
+
+                <!-- 1. Landachtergrond -->
+                <rect x="0" y="0" width="540" height="500" fill="#fafaf8" />
+
+                <!-- 2. Lake Michigan (oost/noordoostkant) -->
+                <path
+                  d="M 180 0 C 177 28, 170 58, 171 84 C 172 110, 184 134, 194 158 C 204 182, 212 200, 219 218 C 223 230, 226 244, 229 258 C 232 273, 238 292, 246 310 C 254 328, 261 339, 268 347 C 272 351, 276 346, 281 350 C 287 355, 282 362, 290 368 C 304 378, 330 378, 358 370 C 388 361, 418 344, 452 318 C 484 294, 514 268, 540 242 L 540 0 Z"
+                  fill="url(#lakeGradient)"
+                />
+
+                <!-- Subtiele zachte kustschaduw aan de waterzijde -->
+                <path
+                  d="M 180 0 C 177 28, 170 58, 171 84 C 172 110, 184 134, 194 158 C 204 182, 212 200, 219 218 C 223 230, 226 244, 229 258 C 232 273, 238 292, 246 310 C 254 328, 261 339, 268 347 C 272 351, 276 346, 281 350 C 287 355, 282 362, 290 368 C 304 378, 330 378, 358 370 C 388 361, 418 344, 452 318 C 484 294, 514 268, 540 242"
+                  fill="none"
+                  stroke="#90c2e6"
+                  stroke-width="6"
+                  opacity="0.45"
+                  filter="url(#shoreGlow)"
+                />
+
+                <!-- 3. Drie interactieve concentrische zones op het land (geclipt op de kustlijn) -->
+                <!-- Zone 3: Buitenste ring (lichtgeel), van R2=92 tot R3=208 -->
+                <g
+                  class="map-zone"
+                  data-zone="3"
+                  clip-path="url(#landClip)"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Zone 3 op de kaart — klik om foto te bekijken"
+                  aria-pressed="false"
+                >
+                  <path
+                    class="zone-fill"
+                    fill-rule="evenodd"
+                    d="M 224 52 A 208 208 0 1 0 224 468 A 208 208 0 1 0 224 52 Z M 224 168 A 92 92 0 1 1 224 352 A 92 92 0 1 1 224 168 Z"
+                  />
+                  <path
+                    class="zone-active-glow"
+                    fill-rule="evenodd"
+                    d="M 224 52 A 208 208 0 1 0 224 468 A 208 208 0 1 0 224 52 Z M 224 168 A 92 92 0 1 1 224 352 A 92 92 0 1 1 224 168 Z"
+                  />
+                </g>
+
+                <!-- Zone 2: Middelste ring (oranje), van R1=24 tot R2=92 -->
+                <g
+                  class="map-zone"
+                  data-zone="2"
+                  clip-path="url(#landClip)"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Zone 2 op de kaart — klik om foto te bekijken"
+                  aria-pressed="false"
+                >
+                  <path
+                    class="zone-fill"
+                    fill-rule="evenodd"
+                    d="M 224 168 A 92 92 0 1 0 224 352 A 92 92 0 1 0 224 168 Z M 224 236 A 24 24 0 1 1 224 284 A 24 24 0 1 1 224 236 Z"
+                  />
+                  <path
+                    class="zone-active-glow"
+                    fill-rule="evenodd"
+                    d="M 224 168 A 92 92 0 1 0 224 352 A 92 92 0 1 0 224 168 Z M 224 236 A 24 24 0 1 1 224 284 A 24 24 0 1 1 224 236 Z"
+                  />
+                </g>
+
+                <!-- Zone 1: Binnenste kleine cirkel (rood), R1=24 -->
+                <g
+                  class="map-zone"
+                  data-zone="1"
+                  clip-path="url(#landClip)"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Zone 1 op de kaart — klik om foto te bekijken"
+                  aria-pressed="false"
+                >
+                  <circle class="zone-fill" cx="224" cy="260" r="24" />
+                  <circle class="zone-active-glow" cx="224" cy="260" r="24" />
+                </g>
+
+                <!-- 4. Subtiele kustlijn -->
+                <path
+                  d="M 180 0 C 177 28, 170 58, 171 84 C 172 110, 184 134, 194 158 C 204 182, 212 200, 219 218 C 223 230, 226 244, 229 258 C 232 273, 238 292, 246 310 C 254 328, 261 339, 268 347 C 272 351, 276 346, 281 350 C 287 355, 282 362, 290 368 C 304 378, 330 378, 358 370 C 388 361, 418 344, 452 318 C 484 294, 514 268, 540 242"
+                  fill="none"
+                  stroke="#6f9bb9"
+                  stroke-width="1.35"
+                  pointer-events="none"
+                />
+
+                <!-- 5. Strakke concentrische cirkelomtrekken (lopen net als in het klassieke Chicago-model door over het meer) -->
+                <circle class="ring-outline" id="ringOuter" cx="224" cy="260" r="208" />
+                <circle class="ring-outline" id="ringMiddle" cx="224" cy="260" r="92" />
+                <circle class="ring-outline" id="ringInner" cx="224" cy="260" r="24" />
+
+                <!-- 6. Label Lake Michigan -->
+                <text class="lake-label" x="394" y="138" text-anchor="middle">Lake Michigan</text>
+                <text class="lake-sublabel" x="394" y="156" text-anchor="middle">Oostzijde</text>
+
+                <!-- 7. Subtiele kompasroos (noordpijl) linksboven -->
+                <g transform="translate(38, 40)" opacity="0.72" pointer-events="none">
+                  <circle cx="0" cy="0" r="16" fill="#ffffff" stroke="#cfd7d4" stroke-width="1" />
+                  <polygon points="0,-10 4,2 0,-1 -4,2" fill="#0b3d35" />
+                  <polygon points="0,10 3.2,2 0,4 -3.2,2" fill="#b4c2be" />
+                  <text x="0" y="-19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#485854">N</text>
+                </g>
+
+                <!-- 8. Duidelijke nummerlabels 1, 2, 3 op de kaart -->
+                <g class="zone-pin zone-pin-inner" data-pin="1">
+                  <text class="zone-pin-text" x="215" y="260">1</text>
+                </g>
+
+                <g class="zone-pin" data-pin="2">
+                  <circle class="zone-pin-circle" cx="164" cy="260" r="13" />
+                  <text class="zone-pin-text" x="164" y="260">2</text>
+                </g>
+
+                <g class="zone-pin" data-pin="3">
+                  <circle class="zone-pin-circle" cx="76" cy="260" r="13" />
+                  <text class="zone-pin-text" x="76" y="260">3</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="map-footer-bar">
+              <span>Concentrisch stadsmodel rond het centrum aan Lake Michigan</span>
+              <span class="map-status-pill" id="mapStatusPill">
+                <span class="status-dot" id="mapStatusDot"></span>
+                <span id="mapStatusText">Geen zone geselecteerd</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rechterkolom: Interactieve legenda + Typische foto -->
+        <div class="side-column">
+          <!-- Legenda met ? -->
+          <section class="card" aria-labelledby="legendCardTitle">
+            <div class="card-header">
+              <h2 class="card-title" id="legendCardTitle">Legenda</h2>
+              <span class="card-hint">Klik op <strong>?</strong> om de naam te tonen</span>
+            </div>
+
+            <div class="legend-body">
+              <ul class="legend-list" id="legendList">
+                <!-- Zone 1 -->
+                <li class="legend-row" data-zone-row="1">
+                  <button
+                    type="button"
+                    class="legend-num-btn"
+                    data-zone="1"
+                    title="Bekijk foto van zone 1"
+                    aria-label="Selecteer zone 1 en bekijk foto"
+                  >1</button>
+                  <button
+                    type="button"
+                    class="reveal-btn"
+                    data-reveal="1"
+                    aria-expanded="false"
+                    aria-label="Toon of verberg naam van zone 1"
+                  >
+                    <span class="reveal-hidden-state">
+                      <span class="reveal-qmark" aria-hidden="true">?</span>
+                      <span class="reveal-prompt">Klik om naam te tonen</span>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Zone 2 -->
+                <li class="legend-row" data-zone-row="2">
+                  <button
+                    type="button"
+                    class="legend-num-btn"
+                    data-zone="2"
+                    title="Bekijk foto van zone 2"
+                    aria-label="Selecteer zone 2 en bekijk foto"
+                  >2</button>
+                  <button
+                    type="button"
+                    class="reveal-btn"
+                    data-reveal="2"
+                    aria-expanded="false"
+                    aria-label="Toon of verberg naam van zone 2"
+                  >
+                    <span class="reveal-hidden-state">
+                      <span class="reveal-qmark" aria-hidden="true">?</span>
+                      <span class="reveal-prompt">Klik om naam te tonen</span>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Zone 3 -->
+                <li class="legend-row" data-zone-row="3">
+                  <button
+                    type="button"
+                    class="legend-num-btn"
+                    data-zone="3"
+                    title="Bekijk foto van zone 3"
+                    aria-label="Selecteer zone 3 en bekijk foto"
+                  >3</button>
+                  <button
+                    type="button"
+                    class="reveal-btn"
+                    data-reveal="3"
+                    aria-expanded="false"
+                    aria-label="Toon of verberg naam van zone 3"
+                  >
+                    <span class="reveal-hidden-state">
+                      <span class="reveal-qmark" aria-hidden="true">?</span>
+                      <span class="reveal-prompt">Klik om naam te tonen</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+
+              <div class="legend-actions">
+                <div class="legend-btn-group">
+                  <button type="button" class="btn" id="resetAllBtn">Reset alles (?)</button>
+                  <button type="button" class="btn btn-primary" id="revealAllBtn">Toon alle namen</button>
+                </div>
+                <span class="legend-progress" id="legendProgress">0 / 3 onthuld</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Fotopaneel per stadsdeel -->
+          <section class="card photo-card" aria-labelledby="photoPanelHeading" aria-live="polite">
+            <!-- Lege beginstand -->
+            <div class="photo-empty" id="photoEmptyState">
+              <div class="photo-empty-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="8.5" cy="10.5" r="1.5" />
+                  <path d="M21 15l-4.5-4.5L7 20" />
+                </svg>
+              </div>
+              <h3 id="photoPanelHeading">Bekijk Chicago per zone</h3>
+              <p>
+                Klik op <strong>zone 1, 2 of 3</strong> op de kaart (of op een gekleurd nummerblokje) om een typische foto van dat stadsdeel te zien.
+              </p>
+              <div class="quick-zone-btns">
+                <button type="button" class="quick-zone-btn" data-quick-zone="1">
+                  <span class="status-dot" data-zone="1"></span>Zone 1
+                </button>
+                <button type="button" class="quick-zone-btn" data-quick-zone="2">
+                  <span class="status-dot" data-zone="2"></span>Zone 2
+                </button>
+                <button type="button" class="quick-zone-btn" data-quick-zone="3">
+                  <span class="status-dot" data-zone="3"></span>Zone 3
+                </button>
+              </div>
+            </div>
+
+            <!-- Actief fotopaneel -->
+            <div class="photo-active" id="photoActiveState" hidden>
+              <div class="photo-head">
+                <div class="photo-head-main">
+                  <span class="photo-zone-chip" id="photoZoneChip" data-zone="1">1</span>
+                  <div>
+                    <h3 class="photo-heading" id="photoTitle">Zone 1 — Bekijk de foto: hoe heet dit deel van Chicago?</h3>
+                    <p class="photo-subline" id="photoSubline">Kijk goed naar de gebouwen, ruimte en inrichting</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="photo-frame">
+                <div class="photo-loader" id="photoLoader">Foto van Chicago laden&hellip;</div>
+                <img id="photoImg" alt="" />
+                <div class="photo-fallback" id="photoFallback" hidden>
+                  <div id="photoFallbackArt"></div>
+                  <p id="photoFallbackNote"></p>
+                </div>
+              </div>
+
+              <div class="photo-body">
+                <!-- Getoond zolang de naam nog op ? staat -->
+                <div class="mystery-prompt-box" id="mysteryPromptBox">
+                  <p id="mysteryPromptText">Weet je hoe dit stadsdeel heet? Klik op het <strong>?</strong> in de legenda om het te controleren.</p>
+                  <button type="button" class="btn" id="photoRevealBtn">Onthul naam (?)</button>
+                </div>
+
+                <!-- Getoond zodra de naam is onthuld -->
+                <div class="traits-section" id="traitsSection" hidden>
+                  <h4 class="traits-title">Kenmerken van dit stadsdeel</h4>
+                  <ul class="traits-list" id="traitsList"></ul>
+                </div>
+
+                <div class="photo-credit">
+                  <span id="photoCaption">Foto uit Chicago</span>
+                  <span id="photoSourceLabel"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde · Methode De Geo</span>
+      <span>Klas 3 · H1 De Verenigde Staten in beeld</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // Gegevens per zone van Chicago
+      // Tip voor eigen foto's: plaats chicago-1.jpg, chicago-2.jpg en/of
+      // chicago-3.jpg in de map /images/ — deze krijgen automatisch voorrang!
+      // ======================================================================
+      const ZONES = {
+        1: {
+          id: 1,
+          name: 'Downtown',
+          sublineRevealed: 'Het zakencentrum (CBD / The Loop) direct aan Lake Michigan',
+          sublineHidden: 'Kijk goed naar de hoogte van de gebouwen en de drukte',
+          localSrc: '../images/chicago-1.jpg',
+          localPathLabel: 'images/chicago-1.jpg',
+          remoteSources: [
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Loop_Skyline_from_Grant_Park,_Chicago,_Illinois_(9179527395).jpg?width=1200',
+            'https://commons.wikimedia.org/wiki/Special:FilePath/2009_Chicago_Loop_aerial.jpg?width=1200'
+          ],
+          captionRevealed: 'The Loop & skyline van Chicago (Wikimedia Commons)',
+          captionHidden: 'Foto uit Chicago · Zone 1',
+          traits: [
+            'Hoge wolkenkrabbers met vooral kantoren, banken, hotels en winkels (The Loop / CBD).',
+            'Zeer hoge grondprijzen: daarom wordt er de hoogte in gebouwd en wonen er relatief weinig mensen.',
+            'Belangrijk zakencentrum en druk knooppunt van wegen en openbaar vervoer.'
+          ],
+          fallbackSvg: `
+            <svg viewBox="0 0 260 130" aria-hidden="true">
+              <rect width="260" height="130" rx="6" fill="#dcebf6"/>
+              <rect x="24" y="54" width="28" height="76" fill="#46606b"/>
+              <rect x="58" y="28" width="32" height="102" fill="#2c444e"/>
+              <rect x="96" y="14" width="30" height="116" fill="#1b313a"/>
+              <rect x="132" y="34" width="34" height="96" fill="#35505c"/>
+              <rect x="172" y="48" width="26" height="82" fill="#4f6c78"/>
+              <rect x="204" y="64" width="32" height="66" fill="#637f8a"/>
+              <rect x="0" y="118" width="260" height="12" fill="#0b3d35" opacity="0.22"/>
+            </svg>`
+        },
+        2: {
+          id: 2,
+          name: 'Centrale stad',
+          sublineRevealed: 'Oudere, dichtbebouwde woonwijken en winkelstraten rond het centrum',
+          sublineHidden: 'Kijk goed naar het type woningen en hoe dicht ze op elkaar staan',
+          localSrc: '../images/chicago-2.jpg',
+          localPathLabel: 'images/chicago-2.jpg',
+          remoteSources: [
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Pilsen_Historic_District_Chicago_IL.jpg?width=1200',
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Two-Flat_(33343782035).jpg?width=1200'
+          ],
+          captionRevealed: 'Historische bakstenen woonwijk in Chicago (Wikimedia Commons)',
+          captionHidden: 'Foto uit Chicago · Zone 2',
+          traits: [
+            'Oudere woonwijken direct rond het centrum, met dicht op elkaar gebouwde bakstenen huizen en appartementen (two-flats).',
+            'Gemengde functies: wonen, buurt- en winkelstraten, scholen en kleinere bedrijven dicht bij elkaar.',
+            'Grote verschillen tussen buurten: vernieuwde stadswijken naast oudere wijken met lagere inkomens.'
+          ],
+          fallbackSvg: `
+            <svg viewBox="0 0 260 130" aria-hidden="true">
+              <rect width="260" height="130" rx="6" fill="#eef3f1"/>
+              <rect x="18" y="48" width="52" height="72" fill="#b86b4b"/>
+              <rect x="74" y="42" width="52" height="78" fill="#a2573c"/>
+              <rect x="130" y="50" width="52" height="70" fill="#c27a56"/>
+              <rect x="186" y="45" width="54" height="75" fill="#9a5139"/>
+              <rect x="0" y="118" width="260" height="12" fill="#5b6663"/>
+            </svg>`
+        },
+        3: {
+          id: 3,
+          name: 'Suburbs',
+          sublineRevealed: 'Ruime, groene buitenwijken met eengezinswoningen rond de stad',
+          sublineHidden: 'Kijk goed naar de hoeveelheid groen, ruimte en soort huizen',
+          localSrc: '../images/chicago-3.jpg',
+          localPathLabel: 'images/chicago-3.jpg',
+          remoteSources: [
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Sleight_Street_Houses,_Naperville_Historic_District.jpg?width=1200',
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Suburban_Cul-de-sacs.jpg?width=1200'
+          ],
+          captionRevealed: 'Woonwijk in de buitenwijken van Chicago, Naperville (Wikimedia Commons)',
+          captionHidden: 'Foto uit Chicago · Zone 3',
+          traits: [
+            'Ruime, groene buitenwijken met vrijstaande eengezinswoningen, gazons en eigen opritten.',
+            'Brede wegen en grote winkelcentra (malls); bewoners gebruiken vaak de auto om naar hun werk te forenzen.',
+            'Ontstaan door suburbanisatie: mensen verhuisden voor meer rust en ruimte vanuit de centrale stad naar buiten.'
+          ],
+          fallbackSvg: `
+            <svg viewBox="0 0 260 130" aria-hidden="true">
+              <rect width="260" height="130" rx="6" fill="#e5f1fa"/>
+              <rect x="0" y="88" width="260" height="42" fill="#89b578"/>
+              <polygon points="34,76 68,52 102,76" fill="#6f4e37"/>
+              <rect x="42" y="76" width="52" height="28" fill="#f5efe2"/>
+              <polygon points="154,78 188,54 222,78" fill="#5e4b3c"/>
+              <rect x="162" y="78" width="52" height="26" fill="#f8f5ec"/>
+              <circle cx="128" cy="76" r="14" fill="#4f8553"/>
+              <rect x="125" y="88" width="6" height="14" fill="#6b4f3a"/>
+            </svg>`
+        }
+      };
+
+      const state = {
+        activeZone: null,
+        revealed: { 1: false, 2: false, 3: false },
+        photoLoadSeq: 0,
+        lastPhotoZone: null,
+        usingLocalPhoto: false
+      };
+
+      // DOM-referenties
+      const mapZones = document.querySelectorAll('.map-zone');
+      const mapPins = document.querySelectorAll('.zone-pin');
+      const ringInner = document.getElementById('ringInner');
+      const ringMiddle = document.getElementById('ringMiddle');
+      const ringOuter = document.getElementById('ringOuter');
+
+      const mapStatusDot = document.getElementById('mapStatusDot');
+      const mapStatusText = document.getElementById('mapStatusText');
+
+      const legendRows = document.querySelectorAll('.legend-row');
+      const legendNumBtns = document.querySelectorAll('.legend-num-btn');
+      const revealBtns = document.querySelectorAll('.reveal-btn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const revealAllBtn = document.getElementById('revealAllBtn');
+      const legendProgress = document.getElementById('legendProgress');
+
+      const photoEmptyState = document.getElementById('photoEmptyState');
+      const photoActiveState = document.getElementById('photoActiveState');
+      const quickZoneBtns = document.querySelectorAll('[data-quick-zone]');
+      const photoZoneChip = document.getElementById('photoZoneChip');
+      const photoTitle = document.getElementById('photoTitle');
+      const photoSubline = document.getElementById('photoSubline');
+      const photoLoader = document.getElementById('photoLoader');
+      const photoImg = document.getElementById('photoImg');
+      const photoFallback = document.getElementById('photoFallback');
+      const photoFallbackArt = document.getElementById('photoFallbackArt');
+      const photoFallbackNote = document.getElementById('photoFallbackNote');
+      const mysteryPromptBox = document.getElementById('mysteryPromptBox');
+      const mysteryPromptText = document.getElementById('mysteryPromptText');
+      const photoRevealBtn = document.getElementById('photoRevealBtn');
+      const traitsSection = document.getElementById('traitsSection');
+      const traitsList = document.getElementById('traitsList');
+      const photoCaption = document.getElementById('photoCaption');
+      const photoSourceLabel = document.getElementById('photoSourceLabel');
+
+      function updateMapHighlights(hoveredZone) {
+        const focusZone = hoveredZone || state.activeZone;
+
+        mapZones.forEach((el) => {
+          const z = Number(el.dataset.zone);
+          const isActive = state.activeZone === z;
+          el.classList.toggle('is-active', isActive);
+          el.setAttribute('aria-pressed', String(isActive));
+        });
+
+        mapPins.forEach((pin) => {
+          const z = Number(pin.dataset.pin);
+          pin.classList.toggle('is-active', state.activeZone === z);
+          pin.classList.toggle('is-hovered', hoveredZone === z);
+        });
+
+        // Highlight de cirkelomtrek(ken) die de actieve/gehoverde zone begrenzen
+        ringInner.classList.toggle('is-highlighted', focusZone === 1 || focusZone === 2);
+        ringMiddle.classList.toggle('is-highlighted', focusZone === 2 || focusZone === 3);
+        ringOuter.classList.toggle('is-highlighted', focusZone === 3);
+
+        if (state.activeZone) {
+          const z = ZONES[state.activeZone];
+          mapStatusDot.dataset.zone = String(z.id);
+          mapStatusText.textContent = state.revealed[z.id]
+            ? `Zone ${z.id}: ${z.name}`
+            : `Zone ${z.id} geselecteerd (?)`;
+        } else {
+          delete mapStatusDot.dataset.zone;
+          mapStatusText.textContent = 'Geen zone geselecteerd';
+        }
+      }
+
+      function renderLegend() {
+        let revealedCount = 0;
+
+        legendRows.forEach((row) => {
+          const zId = Number(row.dataset.zoneRow);
+          row.classList.toggle('is-selected', state.activeZone === zId);
+        });
+
+        revealBtns.forEach((btn) => {
+          const zId = Number(btn.dataset.reveal);
+          const isShown = Boolean(state.revealed[zId]);
+          if (isShown) revealedCount += 1;
+
+          btn.classList.toggle('is-revealed', isShown);
+          btn.setAttribute('aria-expanded', String(isShown));
+
+          if (isShown) {
+            btn.innerHTML = `
+              <span class="reveal-shown-state">
+                <span class="reveal-name">${ZONES[zId].name}</span>
+                <span class="reveal-toggle-hint">Verberg</span>
+              </span>
+            `;
+          } else {
+            btn.innerHTML = `
+              <span class="reveal-hidden-state">
+                <span class="reveal-qmark" aria-hidden="true">?</span>
+                <span class="reveal-prompt">Klik om naam te tonen</span>
+              </span>
+            `;
+          }
+        });
+
+        legendProgress.textContent = `${revealedCount} / 3 onthuld`;
+      }
+
+      function loadZonePhoto(zone) {
+        const seq = ++state.photoLoadSeq;
+        state.usingLocalPhoto = false;
+
+        photoLoader.hidden = false;
+        photoFallback.hidden = true;
+        photoImg.classList.remove('is-loaded');
+
+        // Probeer eerst de lokale foto (../images/chicago-X.jpg), daarna Wikimedia Commons-fallbacks
+        const candidates = [
+          { url: zone.localSrc, isLocal: true },
+          ...zone.remoteSources.map((url) => ({ url, isLocal: false }))
+        ];
+
+        function tryNext(index) {
+          if (seq !== state.photoLoadSeq) return;
+
+          if (index >= candidates.length) {
+            photoLoader.hidden = true;
+            photoFallbackArt.innerHTML = zone.fallbackSvg;
+            photoFallbackNote.innerHTML = `Kon de foto niet laden. Plaats eventueel je eigen foto op <code>${zone.localPathLabel}</code>.`;
+            photoFallback.hidden = false;
+            photoSourceLabel.textContent = 'Offline weergave';
+            return;
+          }
+
+          const candidate = candidates[index];
+          const probe = new Image();
+
+          probe.onload = function () {
+            if (seq !== state.photoLoadSeq) return;
+            state.usingLocalPhoto = candidate.isLocal;
+            photoImg.src = candidate.url;
+            photoImg.alt = state.revealed[zone.id]
+              ? `${zone.name} in Chicago`
+              : `Typische foto van zone ${zone.id} in Chicago`;
+            photoLoader.hidden = true;
+            photoFallback.hidden = true;
+            requestAnimationFrame(() => {
+              photoImg.classList.add('is-loaded');
+            });
+            updatePhotoMeta();
+          };
+
+          probe.onerror = function () {
+            if (seq !== state.photoLoadSeq) return;
+            tryNext(index + 1);
+          };
+
+          probe.src = candidate.url;
+        }
+
+        tryNext(0);
+      }
+
+      function updatePhotoMeta() {
+        if (!state.activeZone) return;
+        const zone = ZONES[state.activeZone];
+        const isRevealed = Boolean(state.revealed[zone.id]);
+
+        photoZoneChip.dataset.zone = String(zone.id);
+        photoZoneChip.textContent = String(zone.id);
+
+        if (isRevealed) {
+          photoTitle.textContent = `Zone ${zone.id} — ${zone.name}`;
+          photoTitle.classList.add('is-revealed');
+          photoSubline.textContent = zone.sublineRevealed;
+          photoImg.alt = `${zone.name} in Chicago`;
+
+          mysteryPromptBox.hidden = true;
+          traitsSection.hidden = false;
+          traitsList.innerHTML = zone.traits.map((t) => `<li>${t}</li>`).join('');
+
+          photoCaption.textContent = state.usingLocalPhoto
+            ? `Eigen lesfoto · ${zone.name} (Chicago)`
+            : zone.captionRevealed;
+        } else {
+          photoTitle.textContent = `Zone ${zone.id} — Bekijk de foto: hoe heet dit deel van Chicago?`;
+          photoTitle.classList.remove('is-revealed');
+          photoSubline.textContent = zone.sublineHidden;
+          photoImg.alt = `Typische foto van zone ${zone.id} in Chicago`;
+
+          mysteryPromptBox.hidden = false;
+          mysteryPromptText.innerHTML = `Weet je hoe dit stadsdeel heet? Klik op het <strong>?</strong> bij nummer <strong>${zone.id}</strong> in de legenda.`;
+          traitsSection.hidden = true;
+
+          photoCaption.textContent = zone.captionHidden;
+        }
+
+        if (photoFallback.hidden) {
+          photoSourceLabel.textContent = state.usingLocalPhoto
+            ? zone.localPathLabel
+            : 'Wikimedia Commons';
+        }
+      }
+
+      function selectZone(zoneId) {
+        const zId = Number(zoneId);
+        if (!ZONES[zId]) return;
+
+        const changed = state.activeZone !== zId;
+        state.activeZone = zId;
+
+        photoEmptyState.hidden = true;
+        photoActiveState.hidden = false;
+
+        updateMapHighlights(null);
+        renderLegend();
+        updatePhotoMeta();
+
+        if (changed || state.lastPhotoZone !== zId) {
+          state.lastPhotoZone = zId;
+          loadZonePhoto(ZONES[zId]);
+        }
+      }
+
+      function toggleReveal(zoneId) {
+        const zId = Number(zoneId);
+        if (!ZONES[zId]) return;
+        state.revealed[zId] = !state.revealed[zId];
+        renderLegend();
+        updateMapHighlights(null);
+        updatePhotoMeta();
+      }
+
+      function setAllRevealed(flag) {
+        state.revealed[1] = flag;
+        state.revealed[2] = flag;
+        state.revealed[3] = flag;
+        renderLegend();
+        updateMapHighlights(null);
+        updatePhotoMeta();
+      }
+
+      // Event listeners: SVG-kaart
+      mapZones.forEach((zoneEl) => {
+        const zId = Number(zoneEl.dataset.zone);
+
+        zoneEl.addEventListener('click', () => selectZone(zId));
+
+        zoneEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectZone(zId);
+          }
+        });
+
+        zoneEl.addEventListener('mouseenter', () => updateMapHighlights(zId));
+        zoneEl.addEventListener('mouseleave', () => updateMapHighlights(null));
+        zoneEl.addEventListener('focus', () => updateMapHighlights(zId));
+        zoneEl.addEventListener('blur', () => updateMapHighlights(null));
+      });
+
+      // Event listeners: Legenda nummerblokjes (selecteren zone zonder naam te verklappen)
+      legendNumBtns.forEach((btn) => {
+        const zId = Number(btn.dataset.zone);
+        btn.addEventListener('click', () => selectZone(zId));
+        btn.addEventListener('mouseenter', () => updateMapHighlights(zId));
+        btn.addEventListener('mouseleave', () => updateMapHighlights(null));
+      });
+
+      // Event listeners: Legenda vraagtekens (?)
+      revealBtns.forEach((btn) => {
+        const zId = Number(btn.dataset.reveal);
+        btn.addEventListener('click', () => toggleReveal(zId));
+      });
+
+      // Event listeners: Snelknoppen in leeg fotopaneel & onthulknop onder foto
+      quickZoneBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectZone(Number(btn.dataset.quickZone)));
+      });
+
+      photoRevealBtn.addEventListener('click', () => {
+        if (state.activeZone && !state.revealed[state.activeZone]) {
+          toggleReveal(state.activeZone);
+        }
+      });
+
+      resetAllBtn.addEventListener('click', () => setAllRevealed(false));
+      revealAllBtn.addEventListener('click', () => setAllRevealed(true));
+
+      // Initieel renderen
+      renderLegend();
+      updateMapHighlights(null);
+    })();
+  </script>
+</body>
+</html>
