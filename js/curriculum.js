@@ -162,6 +162,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Hoe ontstaat stuwingsneerslag?',
+            url: 'stuwingsneerslag/index.html',
+            type: 'Animatie',
+            note: 'Doorsnede (loefzijde, lijzijde, regenschaduw), kaart van Zuid-Amerika, begrippen & controlevragen'
+          },
+          {
             title: 'Hotspotvulkanisme: Hawaï 3D',
             url: 'modellen/hotspot-hawai.html',
             type: '3D-model',

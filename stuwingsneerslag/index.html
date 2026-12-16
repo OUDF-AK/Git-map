@@ -50,12 +50,16 @@ button,select,input{font:inherit;color:inherit}
 
 /* Kop */
 header.top{background:var(--groen);color:#fff;padding:1rem clamp(1rem,4vw,3rem) 0}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;flex-wrap:wrap;margin-bottom:.75rem}
+.top-row p{margin:0!important}
+.terug-site{color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;background:rgba(0,0,0,.22);padding:.45rem .95rem;border-radius:10px;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.terug-site:hover{background:rgba(0,0,0,.36)}
 header.top h1{font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:.15em}
 header.top p{margin:0 0 1rem;max-width:60rem;font-size:1.05rem}
 .tabs{display:flex;gap:.4rem}
-.tab{border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:700;padding:.65rem 1.4rem;border-radius:12px 12px 0 0;cursor:pointer}
+.tab{border:0;background:rgba(0,0,0,.22);color:#fff;font-weight:700;padding:.65rem 1.4rem;border-radius:12px 12px 0 0;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--bg);color:var(--groen)}
-.tab:hover{background:rgba(255,255,255,.32)}
+.tab:hover{background:rgba(0,0,0,.36)}
 .tab[aria-selected="true"]:hover{background:var(--bg)}
 
 main{padding:1.2rem clamp(1rem,4vw,3rem) 2rem;max-width:1700px;margin:0 auto}
@@ -137,7 +141,7 @@ button.term:hover{background:var(--blauw-licht)}
 .lab{opacity:0;transition:opacity .6s}
 .lab.aan{opacity:1}
 .pill{fill:#fff;stroke:#14283a;stroke-width:1.5}
-.pilltxt{font-size:19px;font-weight:600;fill:#14283a}
+.pilltxt{font-size:16.5px;font-weight:600;fill:#14283a}
 .leader{stroke:#14283a;stroke-width:1.6;stroke-dasharray:4 4}
 .dot{fill:#fff;stroke:#14283a;stroke-width:2}
 .chip rect{stroke-width:2.5}
@@ -227,8 +231,13 @@ footer{background:#fff;border-top:3px solid var(--groen);padding:1rem clamp(1rem
 <a class="skip" href="#main">Ga naar de inhoud</a>
 
 <header class="top">
-  <h1>Hoe ontstaat stuwingsneerslag?</h1>
-  <p>Wind waait tegen een gebergte. Wat gebeurt er dan met de lucht en met de neerslag? Ontdek het stap voor stap.</p>
+  <div class="top-row">
+    <div>
+      <h1>Hoe ontstaat stuwingsneerslag?</h1>
+      <p>Wind waait tegen een gebergte. Wat gebeurt er dan met de lucht en met de neerslag? Ontdek het stap voor stap.</p>
+    </div>
+    <a class="terug-site" href="../index.html?klas=3">← Terug naar overzicht</a>
+  </div>
   <div class="tabs" role="tablist" aria-label="Kies een weergave">
     <button class="tab" role="tab" id="tab-doorsnede" aria-controls="view-doorsnede" aria-selected="true">Doorsnede</button>
     <button class="tab" role="tab" id="tab-kaart" aria-controls="view-kaart" aria-selected="false" tabindex="-1">Kaart</button>
@@ -496,19 +505,19 @@ function maakPil(tekst) {
   const gr = el('g', { class: 'lab' }, g('labels'));
   const leader = el('polyline', { class: 'leader', fill: 'none' }, gr);
   const dot = el('circle', { class: 'dot', r: 6 }, gr);
-  const w = tekst.length * 10 + 26;
-  const rect = el('rect', { class: 'pill', rx: 10, height: 36, width: w }, gr);
+  const w = Math.round(tekst.length * 8.6 + 24);
+  const rect = el('rect', { class: 'pill', rx: 10, height: 34, width: w }, gr);
   const txt = el('text', { class: 'pilltxt', 'text-anchor': 'middle' }, gr);
   txt.textContent = tekst;
   return { gr, leader, dot, rect, txt, w };
 }
 function plaatsPil(p, cx, cy, ax, ay) {
-  p.rect.setAttribute('x', cx - p.w / 2); p.rect.setAttribute('y', cy - 18);
+  p.rect.setAttribute('x', cx - p.w / 2); p.rect.setAttribute('y', cy - 17);
   p.txt.setAttribute('x', cx); p.txt.setAttribute('y', cy + 6);
   let sx = cx, sy = cy;
   if (ax < cx - p.w / 2) sx = cx - p.w / 2;
   else if (ax > cx + p.w / 2) sx = cx + p.w / 2;
-  else sy = ay > cy ? cy + 18 : cy - 18;
+  else sy = ay > cy ? cy + 17 : cy - 17;
   p.leader.setAttribute('points', `${sx},${sy} ${ax},${ay}`);
   p.dot.setAttribute('cx', ax); p.dot.setAttribute('cy', ay);
 }
@@ -530,7 +539,7 @@ function maakChip(tekst, kleur) {
 }
 const CHIPS = { loef: maakChip('LOEFZIJDE', '#0f5f9e'), lij: maakChip('LIJZIJDE', '#a8480f') };
 function plaatsChip(c, van, tot, cx) {
-  const y = 100;
+  const y = 60;
   c.lijn.setAttribute('x1', van); c.lijn.setAttribute('x2', tot); c.lijn.setAttribute('y1', y); c.lijn.setAttribute('y2', y);
   c.rect.setAttribute('x', cx - c.w / 2); c.rect.setAttribute('y', y - 19);
   c.t.setAttribute('x', cx); c.t.setAttribute('y', y + 7);
@@ -619,15 +628,16 @@ function layout() {
     }
   });
 
-  // Regenzone aan de loefzijde: waar de helling tussen 10% en 70% van de hoogte zit (+40 eenheden richting zee)
+  // Regenzone aan de loefzijde (de kant waar de wind vandaan komt: bij oostenwind x > 380, bij westenwind x < 380)
+  const isLoefX = x => (x - 380) * d < 0;
   const xsK = [];
-  for (let x = KUST_W; x <= KUST_O; x += 4) { const r = relAt(x); if (r > 0.1 && r < 0.7 && (x - 380) * d > 0) xsK.push(x); }
+  for (let x = KUST_W; x <= KUST_O; x += 4) { const r = relAt(x); if (r > 0.1 && r < 0.7 && isLoefX(x)) xsK.push(x); }
   regenZone = { lo: Math.min(...xsK) - (d > 0 ? 40 : 0), hi: Math.max(...xsK) + (d < 0 ? 40 : 0) };
-  const xA = (regenZone.lo + regenZone.hi) / 2, topY = SEA - MAXH * h;
+  const xA = (regenZone.lo + regenZone.hi) / 2, topY = SEA - MAXH * h, sB = 0.55 + 0.75 * h;
   wolkPos = {
     A: { x: xA, y: Math.max(85, groundY(xA) - 170), s: 0.5 + 0.6 * h },
-    B: { x: 385, y: Math.max(62, topY - 82), s: 0.55 + 0.75 * h },
-    '0': { x: d < 0 ? 890 : 110, y: 250, s: 0.5 }
+    B: { x: 385, y: Math.max(Math.ceil(62 * sB), topY - 82), s: sB },
+    '0': { x: d < 0 ? 905 : 95, y: 330, s: 0.48 }
   };
   zetWolk('wolk0', wolkPos['0'], true);
 
@@ -643,27 +653,34 @@ function layout() {
   for (let i = 0; i < 9; i++) ijsjes.push({ el: el('use', { href: '#ijs', opacity: 0 }, g('ijsG')), dx: (Math.random() - 0.5) * 170, t: Math.random() });
   // Bomen (loefzijde) en cactussen en stenen (lijzijde), zoals op de figuur in het leerboek
   g('bomen').textContent = ''; g('cactussen').textContent = '';
-  for (let x = KUST_W + 6; x < KUST_O - 6; x += 15) {
-    const r = relAt(x), j = Math.sin(x * 12.9898) * 43758.5453, rnd = j - Math.floor(j), loef = (x - 380) * d > 0;
+  for (let x = KUST_W + 6; x < KUST_O - 6; x += (x < 343 ? 10 : 15)) {
+    const r = relAt(x), j = Math.sin(x * 12.9898) * 43758.5453, rnd = j - Math.floor(j), loef = isLoefX(x);
     const tr = `translate(${(x + rnd * 8).toFixed(1)} ${(groundY(x) + 3).toFixed(1)}) scale(${(0.7 + rnd * 0.6).toFixed(2)})`;
     if (loef && r > 0.03 && r < 0.55) el('use', { href: '#boom', transform: tr }, g('bomen'));
     if (!loef && r > 0.03 && r < 0.5) el('use', { href: rnd > 0.55 ? '#rots' : '#cactus', transform: tr }, g('cactussen'));
   }
 
   // Labels en zone-chips
-  const buitenLoef = d < 0 ? 855 : 145, buitenLij = d < 0 ? 145 : 855;
   const A = (k, x) => ({ x, y: yOpX(paden[k], x) });
   const a1 = A(0, d < 0 ? 880 : 120);
   plaatsPil(PILLEN.wind, a1.x, SEA + 45, a1.x, a1.y);
-  const a2 = A(0, xcW + (xp - xcW) * 0.45);
-  plaatsPil(PILLEN.stijgt, buitenLoef, 185, a2.x, a2.y);
-  plaatsPil(PILLEN.regen, buitenLoef, 245, wolkPos.A.x + (d < 0 ? 60 : -60) * wolkPos.A.s, wolkPos.A.y + 6);
-  const a4 = A(0, xp + (xcL - xp) * 0.45);
-  plaatsPil(PILLEN.daalt, buitenLij, 185, a4.x, a4.y);
+  if (d < 0) {
+    plaatsPil(PILLEN.regen, 735, 155, wolkPos.A.x + 40 * wolkPos.A.s, wolkPos.A.y + 4);
+    const a2 = A(0, xcW + (xp - xcW) * 0.45);
+    plaatsPil(PILLEN.stijgt, 855, 225, a2.x, a2.y);
+    const a4 = A(0, xp + (xcL - xp) * 0.45);
+    plaatsPil(PILLEN.daalt, 128, 185, a4.x, a4.y);
+    plaatsChip(CHIPS.loef, 550, 975, 835); plaatsChip(CHIPS.lij, 25, 275, 145);
+  } else {
+    const a2 = A(0, xcW + (xp - xcW) * 0.65);
+    plaatsPil(PILLEN.stijgt, 130, 145, a2.x, a2.y);
+    plaatsPil(PILLEN.regen, 95, 210, wolkPos.A.x - 45 * wolkPos.A.s, wolkPos.A.y + 18);
+    const a4 = A(0, xp + (xcL - xp) * 0.45);
+    plaatsPil(PILLEN.daalt, 860, 185, a4.x, a4.y);
+    plaatsChip(CHIPS.loef, 25, 275, 145); plaatsChip(CHIPS.lij, 550, 975, 835);
+  }
   const a5 = A(0, d < 0 ? 170 : 830);
   plaatsPil(PILLEN.droog, a5.x, SEA + 45, a5.x, a5.y);
-  if (d < 0) { plaatsChip(CHIPS.loef, 610, 975, 860); plaatsChip(CHIPS.lij, 30, 300, 140); }
-  else       { plaatsChip(CHIPS.loef, 25, 390, 140); plaatsChip(CHIPS.lij, 700, 975, 860); }
   stapScene(true);
 }
 
@@ -711,10 +728,10 @@ function teken(dt) {
   // Kleur (afkoeling) glijdt rustig mee
   const vorigAfk = afkoeling;
   afkoeling += clamp((s >= 3 ? 1 : 0) - afkoeling, -dt * 1.2, dt * 1.2);
-  // Pijlen laten groeien naar het doel van de stap
+  // Pijlen laten groeien naar het doel van de stap (terugspringen gaat snel)
   for (let k = 0; k < 2; k++) {
     const oud = lintHuidig[k];
-    lintHuidig[k] += clamp(lintDoel[k] - lintHuidig[k], -dt * 900, dt * 900);
+    lintHuidig[k] += clamp(lintDoel[k] - lintHuidig[k], -dt * 3200, dt * 900);
     if (reduceMotion) lintHuidig[k] = lintDoel[k];
     if (lintDirty || lintHuidig[k] !== oud || afkoeling !== vorigAfk) {
       for (const sg of lintSegs[k]) {
@@ -968,13 +985,13 @@ function bouwKaart() {
   ${lab(-74.6, -9, 'Andes', '', 'middle', `transform="rotate(68 ${ax.toFixed(1)} ${ay.toFixed(1)})" style="font-size:17px"`)}
   ${lab(-64.3, -17, 'Bolivia')}${lab(-58.5, -22.4, 'Paraguay')}${lab(-56, -32.7, 'Uruguay')}${lab(-65, -38, 'Argentinië')}
   ${lab(-72.3, -32, 'Chili', '', 'end')}
-  ${lab(-44, -38, 'Atlantische Oceaan', 'oceaan')}
-  ${lab(-79.5, -38, 'Stille Oceaan', 'oceaan')}
+  ${lab(-42, -32, 'Atlantische Oceaan', 'oceaan')}
+  ${lab(-79.5, -31, 'Stille Oceaan', 'oceaan')}
   <path class="windpijl" d="M${n1x} ${n1y} C${nc1x} ${nc1y} ${nc2x} ${nc2y} ${n2x} ${n2y}" marker-end="url(#pijlkop)"/>
   <path class="windpijl" d="M${s1x} ${s1y} Q${(s1x + s2x) / 2} ${s1y + 20} ${s2x} ${s2y}" marker-end="url(#pijlkop)"/>
   ${lab(-47, -13.5, 'wind uit het oosten', 'windtekst')}
   ${lab(-79.5, -44, 'westenwinden', 'windtekst')}
-  ${nd(-59, -20, 'Nat', 'middle')}${nd(-70.6, -20.5, 'Droog', 'end')}
+  ${nd(-59, -27, 'Nat', 'middle')}${nd(-70.6, -20.5, 'Droog', 'end')}
   ${nd(-75.5, -48.5, 'Nat', 'end')}${nd(-62.5, -48.5, 'Droog', 'middle')}
   <g id="spots"></g>`;
   const sp = kaartRoot.querySelector('#spots');
@@ -1131,9 +1148,9 @@ function bouwVragen() {
         <polygon points="170,200 205,140 232,70 252,40 272,80 292,60 318,100 350,95 400,130 470,160 540,190 560,200" fill="#f1cd7c" stroke="#b98a3e" stroke-width="2.5" stroke-linejoin="round"/>
         <text x="360" y="182" font-size="22" font-weight="700" fill="#5b4630" text-anchor="middle">Andes</text>
         <rect y="200" width="640" height="40" fill="url(#mkZee)"/>
-        <path d="M610 110 C 570 105 530 95 500 72" fill="none" stroke="#2f7fd1" stroke-width="8" stroke-linecap="round"/>
-        <polygon points="0,-12 24,0 0,12" fill="#ef5b3c" stroke="#fff" stroke-width="2" transform="translate(498 70) rotate(-135)"/>
-        <text x="590" y="140" font-size="18" font-weight="700" fill="#14283a" text-anchor="middle">wind</text>
+        <path d="M600 135 C 555 125 510 108 480 82" fill="none" stroke="#2f7fd1" stroke-width="8" stroke-linecap="round"/>
+        <polygon points="0,-12 24,0 0,12" fill="#ef5b3c" stroke="#fff" stroke-width="2" transform="translate(478 80) rotate(-138)"/>
+        <text x="580" y="162" font-size="18" font-weight="700" fill="#14283a" text-anchor="middle">wind</text>
         <g class="klikzone" tabindex="0" role="button" data-ok="0" aria-label="Cijfer 1, links van het gebergte"><circle cx="85" cy="220" r="19"/><text x="85" y="228">1</text></g>
         <g class="klikzone" tabindex="0" role="button" data-ok="1" aria-label="Cijfer 2, rechts van het gebergte"><circle cx="555" cy="220" r="19"/><text x="555" y="228">2</text></g></svg>`;
       const zones = wrap.querySelectorAll('.klikzone');
@@ -1159,6 +1176,7 @@ function antwoord(fs, v, ok, knop, fb, alle) {
       $('#opnieuw').hidden = false;
     }
   } else {
+    if (knop.classList.contains('fout')) return;
     fs.dataset.fouten = +fs.dataset.fouten + 1;
     knop.classList.add('fout');
     if (knop.tagName === 'BUTTON') knop.disabled = true;
