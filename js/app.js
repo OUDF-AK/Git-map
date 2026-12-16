@@ -11,9 +11,13 @@
   const curriculum = Array.isArray(window.CURRICULUM_DATA) ? window.CURRICULUM_DATA : [];
   const studioModels = window.GEO_DATA && Array.isArray(window.GEO_DATA.models) ? window.GEO_DATA.models : [];
 
-  // DOM-elementen (overzicht)
+  // DOM-elementen (navigatie & overzicht)
   const homeView = document.getElementById('homeView');
   const studioView = document.getElementById('studioView');
+  const brandHomeBtn = document.getElementById('brandHomeBtn');
+  const headerNav = document.getElementById('headerNav');
+  const heroModelsBtn = document.getElementById('heroModelsBtn');
+  const chaptersSection = document.getElementById('hoofdstukken');
   const gradeFilterBar = document.getElementById('gradeFilterBar');
   const chaptersContainer = document.getElementById('chaptersContainer');
   const footerShareHint = document.getElementById('footerShareHint');
@@ -217,6 +221,13 @@
       btn.setAttribute('aria-pressed', String(active));
     });
 
+    // Synchroniseer topbalk-navigatielinks
+    if (headerNav) {
+      headerNav.querySelectorAll('.nav-link').forEach((link) => {
+        link.classList.toggle('active', link.dataset.navKlas === valid);
+      });
+    }
+
     if (footerShareHint) {
       footerShareHint.textContent =
         valid === 'alles' ? 'Onderbouw HAVO/VWO' : `Directe link: ?klas=${valid}`;
@@ -227,6 +238,12 @@
     }
 
     renderChapters();
+  }
+
+  function scrollToChapters() {
+    if (chaptersSection) {
+      chaptersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   // =========================================================================
@@ -422,6 +439,39 @@
     btn.addEventListener('click', () => {
       selectGrade(btn.dataset.klas, true);
     });
+  });
+
+  // Event listeners: topbalk-ankerlinks (selecteren de klas + scrollen naar het filter)
+  if (headerNav) {
+    headerNav.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (state.activeModelId) closeModel();
+        selectGrade(link.dataset.navKlas, true);
+        scrollToChapters();
+      });
+    });
+  }
+
+  // "Direct naar 3D-modellen": toon alle klassen, open hoofdstukken met 3D-modellen en scroll
+  if (heroModelsBtn) {
+    heroModelsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectGrade('alles', true);
+      chaptersContainer.querySelectorAll('.chapter-card').forEach((details) => {
+        if (details.querySelector('.type-3d')) {
+          details.open = true;
+        }
+      });
+      scrollToChapters();
+    });
+  }
+
+  brandHomeBtn.addEventListener('click', (e) => {
+    if (state.activeModelId) {
+      e.preventDefault();
+      closeModel();
+    }
   });
 
   backToOverviewBtn.addEventListener('click', closeModel);
