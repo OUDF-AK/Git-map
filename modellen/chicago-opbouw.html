@@ -931,26 +931,11 @@
     .photo-body {
       padding: 14px 18px 16px;
       background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
     }
 
-    .mystery-prompt-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-xs);
-      background: var(--bg-page);
-      border: 1px solid var(--border-light);
-      font-size: 0.86rem;
-      color: var(--ink-secondary);
-    }
-
-    .mystery-prompt-box p {
-      margin: 0;
-      flex: 1;
-      min-width: 190px;
+    .photo-body[hidden] {
+      display: none;
     }
 
     .traits-section {
@@ -979,19 +964,6 @@
 
     .traits-list li::marker {
       color: var(--accent);
-    }
-
-    .photo-credit {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-light);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--ink-muted);
     }
 
     /* ======================================================================
@@ -1405,22 +1377,11 @@
                 </div>
               </div>
 
-              <div class="photo-body">
-                <!-- Getoond zolang de naam nog op ? staat -->
-                <div class="mystery-prompt-box" id="mysteryPromptBox">
-                  <p id="mysteryPromptText">Weet je hoe dit stadsdeel heet? Klik op het <strong>?</strong> in de legenda om het te controleren.</p>
-                  <button type="button" class="btn" id="photoRevealBtn">Onthul naam (?)</button>
-                </div>
-
-                <!-- Getoond zodra de naam is onthuld -->
-                <div class="traits-section" id="traitsSection" hidden>
+              <div class="photo-body" id="photoBody" hidden>
+                <!-- Getoond zodra de naam in de legenda is onthuld -->
+                <div class="traits-section" id="traitsSection">
                   <h4 class="traits-title">Kenmerken van dit stadsdeel</h4>
                   <ul class="traits-list" id="traitsList"></ul>
-                </div>
-
-                <div class="photo-credit">
-                  <span id="photoCaption">Foto uit Chicago</span>
-                  <span id="photoSourceLabel"></span>
                 </div>
               </div>
             </div>
@@ -1573,13 +1534,8 @@
       const photoFallback = document.getElementById('photoFallback');
       const photoFallbackArt = document.getElementById('photoFallbackArt');
       const photoFallbackNote = document.getElementById('photoFallbackNote');
-      const mysteryPromptBox = document.getElementById('mysteryPromptBox');
-      const mysteryPromptText = document.getElementById('mysteryPromptText');
-      const photoRevealBtn = document.getElementById('photoRevealBtn');
-      const traitsSection = document.getElementById('traitsSection');
+      const photoBody = document.getElementById('photoBody');
       const traitsList = document.getElementById('traitsList');
-      const photoCaption = document.getElementById('photoCaption');
-      const photoSourceLabel = document.getElementById('photoSourceLabel');
 
       function updateMapHighlights(hoveredZone) {
         const focusZone = hoveredZone || state.activeZone;
@@ -1672,7 +1628,6 @@
             photoFallbackArt.innerHTML = zone.fallbackSvg;
             photoFallbackNote.innerHTML = `Kon de foto niet laden. Plaats eventueel je eigen foto op <code>${zone.localPathLabel}</code>.`;
             photoFallback.hidden = false;
-            photoSourceLabel.textContent = 'Offline weergave';
             return;
           }
 
@@ -1719,30 +1674,15 @@
           photoSubline.textContent = zone.sublineRevealed;
           photoImg.alt = `${zone.name} in Chicago`;
 
-          mysteryPromptBox.hidden = true;
-          traitsSection.hidden = false;
+          photoBody.hidden = false;
           traitsList.innerHTML = zone.traits.map((t) => `<li>${t}</li>`).join('');
-
-          photoCaption.textContent = state.usingLocalPhoto
-            ? `Eigen lesfoto · ${zone.name} (Chicago)`
-            : zone.captionRevealed;
         } else {
           photoTitle.textContent = `Zone ${zone.id} — Bekijk de foto: hoe heet dit deel van Chicago?`;
           photoTitle.classList.remove('is-revealed');
           photoSubline.textContent = zone.sublineHidden;
           photoImg.alt = `Typische foto van zone ${zone.id} in Chicago`;
 
-          mysteryPromptBox.hidden = false;
-          mysteryPromptText.innerHTML = `Weet je hoe dit stadsdeel heet? Klik op het <strong>?</strong> bij nummer <strong>${zone.id}</strong> in de legenda.`;
-          traitsSection.hidden = true;
-
-          photoCaption.textContent = zone.captionHidden;
-        }
-
-        if (photoFallback.hidden) {
-          photoSourceLabel.textContent = state.usingLocalPhoto
-            ? zone.localPathLabel
-            : 'Wikimedia Commons';
+          photoBody.hidden = true;
         }
       }
 
@@ -1817,15 +1757,9 @@
         btn.addEventListener('click', () => toggleReveal(zId));
       });
 
-      // Event listeners: Snelknoppen in leeg fotopaneel & onthulknop onder foto
+      // Event listeners: Snelknoppen in leeg fotopaneel
       quickZoneBtns.forEach((btn) => {
         btn.addEventListener('click', () => selectZone(Number(btn.dataset.quickZone)));
-      });
-
-      photoRevealBtn.addEventListener('click', () => {
-        if (state.activeZone && !state.revealed[state.activeZone]) {
-          toggleReveal(state.activeZone);
-        }
       });
 
       resetAllBtn.addEventListener('click', () => setAllRevealed(false));
