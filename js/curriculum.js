@@ -141,6 +141,12 @@ window.CURRICULUM_DATA = [
             url: 'modellen/chicago-opbouw.html',
             type: 'Interactieve kaart',
             note: 'Verken Downtown, de centrale stad en de suburbs rond Lake Michigan'
+          },
+          {
+            title: 'Hotspotvulkanisme: Eilandenketen Hawaï',
+            url: 'modellen/hotspot-hawai.html',
+            type: 'Animatie',
+            note: 'Mantelpluim, hotspot, beweging van de Pacifische plaat en ontstaan van Hawaï'
           }
         ]
       },
