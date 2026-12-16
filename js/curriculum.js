@@ -141,12 +141,6 @@ window.CURRICULUM_DATA = [
             url: 'modellen/chicago-opbouw.html',
             type: 'Interactieve kaart',
             note: 'Verken Downtown, de centrale stad en de suburbs rond Lake Michigan'
-          },
-          {
-            title: 'Hotspotvulkanisme: Eilandenketen Hawaï',
-            url: 'modellen/hotspot-hawai.html',
-            type: 'Animatie',
-            note: 'Mantelpluim, hotspot, beweging van de Pacifische plaat en ontstaan van Hawaï'
           }
         ]
       },
@@ -154,7 +148,14 @@ window.CURRICULUM_DATA = [
         id: 'k3-h3',
         title: 'H3 Chili: het land waar de aarde ophoudt',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Hotspotvulkanisme: Eilandenketen Hawaï',
+            url: 'modellen/hotspot-hawai.html',
+            type: 'Animatie',
+            note: 'Mantelpluim, hotspot, beweging van de Pacifische plaat en ontstaan van Hawaï'
+          }
+        ]
       },
       {
         id: 'k3-h5',

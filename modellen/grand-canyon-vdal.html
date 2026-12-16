@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Canyon · Ontstaan van een V-dal (2 havo/vwo)</title>
+  <style>
+    :root {
+      --bg-app: #f3f5f7;
+      --bg-panel: #ffffff;
+      --bg-subtle: #edf2f6;
+      --ink-main: #13222b;
+      --ink-sec: #3e525f;
+      --ink-muted: #607482;
+      --border: #d4dfe7;
+      --border-strong: #b4c4d0;
+
+      --primary: #145369;
+      --primary-hover: #0e3e4f;
+      --primary-soft: #e6f2f6;
+
+      --canyon: #b85337;
+      --canyon-soft: #fdf1ec;
+      --canyon-border: #f0c2b3;
+
+      --endo: #7c3aed;
+      --endo-soft: #f3eeff;
+      --endo-border: #d8c6fc;
+
+      --exo: #0369a1;
+      --exo-soft: #e8f5fc;
+      --exo-border: #b8def5;
+
+      --good: #157347;
+      --good-soft: #e8f7ef;
+      --good-border: #a7dfc1;
+
+      --bad: #b42318;
+      --bad-soft: #fef0ef;
+      --bad-border: #f7c2be;
+
+      --amber: #b45309;
+      --amber-soft: #fef6e4;
+      --amber-border: #f6d591;
+
+      --shadow-sm: 0 2px 6px rgba(19, 34, 43, 0.06);
+      --shadow-md: 0 8px 24px rgba(19, 34, 43, 0.12);
+      --radius-md: 12px;
+      --radius-lg: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      flex: 0 0 auto;
+      height: 56px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #d87a4a, #a6412b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-sec);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--ink-main);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 83, 105, 0.28);
+    }
+
+    .tab-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .mode-tab:not(.active) .tab-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 372px;
+      gap: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* ===== LEFT STAGE COLUMN ===== */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .canvas-card {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: #dcebf4;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #canyonCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+
+    /* Floating top-left HUD pill inside canvas */
+    .canvas-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(19, 34, 43, 0.14);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      box-shadow: 0 2px 8px rgba(19, 34, 43, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--canyon);
+    }
+
+    .hud-pill.quiz-pill {
+      background: #145369;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Floating top-right quick button inside canvas (Compare V/U or hint) */
+    .canvas-top-right {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 7;
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-overlay-btn {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-main);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(19, 34, 43, 0.1);
+      transition: all 0.15s ease;
+    }
+
+    .mini-overlay-btn:hover {
+      background: #ffffff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mini-overlay-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* U-dal comparison card (shown after Q6 or via toggle in Explore) */
+    .udal-card {
+      position: absolute;
+      top: 48px;
+      left: 12px;
+      width: 248px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2px solid var(--primary);
+      border-radius: 13px;
+      padding: 9px 10px 10px;
+      box-shadow: 0 10px 26px rgba(19, 34, 43, 0.22);
+      z-index: 9;
+      display: none;
+      animation: popIn 0.26s ease-out;
+    }
+
+    .udal-card.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .udal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .udal-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .udal-close {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--ink-sec);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .udal-close:hover {
+      background: var(--border);
+    }
+
+    .udal-svg-wrap {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      background: #e9f3fa;
+    }
+
+    .udal-caption {
+      font-size: 11.8px;
+      line-height: 1.38;
+      color: var(--ink-sec);
+    }
+
+    .udal-caption strong {
+      color: var(--ink-main);
+    }
+
+    /* ===== CONTROLS BAR (BOTTOM LEFT) ===== */
+    .controls-bar {
+      flex: 0 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .controls-bar.hidden {
+      display: none;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-toggle.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .slider-block {
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 165px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      color: var(--ink-sec);
+    }
+
+    .slider-head strong {
+      color: var(--ink-main);
+      font-size: 12.5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(19, 34, 43, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(19, 34, 43, 0.35);
+      cursor: pointer;
+    }
+
+    .speed-block {
+      flex: 0 1 215px;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .speed-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: -1px;
+    }
+
+    /* Quiz banner bar below canvas in Quiz mode */
+    .quiz-canvas-bar {
+      flex: 0 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-sec);
+    }
+
+    .quiz-canvas-bar.visible {
+      display: flex;
+    }
+
+    .lock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* ===== RIGHT SIDE PANEL ===== */
+    .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Explore Panel Sections */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .phase-box {
+      background: var(--canyon-soft);
+      border: 1px solid var(--canyon-border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .phase-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--canyon);
+      margin-bottom: 3px;
+    }
+
+    .phase-desc {
+      font-size: 12.8px;
+      line-height: 1.42;
+      color: var(--ink-main);
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .hotspot-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .hs-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .hs-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .hs-pill.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .hs-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hotspot-detail {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #ffffff;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hotspot-detail.type-exo {
+      border-color: var(--exo-border);
+      background: linear-gradient(180deg, var(--exo-soft), #ffffff 42%);
+    }
+
+    .hotspot-detail.type-endo {
+      border-color: var(--endo-border);
+      background: linear-gradient(180deg, var(--endo-soft), #ffffff 42%);
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .detail-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .force-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .force-badge.exo {
+      background: var(--exo-soft);
+      color: var(--exo);
+      border: 1px solid var(--exo-border);
+    }
+
+    .force-badge.endo {
+      background: var(--endo-soft);
+      color: var(--endo);
+      border: 1px solid var(--endo-border);
+    }
+
+    .detail-body {
+      font-size: 13px;
+      line-height: 1.46;
+      color: var(--ink-sec);
+    }
+
+    .detail-tip {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .strata-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .strata-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 8px;
+      margin-top: 5px;
+    }
+
+    .strata-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.8px;
+      color: var(--ink-sec);
+    }
+
+    .strata-swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .strata-note {
+      margin-top: 6px;
+      font-size: 11.7px;
+      line-height: 1.38;
+      color: var(--ink-muted);
+    }
+
+    /* ===== QUIZ PANEL ===== */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-step-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .quiz-score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b9dce8;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #145369, #22819f);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .quiz-category {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--canyon);
+      background: var(--canyon-soft);
+      border: 1px solid var(--canyon-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .quiz-question {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink-main);
+    }
+
+    .quiz-hint-look {
+      font-size: 12.2px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-sec);
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--good);
+      background: var(--good-soft);
+      color: #0e4f31;
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--good);
+      border-color: var(--good);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+      color: #7a1811;
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    .feedback-box {
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13.2px;
+      line-height: 1.45;
+      display: none;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.good {
+      background: var(--good-soft);
+      border: 1.5px solid var(--good-border);
+      color: #10492e;
+    }
+
+    .feedback-box.bad {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      color: #6b3406;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 13.8px;
+      margin-bottom: 4px;
+    }
+
+    .quiz-next-wrap {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .quiz-next-wrap .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    /* Quiz Summary Screen */
+    .summary-hero {
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #e8f4f8, #fdf4ee);
+      border: 1px solid var(--border);
+    }
+
+    .summary-score-big {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .summary-msg {
+      margin-top: 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.2px;
+      line-height: 1.38;
+      color: var(--ink-sec);
+    }
+
+    .glossary-item strong {
+      color: var(--ink-main);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== RESPONSIVE (iPad Portrait / Small Screens) ===== */
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .canvas-card {
+        min-height: 390px;
+        height: 52vh;
+      }
+      .side-panel {
+        overflow: visible;
+      }
+      .panel-scroll {
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        height: auto;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+      }
+      .mode-tabs {
+        width: 100%;
+      }
+      .mode-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M2 6h6l4 11 4-11h6v13H2V6z" fill="#FCE9D2" fill-opacity="0.92"/>
+            <path d="M9.7 13.5L12 19.5l2.3-6" stroke="#1E88C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Grand Canyon · Ontstaan van een V-dal</div>
+          <div class="brand-sub">Aardrijkskunde 2 havo/vwo · Riviererosie, verwering, sedimentatie &amp; opheffing</div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Modus kiezen">
+        <button id="tabExplore" class="mode-tab active" role="tab" aria-selected="true">
+          1. Ontdekken
+        </button>
+        <button id="tabQuiz" class="mode-tab" role="tab" aria-selected="false">
+          2. Quiz voor de klas
+          <span id="topScoreBadge" class="tab-badge">6 vragen</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-grid">
+      <!-- LEFT: 2.5D SIMULATION STAGE + CONTROLS -->
+      <section class="stage-col">
+        <div class="canvas-card" id="canvasCard">
+          <canvas id="canyonCanvas" aria-label="Interactieve 2,5D-simulatie van het ontstaan van de Grand Canyon"></canvas>
+
+          <div class="canvas-hud">
+            <div class="hud-pill" id="hudTimePill">
+              <span class="hud-dot"></span>
+              <span id="hudTimeText">6,0 miljoen jaar geleden</span>
+            </div>
+            <div class="hud-pill" id="hudDepthPill">
+              Kloofdiepte: <span id="hudDepthText">25 m</span>
+            </div>
+          </div>
+
+          <div class="canvas-top-right">
+            <button id="btnCompareUdal" class="mini-overlay-btn" type="button" title="Vergelijk een V-dal met een U-dal">
+              V-dal vs. U-dal
+            </button>
+          </div>
+
+          <!-- U-dal comparison card (appears after Quiz Q6 or when toggled in Explore) -->
+          <div id="udalCard" class="udal-card" aria-live="polite">
+            <div class="udal-header">
+              <span class="udal-title">Vergelijking: U-dal (gletsjer)</span>
+              <button id="btnCloseUdal" class="udal-close" type="button" aria-label="Sluiten">×</button>
+            </div>
+            <div class="udal-svg-wrap">
+              <svg viewBox="0 0 240 122" width="100%" height="114" role="img" aria-label="Dwarsdoorsnede van een breed U-dal gevormd door een gletsjer">
+                <defs>
+                  <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#cfe6f7"/>
+                    <stop offset="100%" stop-color="#eef7fc"/>
+                  </linearGradient>
+                  <linearGradient id="uIce" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="65%" stop-color="#cde9f9"/>
+                    <stop offset="100%" stop-color="#9ad0ee"/>
+                  </linearGradient>
+                </defs>
+                <rect width="240" height="122" fill="url(#uSky)"/>
+                <!-- Distant snowy peaks -->
+                <path d="M0 44 L42 18 L80 44 L165 44 L202 15 L240 42 L240 122 L0 122 Z" fill="#9fb0bd"/>
+                <path d="M28 27 L42 18 L55 27 L46 25 L42 30 L36 25 Z" fill="#ffffff"/>
+                <path d="M188 26 L202 15 L217 26 L208 24 L202 29 L196 24 Z" fill="#ffffff"/>
+                <!-- Valley rock mass with broad U cutout -->
+                <path d="M0 36 L50 36 C60 36 66 96 92 98 L148 98 C174 96 180 36 190 36 L240 36 L240 122 L0 122 Z" fill="#6f7e8a"/>
+                <path d="M0 54 L53 54 C60 74 70 98 92 100 L148 100 C170 98 180 74 187 54 L240 54 L240 122 L0 122 Z" fill="#5a6873"/>
+                <!-- Glacier tongue inside U-valley -->
+                <path d="M62 66 Q120 56 178 66 C174 86 164 98 148 98 L92 98 C76 98 66 86 62 66 Z" fill="url(#uIce)" opacity="0.92"/>
+                <path d="M78 72 Q120 66 162 72" stroke="#7cbce0" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+                <path d="M84 82 Q120 77 156 82" stroke="#7cbce0" stroke-width="1.5" fill="none" stroke-dasharray="5 3"/>
+                <!-- Prominent glowing U line -->
+                <path d="M52 30 C60 88 74 99 120 99 C166 99 180 88 188 30" stroke="#0ea5e9" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                <text x="120" y="51" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">Gletsjer (landijs)</text>
+                <rect x="82" y="102" width="76" height="16" rx="8" fill="#0369a1"/>
+                <text x="120" y="113.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">U-DAL</text>
+              </svg>
+            </div>
+            <div class="udal-caption">
+              <strong>Verschil:</strong> Een <strong>rivier</strong> snijdt diep in en vormt een smal <strong>V-dal</strong> (zoals de Grand Canyon). Een zware <strong>gletsjer</strong> schuurt een breed <strong>U-dal</strong> uit met een vlakke bodem.
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPLORE CONTROLS BAR -->
+        <div id="exploreControls" class="controls-bar">
+          <div class="controls-row">
+            <div class="btn-group">
+              <button id="btnPlayPause" class="btn btn-primary" type="button">
+                <span id="playIcon">▶</span> <span id="playLabel">Afspelen</span>
+              </button>
+              <button id="btnReset" class="btn" type="button" title="Terug naar 6 miljoen jaar geleden">
+                ↺ Resetten
+              </button>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>Tijdlijn (6 mln jaar geleden → Heden)</span>
+                <strong id="timeReadout">6,0 mln jr geleden</strong>
+              </div>
+              <input id="timeSlider" type="range" min="0" max="1000" value="0" aria-label="Tijdlijn van 6 miljoen jaar geleden tot heden" />
+            </div>
+          </div>
+
+          <div class="controls-row" style="justify-content: space-between;">
+            <div class="speed-block">
+              <div class="slider-head">
+                <span>Stroomsnelheid / waterkracht</span>
+                <strong id="speedReadout">Normaal</strong>
+              </div>
+              <input id="speedSlider" type="range" min="0" max="100" value="50" aria-label="Stroomsnelheid en waterkracht" />
+              <div class="speed-ticks">
+                <span>Laag</span>
+                <span>Normaal</span>
+                <span>Hoog</span>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button id="btnToggleLabels" class="btn btn-toggle active" type="button" aria-pressed="true">
+                🏷️ Begrippen &amp; pijlen: Aan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUIZ STATUS BAR UNDER CANVAS -->
+        <div id="quizCanvasBar" class="quiz-canvas-bar">
+          <span><strong>Kijk goed naar de animatie:</strong> de pulserende markering wijst de plek aan waar de vraag over gaat.</span>
+          <span class="lock-chip">🔒 Begrippen verborgen tijdens quiz</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: EXPLORE INFO OR QUIZ PANEL -->
+      <aside class="side-panel">
+        <!-- MODE 1: EXPLORE PANEL -->
+        <div id="explorePanel" class="panel-scroll">
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Tijdstip</div>
+              <div class="metric-val" id="metricTime">-6,0 mln jr</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Kloofdiepte</div>
+              <div class="metric-val" id="metricDepth">25 m</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Opheffing</div>
+              <div class="metric-val" id="metricUplift">+0 m</div>
+            </div>
+          </div>
+
+          <div class="phase-box">
+            <div class="phase-title" id="phaseTitle">Fase 1: Vlak Colorado-plateau</div>
+            <div class="phase-desc" id="phaseDesc">
+              Ongeveer 6 miljoen jaar geleden stroomde de Colorado-rivier nog ondiep over een vrij vlak landschap. Druk op <strong>Afspelen</strong> of sleep de tijdlijn!
+            </div>
+          </div>
+
+          <div>
+            <div class="section-heading">Klik op een hotspot in de tekening (of kies hier)</div>
+            <div class="hotspot-pills" id="hotspotPills">
+              <button class="hs-pill" data-hs="erosie" type="button">
+                <span class="hs-dot" style="background:#0284c7;"></span> Erosie
+              </button>
+              <button class="hs-pill" data-hs="verwering" type="button">
+                <span class="hs-dot" style="background:#d97706;"></span> Verwering
+              </button>
+              <button class="hs-pill" data-hs="sedimentatie" type="button">
+                <span class="hs-dot" style="background:#0f766e;"></span> Sedimentatie
+              </button>
+              <button class="hs-pill" data-hs="opheffing" type="button">
+                <span class="hs-dot" style="background:#7c3aed;"></span> Opheffing
+              </button>
+            </div>
+          </div>
+
+          <div id="hotspotDetail" class="hotspot-detail type-exo">
+            <div class="detail-top">
+              <div class="detail-title" id="hsTitle">Erosie &amp; transport</div>
+              <span class="force-badge exo" id="hsBadge">Exogene kracht</span>
+            </div>
+            <div class="detail-body" id="hsBody">
+              Stromend water neemt zand, grind en stenen mee (<strong>transport</strong>). Die deeltjes schuren als schuurpapier langs de bodem en wanden, waardoor de rivier de kloof steeds dieper uitslijt (<strong>erosie</strong>).
+            </div>
+            <div class="detail-tip" id="hsTip">
+              Tip: Zet de <strong>stroomsnelheid</strong> op <em>Hoog</em> en zie dat de rivier sneller en dieper insnijdt!
+            </div>
+          </div>
+
+          <div class="strata-card">
+            <div class="section-heading" style="margin-bottom:2px;">Gesteentelagen in de Grand Canyon</div>
+            <div class="strata-list">
+              <div class="strata-item"><span class="strata-swatch" style="background:#ebd8ae;"></span>Kalk- &amp; zandsteen (hard)</div>
+              <div class="strata-item"><span class="strata-swatch" style="background:#d98b78;"></span>Roze/rode schalie (zacht)</div>
+              <div class="strata-item"><span class="strata-swatch" style="background:#b9523b;"></span>Redwall-kalksteen (hard)</div>
+              <div class="strata-item"><span class="strata-swatch" style="background:#5a463d;"></span>Oude donkere ondergrond</div>
+            </div>
+            <div class="strata-note">
+              Harde lagen blijven steil staan; zachte lagen verweren makkelijker. Zo ontstaan de typische <strong>trapsgewijze wanden</strong> van dit <strong>V-dal</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: QUIZ PANEL -->
+        <div id="quizPanel" class="panel-scroll hidden">
+          <!-- Active Question View -->
+          <div id="quizActiveView" style="display:flex; flex-direction:column; gap:11px; flex:1;">
+            <div class="quiz-top">
+              <span id="quizStepLabel" class="quiz-step-label">Vraag 1 van 6</span>
+              <span id="quizScorePill" class="quiz-score-pill">Score: 0 / 6</span>
+            </div>
+
+            <div class="progress-track">
+              <div id="quizProgressFill" class="progress-fill" style="width:16.6%;"></div>
+            </div>
+
+            <span id="quizCategory" class="quiz-category">Proces herkennen</span>
+
+            <div id="quizQuestionText" class="quiz-question"></div>
+
+            <div id="quizLookHint" class="quiz-hint-look">
+              <span>👀</span>
+              <span id="quizLookText">Let op de pulserende pijl in de tekening.</span>
+            </div>
+
+            <div id="quizOptions" class="options-list"></div>
+
+            <div id="quizFeedback" class="feedback-box" role="status" aria-live="polite">
+              <div id="quizFeedbackTitle" class="feedback-title"></div>
+              <div id="quizFeedbackBody"></div>
+            </div>
+
+            <div class="quiz-next-wrap">
+              <button id="btnQuizNext" class="btn btn-primary hidden" type="button">
+                Volgende vraag →
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary View -->
+          <div id="quizSummaryView" class="hidden" style="display:flex; flex-direction:column; gap:11px; flex:1;">
+            <div class="summary-hero">
+              <div class="summary-score-big" id="summaryScoreBig">5 / 6</div>
+              <div class="summary-msg" id="summaryMsg">Goed gedaan!</div>
+            </div>
+
+            <div class="section-heading" style="margin-bottom:0;">Samenvatting kernbegrippen (2 havo/vwo)</div>
+            <div class="glossary-list">
+              <div class="glossary-item"><strong>Endogene krachten:</strong> Krachten van binnenuit de aarde (opheffing van het Colorado-plateau door bewegende aardplaten).</div>
+              <div class="glossary-item"><strong>Exogene krachten:</strong> Krachten van buitenaf (water, wind, ijs, temperatuurverschillen) die het landschap afbreken.</div>
+              <div class="glossary-item"><strong>Verwering:</strong> Het ter plekke uit elkaar vallen/verbrokkelen van gesteente door bijv. vorst, hitte en regen.</div>
+              <div class="glossary-item"><strong>Erosie:</strong> Het afslijten en uitschuren van gesteente door stromend water met zand, grind en stenen.</div>
+              <div class="glossary-item"><strong>Transport &amp; Sedimentatie:</strong> Het vervoeren van los materiaal door de rivier en het weer neerleggen waar het water langzamer stroomt.</div>
+              <div class="glossary-item"><strong>V-dal vs. U-dal:</strong> Een rivier snijdt een smal <strong>V-dal</strong> uit; een gletsjer schuurt een breed <strong>U-dal</strong> uit.</div>
+            </div>
+
+            <div class="quiz-next-wrap" style="margin-top:4px;">
+              <button id="btnQuizRetry" class="btn btn-primary" type="button">↺ Opnieuw proberen</button>
+              <button id="btnBackExplore" class="btn" type="button">Naar Ontdekken</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. EDUCATIONAL CONTENT DATA (2 HAVO/VWO AARDRIJKSKUNDE)
+       ============================================================ */
+    const HOTSPOTS = {
+      erosie: {
+        id: 'erosie',
+        title: 'Erosie & transport',
+        forceType: 'exo',
+        forceLabel: 'Exogene kracht',
+        color: '#0284c7',
+        body: 'De snelstromende Colorado-rivier neemt zand, grind en stenen mee (<strong>transport</strong>). Dit materiaal werkt als schuurpapier en slijt de rotsbodem steeds dieper uit (<strong>erosie</strong>).',
+        tip: 'Tip: Zet de schuifregelaar <strong>stroomsnelheid</strong> op <em>Hoog</em> om te zien dat harder stromend water sneller en dieper insnijdt.'
+      },
+      verwering: {
+        id: 'verwering',
+        title: 'Verwering',
+        forceType: 'exo',
+        forceLabel: 'Exogene kracht',
+        color: '#d97706',
+        body: 'Langs de steile wanden van de kloof valt gesteente ter plekke uit elkaar door grote temperatuurverschillen, vorst en regen. Losse rotsbrokken rollen naar beneden en worden door de rivier afgevoerd.',
+        tip: 'Tip: Zachte gesteentelagen verweren sneller dan harde lagen. Daardoor krijgen de kloofwanden hun bekende <strong>trapsgewijze vorm</strong>.'
+      },
+      sedimentatie: {
+        id: 'sedimentatie',
+        title: 'Transport & sedimentatie',
+        forceType: 'exo',
+        forceLabel: 'Exogene kracht',
+        color: '#0f766e',
+        body: 'Verder stroomafwaarts wordt de rivier breder en stroomt het water langzamer. De rivier verliest kracht en laat het meegevoerde zand en slib naar de bodem zakken: dat neerleggen heet <strong>sedimentatie</strong>.',
+        tip: 'Tip: Kijk in het uitvergrote venster rechtsonder hoe het sedimentlaagje op de bodem groeit naarmate er meer erosie plaatsvindt.'
+      },
+      opheffing: {
+        id: 'opheffing',
+        title: 'Opheffing van het plateau',
+        forceType: 'endo',
+        forceLabel: 'Endogene kracht',
+        color: '#7c3aed',
+        body: 'Door bewegende aardplaten wordt het hele Colorado-plateau langzaam van binnenuit de aarde omhooggeduwd. Doordat het gebied hoger komt te liggen, krijgt de rivier meer verval, stroomt sneller en kan ze zich extra diep insnijden.',
+        tip: 'Tip: De Grand Canyon is dus het resultaat van samenwerking tussen een <strong>endogene kracht</strong> (opheffing) en <strong>exogene krachten</strong> (verwering en erosie).'
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        category: 'Vraag 1 · Proces herkennen',
+        targetTime: 0.62,
+        pointer: 'erosie',
+        lookHint: 'Kijk naar de pijl bij de snelstromende Colorado-rivier op de bodem van de kloof.',
+        question: 'Welk proces zorgt ervoor dat de rivier de kloof steeds dieper maakt?',
+        options: ['Verwering', 'Erosie', 'Sedimentatie'],
+        correctIndex: 1,
+        feedbackGood: 'Precies! <strong>Erosie</strong> is het afslijten en uitschuren van gesteente door stromend water dat zand, grind en stenen meeneemt (als schuurpapier).',
+        feedbackBad: 'Niet helemaal. Het uitschuren en afslijten door stromend water met zand en stenen heet <strong>erosie</strong>. (Verwering is het ter plekke verbrokkelen; sedimentatie is het weer neerleggen.)'
+      },
+      {
+        id: 2,
+        category: 'Vraag 2 · Proces herkennen',
+        targetTime: 0.78,
+        pointer: 'verwering',
+        lookHint: 'Kijk naar de pijl hoog op de kloofwand waar gesteente barst en afbrokkelt.',
+        question: 'Het gesteente langs de wand valt ter plekke uit elkaar in kleinere stukken. Hoe heet dit?',
+        options: ['Verwering', 'Erosie', 'Sedimentatie'],
+        correctIndex: 0,
+        feedbackGood: 'Klopt helemaal! <strong>Verwering</strong> is het uit elkaar vallen (verbrokkelen) van gesteente ter plekke, bijvoorbeeld door grote temperatuurverschillen, vorst of regen.',
+        feedbackBad: 'Bijna! Als gesteente <em>ter plekke</em> barst en afbrokkelt door weer en temperatuurverschillen, heet dat <strong>verwering</strong>. Pas wanneer de rivier het materiaal gebruikt om te schuren, noemen we het erosie.'
+      },
+      {
+        id: 3,
+        category: 'Vraag 3 · Proces herkennen',
+        targetTime: 0.92,
+        pointer: 'sedimentatie',
+        lookHint: 'Kijk naar het uitvergrote venster rechtsonder (stroomafwaarts), waar het water langzamer stroomt.',
+        question: 'Verderop stroomt de rivier langzamer en blijft het zand en slib liggen. Welk proces is dit?',
+        options: ['Verwering', 'Erosie', 'Sedimentatie'],
+        correctIndex: 2,
+        feedbackGood: 'Goed gezien! Wanneer stromend water vertraagt en het vervoerde zand en slib op de bodem neerlegt (afzet), heet dat <strong>sedimentatie</strong>.',
+        feedbackBad: 'Niet juist. Het neerleggen of afzetten van zand, grind en slib op plekken waar de rivier langzamer stroomt, heet <strong>sedimentatie</strong>.'
+      },
+      {
+        id: 4,
+        category: 'Vraag 4 · Exogeen of endogeen',
+        targetTime: 0.86,
+        pointer: 'exogeen_rivier',
+        lookHint: 'Let op de Colorado-rivier die van buitenaf het landschap verandert.',
+        question: 'Het uitschuren van de Grand Canyon door de Colorado-rivier gebeurt vanaf de buitenkant van de aarde. Is dit een exogene of endogene kracht?',
+        options: ['Exogene kracht', 'Endogene kracht'],
+        correctIndex: 0,
+        feedbackGood: 'Helemaal goed! Stromend water, wind, ijs en temperatuurverschillen werken vanaf de buitenkant op de aardkorst in: dat zijn <strong>exogene krachten</strong>.',
+        feedbackBad: 'Let op het ezelsbruggetje: <em>exo</em> = buitenkant, <em>endo</em> = binnenkant. De rivier werkt vanaf de buitenkant van de aarde en is dus een <strong>exogene kracht</strong>.'
+      },
+      {
+        id: 5,
+        category: 'Vraag 5 · Verdieping: exogeen of endogeen',
+        targetTime: 0.42,
+        pointer: 'opheffing_quiz',
+        lookHint: 'Kijk naar de omhoogduwende pijlen onder het Colorado-plateau (vanuit de aarde).',
+        question: 'De Grand Canyon kon extra diep worden doordat het hele gebied langzaam omhoog werd geduwd door krachten van binnenuit de aarde. Wat voor kracht is dat?',
+        options: ['Exogene kracht', 'Endogene kracht'],
+        correctIndex: 1,
+        feedbackGood: 'Top! Krachten van binnenuit de aarde — zoals bewegende aardplaten die het Colorado-plateau omhoogduwen — zijn <strong>endogene krachten</strong>.',
+        feedbackBad: 'Niet helemaal. Krachten die van <em>binnenuit</em> de aarde komen (zoals het opheffen van een plateau door plaatbewegingen) noemen we <strong>endogene krachten</strong>.'
+      },
+      {
+        id: 6,
+        category: 'Vraag 6 · Dalvorm herkennen',
+        targetTime: 1.0,
+        pointer: 'dalvorm',
+        lookHint: 'Bekijk de dwarsdoorsnede van de Grand Canyon: let op de vorm van de wanden en de bodem.',
+        question: 'Welk type dal is hier door de rivier gevormd?',
+        options: ['V-dal (gevormd door een rivier)', 'U-dal (gevormd door een gletsjer)'],
+        correctIndex: 0,
+        feedbackGood: 'Uitstekend! Een rivier snijdt zich diep in en vormt een <strong>V-dal</strong> met een smalle bodem en schuine/steile wanden. Bekijk de V-lijn in de tekening en vergelijk met het U-dal (gletsjer) ernaast!',
+        feedbackBad: 'Kijk goed naar de vorm in de tekening: een rivier vormt altijd een smal <strong>V-dal</strong>. Een breed <strong>U-dal</strong> wordt uitgeschuurd door een gletsjer (landijs). Zie het vergelijkingsplaatje!'
+      }
+    ];
+
+    /* Geological strata (top to bottom) modeled after Grand Canyon & reference block diagram */
+    const STRATA = [
+      { name: 'Kaibab-kalksteen',     z0: 0.00, z1: 0.11, hard: true,  front: '#ebd9b2', wallL: '#cbb78e', wallR: '#f2e3c0', slope: 0.18 },
+      { name: 'Toroweap-laag',        z0: 0.11, z1: 0.21, hard: false, front: '#e2c58d', wallL: '#bfa36e', wallR: '#ebd19d', slope: 0.56 },
+      { name: 'Coconino-zandsteen',   z0: 0.21, z1: 0.31, hard: true,  front: '#f1e1ba', wallL: '#cfbe96', wallR: '#f7ead0', slope: 0.16 },
+      { name: 'Hermit-schalie',       z0: 0.31, z1: 0.45, hard: false, front: '#d78c7a', wallL: '#b46b5a', wallR: '#e39e8d', slope: 0.62 },
+      { name: 'Supai-groep',          z0: 0.45, z1: 0.58, hard: false, front: '#ca6e56', wallL: '#a6523d', wallR: '#d98068', slope: 0.46 },
+      { name: 'Redwall-kalksteen',    z0: 0.58, z1: 0.71, hard: true,  front: '#b4503c', wallL: '#8f3928', wallR: '#c9624c', slope: 0.14 },
+      { name: 'Bright Angel-schalie', z0: 0.71, z1: 0.83, hard: false, front: '#ca9c64', wallL: '#a57c49', wallR: '#d8ae78', slope: 0.60 },
+      { name: 'Tapeats-zandsteen',    z0: 0.83, z1: 0.90, hard: true,  front: '#b97b43', wallL: '#935d2d', wallR: '#ca8c54', slope: 0.20 },
+      { name: 'Vishnu-ondergrond',    z0: 0.90, z1: 1.50, hard: true,  front: '#5d4a40', wallL: '#47362e', wallR: '#6e594e', slope: 0.26, basement: true }
+    ];
+
+    /* ============================================================
+       2. APPLICATION STATE
+       ============================================================ */
+    const state = {
+      mode: 'explore',          // 'explore' | 'quiz'
+      t: 0.0,                   // 0.0 (6 mln yr ago) -> 1.0 (Heden)
+      targetT: null,            // smooth transition target for quiz jumps
+      playing: false,
+      flowLevel: 0.5,           // 0 (Laag) -> 0.5 (Normaal) -> 1.0 (Hoog)
+      showLabels: true,
+      activeHotspot: 'erosie',
+      hoverHotspot: null,
+      showUdalCompare: false,
+
+      // Quiz state
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizSelectedOption: null,
+      quizFinished: false,
+      showVLineOverlay: false,
+      vLineProgress: 0,
+
+      // Animation clock & particles
+      clock: 0,
+      lastFrame: performance.now(),
+      fallingRocks: [],
+      riverParticles: [],
+      sedimentParticles: [],
+      hotspotScreenPos: {}      // updated every draw for accurate clicking
+    };
+
+    /* ============================================================
+       3. DOM REFERENCES
+       ============================================================ */
+    const canvas = document.getElementById('canyonCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasCard = document.getElementById('canvasCard');
+
+    const tabExplore = document.getElementById('tabExplore');
+    const tabQuiz = document.getElementById('tabQuiz');
+    const topScoreBadge = document.getElementById('topScoreBadge');
+
+    const exploreControls = document.getElementById('exploreControls');
+    const quizCanvasBar = document.getElementById('quizCanvasBar');
+    const explorePanel = document.getElementById('explorePanel');
+    const quizPanel = document.getElementById('quizPanel');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const playIcon = document.getElementById('playIcon');
+    const playLabel = document.getElementById('playLabel');
+    const btnReset = document.getElementById('btnReset');
+    const timeSlider = document.getElementById('timeSlider');
+    const timeReadout = document.getElementById('timeReadout');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedReadout = document.getElementById('speedReadout');
+    const btnToggleLabels = document.getElementById('btnToggleLabels');
+
+    const btnCompareUdal = document.getElementById('btnCompareUdal');
+    const udalCard = document.getElementById('udalCard');
+    const btnCloseUdal = document.getElementById('btnCloseUdal');
+
+    const hudTimeText = document.getElementById('hudTimeText');
+    const hudDepthText = document.getElementById('hudDepthText');
+    const metricTime = document.getElementById('metricTime');
+    const metricDepth = document.getElementById('metricDepth');
+    const metricUplift = document.getElementById('metricUplift');
+    const phaseTitle = document.getElementById('phaseTitle');
+    const phaseDesc = document.getElementById('phaseDesc');
+
+    const hotspotPills = document.querySelectorAll('.hs-pill');
+    const hotspotDetail = document.getElementById('hotspotDetail');
+    const hsTitle = document.getElementById('hsTitle');
+    const hsBadge = document.getElementById('hsBadge');
+    const hsBody = document.getElementById('hsBody');
+    const hsTip = document.getElementById('hsTip');
+
+    // Quiz DOM
+    const quizActiveView = document.getElementById('quizActiveView');
+    const quizSummaryView = document.getElementById('quizSummaryView');
+    const quizStepLabel = document.getElementById('quizStepLabel');
+    const quizScorePill = document.getElementById('quizScorePill');
+    const quizProgressFill = document.getElementById('quizProgressFill');
+    const quizCategory = document.getElementById('quizCategory');
+    const quizQuestionText = document.getElementById('quizQuestionText');
+    const quizLookText = document.getElementById('quizLookText');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizFeedback = document.getElementById('quizFeedback');
+    const quizFeedbackTitle = document.getElementById('quizFeedbackTitle');
+    const quizFeedbackBody = document.getElementById('quizFeedbackBody');
+    const btnQuizNext = document.getElementById('btnQuizNext');
+    const summaryScoreBig = document.getElementById('summaryScoreBig');
+    const summaryMsg = document.getElementById('summaryMsg');
+    const btnQuizRetry = document.getElementById('btnQuizRetry');
+    const btnBackExplore = document.getElementById('btnBackExplore');
+
+    /* ============================================================
+       4. HELPER MATH & SIMULATION MODEL
+       ============================================================ */
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(edge0, edge1, x) {
+      const k = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return k * k * (3 - 2 * k);
+    }
+
+    // Current canyon incision depth (normalized 0 .. 1.08 relative to sedimentary stack)
+    function getIncisionZ(t, flow) {
+      if (t <= 0.0001) return 0.03; // shallow initial river channel
+      const flowFactor = 0.72 + 0.38 * flow; // low=0.72, normal=0.91, high=1.10
+      const baseCurve = Math.pow(t, 0.86);
+      return clamp(0.03 + baseCurve * 1.07 * flowFactor, 0.03, 1.13);
+    }
+
+    // Current plateau uplift (0 .. 1)
+    function getUpliftNorm(t) {
+      return smoothstep(0.02, 0.92, t);
+    }
+
+    // Calculate stepped wall half-width profile from river bottom (zBot) up to depth z (0 <= z <= zBot)
+    // At z = zBot, half-width = riverHalfBase. Going upward (decreasing z), each stratum widens according to its slope!
+    function getSteppedHalfWidth(z, zBot, maxHalfWidthPx) {
+      const riverHalfBase = maxHalfWidthPx * 0.085;
+      if (z >= zBot) return riverHalfBase;
+
+      // Integrate slope from z to zBot across strata
+      let widthUnit = 0;
+      for (let i = 0; i < STRATA.length; i++) {
+        const st = STRATA[i];
+        const a = Math.max(z, st.z0);
+        const b = Math.min(zBot, st.z1);
+        if (b > a) {
+          widthUnit += (b - a) * st.slope;
+        }
+      }
+      // Normalize so full Grand Canyon depth creates a dramatic V-shape
+      return riverHalfBase + widthUnit * maxHalfWidthPx * 1.95;
+    }
+
+    /* ============================================================
+       5. PARTICLE SYSTEMS (WEATHERING, EROSION, SEDIMENTATION)
+       ============================================================ */
+    function initParticles() {
+      state.fallingRocks = [];
+      for (let i = 0; i < 16; i++) {
+        state.fallingRocks.push({
+          side: i % 2 === 0 ? -1 : 1,
+          s: Math.random() * 0.42,
+          progress: Math.random(),
+          speed: 0.26 + Math.random() * 0.22,
+          size: 2.2 + Math.random() * 2.5,
+          zStartFrac: 0.08 + Math.random() * 0.45,
+          bouncePhase: Math.random() * Math.PI * 2,
+          color: i % 3 === 0 ? '#d88b76' : (i % 3 === 1 ? '#e6cca0' : '#b76246')
+        });
+      }
+
+      state.riverParticles = [];
+      for (let i = 0; i < 36; i++) {
+        state.riverParticles.push({
+          s: Math.random(),
+          lane: (Math.random() - 0.5) * 1.35,
+          speed: 0.22 + Math.random() * 0.16,
+          size: 1.6 + Math.random() * 2.3,
+          kind: i % 4 === 0 ? 'foam' : (i % 3 === 0 ? 'stone' : 'sand'),
+          hopPhase: Math.random() * Math.PI * 2
+        });
+      }
+
+      state.sedimentParticles = [];
+      for (let i = 0; i < 28; i++) {
+        state.sedimentParticles.push({
+          x: Math.random(),
+          y: 0.15 + Math.random() * 0.65,
+          vx: 0.16 + Math.random() * 0.10,
+          vy: 0.08 + Math.random() * 0.11,
+          size: 1.5 + Math.random() * 2.1,
+          color: i % 3 === 0 ? '#d2a266' : (i % 3 === 1 ? '#b67d47' : '#e0c088')
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      const flowSpeedMult = 0.55 + state.flowLevel * 1.15;
+      const incision = getIncisionZ(state.t, state.flowLevel);
+
+      // Falling weathered rocks along canyon walls
+      for (const r of state.fallingRocks) {
+        r.progress += dt * r.speed * (0.65 + incision * 0.55);
+        if (r.progress >= 1) {
+          r.progress = 0;
+          r.s = Math.random() * 0.36;
+          r.zStartFrac = 0.06 + Math.random() * 0.42;
+          r.side = Math.random() < 0.5 ? -1 : 1;
+        }
+      }
+
+      // River transport & erosion particles flowing from horizon (s=1) toward viewer (s=0)
+      for (const p of state.riverParticles) {
+        p.s -= dt * p.speed * flowSpeedMult;
+        p.hopPhase += dt * 11 * flowSpeedMult;
+        if (p.s < 0) {
+          p.s = 1;
+          p.lane = (Math.random() - 0.5) * 1.3;
+        }
+      }
+
+      // Downstream sedimentation particles (slowing down and sinking to the bed)
+      const bedHeight = 0.12 + state.t * 0.30;
+      for (const sp of state.sedimentParticles) {
+        const decel = clamp(1.15 - sp.x * 0.82, 0.22, 1.15);
+        sp.x += dt * sp.vx * decel * (0.75 + state.flowLevel * 0.45);
+        sp.y += dt * sp.vy * (0.55 + sp.x * 0.9);
+        if (sp.y >= 1 - bedHeight || sp.x > 1.02) {
+          sp.x = Math.random() * 0.12;
+          sp.y = 0.12 + Math.random() * 0.42;
+        }
+      }
+    }
+
+    /* ============================================================
+       6. 2.5D GRAND CANYON CANVAS RENDERER
+       ============================================================ */
+    let canvasW = 800;
+    let canvasH = 500;
+
+    function resizeCanvas() {
+      const rect = canvasCard.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = Math.max(320, Math.floor(rect.width));
+      canvasH = Math.max(260, Math.floor(rect.height));
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderScene() {
+      const W = canvasW;
+      const H = canvasH;
+      const t = state.t;
+      const flow = state.flowLevel;
+      const uplift = getUpliftNorm(t);
+      const zBot = getIncisionZ(t, flow);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Layout geometry
+      const blockLeft = W * 0.04;
+      const blockRight = W * 0.96;
+      const blockWidth = blockRight - blockLeft;
+
+      // Uplift visibly raises the plateau rim!
+      const rimY = H * lerp(0.415, 0.325, uplift);
+      const horizonY = rimY - H * 0.165;
+      const blockBottom = H * 0.925;
+      const stackHeight = H * 0.43; // height of z=0..1 sedimentary stack
+      const maxHalfW = Math.min(blockWidth * 0.25, H * 0.42);
+
+      // Perspective mapping for distance s in [0 (front) .. 1 (horizon)]
+      const persp = (s) => 1 - Math.pow(1 - s, 1.52);
+      const scaleAt = (s) => 1 - 0.80 * persp(s);
+      const surfYAt = (s) => lerp(rimY, horizonY, persp(s));
+      const leftEdgeAt = (s) => lerp(blockLeft, blockLeft + blockWidth * 0.08, persp(s));
+      const rightEdgeAt = (s) => lerp(blockRight, blockRight - blockWidth * 0.06, persp(s));
+
+      // Winding Colorado river centerline in 2.5D perspective (inspired by reference image 1!)
+      const riverCenterX = (s) => {
+        const p = persp(s);
+        const base = lerp(W * 0.44, W * 0.67, p);
+        const meander = Math.sin(s * Math.PI * 2.15 + 0.35) * blockWidth * 0.055 * (1 - p * 0.65);
+        return base + meander;
+      };
+
+      const canyonTopHalfW = getSteppedHalfWidth(0, zBot, maxHalfW);
+
+      /* ---------- A. SKY & DISTANT ATMOSPHERE ---------- */
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 25);
+      skyGrad.addColorStop(0, '#a8d1ec');
+      skyGrad.addColorStop(0.58, '#d9ecf8');
+      skyGrad.addColorStop(1, '#f7efe3');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, horizonY + 30);
+
+      // Soft clouds
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+      const cloudShift = (state.clock * 4) % (W + 160);
+      drawCloud(((cloudShift + W * 0.12) % (W + 140)) - 70, horizonY * 0.36, 46);
+      drawCloud(((cloudShift * 0.7 + W * 0.68) % (W + 140)) - 70, horizonY * 0.28, 56);
+
+      // Distant plateau horizon silhouette
+      ctx.fillStyle = '#c8b8a4';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 4);
+      ctx.lineTo(W * 0.10, horizonY - 12);
+      ctx.lineTo(W * 0.22, horizonY - 12);
+      ctx.lineTo(W * 0.28, horizonY - 3);
+      ctx.lineTo(W * 0.42, horizonY - 10);
+      ctx.lineTo(W * 0.56, horizonY - 9);
+      ctx.lineTo(W * 0.65, horizonY - 2);
+      ctx.lineTo(W * 0.78, horizonY - 14);
+      ctx.lineTo(W * 0.90, horizonY - 13);
+      ctx.lineTo(W, horizonY - 3);
+      ctx.lineTo(W, horizonY + 12);
+      ctx.lineTo(0, horizonY + 12);
+      ctx.closePath();
+      ctx.fill();
+
+      /* ---------- B. PLATEAU TOP SURFACE (LEFT & RIGHT OF CANYON) ---------- */
+      const topGrad = ctx.createLinearGradient(0, horizonY, 0, rimY);
+      // Warm arid desert plateau with light sage-olive rim tones (matching reference images 1 & 2)
+      const rTop = Math.round(lerp(212, 184, uplift));
+      const gTop = Math.round(lerp(184, 185, uplift));
+      const bTop = Math.round(lerp(136, 128, uplift));
+      topGrad.addColorStop(0, '#c8b48c');
+      topGrad.addColorStop(0.55, `rgb(${rTop},${gTop},${bTop})`);
+      topGrad.addColorStop(1, '#c9b487');
+
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.moveTo(leftEdgeAt(1), horizonY);
+      ctx.lineTo(rightEdgeAt(1), horizonY);
+      ctx.lineTo(blockRight, rimY);
+      ctx.lineTo(blockLeft, rimY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Draw iconic flat-topped mesas / buttes on the plateau surface
+      drawMesa(W * 0.17, lerp(horizonY, rimY, 0.38), 64, 17, '#c79b6f', '#a67a50');
+      drawMesa(W * 0.30, lerp(horizonY, rimY, 0.24), 48, 12, '#c8a378', '#a88358');
+      drawMesa(W * 0.80, lerp(horizonY, rimY, 0.34), 68, 16, '#c79e72', '#a2794f');
+      drawMesa(W * 0.24, lerp(horizonY, rimY, 0.66), 44, 11, '#bfa174', '#9a7b51');
+
+      // Subtle rim vegetation & plateau contour lines
+      ctx.strokeStyle = 'rgba(110, 92, 62, 0.22)';
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 3; k++) {
+        const sy = surfYAt(k * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(leftEdgeAt(k * 0.24), sy);
+        ctx.lineTo(rightEdgeAt(k * 0.24), sy);
+        ctx.stroke();
+      }
+
+      /* ---------- C. 2.5D INTERIOR CANYON WALLS & WINDING RIVER (BACK TO FRONT) ---------- */
+      const SLICES = 44;
+      const visibleStrata = STRATA.filter(st => st.z0 < zBot);
+
+      // Compute helper for wall X & Y at distance s and depth z
+      const wallPoint = (s, z, side) => {
+        const sc = scaleAt(s);
+        const cx = riverCenterX(s);
+        const hw = getSteppedHalfWidth(z, zBot, maxHalfW) * sc;
+        // Slight organic canyon rim indentation along s
+        const jag = Math.sin(s * 22 + side * 1.4 + z * 5) * 3.2 * sc * (1 - z / (zBot + 0.01));
+        const x = cx + side * (hw + jag);
+        const y = surfYAt(s) + z * stackHeight * sc;
+        return { x, y };
+      };
+
+      // Draw canyon slices back-to-front
+      for (let i = SLICES - 1; i >= 0; i--) {
+        const sFar = (i + 1) / SLICES;
+        const sNear = i / SLICES;
+
+        // First fill the canyon sky/shadow gap for this slice so plateau surface doesn't bleed through
+        const lTopFar = wallPoint(sFar, 0, -1);
+        const rTopFar = wallPoint(sFar, 0, 1);
+        const lTopNear = wallPoint(sNear, 0, -1);
+        const rTopNear = wallPoint(sNear, 0, 1);
+        const lBotFar = wallPoint(sFar, zBot, -1);
+        const rBotFar = wallPoint(sFar, zBot, 1);
+        const lBotNear = wallPoint(sNear, zBot, -1);
+        const rBotNear = wallPoint(sNear, zBot, 1);
+
+        // Draw each stratum band on LEFT wall (in warm canyon shadow) and RIGHT wall (sunlit)
+        for (let k = 0; k < visibleStrata.length; k++) {
+          const st = visibleStrata[k];
+          const za = st.z0;
+          const zb = Math.min(st.z1, zBot);
+
+          // Left canyon wall band
+          const laFar = wallPoint(sFar, za, -1);
+          const lbFar = wallPoint(sFar, zb, -1);
+          const laNear = wallPoint(sNear, za, -1);
+          const lbNear = wallPoint(sNear, zb, -1);
+
+          ctx.fillStyle = st.wallL;
+          ctx.beginPath();
+          ctx.moveTo(laFar.x, laFar.y);
+          ctx.lineTo(laNear.x, laNear.y);
+          ctx.lineTo(lbNear.x, lbNear.y);
+          ctx.lineTo(lbFar.x, lbFar.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Right canyon wall band
+          const raFar = wallPoint(sFar, za, 1);
+          const rbFar = wallPoint(sFar, zb, 1);
+          const raNear = wallPoint(sNear, za, 1);
+          const rbNear = wallPoint(sNear, zb, 1);
+
+          ctx.fillStyle = st.wallR;
+          ctx.beginPath();
+          ctx.moveTo(raFar.x, raFar.y);
+          ctx.lineTo(raNear.x, raNear.y);
+          ctx.lineTo(rbNear.x, rbNear.y);
+          ctx.lineTo(rbFar.x, rbFar.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp horizontal stratum ledge line on inner walls
+          if (i % 1 === 0) {
+            ctx.strokeStyle = st.hard ? 'rgba(62, 36, 22, 0.28)' : 'rgba(92, 56, 36, 0.16)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(lbFar.x, lbFar.y);
+            ctx.lineTo(lbNear.x, lbNear.y);
+            ctx.moveTo(rbFar.x, rbFar.y);
+            ctx.lineTo(rbNear.x, rbNear.y);
+            ctx.stroke();
+          }
+        }
+
+        // Canyon floor river ribbon for this slice
+        const riverGrad = ctx.createLinearGradient(lBotNear.x, lBotNear.y, rBotNear.x, rBotNear.y);
+        riverGrad.addColorStop(0, '#136ea3');
+        riverGrad.addColorStop(0.45, '#2fa4df');
+        riverGrad.addColorStop(0.65, '#4fc0f4');
+        riverGrad.addColorStop(1, '#126496');
+
+        ctx.fillStyle = riverGrad;
+        ctx.beginPath();
+        ctx.moveTo(lBotFar.x, lBotFar.y);
+        ctx.lineTo(rBotFar.x, rBotFar.y);
+        ctx.lineTo(rBotNear.x, rBotNear.y);
+        ctx.lineTo(lBotNear.x, lBotNear.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle rim outline segments
+        ctx.strokeStyle = 'rgba(72, 46, 28, 0.62)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lTopFar.x, lTopFar.y);
+        ctx.lineTo(lTopNear.x, lTopNear.y);
+        ctx.moveTo(rTopFar.x, rTopFar.y);
+        ctx.lineTo(rTopNear.x, rTopNear.y);
+        ctx.stroke();
+      }
+
+      /* ---------- D. ANIMATED RIVER PARTICLES (TRANSPORT & EROSION) ---------- */
+      for (const p of state.riverParticles) {
+        const sc = scaleAt(p.s);
+        const cx = riverCenterX(p.s);
+        const rHalf = getSteppedHalfWidth(zBot, zBot, maxHalfW) * sc * 0.78;
+        const px = cx + p.lane * rHalf;
+        const py = surfYAt(p.s) + zBot * stackHeight * sc;
+
+        if (p.kind === 'foam') {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.42 + flow * 0.42})`;
+          ctx.lineWidth = Math.max(1, 1.8 * sc);
+          ctx.beginPath();
+          ctx.moveTo(px, py - 2 * sc);
+          ctx.lineTo(px + Math.sin(p.s * 9) * 2, py + 7 * sc);
+          ctx.stroke();
+        } else if (p.kind === 'stone') {
+          const hop = Math.abs(Math.sin(p.hopPhase)) * 3.2 * sc * (0.4 + flow);
+          ctx.fillStyle = '#4e3c31';
+          ctx.beginPath();
+          ctx.arc(px, py - hop, Math.max(1.1, p.size * sc), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#e5be7e';
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(0.9, p.size * 0.75 * sc), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* ---------- E. ANIMATED FALLING ROCKS (WEATHERING) ---------- */
+      if (zBot > 0.14) {
+        for (const r of state.fallingRocks) {
+          const zNow = lerp(zBot * r.zStartFrac, zBot * 0.98, r.progress * r.progress);
+          const pt = wallPoint(r.s, zNow, r.side);
+          const sc = scaleAt(r.s);
+          const bounce = Math.abs(Math.sin(r.progress * Math.PI * 4 + r.bouncePhase)) * 4.5 * sc;
+          ctx.fillStyle = r.color;
+          ctx.strokeStyle = 'rgba(40,25,15,0.5)';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.arc(pt.x - r.side * bounce * 0.5, pt.y - bounce, Math.max(1.2, r.size * sc), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      /* ---------- F. FRONT GEOLOGICAL CROSS-SECTION FACE (s = 0) ---------- */
+      const frontCX = riverCenterX(0);
+
+      for (let k = 0; k < STRATA.length; k++) {
+        const st = STRATA[k];
+        const y0 = rimY + st.z0 * stackHeight;
+        const y1 = st.basement ? blockBottom : Math.min(blockBottom, rimY + st.z1 * stackHeight);
+        if (y0 >= blockBottom) continue;
+
+        const isCutTop = st.z0 < zBot;
+        const isCutBot = st.z1 < zBot;
+
+        if (!isCutTop) {
+          // Uncut full-width horizontal layer below river level
+          ctx.fillStyle = st.front;
+          ctx.fillRect(blockLeft, y0, blockWidth, y1 - y0);
+        } else {
+          // Layer cut by the canyon! Draw left block and right block cleanly
+          const zMidBot = Math.min(st.z1, zBot);
+          const yMidBot = rimY + zMidBot * stackHeight;
+
+          const hwTop = getSteppedHalfWidth(st.z0, zBot, maxHalfW);
+          const hwBot = getSteppedHalfWidth(zMidBot, zBot, maxHalfW);
+
+          // Left cut polygon
+          ctx.fillStyle = st.front;
+          ctx.beginPath();
+          ctx.moveTo(blockLeft, y0);
+          ctx.lineTo(frontCX - hwTop, y0);
+          ctx.lineTo(frontCX - hwBot, yMidBot);
+          if (!isCutBot && y1 > yMidBot) {
+            ctx.lineTo(frontCX + hwBot, yMidBot);
+            ctx.lineTo(frontCX + hwTop, y0);
+            ctx.lineTo(blockRight, y0);
+            ctx.lineTo(blockRight, y1);
+            ctx.lineTo(blockLeft, y1);
+          } else {
+            ctx.lineTo(blockLeft, y1);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // If layer is completely split, draw right cut polygon too
+          if (isCutBot) {
+            ctx.beginPath();
+            ctx.moveTo(frontCX + hwTop, y0);
+            ctx.lineTo(blockRight, y0);
+            ctx.lineTo(blockRight, y1);
+            ctx.lineTo(frontCX + hwBot, y1);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Subtle sedimentary bedding lines on front face
+        ctx.strokeStyle = st.basement ? 'rgba(30,22,18,0.45)' : 'rgba(92, 58, 36, 0.24)';
+        ctx.lineWidth = 1;
+        if (!isCutTop) {
+          ctx.beginPath();
+          ctx.moveTo(blockLeft, y0);
+          ctx.lineTo(blockRight, y0);
+          ctx.stroke();
+        } else {
+          const hwTop = getSteppedHalfWidth(st.z0, zBot, maxHalfW);
+          ctx.beginPath();
+          ctx.moveTo(blockLeft, y0);
+          ctx.lineTo(frontCX - hwTop, y0);
+          ctx.moveTo(frontCX + hwTop, y0);
+          ctx.lineTo(blockRight, y0);
+          ctx.stroke();
+        }
+      }
+
+      // Draw iconic dark Vishnu basement tilted fault lines & light granite veins (like Reference Image 1!)
+      const baseTopY = rimY + 0.90 * stackHeight;
+      if (baseTopY < blockBottom) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(blockLeft, baseTopY, blockWidth, blockBottom - baseTopY);
+        ctx.clip();
+
+        // Diagonal metamorphic foliation / fault bands
+        ctx.strokeStyle = 'rgba(255, 232, 210, 0.14)';
+        ctx.lineWidth = 1.5;
+        for (let bx = blockLeft - 40; bx < blockRight + 60; bx += 54) {
+          ctx.beginPath();
+          ctx.moveTo(bx, baseTopY);
+          ctx.lineTo(bx - 22, blockBottom);
+          ctx.stroke();
+        }
+
+        // Branching lighter granite intrusion veins (inspired by reference image 1!)
+        ctx.strokeStyle = 'rgba(218, 198, 184, 0.42)';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        const veinX1 = blockLeft + blockWidth * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(veinX1, blockBottom);
+        ctx.quadraticCurveTo(veinX1 + 8, (baseTopY + blockBottom) * 0.52, veinX1 + 16, baseTopY + 8);
+        ctx.moveTo(veinX1 + 9, (baseTopY + blockBottom) * 0.55);
+        ctx.lineTo(veinX1 - 10, baseTopY + 14);
+        ctx.stroke();
+
+        const veinX2 = blockLeft + blockWidth * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(veinX2, blockBottom);
+        ctx.quadraticCurveTo(veinX2 - 6, (baseTopY + blockBottom) * 0.55, veinX2 + 8, baseTopY + 6);
+        ctx.moveTo(veinX2 - 3, (baseTopY + blockBottom) * 0.6);
+        ctx.lineTo(veinX2 - 22, baseTopY + 18);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Front face river cross-section notch + churning erosion sediment
+      const frontRiverY = rimY + zBot * stackHeight;
+      const frontRiverHalfW = getSteppedHalfWidth(zBot, zBot, maxHalfW);
+      const waterDepth = 10 + flow * 5;
+
+      // Water cross-section U-bowl at bottom of V-notch
+      ctx.fillStyle = '#1b8cc9';
+      ctx.beginPath();
+      ctx.moveTo(frontCX - frontRiverHalfW, frontRiverY - 3);
+      ctx.quadraticCurveTo(frontCX, frontRiverY + waterDepth + 4, frontCX + frontRiverHalfW, frontRiverY - 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Surface glint on front water
+      ctx.strokeStyle = '#a7e3ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(frontCX - frontRiverHalfW * 0.85, frontRiverY - 2);
+      ctx.lineTo(frontCX + frontRiverHalfW * 0.85, frontRiverY - 2);
+      ctx.stroke();
+
+      // Animated sandpaper stones scraping the front riverbed!
+      const scrapeSpeed = 4.5 + flow * 7;
+      for (let g = 0; g < 6; g++) {
+        const angle = state.clock * scrapeSpeed + g * 1.1;
+        const gx = frontCX + Math.sin(angle) * (frontRiverHalfW * 0.65);
+        const gy = frontRiverY + 3 + Math.abs(Math.cos(angle * 1.3)) * (waterDepth * 0.48);
+        ctx.fillStyle = g % 2 === 0 ? '#f2d08b' : '#4f3a2e';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Crisp geological outline of front cross-section cut
+      ctx.strokeStyle = '#473226';
+      ctx.lineWidth = 1.8;
+      // Left front rim down to river
+      ctx.beginPath();
+      ctx.moveTo(blockLeft, blockBottom);
+      ctx.lineTo(blockLeft, rimY);
+      ctx.lineTo(frontCX - canyonTopHalfW, rimY);
+      for (let k = 0; k < visibleStrata.length; k++) {
+        const zb = Math.min(visibleStrata[k].z1, zBot);
+        ctx.lineTo(frontCX - getSteppedHalfWidth(zb, zBot, maxHalfW), rimY + zb * stackHeight);
+      }
+      ctx.stroke();
+
+      // Right front rim down to river
+      ctx.beginPath();
+      ctx.moveTo(blockRight, blockBottom);
+      ctx.lineTo(blockRight, rimY);
+      ctx.lineTo(frontCX + canyonTopHalfW, rimY);
+      for (let k = 0; k < visibleStrata.length; k++) {
+        const zb = Math.min(visibleStrata[k].z1, zBot);
+        ctx.lineTo(frontCX + getSteppedHalfWidth(zb, zBot, maxHalfW), rimY + zb * stackHeight);
+      }
+      ctx.stroke();
+
+      // Bottom border of geological block
+      ctx.beginPath();
+      ctx.moveTo(blockLeft, blockBottom);
+      ctx.lineTo(blockRight, blockBottom);
+      ctx.stroke();
+
+      /* ---------- G. ENDOGENIC UPLIFT ARROWS (BELOW BLOCK) ---------- */
+      const showUpliftArrows =
+        (state.mode === 'explore' && (state.showLabels || state.activeHotspot === 'opheffing')) ||
+        (state.mode === 'quiz' && !state.quizFinished && QUIZ_QUESTIONS[state.quizIndex].pointer === 'opheffing_quiz');
+
+      if (showUpliftArrows) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.clock * 3.8);
+        const arrowYs = blockBottom + 6;
+        const xs = [blockLeft + blockWidth * 0.18, blockLeft + blockWidth * 0.36, blockLeft + blockWidth * 0.58];
+        for (const ax of xs) {
+          drawUpwardForceArrow(ax, arrowYs - pulse * 5, 28, '#7c3aed', 0.85 + pulse * 0.15);
+        }
+      }
+
+      /* ---------- H. DOWNSTREAM SEDIMENTATION INSET (BOTTOM RIGHT) ---------- */
+      const insetW = clamp(W * 0.255, 168, 224);
+      const insetH = clamp(H * 0.245, 102, 132);
+      const insetX = blockRight - insetW - 10;
+      const insetY = blockBottom - insetH - 10;
+
+      // Dashed connector from river outflow to downstream inset
+      ctx.save();
+      ctx.strokeStyle = 'rgba(20, 83, 105, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(frontCX + frontRiverHalfW + 4, frontRiverY + 6);
+      ctx.quadraticCurveTo(frontCX + (insetX - frontCX) * 0.5, insetY + insetH * 0.42, insetX, insetY + insetH * 0.48);
+      ctx.stroke();
+      ctx.restore();
+
+      drawSedimentationInset(insetX, insetY, insetW, insetH);
+
+      /* ---------- I. COMPUTE DYNAMIC HOTSPOT POSITIONS ---------- */
+      const hsVerwPt = {
+        x: frontCX - getSteppedHalfWidth(Math.min(0.28, zBot * 0.45), zBot, maxHalfW) - 18,
+        y: rimY + Math.min(0.28, Math.max(0.08, zBot * 0.42)) * stackHeight - 6
+      };
+      const hsErosPt = {
+        x: frontCX,
+        y: frontRiverY + 2
+      };
+      const hsSedPt = {
+        x: insetX + insetW * 0.52,
+        y: insetY + insetH * 0.76
+      };
+      const hsOphPt = {
+        x: blockLeft + blockWidth * 0.18,
+        y: blockBottom - 22
+      };
+
+      state.hotspotScreenPos = {
+        verwering: hsVerwPt,
+        erosie: hsErosPt,
+        sedimentatie: hsSedPt,
+        opheffing: hsOphPt
+      };
+
+      /* ---------- J. EXPLORE MODE: LABELS, ARROWS & CLICKABLE HOTSPOTS ---------- */
+      if (state.mode === 'explore') {
+        if (state.showLabels) {
+          // Clean, non-overlapping educational labels with pointer lines
+          drawCallout(hsVerwPt.x, hsVerwPt.y, Math.max(blockLeft + 88, hsVerwPt.x - 95), Math.max(horizonY + 26, rimY - 22), 'Verwering', 'Gesteente brokkelt af', '#d97706');
+          drawCallout(hsErosPt.x, hsErosPt.y - 6, Math.min(blockRight - 108, frontCX + canyonTopHalfW + 86), rimY - 26, 'Erosie & transport', 'Rivier schuurt bodem uit', '#0284c7');
+          drawCallout(hsOphPt.x + 28, blockBottom - 26, blockLeft + 106, blockBottom - 62, 'Opheffing (endogeen)', 'Plateau komt omhoog', '#7c3aed');
+
+          // Small label above sedimentation inset
+          drawBadgeTag(insetX + insetW * 0.5, insetY - 12, 'Sedimentatie (afzetting)', '#0f766e');
+        }
+
+        // Draw the 4 clickable hotspot pulses
+        const hsOrder = ['verwering', 'erosie', 'sedimentatie', 'opheffing'];
+        for (const key of hsOrder) {
+          const pos = state.hotspotScreenPos[key];
+          const meta = HOTSPOTS[key];
+          const isActive = state.activeHotspot === key;
+          const isHover = state.hoverHotspot === key;
+          drawHotspotMarker(pos.x, pos.y, meta.color, isActive, isHover);
+        }
+      }
+
+      /* ---------- K. QUIZ MODE: TARGET POINTER & Q6 V-LINE OVERLAY ---------- */
+      if (state.mode === 'quiz' && !state.quizFinished) {
+        const q = QUIZ_QUESTIONS[state.quizIndex];
+        const pulse = 0.5 + 0.5 * Math.sin(state.clock * 5.2);
+
+        if (q.pointer === 'erosie') {
+          drawQuizPointer(hsErosPt.x, hsErosPt.y, hsErosPt.x + 76, hsErosPt.y - 68, pulse);
+        } else if (q.pointer === 'verwering') {
+          drawQuizPointer(hsVerwPt.x + 12, hsVerwPt.y, hsVerwPt.x - 68, hsVerwPt.y - 62, pulse);
+        } else if (q.pointer === 'sedimentatie') {
+          // Highlight inset border + pointer
+          ctx.save();
+          ctx.strokeStyle = `rgba(217, 70, 26, ${0.55 + pulse * 0.45})`;
+          ctx.lineWidth = 3.5;
+          drawRoundedRect(insetX - 3, insetY - 3, insetW + 6, insetH + 6, 12);
+          ctx.stroke();
+          ctx.restore();
+          drawQuizPointer(insetX + insetW * 0.35, insetY + insetH * 0.62, insetX - 54, insetY - 34, pulse);
+        } else if (q.pointer === 'exogeen_rivier') {
+          drawQuizPointer(frontCX, frontRiverY - 18, frontCX + 82, rimY - 36, pulse);
+        } else if (q.pointer === 'opheffing_quiz') {
+          drawQuizPointer(blockLeft + blockWidth * 0.36, blockBottom - 16, blockLeft + blockWidth * 0.36 - 68, blockBottom - 84, pulse);
+        } else if (q.pointer === 'dalvorm' && !state.showVLineOverlay) {
+          // Subtle pulsing brackets around the canyon cross-section
+          drawQuizPointer(frontCX, rimY + zBot * stackHeight * 0.48, frontCX + canyonTopHalfW + 58, rimY - 24, pulse);
+        }
+      }
+
+      // Draw prominent V-line overlay (after answering Q6, OR when V-dal vs U-dal compare is open in Explore)
+      const shouldShowVLine =
+        (state.mode === 'quiz' && state.showVLineOverlay) ||
+        (state.mode === 'explore' && state.showUdalCompare && zBot > 0.25);
+
+      if (shouldShowVLine) {
+        const prog = state.mode === 'quiz' ? state.vLineProgress : 1;
+        drawVShapeOverlay(frontCX, rimY, canyonTopHalfW, frontRiverY, prog);
+      }
+    }
+
+    function drawCloud(x, y, size) {
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.34, 0, Math.PI * 2);
+      ctx.arc(x + size * 0.3, y - size * 0.08, size * 0.42, 0, Math.PI * 2);
+      ctx.arc(x + size * 0.66, y, size * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawMesa(cx, baseY, w, h, topCol, sideCol) {
+      ctx.fillStyle = sideCol;
+      ctx.beginPath();
+      ctx.moveTo(cx - w * 0.5, baseY);
+      ctx.lineTo(cx - w * 0.32, baseY - h);
+      ctx.lineTo(cx + w * 0.32, baseY - h);
+      ctx.lineTo(cx + w * 0.5, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - h, w * 0.32, h * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawUpwardForceArrow(x, baseY, len, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, baseY - len);
+      ctx.lineTo(x + 11, baseY - len + 12);
+      ctx.lineTo(x + 4.5, baseY - len + 12);
+      ctx.lineTo(x + 4.5, baseY);
+      ctx.lineTo(x - 4.5, baseY);
+      ctx.lineTo(x - 4.5, baseY - len + 12);
+      ctx.lineTo(x - 11, baseY - len + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSedimentationInset(x, y, w, h) {
+      ctx.save();
+      // Shadow & card background
+      ctx.shadowColor = 'rgba(19, 34, 43, 0.22)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#ffffff';
+      drawRoundedRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // Clip interior
+      drawRoundedRect(x + 2, y + 2, w - 4, h - 4, 8);
+      ctx.clip();
+
+      const headerH = 22;
+      // Header bar (neutral wording in Quiz mode so we don't spoil "Sedimentatie")
+      ctx.fillStyle = '#edf5f8';
+      ctx.fillRect(x, y, w, headerH);
+      ctx.fillStyle = '#133a4a';
+      ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const title = state.mode === 'quiz' ? 'Stroomafwaarts (rustiger water)' : 'Stroomafwaarts · Sedimentatie';
+      ctx.fillText(title, x + 8, y + headerH * 0.52);
+
+      // Slow water background
+      const wy = y + headerH;
+      const wh = h - headerH;
+      const wGrad = ctx.createLinearGradient(x, wy, x, y + h);
+      wGrad.addColorStop(0, '#bfe6fb');
+      wGrad.addColorStop(0.7, '#6dbce5');
+      wGrad.addColorStop(1, '#4a9bc7');
+      ctx.fillStyle = wGrad;
+      ctx.fillRect(x, wy, w, wh);
+
+      // Gentle flow arrows showing slowing current
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const ay = wy + 13 + i * 15;
+        const ax = x + 12 + ((state.clock * 16 + i * 35) % (w - 40));
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax + 16, ay);
+        ctx.lineTo(ax + 12, ay - 3);
+        ctx.moveTo(ax + 16, ay);
+        ctx.lineTo(ax + 12, ay + 3);
+        ctx.stroke();
+      }
+
+      // Deposited sediment layers on the riverbed (grows with t!)
+      const bedFrac = 0.14 + state.t * 0.30;
+      const bedY = wy + wh * (1 - bedFrac);
+
+      // Base riverbed rock
+      ctx.fillStyle = '#755c48';
+      ctx.fillRect(x, wy + wh - 8, w, 10);
+
+      // Layered sand & silt deposit
+      ctx.fillStyle = '#d9b578';
+      ctx.beginPath();
+      ctx.moveTo(x, wy + wh - 7);
+      ctx.lineTo(x, bedY + 5);
+      ctx.quadraticCurveTo(x + w * 0.45, bedY - 4, x + w, bedY + 2);
+      ctx.lineTo(x + w, wy + wh - 7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary darker silt stratum inside sediment
+      if (state.t > 0.25) {
+        ctx.fillStyle = '#c59858';
+        ctx.beginPath();
+        ctx.moveTo(x, wy + wh - 7);
+        ctx.lineTo(x, bedY + (wy + wh - 7 - bedY) * 0.48);
+        ctx.quadraticCurveTo(x + w * 0.5, bedY + (wy + wh - 7 - bedY) * 0.34, x + w, bedY + (wy + wh - 7 - bedY) * 0.52);
+        ctx.lineTo(x + w, wy + wh - 7);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Sinking sand & silt particles
+      for (const sp of state.sedimentParticles) {
+        const px = x + 4 + sp.x * (w - 8);
+        const py = wy + 6 + sp.y * (wh - 12);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(px, py, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      // Crisp border
+      ctx.strokeStyle = '#145369';
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(x, y, w, h, 10);
+      ctx.stroke();
+    }
+
+    function drawHotspotMarker(x, y, color, isActive, isHover) {
+      const pulse = 0.5 + 0.5 * Math.sin(state.clock * 4.2);
+      ctx.save();
+      // Outer breathing ring
+      ctx.beginPath();
+      ctx.arc(x, y, (isActive ? 15 : 11) + pulse * 5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = isActive ? 0.28 : 0.18;
+      ctx.fill();
+
+      // Solid circle
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, isActive || isHover ? 10 : 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = isActive ? 3 : 2.2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Center "+" or dot
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCallout(targetX, targetY, boxCenterX, boxCenterY, title, sub, color) {
+      ctx.save();
+      ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+      const w1 = ctx.measureText(title).width;
+      ctx.font = '500 10.5px "Segoe UI", Arial, sans-serif';
+      const w2 = ctx.measureText(sub).width;
+      const bw = Math.max(w1, w2) + 20;
+      const bh = 36;
+      const bx = clamp(boxCenterX - bw / 2, 10, canvasW - bw - 10);
+      const by = clamp(boxCenterY - bh / 2, 42, canvasH - bh - 10);
+
+      // Connector line
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx + bw / 2, by + bh / 2);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      // Box
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.shadowColor = 'rgba(19, 34, 43, 0.14)';
+      ctx.shadowBlur = 8;
+      drawRoundedRect(bx, by, bw, bh, 8);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Text
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = color;
+      ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(title, bx + 10, by + 5);
+      ctx.fillStyle = '#334652';
+      ctx.font = '500 10.5px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(sub, bx + 10, by + 20);
+      ctx.restore();
+    }
+
+    function drawBadgeTag(cx, cy, text, color) {
+      ctx.save();
+      ctx.font = '700 11.5px "Segoe UI", Arial, sans-serif';
+      const tw = ctx.measureText(text).width + 18;
+      const th = 22;
+      const bx = clamp(cx - tw / 2, 8, canvasW - tw - 8);
+      const by = cy - th / 2;
+      ctx.fillStyle = color;
+      drawRoundedRect(bx, by, tw, th, 999);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + tw / 2, by + th / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawQuizPointer(targetX, targetY, startX, startY, pulse) {
+      ctx.save();
+      const sx = clamp(startX, 34, canvasW - 34);
+      const sy = clamp(startY, 54, canvasH - 34);
+
+      // Pulsing ring around target
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 15 + pulse * 9, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(220, 38, 38, ${0.4 + pulse * 0.5})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Thick bold arrow from ? badge to target
+      const dx = targetX - sx;
+      const dy = targetY - sy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const tipX = targetX - ux * 16;
+      const tipY = targetY - uy * 16;
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      // Arrowhead
+      const headLen = 13;
+      const angle = Math.atan2(dy, dx);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(targetX - ux * 8, targetY - uy * 8);
+      ctx.lineTo(tipX - headLen * Math.cos(angle - 0.52), tipY - headLen * Math.sin(angle - 0.52));
+      ctx.lineTo(tipX - headLen * Math.cos(angle + 0.52), tipY - headLen * Math.sin(angle + 0.52));
+      ctx.closePath();
+      ctx.fill();
+
+      // Question mark badge at arrow tail
+      ctx.beginPath();
+      ctx.arc(sx, sy, 17, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', sx, sy + 1);
+      ctx.restore();
+    }
+
+    function drawVShapeOverlay(cx, rimY, halfW, riverY, progress) {
+      ctx.save();
+      const leftX = cx - halfW * 1.02;
+      const rightX = cx + halfW * 1.02;
+      const topY = rimY - 12;
+      const botY = riverY + 12;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // White outer glow for digibord visibility
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(leftX, topY);
+      const p1 = clamp(progress * 2, 0, 1);
+      ctx.lineTo(lerp(leftX, cx, p1), lerp(topY, botY, p1));
+      if (progress > 0.5) {
+        const p2 = clamp((progress - 0.5) * 2, 0, 1);
+        ctx.lineTo(lerp(cx, rightX, p2), lerp(botY, topY, p2));
+      }
+      ctx.stroke();
+
+      // Vibrant V-line
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+
+      if (progress > 0.75) {
+        drawBadgeTag(cx, rimY - 26, 'V-DAL (gevormd door een rivier)', '#e11d48');
+      }
+      ctx.restore();
+    }
+
+    /* ============================================================
+       7. UI SYNCHRONIZATION (EXPLORE & QUIZ)
+       ============================================================ */
+    function formatYearsAgo(t) {
+      const mya = (1 - t) * 6.0;
+      if (mya <= 0.05) return 'Heden (0 jaar)';
+      return `${mya.toFixed(1).replace('.', ',')} mln jr geleden`;
+    }
+
+    function updateExploreReadouts() {
+      const t = state.t;
+      const mya = (1 - t) * 6.0;
+      const depthM = Math.round(25 + (getIncisionZ(t, state.flowLevel) - 0.03) * 1620);
+      const upliftM = Math.round(getUpliftNorm(t) * 1250);
+
+      const labelLong = mya <= 0.05 ? 'Heden (nu)' : `${mya.toFixed(1).replace('.', ',')} miljoen jaar geleden`;
+      hudTimeText.textContent = labelLong;
+      hudDepthText.textContent = `${depthM.toLocaleString('nl-NL')} m`;
+
+      timeReadout.textContent = formatYearsAgo(t);
+      metricTime.textContent = mya <= 0.05 ? 'Heden' : `-${mya.toFixed(1).replace('.', ',')} mln jr`;
+      metricDepth.textContent = `${depthM.toLocaleString('nl-NL')} m`;
+      metricUplift.textContent = `+${upliftM.toLocaleString('nl-NL')} m`;
+
+      // Sync slider if changed programmatically
+      const sliderVal = Math.round(t * 1000);
+      if (Math.abs(Number(timeSlider.value) - sliderVal) > 1) {
+        timeSlider.value = String(sliderVal);
+      }
+
+      // Phase description
+      if (t < 0.15) {
+        phaseTitle.textContent = 'Fase 1: Ondiepe rivier op een vlak plateau';
+        phaseDesc.innerHTML = 'Ca. 6 miljoen jaar geleden stroomde de Colorado-rivier rustig over een vlak landschap. De kloof is nog nauwelijks uitgesleten.';
+      } else if (t < 0.52) {
+        phaseTitle.textContent = 'Fase 2: Opheffing & sterkere erosie';
+        phaseDesc.innerHTML = '<strong>Endogene krachten</strong> duwen het plateau omhoog. De rivier krijgt meer verval, stroomt sneller en snijdt zich diep in door de eerste gesteentelagen.';
+      } else if (t < 0.88) {
+        phaseTitle.textContent = 'Fase 3: Diepe kloof met trapsgewijze wanden';
+        phaseDesc.innerHTML = 'Door <strong>erosie</strong> op de bodem en <strong>verwering</strong> langs de wanden wordt het <strong>V-dal</strong> steeds dieper. Harde en zachte lagen vormen duidelijke treden.';
+      } else {
+        phaseTitle.textContent = 'Fase 4: Heden · De Grand Canyon (V-dal)';
+        phaseDesc.innerHTML = 'De Colorado-rivier heeft zich tot in de donkere, oeroude ondergrond ingesneden. Het meegevoerde zand en slib bezinkt stroomafwaarts (<strong>sedimentatie</strong>).';
+      }
+    }
+
+    function updateSpeedReadout() {
+      const f = state.flowLevel;
+      if (f < 0.33) speedReadout.textContent = 'Laag (minder erosie)';
+      else if (f < 0.68) speedReadout.textContent = 'Normaal';
+      else speedReadout.textContent = 'Hoog (sterke erosie)';
+    }
+
+    function selectHotspot(id) {
+      const hs = HOTSPOTS[id];
+      if (!hs) return;
+      state.activeHotspot = id;
+
+      hotspotPills.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.hs === id);
+      });
+
+      hotspotDetail.classList.remove('type-exo', 'type-endo');
+      hotspotDetail.classList.add(hs.forceType === 'endo' ? 'type-endo' : 'type-exo');
+
+      hsTitle.textContent = hs.title;
+      hsBadge.textContent = hs.forceLabel;
+      hsBadge.className = `force-badge ${hs.forceType}`;
+      hsBody.innerHTML = hs.body;
+      hsTip.innerHTML = hs.tip;
+    }
+
+    function setPlaying(shouldPlay) {
+      state.playing = shouldPlay;
+      if (shouldPlay && state.t >= 0.995) {
+        state.t = 0;
+      }
+      playIcon.textContent = state.playing ? '⏸' : '▶';
+      playLabel.textContent = state.playing ? 'Pauzeren' : 'Afspelen';
+    }
+
+    function setUdalCompare(show) {
+      state.showUdalCompare = show;
+      udalCard.classList.toggle('visible', show);
+      btnCompareUdal.classList.toggle('active', show);
+    }
+
+    /* ============================================================
+       8. MODE SWITCHING & QUIZ ENGINE
+       ============================================================ */
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const isQuiz = newMode === 'quiz';
+
+      tabExplore.classList.toggle('active', !isQuiz);
+      tabExplore.setAttribute('aria-selected', String(!isQuiz));
+      tabQuiz.classList.toggle('active', isQuiz);
+      tabQuiz.setAttribute('aria-selected', String(isQuiz));
+
+      exploreControls.classList.toggle('hidden', isQuiz);
+      quizCanvasBar.classList.toggle('visible', isQuiz);
+      explorePanel.classList.toggle('hidden', isQuiz);
+      quizPanel.classList.toggle('hidden', !isQuiz);
+
+      // Hide manual U-dal button during quiz (it appears automatically after Q6!)
+      btnCompareUdal.classList.toggle('hidden', isQuiz);
+
+      if (isQuiz) {
+        setPlaying(false);
+        state.flowLevel = 0.5;
+        speedSlider.value = '50';
+        updateSpeedReadout();
+        if (state.quizFinished) {
+          renderQuizSummary();
+        } else {
+          renderQuizQuestion();
+        }
+      } else {
+        state.targetT = null;
+        state.showVLineOverlay = false;
+        setUdalCompare(false);
+        updateExploreReadouts();
+      }
+    }
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+      state.quizAnswered = false;
+      state.quizSelectedOption = null;
+      state.showVLineOverlay = false;
+      state.vLineProgress = 0;
+      setUdalCompare(false);
+
+      // Smoothly move simulation to the question's geological moment
+      state.targetT = q.targetTime;
+
+      quizActiveView.classList.remove('hidden');
+      quizSummaryView.classList.add('hidden');
+
+      quizStepLabel.textContent = `Vraag ${state.quizIndex + 1} van ${QUIZ_QUESTIONS.length}`;
+      quizScorePill.textContent = `Score: ${state.quizScore} / ${QUIZ_QUESTIONS.length}`;
+      topScoreBadge.textContent = `${state.quizScore}/${QUIZ_QUESTIONS.length}`;
+      quizProgressFill.style.width = `${((state.quizIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+
+      quizCategory.textContent = q.category;
+      quizQuestionText.textContent = q.question;
+      quizLookText.textContent = q.lookHint;
+
+      quizFeedback.className = 'feedback-box';
+      btnQuizNext.classList.add('hidden');
+
+      // Render option buttons
+      quizOptions.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-key">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(idx));
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedIndex) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.quizSelectedOption = selectedIndex;
+
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) state.quizScore += 1;
+
+      // Update live score
+      quizScorePill.textContent = `Score: ${state.quizScore} / ${QUIZ_QUESTIONS.length}`;
+      topScoreBadge.textContent = `${state.quizScore}/${QUIZ_QUESTIONS.length}`;
+
+      // Style option buttons
+      const buttons = quizOptions.querySelectorAll('.option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.add('correct');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      // Show friendly educational feedback
+      quizFeedback.className = `feedback-box visible ${isCorrect ? 'good' : 'bad'}`;
+      quizFeedbackTitle.textContent = isCorrect ? '✓ Goed geantwoord!' : '✗ Nog niet helemaal';
+      quizFeedbackBody.innerHTML = isCorrect ? q.feedbackGood : q.feedbackBad;
+
+      // Special visual feedback after Question 6: V-line on canyon + U-dal comparison card!
+      if (q.id === 6) {
+        state.showVLineOverlay = true;
+        state.vLineProgress = 0;
+        setUdalCompare(true);
+      }
+
+      btnQuizNext.textContent =
+        state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Volgende vraag →' : 'Bekijk mijn uitslag →';
+      btnQuizNext.classList.remove('hidden');
+    }
+
+    function renderQuizSummary() {
+      state.quizFinished = true;
+      quizActiveView.classList.add('hidden');
+      quizSummaryView.classList.remove('hidden');
+
+      const s = state.quizScore;
+      const total = QUIZ_QUESTIONS.length;
+      summaryScoreBig.textContent = `Score: ${s} / ${total}`;
+      topScoreBadge.textContent = `${s}/${total}`;
+
+      if (s === total) {
+        summaryMsg.textContent = 'Fantastisch! Je beheerst alle aardrijkskundebegrippen over het V-dal helemaal.';
+      } else if (s >= 4) {
+        summaryMsg.textContent = 'Goed gedaan! Bekijk de kernbegrippen hieronder nog even om de laatste puntjes op de i te zetten.';
+      } else {
+        summaryMsg.textContent = 'Goed geoefend! Lees de samenvatting hieronder rustig door en probeer de quiz nog een keer.';
+      }
+    }
+
+    function resetQuiz() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      state.quizSelectedOption = null;
+      state.quizFinished = false;
+      state.showVLineOverlay = false;
+      state.vLineProgress = 0;
+      setUdalCompare(false);
+      renderQuizQuestion();
+    }
+
+    /* ============================================================
+       9. INTERACTION & EVENT LISTENERS
+       ============================================================ */
+    tabExplore.addEventListener('click', () => switchMode('explore'));
+    tabQuiz.addEventListener('click', () => switchMode('quiz'));
+
+    btnPlayPause.addEventListener('click', () => setPlaying(!state.playing));
+
+    btnReset.addEventListener('click', () => {
+      setPlaying(false);
+      state.t = 0;
+      state.targetT = null;
+      updateExploreReadouts();
+    });
+
+    timeSlider.addEventListener('input', () => {
+      setPlaying(false);
+      state.targetT = null;
+      state.t = Number(timeSlider.value) / 1000;
+      updateExploreReadouts();
+    });
+
+    speedSlider.addEventListener('input', () => {
+      state.flowLevel = Number(speedSlider.value) / 100;
+      updateSpeedReadout();
+      updateExploreReadouts();
+    });
+
+    btnToggleLabels.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      btnToggleLabels.classList.toggle('active', state.showLabels);
+      btnToggleLabels.setAttribute('aria-pressed', String(state.showLabels));
+      btnToggleLabels.textContent = state.showLabels
+        ? '🏷️ Begrippen & pijlen: Aan'
+        : '🏷️ Begrippen & pijlen: Uit';
+    });
+
+    hotspotPills.forEach(btn => {
+      btn.addEventListener('click', () => selectHotspot(btn.dataset.hs));
+    });
+
+    btnCompareUdal.addEventListener('click', () => {
+      // Ensure canyon is deep enough to see V-shape clearly when user compares
+      if (!state.showUdalCompare && state.t < 0.55) {
+        state.targetT = 0.92;
+      }
+      setUdalCompare(!state.showUdalCompare);
+    });
+
+    btnCloseUdal.addEventListener('click', () => setUdalCompare(false));
+
+    btnQuizNext.addEventListener('click', () => {
+      if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+        state.quizIndex += 1;
+        renderQuizQuestion();
+      } else {
+        renderQuizSummary();
+      }
+    });
+
+    btnQuizRetry.addEventListener('click', resetQuiz);
+    btnBackExplore.addEventListener('click', () => switchMode('explore'));
+
+    // Canvas clickable & hoverable hotspots in Explore mode
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: evt.clientX - rect.left,
+        y: evt.clientY - rect.top
+      };
+    }
+
+    function hitTestHotspot(x, y) {
+      if (state.mode !== 'explore') return null;
+      let best = null;
+      let bestDist = 26;
+      for (const [key, pos] of Object.entries(state.hotspotScreenPos)) {
+        const d = Math.hypot(x - pos.x, y - pos.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = key;
+        }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const pt = getCanvasCoords(e);
+      const hit = hitTestHotspot(pt.x, pt.y);
+      state.hoverHotspot = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      state.hoverHotspot = null;
+      canvas.style.cursor = 'default';
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const pt = getCanvasCoords(e);
+      const hit = hitTestHotspot(pt.x, pt.y);
+      if (hit) {
+        selectHotspot(hit);
+      }
+    });
+
+    /* ============================================================
+       10. MAIN ANIMATION LOOP
+       ============================================================ */
+    function tick(now) {
+      const dt = Math.min((now - state.lastFrame) / 1000, 0.05);
+      state.lastFrame = now;
+      state.clock += dt;
+
+      // Auto-playback in Explore mode (faster when waterkracht is higher!)
+      if (state.mode === 'explore' && state.playing) {
+        const rate = 0.055 + state.flowLevel * 0.095;
+        state.t += dt * rate;
+        if (state.t >= 1) {
+          state.t = 1;
+          setPlaying(false);
+        }
+        updateExploreReadouts();
+      }
+
+      // Smooth time jump (for quiz questions or compare button)
+      if (state.targetT !== null) {
+        const diff = state.targetT - state.t;
+        if (Math.abs(diff) < 0.004) {
+          state.t = state.targetT;
+          state.targetT = null;
+        } else {
+          state.t += diff * Math.min(1, dt * 6.5);
+        }
+        updateExploreReadouts();
+      }
+
+      // Animate V-line drawing after Question 6
+      if (state.showVLineOverlay && state.vLineProgress < 1) {
+        state.vLineProgress = Math.min(1, state.vLineProgress + dt * 1.9);
+      }
+
+      updateParticles(dt);
+      renderScene();
+      requestAnimationFrame(tick);
+    }
+
+    // Boot
+    window.addEventListener('resize', resizeCanvas);
+    initParticles();
+    resizeCanvas();
+    selectHotspot('erosie');
+    updateSpeedReadout();
+    updateExploreReadouts();
+    // Start at a compelling partial stage? Wait: prompt says Start = ondiepe rivier over vlak plateau,
+    // so starting at t = 0 with Play ready (or gentle initial view) matches the prompt cleanly!
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
