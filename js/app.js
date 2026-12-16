@@ -104,19 +104,19 @@
 
   function getBadgeClass(type) {
     const t = String(type || '').toLowerCase();
-    if (t.includes('3d')) return 'type-badge type-3d';
-    if (t.includes('animatie')) return 'type-badge type-animatie';
-    if (t.includes('opdracht')) return 'type-badge type-opdracht';
     if (
+      t.startsWith('open ') ||
+      t.startsWith('speel ') ||
       t.includes('storymap') ||
-      t.includes('open ') ||
       t.includes('website') ||
-      t.includes('link') ||
-      t.includes('kaart') ||
-      t.includes('gis')
+      t.includes('link')
     ) {
       return 'type-badge type-link';
     }
+    if (t.includes('3d')) return 'type-badge type-3d';
+    if (t.includes('animatie')) return 'type-badge type-animatie';
+    if (t.includes('opdracht')) return 'type-badge type-opdracht';
+    if (t.includes('kaart') || t.includes('gis')) return 'type-badge type-link';
     return 'type-badge type-uitleg';
   }
 

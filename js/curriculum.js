@@ -179,19 +179,204 @@ window.CURRICULUM_DATA = [
         id: 'alg-kaarten-gis',
         title: 'Interactieve kaarten & GIS',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'The True Size Of...',
+            url: 'https://thetruesize.com/#',
+            type: 'Open kaart',
+            note: 'Vergelijk de echte grootte van landen zonder kaartvervorming',
+            external: true
+          },
+          {
+            title: 'Windy',
+            url: 'https://www.windy.com/',
+            type: 'Open kaart',
+            note: 'Live interactieve kaart met wind, neerslag, temperatuur en stormen',
+            external: true
+          },
+          {
+            title: 'Meteoblue Klimaatdiagrammen',
+            url: 'https://www.meteoblue.com/products/cityclimate',
+            type: 'Open website',
+            note: 'Klimaatdiagrammen en gemiddeld weer voor steden wereldwijd',
+            external: true
+          },
+          {
+            title: 'Topotijdreis',
+            url: 'https://www.topotijdreis.nl',
+            type: 'Open kaart',
+            note: '200 jaar topografische kaarten van Nederland door de tijd heen',
+            external: true
+          },
+          {
+            title: 'Overstroom ik?',
+            url: 'https://overstroomik.nl',
+            type: 'Open kaart',
+            note: 'Bekijk per postcode hoe hoog het water kan komen bij een overstroming',
+            external: true
+          },
+          {
+            title: 'Klimaateffectatlas',
+            url: 'https://www.klimaateffectatlas.nl',
+            type: 'Open kaart',
+            note: 'Kaarten van Nederland voor hitte, droogte en wateroverlast',
+            external: true
+          },
+          {
+            title: 'Atlas Leefomgeving',
+            url: 'https://www.atlasleefomgeving.nl',
+            type: 'Open kaart',
+            note: 'Luchtkwaliteit, geluid en natuur rond je eigen woonplaats',
+            external: true
+          }
+        ]
       },
       {
         id: 'alg-3d-animaties',
-        title: '3D-modellen & animaties',
+        title: '3D-modellen & live animaties',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Interactive Explainers (Animaties)',
+            url: 'https://interactiveexplainers.com/animaties.html',
+            type: 'Open animatie',
+            note: 'Geanimeerde grafieken over bevolking, geboorte- en sterftecijfers',
+            external: true
+          },
+          {
+            title: 'Earth Nullschool',
+            url: 'https://earth.nullschool.net',
+            type: 'Open 3D-kaart',
+            note: 'Live 3D-aardbol met actuele wereldwijde wind- en zeestromingen',
+            external: true
+          },
+          {
+            title: 'Ancient Earth Globe',
+            url: 'https://dinosaurpictures.org/ancient-earth',
+            type: 'Open 3D-kaart',
+            note: 'Draaibare 3D-aardbol tot 750 miljoen jaar terug in de tijd (platentektoniek)',
+            external: true
+          },
+          {
+            title: 'Google Earth',
+            url: 'https://earth.google.com',
+            type: 'Open 3D-kaart',
+            note: 'Verken landschappen, vulkanen en steden wereldwijd in 3D',
+            external: true
+          },
+          {
+            title: 'USGS Live Aardbevingen',
+            url: 'https://earthquake.usgs.gov/earthquakes/map/',
+            type: 'Open kaart',
+            note: 'Live wereldkaart met alle recente aardbevingen op aarde',
+            external: true
+          },
+          {
+            title: 'Ventusky',
+            url: 'https://www.ventusky.com',
+            type: 'Open kaart',
+            note: 'Geanimeerde live weerkaart voor wind, neerslag en luchtdruk',
+            external: true
+          }
+        ]
       },
       {
         id: 'alg-links',
-        title: 'Handige aardrijkskunde-links',
+        title: 'Handige aardrijkskunde-links & data',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'NOS op 3: 8 miljard mensen',
+            url: 'https://app.nos.nl/op3/8-miljard-mensen/#/',
+            type: 'Open verhaal',
+            note: 'Interactief verhaal over de groei en verdeling van de wereldbevolking',
+            external: true
+          },
+          {
+            title: 'The World Counts — Wereldbevolking',
+            url: 'https://www.theworldcounts.com/humanity/populations/world-population',
+            type: 'Open website',
+            note: 'Live teller van de wereldbevolking, geboortes en sterftes',
+            external: true
+          },
+          {
+            title: 'World Bank Data (BBP: China, NL & VS)',
+            url: 'https://data.worldbank.org/indicator/NY.GDP.MKTP.KN?end=2021&locations=CN-NL-US&start=1960&view=chart&year=2010',
+            type: 'Open grafiek',
+            note: 'Economische groei van China, Nederland en de VS vanaf 1960',
+            external: true
+          },
+          {
+            title: 'OpenFactBook',
+            url: 'https://openfactbook.org/',
+            type: 'Open website',
+            note: 'Uitgebreide landenfeiten, kaarten en statistieken van over de hele wereld',
+            external: true
+          },
+          {
+            title: 'Gapminder (& Dollar Street)',
+            url: 'https://www.gapminder.org',
+            type: 'Open website',
+            note: "Wereldstatistieken en foto's van echte gezinnen op inkomensniveau",
+            external: true
+          },
+          {
+            title: 'De Geobronnen',
+            url: 'https://geobronnen.com',
+            type: 'Open website',
+            note: 'Actueel aardrijkskundenieuws, bronnen en uitleg voor het VO',
+            external: true
+          },
+          {
+            title: 'Global Volcanism Program',
+            url: 'https://volcano.si.edu',
+            type: 'Open website',
+            note: 'Overzicht van alle actieve vulkanen en uitbarstingen wereldwijd',
+            external: true
+          }
+        ]
+      },
+      {
+        id: 'alg-spellen',
+        title: 'Aardrijkskunde-spellen',
+        description: '',
+        links: [
+          {
+            title: 'WorldGuessr',
+            url: 'https://www.worldguessr.com/',
+            type: 'Speel spel',
+            note: 'Gratis Street View-raadspel: ontdek waar ter wereld je bent gedropt',
+            external: true
+          },
+          {
+            title: 'GeoGuessr',
+            url: 'https://www.geoguessr.com/',
+            type: 'Speel spel',
+            note: 'Het bekende Street View-aardrijkskundespel',
+            external: true
+          },
+          {
+            title: 'Worldle',
+            url: 'https://worldle.teuteuf.fr/',
+            type: 'Speel spel',
+            note: 'Raad elke dag een land aan de hand van de omtrek en afstand',
+            external: true
+          },
+          {
+            title: 'GeoSlice',
+            url: 'https://geoslice.net/#',
+            type: 'Speel spel',
+            note: 'Verdeel landen en continenten zo precies mogelijk in gelijke bevolkingshelften',
+            external: true
+          },
+          {
+            title: 'Seterra Topografie',
+            url: 'https://www.seterra.com',
+            type: 'Speel spel',
+            note: 'Oefen landen, hoofdsteden, rivieren en gebergten met kaartquizzen',
+            external: true
+          }
+        ]
       }
     ]
   }
