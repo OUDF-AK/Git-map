@@ -18,6 +18,21 @@ window.RheinfallSim = window.RheinfallSim || {};
     return c;
   }
 
+  function roundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
   // Laag A: Hard gesteente (terracotta / kalksteen met gelaagdheid & verticale breukjes)
   function createHardRockTexture() {
     const w = 512, h = 256;
@@ -194,12 +209,10 @@ window.RheinfallSim = window.RheinfallSim || {};
       const len = 45 + rand() * 110;
       const thick = 1.5 + rand() * 3.8;
       ctx.fillStyle = rand() > 0.35 ? 'rgba(225, 248, 255, 0.26)' : 'rgba(18, 92, 120, 0.18)';
-      ctx.beginPath();
-      ctx.roundRect(x, y, len, thick, 3);
+      roundedRectPath(ctx, x, y, len, thick, 3);
       ctx.fill();
       if (x + len > w) {
-        ctx.beginPath();
-        ctx.roundRect(x - w, y, len, thick, 3);
+        roundedRectPath(ctx, x - w, y, len, thick, 3);
         ctx.fill();
       }
     }
@@ -279,8 +292,7 @@ window.RheinfallSim = window.RheinfallSim || {};
     ctx.fillStyle = bgHex;
     ctx.strokeStyle = borderHex;
     ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.roundRect(10, 14, w - 20, h - 28, 20);
+    roundedRectPath(ctx, 10, 14, w - 20, h - 28, 20);
     ctx.fill();
     ctx.stroke();
 

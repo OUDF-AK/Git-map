@@ -392,6 +392,61 @@ window.GEO_DATA = {
         }
       ],
       questions: []
+    },
+    {
+      id: 'waterval-schaffhausen-3d',
+      title: 'Waterval bij Schaffhausen (3D)',
+      shortTitle: 'Rheinfall 3D',
+      theme: 'Water',
+      themeLabel: 'Water & landschap',
+      grades: ['1', '2', '3'],
+      gradeLabel: 'Klas 1–3 havo/vwo',
+      bannerClass: 'theme-waterfall',
+      is3D: true,
+      externalUrl: 'waterval-schaffhausen-3d/index.html',
+      summary:
+        'Volg in interactief 3D de 3 fases van de Rheinfall bij Schaffhausen: van waterval over hard gesteente (laag A) en ondermijning in zacht gesteente (laag B) tot terugschrijdende erosie en stroomversnelling.',
+      steps: [
+        {
+          title: 'Fase 1: Ontstaan & uitholling',
+          text: 'De Rijn stort over een harde gesteentelaag (laag A) naar beneden en schuurt een diep kolkgat uit in het zachtere gesteente (laag B) eronder.'
+        },
+        {
+          title: 'Fase 2: Ondermijning & terugschrijdende erosie',
+          text: 'Het zachte gesteente holt verder uit onder de harde laag. Overhangende stukken hard gesteente breken af en vallen in het kolkgat, waardoor de waterval stroomopwaarts opschuift.'
+        },
+        {
+          title: 'Fase 3: Stroomversnelling (geleidelijke helling)',
+          text: 'Na duizenden jaren verdwijnt de steile val: beide gesteentelagen slijten schuin af en de waterval verandert in een snelle stroomversnelling.'
+        }
+      ],
+      glossary: [
+        {
+          term: 'Hard gesteente (Laag A)',
+          def: 'Stevig gesteente (zoals kalksteen bij Schaffhausen) dat slechts langzaam erodeert en de rand van de waterval vormt.'
+        },
+        {
+          term: 'Zacht gesteente (Laag B)',
+          def: 'Minder stevig gesteente onder laag A dat veel sneller wegschuurt door het neerstortende water.'
+        },
+        {
+          term: 'Ondermijning',
+          def: 'Het uithollen van zacht gesteente onder een harde laag, waardoor deze gaat overhangen en afbrokkelt.'
+        },
+        {
+          term: 'Kolkgat',
+          def: 'De diepe, uitgeschuurde kom onderaan een waterval waarin afgebroken stenen rondwervelen.'
+        },
+        {
+          term: 'Terugschrijdende erosie',
+          def: 'Het langzaam stroomopwaarts verplaatsen van een waterval door voortdurende ondermijning en afbrokkeling.'
+        },
+        {
+          term: 'Stroomversnelling',
+          def: 'Een schuin aflopend, snel stromend stuk rivier dat overblijft wanneer een verticale waterval op lange termijn is afgesleten.'
+        }
+      ],
+      questions: []
     }
   ]
 };

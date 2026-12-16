@@ -128,6 +128,16 @@
         <path d="M62 106 C86 80 144 80 174 106" stroke="#214037" stroke-width="1.7" stroke-dasharray="4 3"/>
         <path d="M174 106 H246" stroke="#1B4F72" stroke-width="1.5"/>
         <line x1="162" y1="30" x2="148" y2="56" stroke="#122634" stroke-opacity="0.35" stroke-width="1.3"/>
+      </svg>`,
+    'waterval-schaffhausen-3d': `
+      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16 40 H126 V58 H96" stroke="#A44226" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M16 58 H96 C78 68 78 96 106 106 C132 114 160 100 184 96 H244" stroke="#8A7149" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M16 34 H128 C134 34 138 42 138 56 V94" stroke="#1B4F72" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M98 92 C116 98 134 90 152 94 C172 98 198 92 244 94" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M108 40 V58" stroke="#122634" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <rect x="148" y="64" width="12" height="9" rx="1.5" transform="rotate(24 148 64)" stroke="#A44226" stroke-width="1.5"/>
+        <circle cx="122" cy="100" r="3" stroke="#1B4F72" stroke-width="1.3"/>
       </svg>`
   };
 

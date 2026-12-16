@@ -196,7 +196,7 @@ window.RheinfallSim = window.RheinfallSim || {};
 
   // Oppervlakte-Y voor Fase 3 helling + stroomafwaarts (x >= xLip)
   function getRampSurfaceY(x, z, state) {
-    const xStart = -4.4;
+    const xStart = state.xLip;
     const yStart = yTopA(xStart);
     const xEnd = state.rampEndX;
     const yEnd = 2.95;
@@ -205,11 +205,11 @@ window.RheinfallSim = window.RheinfallSim || {};
     if (x <= xStart) {
       centerY = yStart;
     } else if (x <= xEnd) {
-      const k = (x - xStart) / (xEnd - xStart);
+      const k = (x - xStart) / Math.max(1, xEnd - xStart);
       const ease = 1 - Math.pow(1 - k, 1.48);
       centerY = lerp(yStart, yEnd, ease);
     } else {
-      const k = clamp((x - xEnd) / (X_MAX - xEnd), 0, 1);
+      const k = clamp((x - xEnd) / Math.max(1, X_MAX - xEnd), 0, 1);
       centerY = lerp(yEnd, 2.55, k);
     }
 
@@ -223,16 +223,16 @@ window.RheinfallSim = window.RheinfallSim || {};
   // Waterval / stroomversnelling hartlijn (u in [0, 1])
   function sampleWaterfallCenterline(u, state) {
     // 1) Vrije parabolische waterval (Fase 1 & 2)
-    const yStart = yTopA(state.xLip) - 0.08;
+    const yStart = yTopA(state.xLip) - 0.04;
     const ySplash = LOWER_WATER_Y - 0.15;
     const wfX = state.xLip + 1.85 * Math.pow(u, 1.15);
     const wfY = yStart - (yStart - ySplash) * Math.pow(u, 2.15);
 
     // 2) Stroomversnelling langs de helling (Fase 3)
-    const xStart = -4.4;
+    const xStart = state.xLip;
     const xEnd = state.rampEndX + 1.2;
     const rX = lerp(xStart, xEnd, u);
-    const rY = getRampSurfaceY(rX, 0, state) + 0.34;
+    const rY = getRampSurfaceY(rX, 0, state) + 0.28;
 
     return {
       x: lerp(wfX, rX, state.s23),

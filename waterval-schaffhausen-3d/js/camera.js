@@ -23,11 +23,11 @@ window.RheinfallSim = window.RheinfallSim || {};
     let lastPinchDist = null;
 
     const PRESETS = {
-      diagram:    { pos: [26.5, 29.0, 42.0], target: [0.5, 7.2, 0.0] },
-      section:    { pos: [1.0,  9.2,  46.5], target: [0.5, 7.2, 0.0] },
-      undercut:   { pos: [11.5, 8.0,  22.0], target: [-1.5, 6.2, 3.0] },
-      top:        { pos: [-4.0, 52.0, 16.0], target: [0.0, 7.0, 0.0] },
-      rheinfall:  { pos: [33.0, 21.0, 28.0], target: [2.0, 7.2, 0.0] }
+      diagram:    { pos: [25.5, 29.5, 45.0], target: [-3.5, 7.0, 0.0] },
+      section:    { pos: [-2.0, 9.2,  48.0], target: [-3.0, 7.0, 0.0] },
+      undercut:   { pos: [10.5, 9.0,  26.5], target: [-6.0, 6.2, 3.0] },
+      top:        { pos: [-5.0, 54.0, 17.0], target: [-2.5, 7.0, 0.0] },
+      rheinfall:  { pos: [33.0, 21.5, 30.0], target: [-1.0, 7.2, 0.0] }
     };
 
     function applyImmediate() {

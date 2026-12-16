@@ -692,6 +692,7 @@ body::before {
 .plate-figure.theme-atmosphere { background-color: #eaeef3; }
 .plate-figure.theme-river { background-color: #e9efe9; }
 .plate-figure.theme-glacier { background-color: #e6eef2; }
+.plate-figure.theme-waterfall { background-color: #e6eff0; }
 
 .plate-svg {
   width: 100%;

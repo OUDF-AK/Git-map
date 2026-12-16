@@ -252,7 +252,10 @@ window.RheinfallSim = window.RheinfallSim || {};
       roughness: 0.18,
       metalness: 0.08,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.92,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
     });
 
     const waterfallMat = new THREE.MeshStandardMaterial({
@@ -264,7 +267,10 @@ window.RheinfallSim = window.RheinfallSim || {};
       metalness: 0.05,
       transparent: true,
       opacity: 0.93,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
     });
 
     const poolVolumeMat = new THREE.MeshPhysicalMaterial({
@@ -505,20 +511,23 @@ window.RheinfallSim = window.RheinfallSim || {};
     const propsGroup = new THREE.Group();
     modelRoot.add(propsGroup);
 
-    // Rheinfallfelsen (iconische kalksteenrotspilaren in het midden van de waterval!)
+    // Rheinfallfelsen (iconische ruwe kalksteenrotsen in het midden van de waterval!)
     const felsenGroup = new THREE.Group();
-    const felsen1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), rockDarkMat);
-    felsen1.scale.set(0.85, 2.1, 0.72);
-    felsen1.position.set(0, 0.8, -0.35);
+    const felsen1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92, 0), rockDarkMat);
+    felsen1.scale.set(0.75, 1.55, 0.65);
+    felsen1.rotation.set(0.2, 0.6, 0.15);
+    felsen1.position.set(0, 0.55, -0.35);
     felsen1.castShadow = true;
     const felsenCap = new THREE.Mesh(
-      new THREE.ConeGeometry(0.68, 0.85, 7),
-      new THREE.MeshStandardMaterial({ color: '#467834', roughness: 0.9 })
+      new THREE.DodecahedronGeometry(0.55, 0),
+      new THREE.MeshStandardMaterial({ color: '#3E7339', roughness: 0.9 })
     );
-    felsenCap.position.set(0, 2.55, -0.35);
-    const felsen2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), rockDarkMat);
-    felsen2.scale.set(0.8, 1.55, 0.65);
-    felsen2.position.set(0.45, 0.3, 1.25);
+    felsenCap.scale.set(1.0, 0.72, 0.9);
+    felsenCap.position.set(0, 1.85, -0.35);
+    const felsen2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), rockDarkMat);
+    felsen2.scale.set(0.72, 1.25, 0.62);
+    felsen2.rotation.set(-0.25, 1.1, 0.2);
+    felsen2.position.set(0.35, 0.25, 1.15);
     felsen2.castShadow = true;
     felsenGroup.add(felsen1, felsenCap, felsen2);
     propsGroup.add(felsenGroup);
@@ -574,12 +583,6 @@ window.RheinfallSim = window.RheinfallSim || {};
 
     // Volledig 3D-landschap extra's (zichtbaar wanneer Doorsnede UIT staat: oevers + geel Rheinfall-bootje!)
     const fullLandscapeGroup = new THREE.Group();
-    const frontCliffWall = new THREE.Mesh(
-      new THREE.BoxGeometry(40, 12.2, 4.2),
-      grassMat
-    );
-    frontCliffWall.position.set(0, 6.1, P.Z_MAX + 2.1);
-    frontCliffWall.receiveShadow = true;
     // Voorste rotsrand op de stroomafwaartse oever (zorgt dat het waterbekken omsloten is)
     const frontLowerBank = new THREE.Mesh(
       new THREE.BoxGeometry(40, 6.8, 4.8),
@@ -903,7 +906,7 @@ window.RheinfallSim = window.RheinfallSim || {};
           for (let ix = 0; ix <= segX; ix++) {
             const vx = ix / segX;
             const x = startX + vx * len;
-            const y = P.getRampSurfaceY(x, 0, state) + 0.32;
+            const y = P.getRampSurfaceY(x, 0, state) + 0.46;
             pos.push(x, y, z);
             uvs.push(vx * 1.8, vz);
           }
@@ -1000,8 +1003,8 @@ window.RheinfallSim = window.RheinfallSim || {};
         }
       });
 
-      // 14) 3D-BADGES "A" en "B" op de voorste doorsnede
-      const badgeX = -12.6;
+      // 14) 3D-BADGES "A" en "B" op de linkerzijde van de voorste doorsnede (vrij van hotspots)
+      const badgeX = -16.6;
       badgeAMesh.position.set(badgeX, P.yInterfaceAB(badgeX) + P.LAYER_A_THICKNESS * 0.5, P.Z_MAX + 0.08);
       badgeBMesh.position.set(badgeX, P.yInterfaceAB(badgeX) * 0.48, P.Z_MAX + 0.08);
       badgeGroup.visible = labelsEnabled && cutawayEnabled;

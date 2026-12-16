@@ -35,8 +35,8 @@ window.RheinfallSim = window.RheinfallSim || {};
         {
           id: 'hard-rock',
           label: 'Laag A · Hard gesteente',
-          getPos: (st) => new THREE.Vector3(-12.5, P.yInterfaceAB(-12.5) + 1.7, P.Z_MAX + 0.4),
-          focusCam: { pos: [-8, 12, 30], target: [-10, 9.2, 4] },
+          getPos: (st) => new THREE.Vector3(-8.8, P.yInterfaceAB(-8.8) + 1.65, P.Z_MAX + 0.4),
+          focusCam: { pos: [-6, 12, 30], target: [-8.5, 9.2, 4] },
           popup: 'Laag A bestaat uit hard gesteente (bij Schaffhausen: harde Jura-kalksteen / Malmkalk). Het rivierwater kan deze stevige laag maar heel langzaam uitslijten, waardoor er een steile rand blijft bestaan.',
           details: 'Kenmerk: hoge weerstand tegen erosie · vormt de rand van de waterval en de rotspilaren (Rheinfallfelsen).',
           photo: RHEINFALL_PHOTO
@@ -44,8 +44,8 @@ window.RheinfallSim = window.RheinfallSim || {};
         {
           id: 'soft-rock',
           label: 'Laag B · Zacht gesteente',
-          getPos: (st) => new THREE.Vector3(-12.5, P.yInterfaceAB(-12.5) * 0.48, P.Z_MAX + 0.4),
-          focusCam: { pos: [-7, 7, 30], target: [-8, 4.8, 4] },
+          getPos: (st) => new THREE.Vector3(-8.8, P.yInterfaceAB(-8.8) * 0.48, P.Z_MAX + 0.4),
+          focusCam: { pos: [-5, 7, 30], target: [-7.5, 4.8, 4] },
           popup: 'Laag B bestaat uit zachter gesteente (zoals zandsteen, mergel of losser ijstijdgrind). Dit materiaal wordt door stromend en wervelend water veel makkelijker en sneller weggeschuurd.',
           details: 'Proces: differentiële erosie (verschil in erosiesnelheid tussen hard en zacht gesteente).'
         },
