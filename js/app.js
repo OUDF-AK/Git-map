@@ -6,10 +6,19 @@
 (function () {
   'use strict';
 
-  const VALID_GRADES = ['alles', '1', '2', '3', 'algemeen'];
-
   const curriculum = Array.isArray(window.CURRICULUM_DATA) ? window.CURRICULUM_DATA : [];
   const studioModels = window.GEO_DATA && Array.isArray(window.GEO_DATA.models) ? window.GEO_DATA.models : [];
+
+  const VALID_GRADES = Array.from(
+    new Set([
+      'alles',
+      '1',
+      '2',
+      '3',
+      'algemeen',
+      ...curriculum.map((g) => String(g && g.klas ? g.klas : '').trim().toLowerCase()).filter(Boolean)
+    ])
+  );
 
   // DOM-elementen (navigatie & overzicht)
   const homeView = document.getElementById('homeView');
@@ -119,7 +128,7 @@
     const groups =
       state.selectedKlas === 'alles'
         ? curriculum
-        : curriculum.filter((g) => g.klas === state.selectedKlas);
+        : curriculum.filter((g) => normalizeGrade(g.klas) === state.selectedKlas);
 
     const showGroupHeadings = state.selectedKlas === 'alles';
 
@@ -227,7 +236,7 @@
 
     // Synchroniseer filterknoppen
     gradeFilterBar.querySelectorAll('.grade-btn').forEach((btn) => {
-      const active = btn.dataset.klas === valid;
+      const active = normalizeGrade(btn.dataset.klas) === valid;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
@@ -235,7 +244,7 @@
     // Synchroniseer topbalk-navigatielinks
     if (headerNav) {
       headerNav.querySelectorAll('.nav-link').forEach((link) => {
-        link.classList.toggle('active', link.dataset.navKlas === valid);
+        link.classList.toggle('active', normalizeGrade(link.dataset.navKlas) === valid);
       });
     }
 
@@ -464,7 +473,7 @@
     });
   }
 
-  // Hero-knoppen (Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
+  // Hero-knoppen (Algemeen, Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
   if (heroClassActions) {
     heroClassActions.querySelectorAll('[data-hero-klas]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
