@@ -597,6 +597,19 @@ body {
   border-color: #d8dedc;
 }
 
+.type-link {
+  background: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.resource-link:hover .type-link {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */

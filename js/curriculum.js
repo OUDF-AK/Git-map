@@ -92,6 +92,12 @@ window.CURRICULUM_DATA = [
             url: 'gletsjer-3d/index.html',
             type: '3D-model',
             note: 'Van V-dal naar U-dal, firnbekken, morenen en terugtrekking'
+          },
+          {
+            title: 'Een reis langs de Rijn',
+            url: 'https://arcg.is/1bX9101',
+            type: 'Open StoryMap',
+            external: true
           }
         ]
       },

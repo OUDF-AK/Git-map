@@ -98,6 +98,9 @@
     if (t.includes('3d')) return 'type-badge type-3d';
     if (t.includes('animatie')) return 'type-badge type-animatie';
     if (t.includes('opdracht')) return 'type-badge type-opdracht';
+    if (t.includes('storymap') || t.includes('open ') || t.includes('website') || t.includes('link')) {
+      return 'type-badge type-link';
+    }
     return 'type-badge type-uitleg';
   }
 
