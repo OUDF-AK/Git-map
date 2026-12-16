@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VALID_GRADES = ['alles', '1', '2', '3'];
+  const VALID_GRADES = ['alles', '1', '2', '3', 'algemeen'];
 
   const curriculum = Array.isArray(window.CURRICULUM_DATA) ? window.CURRICULUM_DATA : [];
   const studioModels = window.GEO_DATA && Array.isArray(window.GEO_DATA.models) ? window.GEO_DATA.models : [];
@@ -98,7 +98,14 @@
     if (t.includes('3d')) return 'type-badge type-3d';
     if (t.includes('animatie')) return 'type-badge type-animatie';
     if (t.includes('opdracht')) return 'type-badge type-opdracht';
-    if (t.includes('storymap') || t.includes('open ') || t.includes('website') || t.includes('link')) {
+    if (
+      t.includes('storymap') ||
+      t.includes('open ') ||
+      t.includes('website') ||
+      t.includes('link') ||
+      t.includes('kaart') ||
+      t.includes('gis')
+    ) {
       return 'type-badge type-link';
     }
     return 'type-badge type-uitleg';
@@ -132,8 +139,9 @@
 
             let bodyContent = '';
             if (links.length === 0) {
-              bodyContent =
-                '<p class="chapter-empty">Binnenkort nieuwe modellen en opdrachten</p>';
+              const emptyText =
+                chapter.emptyText || group.emptyText || 'Binnenkort nieuwe modellen en opdrachten';
+              bodyContent = `<p class="chapter-empty">${escapeHtml(emptyText)}</p>`;
             } else {
               const itemsHtml = links
                 .map((item) => {

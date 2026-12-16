@@ -169,5 +169,30 @@ window.CURRICULUM_DATA = [
         links: []
       }
     ]
+  },
+  {
+    klas: 'algemeen',
+    label: 'Algemeen',
+    emptyText: 'Binnenkort nieuwe links en modellen',
+    chapters: [
+      {
+        id: 'alg-kaarten-gis',
+        title: 'Interactieve kaarten & GIS',
+        description: '',
+        links: []
+      },
+      {
+        id: 'alg-3d-animaties',
+        title: '3D-modellen & animaties',
+        description: '',
+        links: []
+      },
+      {
+        id: 'alg-links',
+        title: 'Handige aardrijkskunde-links',
+        description: '',
+        links: []
+      }
+    ]
   }
 ];
