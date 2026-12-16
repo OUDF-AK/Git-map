@@ -31,7 +31,7 @@ window.GEO_MODELS['global-circulation'] = {
     function drawBadge(ctx, x, y, text, bg, boardMode) {
       ctx.save();
       const fs = boardMode ? 14 : 11.5;
-      ctx.font = `700 ${fs}px "IBM Plex Sans", sans-serif`;
+      ctx.font = `700 ${fs}px "Open Sans", sans-serif`;
       const w = ctx.measureText(text).width + 16;
       const h = fs + 9;
       ctx.fillStyle = bg;
@@ -280,7 +280,7 @@ window.GEO_MODELS['global-circulation'] = {
             const lx = cx + Math.cos(midA) * (rOut + 22) + 10;
             const ly = cy + Math.sin(midA) * (rOut + 18);
             ctx.fillStyle = 'rgba(255,255,255,0.92)';
-            ctx.font = `700 ${opts.boardMode ? 13.5 : 11.5}px "IBM Plex Sans", sans-serif`;
+            ctx.font = `700 ${opts.boardMode ? 13.5 : 11.5}px "Open Sans", sans-serif`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(label, lx, ly);
@@ -309,7 +309,7 @@ window.GEO_MODELS['global-circulation'] = {
 
           // Windnamen aan de linkerkant
           ctx.fillStyle = '#ffd166';
-          ctx.font = `700 ${opts.boardMode ? 13.5 : 11.5}px "IBM Plex Sans", sans-serif`;
+          ctx.font = `700 ${opts.boardMode ? 13.5 : 11.5}px "Open Sans", sans-serif`;
           ctx.textAlign = 'right';
           ctx.fillText('NO-passaat', Math.max(115, leftLabelX), latToY(16 + itczDeg * 0.6));
           ctx.fillText('ZO-passaat', Math.max(115, leftLabelX), latToY(-16 + itczDeg * 0.6));
@@ -334,7 +334,7 @@ window.GEO_MODELS['global-circulation'] = {
         ctx.setLineDash([]);
         if (opts.showLabels) {
           ctx.fillStyle = '#ffe066';
-          ctx.font = '700 11px "IBM Plex Sans", sans-serif';
+          ctx.font = '700 11px "Open Sans", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText('Zon loodrecht', 14, sunY + 30);
         }

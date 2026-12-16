@@ -1,6 +1,6 @@
 /**
- * Geodingen — Hoofdapplicatie
- * Beheert navigatie, filters, zoeken, canvas-animatieloop, digibord-modus, flashcards en checkvragen.
+ * Geodingen — Hoofdapplicatie (De Amersfoortse Berg)
+ * Beheert het 3-koloms kaartoverzicht met live model-previews, filters, studio, digibord-modus, flashcards en checkvragen.
  */
 (function () {
   'use strict';
@@ -11,9 +11,6 @@
   const homeView = document.getElementById('homeView');
   const studioView = document.getElementById('studioView');
   const modelsGrid = document.getElementById('modelsGrid');
-  const heroIndexList = document.getElementById('heroIndexList');
-  const heroPlateSummary = document.getElementById('heroPlateSummary');
-  const resultsCounter = document.getElementById('resultsCounter');
   const searchInput = document.getElementById('searchInput');
   const gradeFilters = document.getElementById('gradeFilters');
   const themeFilters = document.getElementById('themeFilters');
@@ -26,7 +23,6 @@
   const backToOverviewBtn = document.getElementById('backToOverviewBtn');
   const prevModelBtn = document.getElementById('prevModelBtn');
   const nextModelBtn = document.getElementById('nextModelBtn');
-  const studioPlateCode = document.getElementById('studioPlateCode');
   const studioTitle = document.getElementById('studioTitle');
   const studioMeta = document.getElementById('studioMeta');
   const playPauseBtn = document.getElementById('playPauseBtn');
@@ -59,129 +55,34 @@
     lastTs: 0
   };
 
-  // Cartografische inkt-tekeningen per plaat (drukinkt + één steunkleur, zonder gradients)
-  const CARD_SVGS = {
-    'plate-tectonics': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M12 72 H102 C118 72 132 86 154 116" stroke="#122634" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M12 85 H96 C110 85 122 96 140 120" stroke="#122634" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <path d="M112 68 L142 52 L168 24 L194 52 L248 60" stroke="#122634" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M12 60 H108" stroke="#1B4F72" stroke-width="1.4" stroke-dasharray="3 3"/>
-        <path d="M168 24 L168 88" stroke="#A44226" stroke-width="2" stroke-dasharray="3 3"/>
-        <circle cx="128" cy="86" r="10" stroke="#A44226" stroke-width="1.5"/>
-        <circle cx="128" cy="86" r="4" fill="#A44226"/>
-        <path d="M36 52 H78 M72 47 L78 52 L72 57" stroke="#122634" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M160 18 Q168 8 180 14" stroke="#A44226" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>`,
-    'demographic-transition': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M22 16 V106 H244" stroke="#122634" stroke-width="1.6"/>
-        <line x1="68" y1="18" x2="68" y2="106" stroke="#122634" stroke-opacity="0.22" stroke-dasharray="3 3"/>
-        <line x1="122" y1="18" x2="122" y2="106" stroke="#122634" stroke-opacity="0.22" stroke-dasharray="3 3"/>
-        <line x1="180" y1="18" x2="180" y2="106" stroke="#122634" stroke-opacity="0.22" stroke-dasharray="3 3"/>
-        <path d="M24 34 L86 36 C122 38 144 82 238 92" stroke="#1B4F72" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M24 42 C60 44 76 86 128 90 L238 84" stroke="#A44226" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>
-        <path d="M24 98 C86 96 130 48 238 24" stroke="#214037" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>`,
-    'orographic-rain': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M10 104 H72 L138 24 L208 104 H250" stroke="#122634" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M10 96 H68" stroke="#1B4F72" stroke-width="1.5"/>
-        <path d="M62 46 C55 46 50 41 50 35 C50 29 55 24 62 24 C65 18 74 16 80 20 C85 16 95 19 97 26 C103 27 107 32 107 38 C107 43 102 46 96 46 Z" stroke="#122634" stroke-width="1.7" fill="#FAF9F5"/>
-        <line x1="66" y1="54" x2="60" y2="76" stroke="#1B4F72" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="80" y1="54" x2="74" y2="78" stroke="#1B4F72" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="94" y1="54" x2="88" y2="72" stroke="#1B4F72" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M168 38 C190 48 206 66 226 84" stroke="#A44226" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>
-        <path d="M220 84 L227 85 L226 78" stroke="#A44226" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`,
-    'global-circulation': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="130" cy="62" r="46" stroke="#122634" stroke-width="2"/>
-        <line x1="84" y1="62" x2="176" y2="62" stroke="#A44226" stroke-width="1.6"/>
-        <line x1="90" y1="40" x2="170" y2="40" stroke="#122634" stroke-opacity="0.45" stroke-dasharray="3 3"/>
-        <line x1="90" y1="84" x2="170" y2="84" stroke="#122634" stroke-opacity="0.45" stroke-dasharray="3 3"/>
-        <path d="M130 16 A26 46 0 0 1 130 108" stroke="#122634" stroke-opacity="0.3" stroke-width="1.2"/>
-        <path d="M130 16 A26 46 0 0 0 130 108" stroke="#122634" stroke-opacity="0.3" stroke-width="1.2"/>
-        <path d="M184 40 C206 44 206 60 184 62" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M184 62 C206 64 206 80 184 84" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M76 40 C54 44 54 60 76 62" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M76 62 C54 64 54 80 76 84" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>`,
-    'river-profile': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M14 22 C44 68 92 88 246 98" stroke="#1B4F72" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M14 34 C46 78 96 96 246 104" stroke="#122634" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <line x1="14" y1="108" x2="246" y2="108" stroke="#122634" stroke-opacity="0.35"/>
-        <line x1="88" y1="30" x2="88" y2="108" stroke="#122634" stroke-opacity="0.2" stroke-dasharray="3 3"/>
-        <line x1="176" y1="30" x2="176" y2="108" stroke="#122634" stroke-opacity="0.2" stroke-dasharray="3 3"/>
-        <circle cx="54" cy="76" r="3" fill="#214037"/>
-        <circle cx="64" cy="82" r="2.5" fill="#214037"/>
-        <circle cx="136" cy="94" r="2" fill="#856C44"/>
-        <circle cx="150" cy="96" r="1.8" fill="#856C44"/>
-        <circle cx="212" cy="100" r="1.4" fill="#856C44"/>
-      </svg>`,
-    'gletsjer-simulatie-3d': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M14 106 L74 24 L118 68 L162 30 L246 106" stroke="#122634" stroke-width="2.1" stroke-linejoin="round"/>
-        <path d="M52 54 L74 64 L96 46" stroke="#1B4F72" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M74 64 C96 78 134 80 166 94" stroke="#1B4F72" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M62 106 C86 80 144 80 174 106" stroke="#214037" stroke-width="1.7" stroke-dasharray="4 3"/>
-        <path d="M174 106 H246" stroke="#1B4F72" stroke-width="1.5"/>
-        <line x1="162" y1="30" x2="148" y2="56" stroke="#122634" stroke-opacity="0.35" stroke-width="1.3"/>
-      </svg>`,
-    'waterval-schaffhausen-3d': `
-      <svg class="plate-svg" viewBox="0 0 260 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M16 40 H126 V58 H96" stroke="#A44226" stroke-width="2.1" stroke-linejoin="round"/>
-        <path d="M16 58 H96 C78 68 78 96 106 106 C132 114 160 100 184 96 H244" stroke="#8A7149" stroke-width="1.9" stroke-linecap="round"/>
-        <path d="M16 34 H128 C134 34 138 42 138 56 V94" stroke="#1B4F72" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M98 92 C116 98 134 90 152 94 C172 98 198 92 244 94" stroke="#1B4F72" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M108 40 V58" stroke="#122634" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <rect x="148" y="64" width="12" height="9" rx="1.5" transform="rotate(24 148 64)" stroke="#A44226" stroke-width="1.5"/>
-        <circle cx="122" cy="100" r="3" stroke="#1B4F72" stroke-width="1.3"/>
-      </svg>`
-  };
+  // Teken een echt stilstaand voorbeeldbeeld van een 2D-animatie op de kaart-canvas
+  function drawCardPreview(previewCanvas, modelId) {
+    const factory = window.GEO_MODELS && window.GEO_MODELS[modelId];
+    if (!factory || !previewCanvas) return;
 
-  function formatPlateNum(index) {
-    return String(index + 1).padStart(2, '0');
-  }
+    const W = 720;
+    const H = 450;
+    previewCanvas.width = W;
+    previewCanvas.height = H;
+    const pCtx = previewCanvas.getContext('2d');
+    if (!pCtx) return;
 
-  function getModelPlateNumber(modelId) {
-    const idx = models.findIndex((m) => m.id === modelId);
-    return idx === -1 ? '01' : formatPlateNum(idx);
-  }
-
-  // Samenvattingsregel & klikbare inhoudsopgave in de atlas-opening
-  function renderHeroIndex() {
-    const totalTerms = models.reduce((sum, m) => sum + m.glossary.length, 0);
-    if (heroPlateSummary) {
-      heroPlateSummary.textContent = `${models.length} INTERACTIEVE PLATEN · ${totalTerms} BEGRIPPEN`;
-    }
-
-    if (!heroIndexList) return;
-    heroIndexList.innerHTML = models
-      .map((m, idx) => {
-        const shortGrade = m.gradeLabel.replace(' havo/vwo', '');
-        const tag = m.is3D ? `${escapeHtml(shortGrade)} · <span class="index-tag-3d">3D</span>` : escapeHtml(shortGrade);
-        return `
-          <li class="atlas-index-item">
-            <button type="button" class="atlas-index-btn" data-model-id="${m.id}">
-              <span class="index-num">${formatPlateNum(idx)}</span>
-              <span class="index-name">${escapeHtml(m.title)}</span>
-              <span class="index-grade">${tag}</span>
-            </button>
-          </li>
-        `;
-      })
-      .join('');
-
-    heroIndexList.querySelectorAll('.atlas-index-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openModel(btn.dataset.modelId, true);
+    try {
+      const instance = factory.create(null);
+      // Spoel de simulatie een klein stukje vooruit zodat deeltjes/golven mooi in beeld staan
+      for (let i = 0; i < 36; i++) {
+        instance.update(0.05);
+      }
+      instance.draw(pCtx, W, H, {
+        showLabels: true,
+        boardMode: false
       });
-    });
+    } catch (_) {
+      // Negeer eventuele tekenfouten in preview
+    }
   }
 
-  // Filterlogica en platen renderen
+  // Filterlogica en 3-koloms kaarten renderen (exact zoals voorbeeldscreenshot)
   function renderModelCards() {
     const q = appState.searchQuery.trim().toLowerCase();
 
@@ -208,15 +109,11 @@
       return haystack.includes(q);
     });
 
-    if (resultsCounter) {
-      resultsCounter.textContent = `${filtered.length} van ${models.length} platen`;
-    }
-
     if (filtered.length === 0) {
       modelsGrid.innerHTML = `
         <div class="empty-state">
-          <p style="font-family:var(--font-serif); font-size:1.15rem; margin:0 0 6px; color:var(--ink-primary);">Geen platen gevonden</p>
-          <p style="margin:0; font-size:0.9rem;">Probeer een ander zoekwoord of zet de filters terug op <em>Alle</em>.</p>
+          <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px; color:var(--dab-primary);">Geen animaties gevonden</p>
+          <p style="margin:0; font-size:0.92rem;">Probeer een ander zoekwoord of zet de filters terug op <em>Alle</em>.</p>
         </div>
       `;
       return;
@@ -224,42 +121,30 @@
 
     modelsGrid.innerHTML = filtered
       .map((m) => {
-        const plateNum = getModelPlateNumber(m.id);
-        const previewTerms = m.glossary
-          .slice(0, 4)
-          .map((g) => escapeHtml(g.term))
-          .join(' · ');
-        const shortGrade = m.gradeLabel.replace(' havo/vwo', '');
-        const actionText = m.externalUrl ? 'Open 3D-simulatie' : 'Open plaat';
-        const arrowChar = m.externalUrl ? '↗' : '→';
+        const btnLabel = m.is3D ? '3D-model' : 'Animatie';
+        const btnClass = m.is3D ? 'card-action-btn is-3d' : 'card-action-btn';
+        const previewHtml = m.previewImage
+          ? `<img class="card-preview-img" src="${escapeHtml(m.previewImage)}" alt="Voorbeeld van ${escapeHtml(m.title)}" loading="lazy" />`
+          : `<canvas class="card-preview-canvas" data-preview-model="${m.id}" aria-hidden="true"></canvas>`;
 
         return `
-          <article class="model-card" data-model-id="${m.id}" tabindex="0" role="button" aria-label="Open plaat ${plateNum}: ${escapeHtml(m.title)}">
-            <div class="plate-meta-row">
-              <span class="plate-code">PLAAT ${plateNum}</span>
-              <span>
-                ${escapeHtml(shortGrade)}${m.is3D ? ' · <span class="plate-badge-3d">3D</span>' : ''}
-              </span>
-            </div>
-            <div class="plate-figure ${m.bannerClass}">
-              ${CARD_SVGS[m.id] || ''}
-              <span class="plate-theme-caption">${escapeHtml(m.themeLabel)}</span>
+          <article class="model-card" data-model-id="${m.id}" tabindex="0" role="button" aria-label="Open ${escapeHtml(m.title)}">
+            <div class="card-preview">
+              ${previewHtml}
             </div>
             <div class="card-body">
-              <h3 class="card-title">${escapeHtml(m.title)}</h3>
-              <p class="card-desc">${escapeHtml(m.summary)}</p>
-              <p class="card-terms">
-                <span class="card-terms-label">Begrippen</span>${previewTerms}
-              </p>
-              <div class="card-footer">
-                <span>${actionText}</span>
-                <span class="card-arrow" aria-hidden="true">${arrowChar}</span>
-              </div>
+              <h2 class="card-title">${escapeHtml(m.title)}</h2>
+              <button type="button" class="${btnClass}" tabindex="-1">${btnLabel}</button>
             </div>
           </article>
         `;
       })
       .join('');
+
+    // Render live previews op elke 2D-modelkaart
+    modelsGrid.querySelectorAll('canvas[data-preview-model]').forEach((previewCanvas) => {
+      drawCardPreview(previewCanvas, previewCanvas.dataset.previewModel);
+    });
 
     modelsGrid.querySelectorAll('.model-card').forEach((card) => {
       const openHandler = () => openModel(card.dataset.modelId, true);
@@ -354,14 +239,11 @@
     }
 
     // Header & metadata
-    if (studioPlateCode) {
-      studioPlateCode.textContent = `PLAAT ${getModelPlateNumber(modelId)}`;
-    }
     studioTitle.textContent = modelData.title;
     studioMeta.innerHTML = `
-      <span class="meta-tag meta-tag-ocean">${escapeHtml(modelData.gradeLabel)}</span>
-      <span class="meta-tag meta-tag-forest">${escapeHtml(modelData.themeLabel)}</span>
-      <span class="meta-tag meta-tag-sand">${modelData.glossary.length} begrippen</span>
+      <span class="meta-tag meta-tag-green">${escapeHtml(modelData.gradeLabel)}</span>
+      <span class="meta-tag meta-tag-blue">${escapeHtml(modelData.themeLabel)}</span>
+      <span class="meta-tag meta-tag-lila">${modelData.glossary.length} begrippen</span>
     `;
 
     // Model-instantie aanmaken
@@ -380,7 +262,7 @@
       .map(
         (s, idx) => `
           <li class="step-item">
-            <span class="step-num">${formatPlateNum(idx)}</span>
+            <span class="step-num">${idx + 1}</span>
             <div>
               <h4>${escapeHtml(s.title)}</h4>
               <p>${escapeHtml(s.text)}</p>
@@ -430,7 +312,7 @@
             (q, idx) => `
               <div class="quiz-box">
                 <p class="quiz-q">${idx + 1}. ${escapeHtml(q.q)}</p>
-                <button type="button" class="btn btn-secondary btn-sm quiz-toggle-btn">Toon antwoord</button>
+                <button type="button" class="btn btn-outline btn-sm quiz-toggle-btn">Toon antwoord</button>
                 <div class="quiz-answer"><strong>Antwoord:</strong> ${escapeHtml(q.a)}</div>
               </div>
             `
@@ -493,7 +375,6 @@
     globalBoardModeBtn.classList.toggle('active', appState.boardMode);
     boardModeLabel.textContent = appState.boardMode ? 'Digibord: aan' : 'Digibord';
 
-    // Als gebruiker op de homepage op Digibord klikt, open direct het eerste model voor de klas
     if (appState.boardMode && !appState.activeModelId) {
       const firstStudioModel = models.find((m) => !m.externalUrl);
       if (firstStudioModel) openModel(firstStudioModel.id, true);
@@ -600,8 +481,16 @@
     }
   }
 
-  // Initialisatie
-  renderHeroIndex();
+  // Initialisatie (herteken previews zodra webfonts geladen zijn voor vlijmscherpe labels)
   renderModelCards();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!appState.activeModelId) {
+        modelsGrid.querySelectorAll('canvas[data-preview-model]').forEach((previewCanvas) => {
+          drawCardPreview(previewCanvas, previewCanvas.dataset.previewModel);
+        });
+      }
+    });
+  }
   checkInitialHash();
 })();

@@ -348,6 +348,7 @@ window.GEO_DATA = {
       gradeLabel: 'Klas 1–3 havo/vwo',
       bannerClass: 'theme-glacier',
       is3D: true,
+      previewImage: 'gletsjer-simulatie-3d/img/gletsjermeer-praktijk.jpg',
       externalUrl: 'gletsjer-simulatie-3d/index.html',
       summary:
         'Verken in interactief 3D hoe een Alpiene gletsjer ontstaat uit firn, een V-dal uitschuurt tot een U-dal, morenen afzet, smeltwatertunnels vormt en zich terugtrekt door klimaatverandering.',

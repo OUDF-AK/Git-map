@@ -1,0 +1,3788 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vulkaantypes 3D — Geologie &amp; Aardrijkskunde</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23182630'/%3E%3Cpath d='M10 50 L26 20 L38 20 L54 50 Z' fill='%238c9ba5'/%3E%3Cpath d='M28 20 L32 10 L36 20 Z' fill='%23d1401c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+  <style>
+    :root {
+      --bg: #e6ecef;
+      --sky-top: #bfd6e4;
+      --sky-bot: #edf2f5;
+      --panel: rgba(250, 252, 253, 0.93);
+      --panel-solid: #fafcfd;
+      --fg: #13212a;
+      --muted: #4b5f6b;
+      --line: rgba(19, 33, 42, 0.16);
+      --accent: #c93b18;
+      --accent-hover: #ad2f11;
+      --accent-ink: #ffffff;
+      --sea: #0f6f7d;
+      --focus: #1b5bd1;
+      --chip: rgba(19, 33, 42, 0.06);
+      --chip-hover: rgba(19, 33, 42, 0.11);
+      --shadow: 0 8px 28px rgba(15, 28, 36, 0.12);
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0d1419;
+      --sky-top: #13222d;
+      --sky-bot: #0b1217;
+      --panel: rgba(18, 27, 33, 0.93);
+      --panel-solid: #121b21;
+      --fg: #e7eff3;
+      --muted: #9ab0bc;
+      --line: rgba(231, 239, 243, 0.17);
+      --accent: #ef5c33;
+      --accent-hover: #ff7149;
+      --accent-ink: #160804;
+      --sea: #3db8c8;
+      --focus: #8bb6ff;
+      --chip: rgba(231, 239, 243, 0.08);
+      --chip-hover: rgba(231, 239, 243, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-bot)) var(--bg);
+      color: var(--fg);
+      font: 15px/1.45 var(--font-body);
+      overflow: hidden;
+      user-select: none;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #gl:active { cursor: grabbing; }
+
+    /* Top Bar: Title + Large Volcano Switch Buttons + Speurtocht */
+    .topbar {
+      position: absolute; top: 12px; left: 16px; right: 16px;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+      z-index: 12; pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 8px 14px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+      min-width: 190px;
+    }
+    .brand h1 {
+      margin: 0; font: 800 18px/1.1 var(--font-display); letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0; font-size: 12.5px; color: var(--muted); white-space: nowrap;
+    }
+
+    /* Large clear top switch buttons */
+    .mode-switch {
+      justify-self: center;
+      display: flex; gap: 6px; padding: 5px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      backdrop-filter: blur(10px); box-shadow: var(--shadow);
+    }
+    .mode-btn {
+      border: 1px solid transparent; background: transparent;
+      border-radius: 10px; padding: 10px 18px; min-height: 44px;
+      font: 700 14.5px/1 var(--font-display); letter-spacing: 0.01em;
+      color: var(--fg); transition: all 0.16s ease; white-space: nowrap;
+    }
+    .mode-btn:hover { background: var(--chip-hover); }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-ink);
+      box-shadow: 0 3px 12px rgba(201, 59, 24, 0.32);
+    }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .quest-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 12px;
+      border: 1.5px solid var(--accent); background: var(--panel); color: var(--accent);
+      font: 700 14px/1 var(--font-display); letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 8px;
+      backdrop-filter: blur(10px); box-shadow: var(--shadow); transition: all 0.18s ease;
+    }
+    .quest-btn:hover, .quest-btn[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-ink);
+    }
+    .quest-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+
+    .opt-toggle-btn {
+      display: none; min-height: 44px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--panel); font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Right Control Panel */
+    .panel {
+      position: absolute; right: 16px; top: 76px; width: 268px;
+      max-height: calc(100% - 190px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 13px 14px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 13px; z-index: 8;
+    }
+    .panel h2 {
+      margin: 0 0 6px; font: 700 11.5px/1 var(--font-display);
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+    }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg button {
+      flex: 1 1 auto; border: 1px solid var(--line); background: var(--chip);
+      border-radius: 9px; padding: 7px 10px; min-height: 36px; font-size: 13.5px; font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .seg button:hover { background: var(--chip-hover); }
+    .seg button[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-ink); border-color: transparent;
+    }
+    .cut-btn {
+      width: 100%; min-height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--chip);
+      padding: 8px 12px; font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .cut-btn:hover { background: var(--chip-hover); border-color: var(--accent); }
+    .cut-btn[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-ink); border-color: transparent;
+    }
+    .cut-badge {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.14);
+    }
+    .toggle {
+      display: flex; align-items: center; gap: 9px; min-height: 30px;
+      font-size: 14px; cursor: pointer;
+    }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.38; }
+
+    /* Left HUD (Status + Pressure/Phase) */
+    .hud {
+      position: absolute; left: 16px; bottom: 108px;
+      width: min(330px, calc(100% - 310px));
+      display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none; z-index: 5;
+    }
+    .hud-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 13px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+    }
+    .hud-card b {
+      display: block; font: 700 11px/1 var(--font-display);
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+    }
+    .hud-card p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    .meter-track { height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 4px; transition: width 0.12s linear; }
+
+    /* Info Card & Speurtocht Panel (Left) */
+    .info {
+      position: absolute; left: 16px; top: 76px;
+      width: min(375px, calc(100% - 310px));
+      max-height: calc(100% - 290px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 15px;
+      padding: 14px 16px; backdrop-filter: blur(12px); box-shadow: var(--shadow);
+      z-index: 10; user-select: text;
+    }
+    .info-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .info .tag {
+      font: 700 11px/1 var(--font-display); letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .info-btns { display: flex; gap: 5px; }
+    .info-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--chip); font-size: 15px; line-height: 1; display: grid; place-items: center;
+    }
+    .info-btn:hover { background: var(--chip-hover); }
+    .info h3 { margin: 2px 0 8px; font: 800 20px/1.15 var(--font-display); }
+    .info.min { max-height: 52px; overflow: hidden; padding: 10px 14px; }
+    .info.min .tabs, .info.min .tab-content, .info.min .info-nav, .info.min .q-wrap { display: none !important; }
+    .info.min h3 { font-size: 15.5px; margin: 0; }
+
+    /* 3 Hotspot Tabs */
+    .tabs { display: flex; gap: 4px; margin: 6px 0 10px; border-bottom: 1px solid var(--line); }
+    .tab-btn {
+      background: none; border: 0; border-bottom: 3px solid transparent;
+      padding: 6px 9px; font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { min-height: 68px; font-size: 14px; line-height: 1.48; }
+    .tab-content p { margin: 0 0 8px; }
+    .callout {
+      background: var(--chip); border-left: 3px solid var(--sea);
+      padding: 9px 11px; border-radius: 0 8px 8px 0; margin: 4px 0;
+    }
+    .callout.q { border-left-color: var(--accent); }
+    .callout b {
+      display: block; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 3px; color: var(--sea);
+    }
+    .callout.q b { color: var(--accent); }
+    .info-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      background: var(--chip); border: 1px solid var(--line); border-radius: 8px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .nav-btn:hover { background: var(--chip-hover); }
+    .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Speurtocht (RTI) */
+    .q-progress { display: flex; gap: 5px; margin: 6px 0 10px; }
+    .q-progress i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+    .q-progress i.done { background: var(--accent); }
+    .q-progress i.cur { background: var(--fg); }
+    .rti-badge {
+      display: inline-block; font: 700 11px/1 var(--font-display); letter-spacing: 0.07em;
+      padding: 4px 8px; border-radius: 5px; background: var(--chip);
+      color: var(--accent); border: 1px solid var(--line); margin-bottom: 7px;
+    }
+    .q-task { font-weight: 700; font-size: 14.5px; margin: 0 0 6px; line-height: 1.4; }
+    .q-hintline { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    .q-options { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+    .q-opt {
+      display: flex; align-items: flex-start; gap: 10px; text-align: left;
+      background: var(--chip); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 11px; font-size: 13.8px; line-height: 1.38; transition: all 0.14s ease;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-solid); }
+    .q-opt:disabled { cursor: default; }
+    .q-opt.right { border-color: #16a34a; background: rgba(22, 163, 74, 0.12); font-weight: 700; }
+    .q-opt.wrong { border-color: #dc2626; background: rgba(220, 38, 38, 0.09); opacity: 0.85; }
+    .q-opt-letter {
+      min-width: 22px; height: 22px; border-radius: 6px;
+      background: var(--panel-solid); border: 1px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; color: var(--accent); flex-shrink: 0;
+    }
+    .q-opt.right .q-opt-letter { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .q-opt.wrong .q-opt-letter { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .q-fb {
+      padding: 9px 11px; border-radius: 8px; margin: 8px 0 10px; font-size: 13.5px; line-height: 1.42;
+    }
+    .q-fb.good { background: rgba(22, 163, 74, 0.12); border-left: 4px solid #16a34a; }
+    .q-fb.bad { background: rgba(220, 38, 38, 0.1); border-left: 4px solid #dc2626; }
+    .q-textarea {
+      width: 100%; min-height: 84px; background: var(--chip); color: var(--fg);
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+      font: inherit; font-size: 13.8px; resize: vertical; margin: 6px 0 10px;
+    }
+    .q-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .q-btn {
+      background: var(--accent); color: var(--accent-ink); border: 0;
+      border-radius: 9px; padding: 8px 14px; font-weight: 700; font-size: 13.5px;
+    }
+    .q-btn:hover { background: var(--accent-hover); }
+    .q-btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    .q-btn.ghost:hover { border-color: var(--accent); background: var(--chip); }
+    .score-box { font: 800 34px/1 var(--font-display); color: var(--accent); margin: 6px 0 8px; }
+
+    /* Caldera 4-Phase Buttons */
+    .phases-bar {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: 84px; display: none; gap: 8px; z-index: 8;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 5px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+    }
+    .phases-bar.show { display: flex; }
+    .phase-btn {
+      border: 1px solid transparent; background: transparent; border-radius: 8px;
+      padding: 6px 12px; font: 700 13px/1 var(--font-display); color: var(--muted);
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .phase-btn:hover { background: var(--chip-hover); color: var(--fg); }
+    .phase-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+    /* Bottom Transport Bar */
+    .bar {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px;
+      width: min(820px, calc(100% - 32px));
+      background: var(--panel); border: 1px solid var(--line); border-radius: 15px;
+      padding: 9px 14px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: auto 1fr auto; gap: 8px 16px; align-items: center;
+      z-index: 8;
+    }
+    .transport { display: flex; gap: 7px; align-items: center; }
+    .ib {
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--chip);
+      display: grid; place-items: center; transition: all 0.15s ease;
+    }
+    .ib:hover { background: var(--chip-hover); }
+    .ib.play { width: 52px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .ib.play:hover { background: var(--accent-hover); }
+    .ib svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .tl { min-width: 0; }
+    .tl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; cursor: pointer; }
+    .tl-ends {
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 1px;
+    }
+    .tl-phase { font-weight: 700; color: var(--fg); }
+
+    .speed { display: flex; align-items: center; gap: 8px; }
+    .speed label { font-size: 12.5px; color: var(--muted); }
+    .speed input[type=range] { width: 82px; accent-color: var(--accent); cursor: pointer; }
+    .speed output { min-width: 2.8em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+    /* 3D Hotspots / Pins */
+    #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+    .pin {
+      position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px;
+      background: none; border: 0; padding: 2px; cursor: pointer; pointer-events: auto;
+      will-change: transform;
+    }
+    .pin .dot {
+      flex: none; width: 25px; height: 25px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-ink);
+      border: 2px solid var(--panel-solid); box-shadow: 0 2px 9px rgba(0, 0, 0, 0.32);
+      display: flex; align-items: center; justify-content: center;
+      font: 700 12px/1 var(--font-display); transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pin .lbl {
+      background: var(--panel); border: 1px solid var(--line);
+      padding: 4px 9px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      color: var(--fg); white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(6px);
+    }
+    .lab-stip .pin .lbl { display: none; }
+    .lab-stip .pin:hover .lbl, .lab-stip .pin:focus-visible .lbl, .lab-stip .pin.on .lbl { display: inline-block; }
+    .lab-uit .pin { display: none !important; }
+    .pin:hover .dot, .pin.on .dot { transform: scale(1.2); box-shadow: 0 0 0 3px rgba(201, 59, 24, 0.38); }
+    .pin.on .lbl { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .quest-find .pin { display: flex !important; }
+    .quest-find .pin .lbl { display: none !important; }
+    .quest-find .pin .dot {
+      width: 32px; height: 32px; font-size: 14.5px; font-weight: 800; border-width: 2.5px;
+    }
+    .quest-find .pin:hover .dot { transform: scale(1.22); background: var(--fg); color: var(--bg); }
+    .pin.right .dot { background: #16a34a !important; color: #fff !important; transform: scale(1.24); }
+    .pin.miss .dot { background: #dc2626 !important; color: #fff !important; animation: shake 0.42s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+    }
+
+    /* Comparison Overlay */
+    .compare-overlay {
+      position: absolute; inset: 74px 16px 16px 16px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      backdrop-filter: blur(14px); box-shadow: var(--shadow);
+      z-index: 11; display: none; flex-direction: column; overflow: hidden;
+      user-select: text;
+    }
+    .compare-overlay.show { display: flex; }
+    .compare-head {
+      padding: 18px 24px 14px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+    }
+    .compare-head h2 { margin: 0; font: 800 24px/1.1 var(--font-display); }
+    .compare-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .compare-scroll { overflow: auto; padding: 16px 24px 24px; flex: 1; }
+    .cmp-table {
+      width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 720px;
+    }
+    .cmp-table th, .cmp-table td {
+      text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top;
+    }
+    .cmp-table thead th {
+      font: 800 15px/1.2 var(--font-display); background: var(--chip); position: sticky; top: 0;
+    }
+    .cmp-table thead th:first-child { border-radius: 10px 0 0 0; width: 19%; }
+    .cmp-table thead th:last-child { border-radius: 0 10px 0 0; }
+    .cmp-table tbody th {
+      font: 700 13.5px/1.3 var(--font-display); color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; background: rgba(19, 33, 42, 0.025);
+    }
+    .cmp-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 5px;
+      font-size: 12px; font-weight: 700; margin-bottom: 4px;
+      background: var(--chip); border: 1px solid var(--line);
+    }
+    .cmp-tag.high { color: var(--accent); border-color: rgba(201, 59, 24, 0.35); }
+    .cmp-tag.low { color: var(--sea); border-color: rgba(15, 111, 125, 0.35); }
+    .cmp-jump {
+      margin-top: 6px; display: inline-block; padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--panel-solid);
+      font-size: 12.5px; font-weight: 700; color: var(--accent);
+    }
+    .cmp-jump:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    /* Toast */
+    .toast {
+      position: absolute; left: 50%; top: 76px; transform: translateX(-50%);
+      background: var(--fg); color: var(--bg); border-radius: 10px;
+      padding: 8px 16px; font-weight: 700; font-size: 13.5px;
+      pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
+    }
+    .toast.on { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .topbar { grid-template-columns: 1fr auto; grid-template-rows: auto auto; }
+      .brand { display: none; }
+      .mode-switch { justify-self: start; overflow-x: auto; max-width: 100%; }
+      .opt-toggle-btn { display: inline-flex; align-items: center; }
+      .panel { display: none; top: 72px; }
+      .panel.open { display: flex; }
+      .hud { width: calc(100% - 32px); bottom: 196px; }
+      .info { width: calc(100% - 32px); max-height: 44%; }
+      .phases-bar { bottom: 146px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 32px); }
+      .bar { grid-template-columns: 1fr; gap: 6px; }
+      .speed { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+<main class="app lab-stip" id="app">
+  <canvas id="gl" aria-label="Interactief 3D-model van vulkaantypes"></canvas>
+  <div id="labels"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="ttl">Stratovulkaan</h1>
+      <p id="sub">Steile kegel met explosieve uitbarsting</p>
+    </div>
+
+    <nav class="mode-switch" id="modeSwitch" aria-label="Kies vulkaantype of vergelijking">
+      <button type="button" class="mode-btn" data-mode="strato" aria-pressed="true">Stratovulkaan</button>
+      <button type="button" class="mode-btn" data-mode="caldera" aria-pressed="false">Calderavulkaan</button>
+      <button type="button" class="mode-btn" data-mode="shield" aria-pressed="false">Schildvulkaan</button>
+      <button type="button" class="mode-btn" data-mode="compare" aria-pressed="false">Vergelijking</button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="quest-btn" id="bQuest" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Speurtocht</span>
+      </button>
+      <button type="button" class="opt-toggle-btn" id="optBtn" aria-expanded="false">Opties</button>
+    </div>
+  </header>
+
+  <!-- Right Options Panel -->
+  <aside class="panel" id="panel" aria-label="Weergave-opties">
+    <section>
+      <h2>Kijkrichting</h2>
+      <div class="seg" id="viewBtns">
+        <button type="button" data-view="cross" aria-pressed="false">Dwarsdoorsnede</button>
+        <button type="button" data-view="angle" aria-pressed="true">Schuin</button>
+        <button type="button" data-view="top" aria-pressed="false">Vogelvlucht</button>
+      </div>
+      <p class="hint">Sleep om te draaien. Houd <b>A</b> (of rechtermuisknop) ingedrukt en schuif om het model te verschuiven. Scroll om te zoomen.</p>
+    </section>
+
+    <section>
+      <h2>Dwarsdoorsnede</h2>
+      <button type="button" class="cut-btn" id="bCutaway" aria-pressed="true">
+        <span>Voorste dwarsdoorsnede</span>
+        <span class="cut-badge" id="cutBadge">Open</span>
+      </button>
+      <p class="hint">Open de doorsnede om de magmakamer, kraterpijp en aardlagen te zien, of sluit hem voor de volledige vulkaan.</p>
+    </section>
+
+    <section>
+      <h2>Onderdelen tonen</h2>
+      <label class="toggle"><input type="checkbox" id="tMagma" checked> Magmakamer &amp; gangen</label>
+      <label class="toggle"><input type="checkbox" id="tErupt" checked> Uitbarsting / lavastromen</label>
+      <label class="toggle" id="lakeToggleWrap" style="display:none"><input type="checkbox" id="tLake" checked> Kratermeer (Fase 3–4)</label>
+      <label class="toggle"><input type="checkbox" id="tDark"> Donkere modus</label>
+    </section>
+
+    <section>
+      <h2>Hotspots &amp; Labels</h2>
+      <div class="seg" id="labBtns">
+        <button type="button" data-lab="stip" aria-pressed="true">Stippen</button>
+        <button type="button" data-lab="naam" aria-pressed="false">Namen</button>
+        <button type="button" data-lab="uit" aria-pressed="false">Uit</button>
+      </div>
+      <p class="hint">Sneltoetsen digibord: Spatie (pauze), ←/→ (fasen), 1–4 (vulkaan), C (doorsnede).</p>
+    </section>
+  </aside>
+
+  <!-- Info / Hotspot / Speurtocht Card -->
+  <aside class="info" id="info" hidden aria-live="polite">
+    <div class="info-head">
+      <span class="tag" id="infoTag"></span>
+      <div class="info-btns">
+        <button type="button" class="info-btn" id="infoMin" title="Inklappen / uitklappen" aria-label="Inklappen">–</button>
+        <button type="button" class="info-btn" id="infoClose" title="Sluiten" aria-label="Sluiten">×</button>
+      </div>
+    </div>
+    <h3 id="infoTitle"></h3>
+    <div id="infoBody"></div>
+  </aside>
+
+  <!-- Left Status HUD -->
+  <div class="hud" id="hud">
+    <div class="hud-card">
+      <b id="hudLabel">Wat gebeurt er nu?</b>
+      <p id="hudCaption"></p>
+    </div>
+    <div class="hud-card" id="meterCard">
+      <div class="meter-head">
+        <span id="meterTitle">Gasdruk in de magmakamer</span>
+        <span id="meterVal">Stabiel</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Caldera 4-Phase Selector -->
+  <div class="phases-bar" id="phasesBar" aria-label="Fasen van calderavorming">
+    <button type="button" class="phase-btn" data-phase="0" aria-pressed="true">Fase 1: Stratovulkaan</button>
+    <button type="button" class="phase-btn" data-phase="1" aria-pressed="false">Fase 2: Uitbarsting</button>
+    <button type="button" class="phase-btn" data-phase="2" aria-pressed="false">Fase 3: Instorting</button>
+    <button type="button" class="phase-btn" data-phase="3" aria-pressed="false">Fase 4: Nieuwe kegel</button>
+  </div>
+
+  <!-- Bottom Transport / Timeline Bar -->
+  <div class="bar" id="transportBar">
+    <div class="transport">
+      <button type="button" class="ib" id="bReset" title="Terug naar begin" aria-label="Terug naar begin">
+        <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg>
+      </button>
+      <button type="button" class="ib" id="bBack" title="Vorige stap" aria-label="Vorige stap">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg>
+      </button>
+      <button type="button" class="ib play" id="bPlay" title="Afspelen / Pauzeren (Spatie)" aria-label="Pauzeren">
+        <svg viewBox="0 0 24 24" id="icoPlay" style="display:none"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" id="icoPause"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="ib" id="bFwd" title="Volgende stap" aria-label="Volgende stap">
+        <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM14.5 12 6 6v12z"/></svg>
+      </button>
+    </div>
+
+    <div class="tl">
+      <input id="tl" type="range" min="0" max="1000" value="0" aria-label="Tijdlijn">
+      <div class="tl-ends">
+        <span id="tlStart">Begin</span>
+        <span class="tl-phase" id="tlPhase">Drukopbouw</span>
+        <span id="tlEnd">Uitbarsting</span>
+      </div>
+    </div>
+
+    <div class="speed">
+      <label for="spd">Snelheid</label>
+      <input id="spd" type="range" min="25" max="250" value="100" aria-label="Afspeelsnelheid">
+      <output id="spdOut">1.0×</output>
+    </div>
+  </div>
+
+  <!-- Comparison Table Overlay -->
+  <section class="compare-overlay" id="compareOverlay" aria-label="Vergelijking van de drie vulkaantypes">
+    <div class="compare-head">
+      <div>
+        <h2>Vergelijking van de drie vulkaantypes</h2>
+        <p>Overzicht van vorm, magma-eigenschappen, uitbarstingswijze en tektonische ligging.</p>
+      </div>
+      <button type="button" class="q-btn ghost" id="bCloseCompare">Terug naar 3D-model</button>
+    </div>
+    <div class="compare-scroll">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Kenmerk</th>
+            <th>
+              Stratovulkaan
+              <div><button type="button" class="cmp-jump" data-jump="strato">Bekijk in 3D</button></div>
+            </th>
+            <th>
+              Calderavulkaan
+              <div><button type="button" class="cmp-jump" data-jump="caldera">Bekijk in 3D</button></div>
+            </th>
+            <th>
+              Schildvulkaan
+              <div><button type="button" class="cmp-jump" data-jump="shield">Bekijk in 3D</button></div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Vorm &amp; helling</th>
+            <td>Hoge, steile kegelvorm (hellingshoek vaak 25°–35°). Duidelijke gelaagde opbouw van gestolde lava en as/tefra.</td>
+            <td>Zeer brede, diepe ingestorte krater (doorsnede enkele tot tientallen kilometers), omringd door steile calderawanden. Vaak met kratermeer en jonge binnenkegel.</td>
+            <td>Zeer brede basis met flauwe, glooiende hellingen (hellingshoek meestal 4°–10°). Lijkt in profiel op een liggend schild.</td>
+          </tr>
+          <tr>
+            <th>Magmasoort &amp; viscositeit</th>
+            <td><span class="cmp-tag high">Taai (hoge viscositeit)</span><br>Zuur tot intermediair magma (andesiet/ryoliet), hoog SiO₂-gehalte (60–70%), relatief lage temperatuur (800–1000 °C).</td>
+            <td><span class="cmp-tag high">Zeer taai (extreem viskeus)</span><br>Zuur, silicarijk magma (ryoliet/daciet, &gt;65% SiO₂). Kan grote gasdruk vasthouden in een enorme magmakamer.</td>
+            <td><span class="cmp-tag low">Dun vloeibaar (lage viscositeit)</span><br>Basisch magma (basalt), laag SiO₂-gehalte (&lt;52%), zeer heet (1100–1250 °C).</td>
+          </tr>
+          <tr>
+            <th>Gasgehalte</th>
+            <td><strong>Hoog:</strong> waterdamp en gassen (CO₂, SO₂) kunnen moeilijk ontsnappen uit het taaie magma, waardoor hoge druk ontstaat.</td>
+            <td><strong>Zeer hoog:</strong> enorme hoeveelheden opgelost gas veroorzaken bij drukverlaging een catastrofale expansie.</td>
+            <td><strong>Laag:</strong> gassen ontsnappen gemakkelijk en rustig uit het dunne magma zonder drukopbouw.</td>
+          </tr>
+          <tr>
+            <th>Uitbarstingswijze</th>
+            <td><strong>Explosief:</strong> krachtige uitbarstingen met hoge aswolken, pyroclastische gloedwolken langs de helling en wegschietende vulkanische bommen.</td>
+            <td><strong>Extreem explosief gevolgd door instorting:</strong> megauitbarsting leegt de magmakamer, waarna het dak van de vulkaan instort.</td>
+            <td><strong>Effusief (rustig):</strong> continu uitstromende, gloeiende lavastromen uit de krater en fissuren, vrijwel zonder zware explosies.</td>
+          </tr>
+          <tr>
+            <th>Plaatgrens / Ligging</th>
+            <td><strong>Convergente plaatgrenzen (subductiezones):</strong> oceanische plaat duikt onder continentale of oceanische plaat (bijv. Ring van Vuur).</td>
+            <td><strong>Subductiezones én continentale hotspots:</strong> waar grote hoeveelheden silicarijk magma zich in de aardkorst ophopen.</td>
+            <td><strong>Divergente plaatgrenzen &amp; oceanische hotspots:</strong> waar heet mantelmagma direct opstijgt (bijv. Hawaï, IJsland).</td>
+          </tr>
+          <tr>
+            <th>Opbouw in doorsnede</th>
+            <td>Afwisselende steile lagen van donkere gestolde lava en lichtere vulkanische as/tefra, doorsneden door kraterpijp en zijgangen.</td>
+            <td>Oude gelaagde vulkaanflanken rond een diepe ingestorte kom met puin, kratermeer en een jonge centrale kegel.</td>
+            <td>Tientallen tot honderden dunne, ver uitgestrekte lagen van donker basalt met fissuren.</td>
+          </tr>
+          <tr>
+            <th>Voorbeelden</th>
+            <td>Mount Fuji (Japan), Vesuvius (Italië), Merapi (Indonesië), Mount St. Helens (VS).</td>
+            <td>Krakatau (Indonesië), Crater Lake (VS), Santorini (Griekenland), Yellowstone (VS).</td>
+            <td>Mauna Loa &amp; Kīlauea (Hawaï), Piton de la Fournaise (Réunion), Skjaldbreiður (IJsland).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const T = window.THREE;
+  const canvas = document.getElementById('gl');
+  const appEl = document.getElementById('app');
+
+  /* =========================================================================
+     1. STATE & CONSTANTS
+     ========================================================================= */
+  const WORLD_X = 11.5;      // half-width X (-11.5 .. +11.5)
+  const WORLD_Z = 9.5;       // half-depth Z (-9.5 .. +9.5)
+  const Y_BOT = -7.2;        // bottom of upper mantle block
+  const NX = 84;             // terrain mesh resolution X (fast + smooth)
+  const NZ_HALF = 34;        // terrain mesh resolution Z per half
+
+  const S = {
+    mode: 'strato',          // 'strato' | 'caldera' | 'shield' | 'compare'
+    last3DMode: 'strato',
+    playing: true,
+    speed: 1.0,
+    t: 0,                    // continuous animation clock
+    p: 0.12,                 // normalized timeline [0..1]
+    cutaway: true,           // front cross-section open (true) or full 3D (false)
+    showMagma: true,
+    showErupt: true,
+    showLake: true,
+    labStyle: 'stip',        // 'stip' | 'naam' | 'uit'
+    dark: false,
+    activePin: -1,
+    activeTab: 0,
+    questActive: false,
+    questStep: 0,
+    questScore: 0,
+    questAnswered: false,
+    questModelShown: false,
+    shake: 0,
+    geoDirty: true
+  };
+
+  /* =========================================================================
+     2. DETERMINISTIC NOISE (VALUE + FBM)
+     ========================================================================= */
+  function hash2(ix, iz) {
+    let n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function vnoise(x, z) {
+    const ix = Math.floor(x), iz = Math.floor(z);
+    const fx = x - ix, fz = z - iz;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uz = fz * fz * (3 - 2 * fz);
+    const a = hash2(ix, iz);
+    const b = hash2(ix + 1, iz);
+    const c = hash2(ix, iz + 1);
+    const d = hash2(ix + 1, iz + 1);
+    return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+  }
+  function fbm(x, z, octaves = 4) {
+    let val = 0, amp = 0.5, freq = 1;
+    for (let i = 0; i < octaves; i++) {
+      val += amp * (vnoise(x * freq, z * freq) * 2 - 1);
+      freq *= 2.03;
+      amp *= 0.5;
+    }
+    return val;
+  }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  /* =========================================================================
+     3. VOLCANO HEIGHT & GEOLOGY MODEL
+     ========================================================================= */
+  function getCalderaFactors(p) {
+    // Phase 1: 0.00 - 0.25 (intact stratovolcano, full chamber)
+    // Phase 2: 0.25 - 0.52 (massive eruption, chamber draining)
+    // Phase 3: 0.52 - 0.78 (roof collapse along ring faults, crater lake fills)
+    // Phase 4: 0.78 - 1.00 (new magma inflow & resurgent cone grows)
+    const erupt = Math.sin(clamp((p - 0.22) / 0.34, 0, 1) * Math.PI);
+    const drain = smoothstep(0.26, 0.58, p);
+    const collapse = smoothstep(0.48, 0.72, p);
+    const lakeFill = smoothstep(0.62, 0.78, p);
+    const refill = smoothstep(0.76, 0.96, p);
+    const newCone = smoothstep(0.78, 0.99, p);
+    return { erupt, drain, collapse, lakeFill, refill, newCone };
+  }
+
+  function getSurfaceY(x, z, mode, p) {
+    const r = Math.hypot(x, z);
+    const ang = Math.atan2(z, x);
+    // Natural base landscape undulation
+    const baseTerrain = 0.22 * fbm(x * 0.18 + 3.1, z * 0.18 - 1.7, 4)
+                      + 0.08 * fbm(x * 0.55, z * 0.55, 2);
+
+    // Radial erosion gullies (natural weathered valleys carved down flanks)
+    const gullyWave = Math.sin(ang * 9.0 + fbm(x * 0.35, z * 0.35, 2) * 2.1)
+                    * 0.5 + Math.sin(ang * 17.0 - 0.8) * 0.25;
+    const fineRough = fbm(x * 0.9 + 5.2, z * 0.9 - 2.4, 3);
+
+    if (mode === 'strato') {
+      // Classic concave-up steep composite cone
+      const maxH = 6.35;
+      const cone = maxH * Math.exp(-Math.pow(r / 4.25, 1.38));
+      const skirt = 0.65 * Math.exp(-Math.pow(r / 8.2, 2.0));
+      const gullyMask = smoothstep(0.9, 2.4, r) * (1 - smoothstep(4.6, 8.0, r));
+      const gullies = -0.26 * gullyMask * Math.max(0, gullyWave + 0.25);
+      // Summit crater depression
+      const crater = -1.25 * Math.exp(-Math.pow(r / 0.72, 2.2));
+      const rimNoise = 0.18 * fineRough * smoothstep(0.3, 1.6, r);
+      return baseTerrain + cone + skirt + gullies + crater + rimNoise;
+    }
+
+    if (mode === 'caldera') {
+      const cf = getCalderaFactors(p);
+      // Starts as a tall broad stratovolcano
+      const maxH = 6.45;
+      const origCone = maxH * Math.exp(-Math.pow(r / 4.6, 1.42));
+      const skirt = 0.72 * Math.exp(-Math.pow(r / 8.6, 2.0));
+      const gullyMask = smoothstep(1.2, 2.6, r) * (1 - smoothstep(5.0, 8.6, r));
+      const gullies = -0.24 * gullyMask * Math.max(0, gullyWave + 0.2);
+      const origCrater = -1.1 * Math.exp(-Math.pow(r / 0.7, 2.2));
+      const intact = baseTerrain + origCone + skirt + gullies + origCrater + 0.16 * fineRough;
+
+      // Collapsed caldera profile: steep ring fault wall at r ~ 2.75
+      const ringR = 2.75 + 0.22 * Math.sin(ang * 5.0 + 0.7) + 0.14 * fbm(x * 0.5, z * 0.5, 2);
+      const insideMask = 1.0 - smoothstep(ringR - 0.52, ringR + 0.35, r);
+      // Outer rim stays standing around y ~ 2.1 - 2.6, interior drops down to y ~ 0.15
+      const calderaFloor = 0.18 + 0.28 * fbm(x * 0.65, z * 0.65, 3) + 0.18 * (r / ringR) * (r / ringR);
+      const collapsed = lerp(intact, calderaFloor, insideMask * cf.collapse);
+
+      // Phase 4: Resurgent young volcanic cone growing in the center (rises clearly above crater lake)
+      const coneH = 3.25 * cf.newCone;
+      const youngCone = coneH * Math.exp(-Math.pow(r / 1.58, 1.48))
+                      - 0.45 * cf.newCone * Math.exp(-Math.pow(r / 0.36, 2.2));
+      const youngRough = 0.09 * cf.newCone * fineRough * Math.exp(-r * 0.45);
+      return collapsed + youngCone + youngRough;
+    }
+
+    // Shield volcano: very broad, gentle low-angle volcanic island sloping smoothly into the surrounding sea (y < 0)
+    const coastNoise = 0.75 * fbm(x * 0.22 + 1.4, z * 0.22 - 2.3, 3);
+    const effR = Math.max(0, r + coastNoise);
+    const shieldH = 3.25;
+    // Broad gentle dome that drops below sea level (y = 0) around r ~ 7.7..8.5
+    const dome = shieldH * Math.exp(-Math.pow(effR / 6.9, 1.72)) - 0.85;
+    const terrace = 0.08 * Math.sin(effR * 2.1 + fbm(x * 0.4, z * 0.4, 2) * 1.4) * smoothstep(1.2, 3.2, effR) * (1 - smoothstep(6.2, 8.8, effR));
+    const summitPit = -0.45 * Math.exp(-Math.pow(r / 1.05, 2.8));
+    const lavaTexture = 0.09 * fineRough;
+    return baseTerrain * 0.28 + dome + terrace + summitPit + lavaTexture;
+  }
+
+  /* =========================================================================
+     4. THREE.JS SCENE, RENDERER & LIGHTING
+     ========================================================================= */
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+
+  const scene = new T.Scene();
+
+  const camera = new T.PerspectiveCamera(40, 1, 0.1, 140);
+  const camState = {
+    yaw: 0.36, pitch: 0.34, dist: 23.5,
+    tx: 0, ty: 0.4, tz: 0,
+    goalYaw: 0.36, goalPitch: 0.34, goalDist: 23.5,
+    goalTx: 0, goalTy: 0.4, goalTz: 0
+  };
+
+  // Lighting
+  const hemiLight = new T.HemisphereLight(0xdcebf5, 0x3b352f, 0.72);
+  scene.add(hemiLight);
+
+  const sunLight = new T.DirectionalLight(0xfff4e2, 1.18);
+  sunLight.position.set(16, 24, 15);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.left = -15;
+  sunLight.shadow.camera.right = 15;
+  sunLight.shadow.camera.top = 15;
+  sunLight.shadow.camera.bottom = -15;
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 55;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  const rimLight = new T.DirectionalLight(0x8cb8d8, 0.42);
+  rimLight.position.set(-16, 10, -14);
+  scene.add(rimLight);
+
+  // Subtle warm glow from magma chamber
+  const magmaLight = new T.PointLight(0xff5214, 1.6, 13, 1.8);
+  magmaLight.position.set(0, -3.1, 2.2);
+  scene.add(magmaLight);
+
+  // Root container (so camera shake / volcano group stays clean)
+  const worldGroup = new T.Group();
+  scene.add(worldGroup);
+
+  /* =========================================================================
+     5. CONTINUOUS RIBBON-MESH TERRAIN + GEOLOGICAL CROSS-SECTION
+     ========================================================================= */
+  // Procedural rock/soil micro-detail bump & grain texture so slopes look crisp and realistic
+  function createTerrainDetailTextures() {
+    const size = 256;
+    const cBump = document.createElement('canvas');
+    cBump.width = size; cBump.height = size;
+    const ctxB = cBump.getContext('2d');
+    const imgB = ctxB.createImageData(size, size);
+
+    const cGrain = document.createElement('canvas');
+    cGrain.width = size; cGrain.height = size;
+    const ctxG = cGrain.getContext('2d');
+    const imgG = ctxG.createImageData(size, size);
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        // Periodic tileable noise via trig domain
+        const u = (x / size) * Math.PI * 2;
+        const v = (y / size) * Math.PI * 2;
+        const n1 = fbm(Math.cos(u) * 2.5 + 4, Math.sin(v) * 2.5 + 4, 3);
+        const n2 = hash2(x * 1.3, y * 1.7) * 2 - 1;
+        const h = clamp(0.5 + n1 * 0.35 + n2 * 0.18, 0, 1);
+        const bv = Math.round(h * 255);
+        const gv = Math.round(clamp(0.88 + (h - 0.5) * 0.24, 0.72, 1.0) * 255);
+        const idx = (y * size + x) * 4;
+        imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = bv; imgB.data[idx + 3] = 255;
+        imgG.data[idx] = imgG.data[idx + 1] = imgG.data[idx + 2] = gv; imgG.data[idx + 3] = 255;
+      }
+    }
+    ctxB.putImageData(imgB, 0, 0);
+    ctxG.putImageData(imgG, 0, 0);
+
+    const bumpTex = new T.CanvasTexture(cBump);
+    bumpTex.wrapS = bumpTex.wrapT = T.RepeatWrapping;
+    bumpTex.repeat.set(7, 7);
+
+    const grainTex = new T.CanvasTexture(cGrain);
+    grainTex.wrapS = grainTex.wrapT = T.RepeatWrapping;
+    grainTex.repeat.set(7, 7);
+    return { bumpTex, grainTex };
+  }
+  const terrainDetail = createTerrainDetailTextures();
+
+  const terrainMat = new T.MeshStandardMaterial({
+    vertexColors: true,
+    map: terrainDetail.grainTex,
+    bumpMap: terrainDetail.bumpTex,
+    bumpScale: 0.16,
+    roughness: 0.90,
+    metalness: 0.03,
+    flatShading: false
+  });
+  const sectionMat = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.84,
+    metalness: 0.05
+  });
+
+  // Back half terrain (always visible): z in [-WORLD_Z, 0]
+  // Front half terrain (visible when cutaway is CLOSED): z in [0, +WORLD_Z]
+  function createTerrainGrid(zStart, zEnd, nx, nz) {
+    const geom = new T.BufferGeometry();
+    const count = (nx + 1) * (nz + 1);
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const uvs = new Float32Array(count * 2);
+    const idx = [];
+    for (let iz = 0; iz <= nz; iz++) {
+      const z = lerp(zStart, zEnd, iz / nz);
+      for (let ix = 0; ix <= nx; ix++) {
+        const x = lerp(-WORLD_X, WORLD_X, ix / nx);
+        const vi = iz * (nx + 1) + ix;
+        const k = vi * 3;
+        pos[k] = x;
+        pos[k + 1] = 0;
+        pos[k + 2] = z;
+        uvs[vi * 2] = (x + WORLD_X) / (WORLD_X * 2);
+        uvs[vi * 2 + 1] = (z + WORLD_Z) / (WORLD_Z * 2);
+      }
+    }
+    for (let iz = 0; iz < nz; iz++) {
+      for (let ix = 0; ix < nx; ix++) {
+        const a = iz * (nx + 1) + ix;
+        const b = a + 1;
+        const c = a + (nx + 1);
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    geom.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geom.setAttribute('color', new T.BufferAttribute(col, 3));
+    geom.setAttribute('uv', new T.BufferAttribute(uvs, 2));
+    geom.setIndex(idx);
+    const mesh = new T.Mesh(geom, terrainMat);
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
+    return { mesh, geom, nx, nz, zStart, zEnd };
+  }
+
+  // Vertical wall ribbon mesh (for front cutaway at z=0, back wall, left/right sides)
+  function createWallRibbon(nHoriz, nVert, customMat) {
+    const geom = new T.BufferGeometry();
+    const count = (nHoriz + 1) * (nVert + 1);
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const surf = new Float32Array(count);
+    const idx = [];
+    for (let iv = 0; iv < nVert; iv++) {
+      for (let ih = 0; ih < nHoriz; ih++) {
+        const a = iv * (nHoriz + 1) + ih;
+        const b = a + 1;
+        const c = a + (nHoriz + 1);
+        const d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    geom.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geom.setAttribute('color', new T.BufferAttribute(col, 3));
+    geom.setAttribute('aSurfY', new T.BufferAttribute(surf, 1));
+    geom.setIndex(idx);
+    const mesh = new T.Mesh(geom, customMat || sectionMat);
+    mesh.receiveShadow = true;
+    return { mesh, geom, nHoriz, nVert };
+  }
+
+  // Crisp per-pixel geological strata shader for the front cutaway wall (z = 0)
+  const cutUniforms = {
+    uMode: { value: 0 },      // 0 = strato, 1 = caldera, 2 = shield
+    uCollapse: { value: 0 },
+    uNewCone: { value: 0 },
+    uLightDir: { value: new T.Vector3(0.45, 0.68, 0.58).normalize() }
+  };
+
+  const frontCutMat = new T.ShaderMaterial({
+    uniforms: cutUniforms,
+    vertexShader: `
+      attribute float aSurfY;
+      varying vec3 vWorldPos;
+      varying float vSurfY;
+      void main() {
+        vSurfY = aSurfY;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform int uMode;
+      uniform float uCollapse;
+      uniform float uNewCone;
+      uniform vec3 uLightDir;
+      varying vec3 vWorldPos;
+      varying float vSurfY;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * (noise(p) * 2.0 - 1.0);
+          p *= 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        float x = vWorldPos.x;
+        float y = vWorldPos.y;
+        float ax = abs(x);
+        float n = fbm(vec2(x * 0.35, y * 0.55));
+        float grain = fbm(vec2(x * 2.6, y * 2.6)) * 0.045;
+        vec3 col = vec3(0.4);
+
+        // 1. Upper mantle / asthenosphere
+        float mantleTop = -4.95 + n * 0.24;
+        if (y < mantleTop) {
+          float d = clamp((mantleTop - y) / 2.3, 0.0, 1.0);
+          float heat = exp(-pow(x / 4.2, 2.0)) * 0.22;
+          col = mix(vec3(0.42, 0.19, 0.14), vec3(0.54, 0.16, 0.11), d) + vec3(heat, heat * 0.35, 0.0) + grain;
+        }
+        // 2. Lower crust
+        else if (y < -1.35 + n * 0.26) {
+          float band = sin(y * 3.8 + n * 1.6) * 0.04;
+          vec3 baseC = (uMode == 2) ? vec3(0.31, 0.29, 0.28) : vec3(0.41, 0.37, 0.34);
+          col = baseC + band + grain;
+        }
+        // 3. Upper sedimentary bedrock
+        else if (y < 0.08 + n * 0.16) {
+          float sed = smoothstep(-0.15, 0.15, sin(y * 10.5 + n * 1.3));
+          col = mix(vec3(0.46, 0.41, 0.34), vec3(0.59, 0.53, 0.44), sed) + grain;
+        }
+        // 4. Volcanic edifice strata (above y = 0)
+        else {
+          if (uMode == 2) {
+            // Shield volcano: many crisp thin gently-arched dark basalt layers
+            float domeRef = 2.55 * exp(-pow(ax / 8.8, 1.85));
+            float coord = (y - domeRef * 0.82) * 8.5 + n * 0.35;
+            float s = smoothstep(-0.18, 0.18, sin(coord * 3.14159));
+            vec3 basaltDark = vec3(0.18, 0.17, 0.19);
+            vec3 basaltMid  = vec3(0.31, 0.29, 0.31);
+            col = mix(basaltDark, basaltMid, s) + grain * 0.8;
+          } else {
+            // Stratovolcano & Caldera: crisp alternating solidified lava & pale ash/tephra strata
+            float flankProfile = 6.35 * exp(-pow(ax / 4.35, 1.38));
+            float strataCoord = (y - flankProfile * 0.86) * 3.4 + n * 0.22;
+            float s = sin(strataCoord * 3.14159);
+            // Sharp geological contact between dark lava and pale ash/tephra
+            float isAsh = smoothstep(-0.12, 0.12, s);
+            vec3 lavaCol = vec3(0.22, 0.21, 0.23) + grain * 0.7;
+            vec3 ashCol  = vec3(0.76, 0.70, 0.61) + grain * 0.9;
+            // Thin dark scoria parting line right at layer contacts
+            float contactLine = 1.0 - smoothstep(0.0, 0.14, abs(s));
+            col = mix(lavaCol, ashCol, isAsh) * (1.0 - contactLine * 0.22);
+
+            // Caldera ring fractures, collapsed breccia & Phase 4 young cone strata
+            if (uMode == 1 && uCollapse > 0.05) {
+              float faultX = 2.72 - max(0.0, 2.3 - y) * 0.14;
+              float distFault = abs(ax - faultX);
+              if (ax < faultX) {
+                if (uNewCone > 0.08 && ax < 1.52 && y > 0.25) {
+                  // Young resurgent cone: dark layered scoria/lava
+                  float ycProfile = 3.25 * uNewCone * exp(-pow(ax / 1.58, 1.48));
+                  float ycBand = smoothstep(-0.15, 0.15, sin((y - ycProfile * 0.8) * 5.2 * 3.14159));
+                  col = mix(vec3(0.18, 0.17, 0.18), vec3(0.35, 0.32, 0.30), ycBand) + grain;
+                } else {
+                  // Collapsed caldera breccia / tuff fill
+                  float brec = fbm(vec2(x * 1.9, y * 1.9));
+                  col = vec3(0.39, 0.35, 0.31) + brec * 0.08 + grain;
+                }
+              }
+              // Crisp dark ring fault lines
+              float faultMask = (1.0 - smoothstep(0.04, 0.13, distFault)) * smoothstep(0.05, 0.35, uCollapse);
+              if (y > -3.1) {
+                col = mix(col, vec3(0.10, 0.08, 0.08), faultMask * 0.9);
+              }
+            }
+          }
+        }
+
+        // Subtle top-edge ambient occlusion & directional shading
+        float topRim = smoothstep(vSurfY - 0.28, vSurfY, y);
+        col *= mix(1.0, 0.90, topRim * 0.5);
+        float shade = 0.84 + 0.16 * max(0.0, uLightDir.z);
+        gl_FragColor = vec4(col * shade, 1.0);
+      }
+    `
+  });
+
+  const backTerrain = createTerrainGrid(-WORLD_Z, 0, NX, NZ_HALF);
+  const frontTerrain = createTerrainGrid(0, WORLD_Z, NX, NZ_HALF);
+  worldGroup.add(backTerrain.mesh);
+  worldGroup.add(frontTerrain.mesh);
+
+  const NY_WALL = 22;
+  const frontCutWall = createWallRibbon(NX, NY_WALL, frontCutMat);     // z = 0 (crisp GLSL strata)
+  const frontOuterWall = createWallRibbon(NX, NY_WALL);   // z = +WORLD_Z (closed cutaway)
+  const backOuterWall = createWallRibbon(NX, NY_WALL);    // z = -WORLD_Z
+  const leftBackWall = createWallRibbon(NZ_HALF, NY_WALL);
+  const rightBackWall = createWallRibbon(NZ_HALF, NY_WALL);
+  const leftFrontWall = createWallRibbon(NZ_HALF, NY_WALL);
+  const rightFrontWall = createWallRibbon(NZ_HALF, NY_WALL);
+
+  worldGroup.add(
+    frontCutWall.mesh, frontOuterWall.mesh, backOuterWall.mesh,
+    leftBackWall.mesh, rightBackWall.mesh, leftFrontWall.mesh, rightFrontWall.mesh
+  );
+
+  // Bottom slab
+  const bottomSlabBack = new T.Mesh(
+    new T.PlaneGeometry(WORLD_X * 2, WORLD_Z),
+    new T.MeshStandardMaterial({ color: 0x3b1b15, roughness: 0.95 })
+  );
+  bottomSlabBack.rotation.x = Math.PI / 2;
+  bottomSlabBack.position.set(0, Y_BOT, -WORLD_Z / 2);
+  worldGroup.add(bottomSlabBack);
+
+  const bottomSlabFront = new T.Mesh(
+    new T.PlaneGeometry(WORLD_X * 2, WORLD_Z),
+    new T.MeshStandardMaterial({ color: 0x3b1b15, roughness: 0.95 })
+  );
+  bottomSlabFront.rotation.x = Math.PI / 2;
+  bottomSlabFront.position.set(0, Y_BOT, WORLD_Z / 2);
+  worldGroup.add(bottomSlabFront);
+
+  // Color helper for realistic surface vegetation, rock, basalt, snow/ash
+  const tmpCol = new T.Color();
+  function computeSurfaceColor(x, y, z, slope, mode, p, out) {
+    const r = Math.hypot(x, z);
+    const n1 = fbm(x * 0.42 + 1.5, z * 0.42 - 2.1, 3);
+    const n2 = fbm(x * 1.15 - 3.3, z * 1.15 + 0.9, 2);
+
+    if (mode === 'shield') {
+      // Volcanic island: submerged dark seabed -> black basalt beach/coast -> weathered lava plains & green coastal patches
+      const basaltShade = 0.19 + 0.06 * n1 + 0.04 * n2;
+      let cr = basaltShade + 0.02;
+      let cg = basaltShade + 0.015;
+      let cb = basaltShade + 0.02;
+
+      // Subtle oxidized reddish-brown scoria patches on mid-flanks
+      const ox = smoothstep(0.15, 0.55, n1) * smoothstep(1.5, 5.5, r) * smoothstep(0.05, 0.5, y);
+      cr = lerp(cr, 0.30, ox * 0.45);
+      cg = lerp(cg, 0.21, ox * 0.45);
+      cb = lerp(cb, 0.18, ox * 0.45);
+
+      // Fresh dark pahoehoe lava plains near summit and drainage channels
+      const fresh = smoothstep(6.2, 1.0, r) * (0.5 + 0.5 * Math.sin(Math.atan2(z, x) * 9 + n1 * 3.2));
+      cr = lerp(cr, 0.13, fresh * 0.5);
+      cg = lerp(cg, 0.12, fresh * 0.5);
+      cb = lerp(cb, 0.13, fresh * 0.5);
+
+      // Lush tropical coastal vegetation on older un-covered flanks just above sea level
+      const coastalVeg = smoothstep(0.18, 0.75, y) * smoothstep(1.45, 0.55, y) * smoothstep(4.2, 6.4, r) * smoothstep(-0.15, 0.35, fbm(x * 0.35 - 2, z * 0.35 + 1, 2));
+      cr = lerp(cr, 0.19 + 0.04 * n2, coastalVeg * 0.82);
+      cg = lerp(cg, 0.34 + 0.05 * n1, coastalVeg * 0.82);
+      cb = lerp(cb, 0.16 + 0.02 * n2, coastalVeg * 0.82);
+
+      // Submerged dark volcanic seabed below sea level (y < 0)
+      if (y < 0.05) {
+        const sub = smoothstep(0.08, -0.45, y);
+        cr = lerp(cr, 0.11, sub);
+        cg = lerp(cg, 0.14, sub);
+        cb = lerp(cb, 0.16, sub);
+      }
+
+      // Warm scorched pit crater rim
+      const craterRim = smoothstep(1.35, 0.35, r);
+      cr = lerp(cr, 0.34, craterRim * 0.6);
+      cg = lerp(cg, 0.18, craterRim * 0.6);
+      cb = lerp(cb, 0.13, craterRim * 0.6);
+      out.setRGB(cr, cg, cb);
+      return;
+    }
+
+    // Stratovulkaan & Calderavulkaan
+    const cf = mode === 'caldera' ? getCalderaFactors(p) : { collapse: 0, newCone: 0, erupt: 0 };
+
+    // Rich natural foothill woodland & grassland
+    let cr = 0.21 + 0.04 * n1;
+    let cg = 0.34 + 0.06 * n1;
+    let cb = 0.17 + 0.03 * n2;
+
+    // Organic, curved agricultural fields (terraced contours & domain-warped parcels — NOT a square grid!)
+    const fieldZone = smoothstep(4.6, 6.2, r) * smoothstep(1.45, 0.45, y) * smoothstep(0.45, 0.15, slope);
+    if (fieldZone > 0.02) {
+      const wx = x + fbm(x * 0.25 + 2.1, z * 0.25 - 1.4, 3) * 2.4;
+      const wz = z + fbm(x * 0.25 - 3.7, z * 0.25 + 2.8, 3) * 2.4;
+      const wr = Math.hypot(wx, wz);
+      const wa = Math.atan2(wz, wx);
+      // Curved contour strips + irregular radial bends
+      const strip = Math.sin(wr * 1.45 + Math.sin(wa * 3.0) * 1.3);
+      const patch = fbm(wx * 0.38, wz * 0.38, 2);
+      const hedgerow = 1.0 - smoothstep(0.02, 0.13, Math.abs(strip));
+
+      let fr, fg, fb;
+      if (patch > 0.22) {
+        // Golden grain / harvested terraced field
+        fr = 0.62 + 0.04 * n2; fg = 0.54 + 0.04 * n2; fb = 0.30 + 0.02 * n2;
+      } else if (patch > -0.08) {
+        // Olive-green orchard / fertile pasture
+        fr = 0.31 + 0.03 * n2; fg = 0.44 + 0.04 * n1; fb = 0.21 + 0.02 * n2;
+      } else if (patch > -0.32) {
+        // Rich dark volcanic plowed soil
+        fr = 0.32 + 0.03 * n2; fg = 0.25 + 0.02 * n2; fb = 0.19 + 0.02 * n2;
+      } else {
+        // Lush emerald meadow
+        fr = 0.25 + 0.03 * n1; fg = 0.41 + 0.04 * n1; fb = 0.19 + 0.02 * n2;
+      }
+      // Subtle curved plow lines inside organic parcels
+      const furrow = Math.sin(wr * 14.0 + wa * 4.0) * 0.022;
+      fr = lerp(fr + furrow, 0.14, hedgerow * 0.65);
+      fg = lerp(fg + furrow, 0.24, hedgerow * 0.65);
+      fb = lerp(fb + furrow, 0.12, hedgerow * 0.65);
+
+      cr = lerp(cr, fr, fieldZone * 0.85);
+      cg = lerp(cg, fg, fieldZone * 0.85);
+      cb = lerp(cb, fb, fieldZone * 0.85);
+    }
+
+    // Transition to weathered dark andesite rock, scree & shadowed erosion gullies on slopes
+    const rockMask = clamp(smoothstep(0.75, 2.3, y + n1 * 0.55) + smoothstep(0.42, 0.82, slope) * 0.7, 0, 1);
+    const gullyDark = Math.max(0, Math.sin(Math.atan2(z, x) * 9.0 + n1 * 2.1)) * 0.08;
+    const rockR = 0.34 + 0.07 * n1 + 0.04 * n2 - gullyDark;
+    const rockG = 0.32 + 0.06 * n1 + 0.03 * n2 - gullyDark;
+    const rockB = 0.30 + 0.06 * n1 + 0.03 * n2 - gullyDark;
+    cr = lerp(cr, rockR, rockMask);
+    cg = lerp(cg, rockG, rockMask);
+    cb = lerp(cb, rockB, rockMask);
+
+    // Ash/scoria upper cone
+    const ashMask = smoothstep(3.2, 4.9, y + n1 * 0.4);
+    cr = lerp(cr, 0.45 + 0.05 * n2, ashMask * 0.65);
+    cg = lerp(cg, 0.43 + 0.05 * n2, ashMask * 0.65);
+    cb = lerp(cb, 0.42 + 0.05 * n2, ashMask * 0.65);
+
+    // Snow cap on high ridges (less snow during active caldera collapse)
+    const snowFactor = mode === 'caldera' ? (1 - cf.collapse * 0.9) * (1 - cf.erupt * 0.5) : 1.0;
+    const snowMask = smoothstep(4.25, 5.4, y + n1 * 0.5 - slope * 0.7) * smoothstep(0.55, 1.35, r) * snowFactor;
+    cr = lerp(cr, 0.86, snowMask);
+    cg = lerp(cg, 0.89, snowMask);
+    cb = lerp(cb, 0.92, snowMask);
+
+    // Scorched summit crater
+    if (r < 1.15 && cf.collapse < 0.5) {
+      const sc = smoothstep(1.15, 0.25, r) * (1 - cf.collapse * 2);
+      cr = lerp(cr, 0.22, sc);
+      cg = lerp(cg, 0.19, sc);
+      cb = lerp(cb, 0.18, sc);
+    }
+
+    // Caldera inner cliff walls, rocky floor (never green grass!) & young dark cone
+    if (mode === 'caldera' && cf.collapse > 0.05) {
+      const insideCaldera = smoothstep(3.15, 2.35, r) * cf.collapse;
+      cr = lerp(cr, 0.36 + 0.05 * n2, insideCaldera);
+      cg = lerp(cg, 0.32 + 0.04 * n2, insideCaldera);
+      cb = lerp(cb, 0.28 + 0.04 * n2, insideCaldera);
+
+      const innerCliff = smoothstep(3.15, 2.55, r) * smoothstep(1.8, 2.65, r) * cf.collapse;
+      cr = lerp(cr, 0.48 + 0.06 * n2, innerCliff * 0.7);
+      cg = lerp(cg, 0.41 + 0.05 * n2, innerCliff * 0.7);
+      cb = lerp(cb, 0.35 + 0.04 * n2, innerCliff * 0.7);
+
+      if (cf.newCone > 0.05 && r < 1.75) {
+        const yc = smoothstep(1.75, 0.45, r) * cf.newCone;
+        cr = lerp(cr, 0.21 + 0.04 * n2, yc);
+        cg = lerp(cg, 0.19 + 0.04 * n2, yc);
+        cb = lerp(cb, 0.19 + 0.04 * n2, yc);
+      }
+    }
+
+    out.setRGB(cr, cg, cb);
+  }
+
+  // Color helper for geological stratigraphy on cross-section walls
+  function computeStrataColor(x, y, z, surfY, mode, p, isFrontCut, out) {
+    const n = fbm(x * 0.35 + z * 0.2, y * 0.55, 3);
+    const fine = fbm(x * 1.4, y * 1.4, 2);
+
+    // 1. Upper mantle / asthenosphere (deep bottom)
+    if (y < -4.95 + n * 0.28) {
+      const depth = smoothstep(-4.95, Y_BOT, y);
+      // Thermal glow closer to center magma source
+      const heat = Math.exp(-Math.pow(x / 4.2, 2)) * 0.22;
+      out.setRGB(
+        lerp(0.36, 0.48, depth) + heat + fine * 0.03,
+        lerp(0.18, 0.15, depth) + heat * 0.35 + fine * 0.02,
+        lerp(0.15, 0.11, depth) + fine * 0.02
+      );
+      return;
+    }
+
+    // 2. Lower continental/oceanic crust
+    if (y < -1.35 + n * 0.32) {
+      const band = Math.sin(y * 3.1 + n * 1.9) * 0.035;
+      const base = mode === 'shield' ? 0.28 : 0.37;
+      out.setRGB(base + 0.04 + band + fine * 0.025, base + 0.01 + band + fine * 0.02, base - 0.02 + band + fine * 0.02);
+      return;
+    }
+
+    // 3. Upper sedimentary / basement crust
+    if (y < 0.05 + n * 0.22) {
+      const sed = Math.sin(y * 8.5 + n * 1.5);
+      const t = sed > 0 ? 0.06 : -0.04;
+      out.setRGB(0.49 + t + fine * 0.03, 0.44 + t + fine * 0.025, 0.37 + t + fine * 0.02);
+      return;
+    }
+
+    // 4. Volcanic edifice strata (above y = 0)
+    const r = Math.hypot(x, z);
+    if (mode === 'shield') {
+      // Many thin, gently dipping basalt layers
+      const layerCoord = (y - surfY * 0.38) * 10.5 + n * 0.7;
+      const s = Math.sin(layerCoord * Math.PI);
+      const dark = s > 0 ? 0.21 : 0.29;
+      out.setRGB(dark + 0.02 + fine * 0.025, dark + 0.01 + fine * 0.025, dark + 0.02 + fine * 0.025);
+      return;
+    }
+
+    // Stratovulkaan & Calderavulkaan: alternating solidified lava (dark grey) and ash/tephra (light ochre-grey)
+    const cf = mode === 'caldera' ? getCalderaFactors(p) : { collapse: 0, newCone: 0 };
+
+    // Ring fracture visualization on Caldera front cutaway
+    if (mode === 'caldera' && isFrontCut && cf.collapse > 0.06) {
+      // Steep inward-dipping ring fault lines around |x| ~ 2.75 at top dipping slightly inward
+      const faultX = 2.75 - Math.max(0, 2.2 - y) * 0.14;
+      const distFault = Math.abs(Math.abs(x) - faultX);
+      if (distFault < 0.16 && y > -3.1 && y < surfY + 0.1) {
+        out.setRGB(0.14, 0.10, 0.09);
+        return;
+      }
+      // Inside collapsed caldera: jumbled collapse breccia & young cone
+      if (Math.abs(x) < faultX) {
+        if (cf.newCone > 0.08 && Math.abs(x) < 1.35 && y > 0.25) {
+          // Young resurgent cone layers
+          const yl = Math.sin((y - surfY * 0.5) * 9.0) > 0 ? 0.24 : 0.36;
+          out.setRGB(yl + 0.02, yl, yl - 0.01);
+          return;
+        }
+        // Collapse breccia fill
+        const brec = 0.36 + 0.09 * fine;
+        out.setRGB(brec + 0.03, brec, brec - 0.03);
+        return;
+      }
+    }
+
+    // Alternating lava & ash/tephra bands following the volcano flank slope
+    const flankProfile = 5.9 * Math.exp(-Math.pow(r / 4.4, 1.4));
+    const strataVal = (y - flankProfile * 0.72) * 3.6 + n * 0.45;
+    const band = Math.sin(strataVal * Math.PI);
+    if (band > -0.05) {
+      // Dark solidified andesite/lava layer
+      out.setRGB(0.27 + fine * 0.03, 0.26 + fine * 0.03, 0.28 + fine * 0.03);
+    } else {
+      // Pale ash / tephra layer
+      out.setRGB(0.64 + fine * 0.04, 0.59 + fine * 0.04, 0.52 + fine * 0.035);
+    }
+  }
+
+  function updateTerrainGrid(grid, mode, p) {
+    const pos = grid.geom.attributes.position.array;
+    const col = grid.geom.attributes.color.array;
+    const { nx, nz, zStart, zEnd } = grid;
+    const eps = 0.18;
+
+    for (let iz = 0; iz <= nz; iz++) {
+      const z = lerp(zStart, zEnd, iz / nz);
+      for (let ix = 0; ix <= nx; ix++) {
+        const x = lerp(-WORLD_X, WORLD_X, ix / nx);
+        const y = getSurfaceY(x, z, mode, p);
+        const k = (iz * (nx + 1) + ix) * 3;
+        pos[k] = x;
+        pos[k + 1] = y;
+        pos[k + 2] = z;
+
+        // Estimate slope for realistic snow/rock placement
+        const hx = getSurfaceY(x + eps, z, mode, p) - y;
+        const hz = getSurfaceY(x, z + eps, mode, p) - y;
+        const slope = Math.hypot(hx, hz) / eps;
+
+        computeSurfaceColor(x, y, z, slope, mode, p, tmpCol);
+        col[k] = tmpCol.r;
+        col[k + 1] = tmpCol.g;
+        col[k + 2] = tmpCol.b;
+      }
+    }
+    grid.geom.attributes.position.needsUpdate = true;
+    grid.geom.attributes.color.needsUpdate = true;
+    grid.geom.computeVertexNormals();
+  }
+
+  function updateWallRibbon(wall, x0, z0, x1, z1, flipNormal, mode, p, isFrontCut) {
+    const pos = wall.geom.attributes.position.array;
+    const col = wall.geom.attributes.color.array;
+    const surf = wall.geom.attributes.aSurfY.array;
+    const { nHoriz, nVert } = wall;
+
+    for (let ih = 0; ih <= nHoriz; ih++) {
+      const u = flipNormal ? (1 - ih / nHoriz) : (ih / nHoriz);
+      const x = lerp(x0, x1, u);
+      const z = lerp(z0, z1, u);
+      const surfY = getSurfaceY(x, z, mode, p);
+
+      for (let iv = 0; iv <= nVert; iv++) {
+        const v = iv / nVert; // 0 = bottom, 1 = surface
+        const y = lerp(Y_BOT, surfY, v);
+        const vi = iv * (nHoriz + 1) + ih;
+        const k = vi * 3;
+        pos[k] = x;
+        pos[k + 1] = y;
+        pos[k + 2] = z;
+        surf[vi] = surfY;
+
+        if (!isFrontCut) {
+          computeStrataColor(x, y, z, surfY, mode, p, false, tmpCol);
+          col[k] = tmpCol.r;
+          col[k + 1] = tmpCol.g;
+          col[k + 2] = tmpCol.b;
+        }
+      }
+    }
+    wall.geom.attributes.position.needsUpdate = true;
+    wall.geom.attributes.aSurfY.needsUpdate = true;
+    if (!isFrontCut) wall.geom.attributes.color.needsUpdate = true;
+    wall.geom.computeVertexNormals();
+  }
+
+  function rebuildGeology(morphOnly = false) {
+    const mode = S.last3DMode;
+    const p = S.p;
+
+    // Sync crisp front cross-section GLSL shader uniforms
+    cutUniforms.uMode.value = mode === 'strato' ? 0 : mode === 'caldera' ? 1 : 2;
+    const cf = mode === 'caldera' ? getCalderaFactors(p) : { collapse: 0, newCone: 0 };
+    cutUniforms.uCollapse.value = cf.collapse;
+    cutUniforms.uNewCone.value = cf.newCone;
+
+    updateTerrainGrid(backTerrain, mode, p);
+    updateWallRibbon(frontCutWall, -WORLD_X, 0, WORLD_X, 0, false, mode, p, true);
+
+    if (!morphOnly) {
+      updateWallRibbon(backOuterWall, -WORLD_X, -WORLD_Z, WORLD_X, -WORLD_Z, true, mode, p, false);
+      updateWallRibbon(leftBackWall, -WORLD_X, -WORLD_Z, -WORLD_X, 0, false, mode, p, false);
+      updateWallRibbon(rightBackWall, WORLD_X, -WORLD_Z, WORLD_X, 0, true, mode, p, false);
+    }
+
+    if (!S.cutaway) {
+      updateTerrainGrid(frontTerrain, mode, p);
+      if (!morphOnly) {
+        updateWallRibbon(frontOuterWall, -WORLD_X, WORLD_Z, WORLD_X, WORLD_Z, false, mode, p, false);
+        updateWallRibbon(leftFrontWall, -WORLD_X, 0, -WORLD_X, WORLD_Z, false, mode, p, false);
+        updateWallRibbon(rightFrontWall, WORLD_X, 0, WORLD_X, WORLD_Z, true, mode, p, false);
+      }
+    }
+
+    // Visibility toggling for cutaway
+    frontCutWall.mesh.visible = S.cutaway;
+    frontTerrain.mesh.visible = !S.cutaway;
+    frontOuterWall.mesh.visible = !S.cutaway;
+    leftFrontWall.mesh.visible = !S.cutaway;
+    rightFrontWall.mesh.visible = !S.cutaway;
+    bottomSlabFront.visible = !S.cutaway;
+
+    if (!morphOnly) snapVillageToTerrain(mode, p);
+
+    S.geoDirty = false;
+  }
+
+  /* =========================================================================
+     6. REALISTIC ORGANIC MAGMA CHAMBER, CONDUIT & SIDE DIKES (GLSL SHADER)
+     ========================================================================= */
+  const magmaGroup = new T.Group();
+  worldGroup.add(magmaGroup);
+
+  const magmaUniforms = {
+    uTime: { value: 0 },
+    uIntensity: { value: 1.0 }
+  };
+
+  const magmaMat = new T.ShaderMaterial({
+    uniforms: magmaUniforms,
+    vertexShader: `
+      varying vec3 vPos;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying float vCore;
+      attribute float aCore;
+      void main() {
+        vPos = position;
+        vNormal = normalize(normalMatrix * normal);
+        vCore = aCore;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uIntensity;
+      varying vec3 vPos;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying float vCore;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        // Animated upward-convecting magma veins
+        vec2 uv = vec2(vWorldPos.x * 0.95, vWorldPos.y * 0.85 - uTime * 0.42);
+        float n = fbm(uv + fbm(uv * 1.4 + vec2(0.0, -uTime * 0.25)));
+        float core = clamp(vCore + (n - 0.5) * 0.48, 0.0, 1.0);
+
+        // Deep crimson edges -> dark glowing orange -> warm amber core (NO flat yellow!)
+        vec3 deepRed    = vec3(0.30, 0.03, 0.02);
+        vec3 crimson    = vec3(0.62, 0.09, 0.04);
+        vec3 darkOrange = vec3(0.88, 0.27, 0.05);
+        vec3 warmAmber  = vec3(0.98, 0.56, 0.12);
+
+        vec3 col = mix(deepRed, crimson, smoothstep(0.0, 0.35, core));
+        col = mix(col, darkOrange, smoothstep(0.32, 0.72, core));
+        col = mix(col, warmAmber, smoothstep(0.68, 1.0, core));
+
+        // Dimming when chamber drains
+        float pulse = 0.92 + 0.08 * sin(uTime * 2.2 + vWorldPos.y * 1.5);
+        col *= mix(0.32, 1.15, uIntensity) * pulse;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: T.DoubleSide
+  });
+
+  // Build an organic teardrop/lens magma chamber mesh (protruding slightly at z = +0.06 on the cutaway)
+  function buildOrganicChamber(rx, ry, rz) {
+    const geom = new T.SphereGeometry(1, 36, 26);
+    const pos = geom.attributes.position;
+    const coreAttr = new Float32Array(pos.count);
+
+    for (let i = 0; i < pos.count; i++) {
+      let vx = pos.getX(i);
+      let vy = pos.getY(i);
+      let vz = pos.getZ(i);
+
+      // Organic lens / teardrop deformation: flatter bottom, domed irregular top
+      const taper = vy > 0 ? (1.0 - vy * 0.28) : (1.0 + vy * 0.14);
+      const n = fbm(vx * 2.2 + vy * 1.6, vz * 2.2 - vy * 1.3, 3);
+      const rScale = 1.0 + n * 0.24;
+
+      vx = vx * rx * taper * rScale;
+      vy = vy * ry * (vy < 0 ? 0.78 : 1.18) * rScale;
+      // Flatten front slightly so it integrates cleanly with z = 0 cutaway face
+      vz = vz * rz * rScale;
+      if (vz > 0.12) vz = 0.12;
+
+      pos.setXYZ(i, vx, vy, vz);
+      // Core factor: higher near center, lower at outer perimeter
+      const edgeDist = Math.hypot(vx / (rx * 1.1), vy / (ry * 1.1));
+      coreAttr[i] = clamp(1.05 - edgeDist * 0.85, 0.05, 1.0);
+    }
+    geom.setAttribute('aCore', new T.BufferAttribute(coreAttr, 1));
+    geom.computeVertexNormals();
+    return new T.Mesh(geom, magmaMat);
+  }
+
+  // Build jagged irregular conduit / side dike ribbon along a 3D curve
+  function buildJaggedConduit(points, rBottom, rTop) {
+    const curve = new T.CatmullRomCurve3(points);
+    const segs = 34;
+    const radSegs = 12;
+    const geom = new T.BufferGeometry();
+    const verts = [];
+    const cores = [];
+    const indices = [];
+
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const pt = curve.getPoint(t);
+      const tan = curve.getTangent(t).normalize();
+      const side = new T.Vector3(-tan.y, tan.x, 0).normalize();
+      const baseR = lerp(rBottom, rTop, t);
+
+      for (let j = 0; j <= radSegs; j++) {
+        const a = (j / radSegs) * Math.PI * 2;
+        const jagged = 1.0 + 0.28 * fbm(t * 7.5 + Math.cos(a), Math.sin(a) * 2.0, 2);
+        const r = baseR * jagged;
+        const ox = side.x * Math.cos(a) * r;
+        const oy = side.y * Math.cos(a) * r;
+        let oz = Math.sin(a) * r * 0.65;
+        if (oz > 0.11) oz = 0.11;
+        verts.push(pt.x + ox, pt.y + oy, pt.z + oz);
+        // Center of pipe is hotter amber, walls are deeper crimson
+        cores.push(clamp(0.88 - Math.abs(Math.cos(a)) * 0.65, 0.12, 0.95));
+      }
+    }
+    for (let i = 0; i < segs; i++) {
+      for (let j = 0; j < radSegs; j++) {
+        const a = i * (radSegs + 1) + j;
+        const b = a + 1;
+        const c = a + (radSegs + 1);
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    geom.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+    geom.setAttribute('aCore', new T.Float32BufferAttribute(cores, 1));
+    geom.setIndex(indices);
+    geom.computeVertexNormals();
+    return { mesh: new T.Mesh(geom, magmaMat), curve };
+  }
+
+  // Feeder root from upper mantle into chamber
+  const mantleFeeder = buildJaggedConduit([
+    new T.Vector3(-0.35, Y_BOT + 0.1, -0.05),
+    new T.Vector3(0.22, -5.8, -0.05),
+    new T.Vector3(-0.08, -4.3, -0.05)
+  ], 0.68, 0.42);
+  magmaGroup.add(mantleFeeder.mesh);
+
+  // Organic magma chamber (scaled per volcano type)
+  const chamberMesh = buildOrganicChamber(2.8, 1.55, 1.35);
+  chamberMesh.position.set(0, -3.55, -0.02);
+  magmaGroup.add(chamberMesh);
+
+  // Mode-specific conduits & side dikes
+  const conduits = {
+    strato: [],
+    caldera: [],
+    calderaNew: null,
+    shield: []
+  };
+
+  // Stratovolcano: main jagged conduit + 2 side dikes
+  const stratoMain = buildJaggedConduit([
+    new T.Vector3(0, -2.5, -0.02),
+    new T.Vector3(-0.22, -0.6, -0.02),
+    new T.Vector3(0.18, 1.6, -0.02),
+    new T.Vector3(-0.09, 3.8, -0.02),
+    new T.Vector3(0.02, 5.25, -0.02)
+  ], 0.46, 0.24);
+  const stratoSideL = buildJaggedConduit([
+    new T.Vector3(-0.14, 0.2, -0.02),
+    new T.Vector3(-1.35, 1.15, -0.02),
+    new T.Vector3(-2.65, 2.05, -0.02)
+  ], 0.20, 0.09);
+  const stratoSideR = buildJaggedConduit([
+    new T.Vector3(0.14, 1.4, -0.02),
+    new T.Vector3(1.15, 2.25, -0.02),
+    new T.Vector3(2.15, 2.75, -0.02)
+  ], 0.18, 0.08);
+  conduits.strato.push(stratoMain, stratoSideL, stratoSideR);
+  conduits.strato.forEach(c => magmaGroup.add(c.mesh));
+
+  // Caldera conduits: BOTH anchored at local y = 0 (placed at y = -2.6 on top of magma chamber)
+  // so scaling Y cleanly grows upward from the chamber or retracts downward into the chamber!
+  const CALDERA_BASE_Y = -2.6;
+  const calderaMain = buildJaggedConduit([
+    new T.Vector3(0, 0.0, -0.02),
+    new T.Vector3(0.18, 2.2, -0.02),
+    new T.Vector3(-0.16, 4.4, -0.02),
+    new T.Vector3(0.06, 6.6, -0.02),
+    new T.Vector3(0.0, 8.0, -0.02)
+  ], 0.56, 0.28);
+  calderaMain.mesh.position.y = CALDERA_BASE_Y;
+
+  const calderaNew = buildJaggedConduit([
+    new T.Vector3(0, 0.0, -0.02),
+    new T.Vector3(-0.08, 1.7, -0.02),
+    new T.Vector3(0.07, 3.4, -0.02),
+    new T.Vector3(0.0, 5.2, -0.02)
+  ], 0.34, 0.15);
+  calderaNew.mesh.position.y = CALDERA_BASE_Y;
+
+  conduits.caldera.push(calderaMain);
+  conduits.calderaNew = calderaNew;
+  magmaGroup.add(calderaMain.mesh, calderaNew.mesh);
+
+  // Shield volcano: wide central conduit + 2 lateral fissure dikes reaching exact surface height
+  const shSummitY = getSurfaceY(0, 0, 'shield', 0) - 0.02;
+  const shFissLY = getSurfaceY(-4.45, 0, 'shield', 0) - 0.02;
+  const shFissRY = getSurfaceY(4.35, 0, 'shield', 0) - 0.02;
+  const shieldMain = buildJaggedConduit([
+    new T.Vector3(0, -2.6, -0.02),
+    new T.Vector3(0.12, -1.0, -0.02),
+    new T.Vector3(-0.08, 0.7, -0.02),
+    new T.Vector3(0.0, shSummitY, -0.02)
+  ], 0.44, 0.28);
+  const shieldFissureL = buildJaggedConduit([
+    new T.Vector3(-0.2, -1.2, -0.02),
+    new T.Vector3(-2.3, -0.15, -0.02),
+    new T.Vector3(-4.45, shFissLY, -0.02)
+  ], 0.22, 0.11);
+  const shieldFissureR = buildJaggedConduit([
+    new T.Vector3(0.2, -0.9, -0.02),
+    new T.Vector3(2.35, 0.15, -0.02),
+    new T.Vector3(4.35, shFissRY, -0.02)
+  ], 0.22, 0.11);
+  conduits.shield.push(shieldMain, shieldFissureL, shieldFissureR);
+  conduits.shield.forEach(c => magmaGroup.add(c.mesh));
+
+  /* =========================================================================
+     7. VOLUMETRIC 3D CRATER LAKE (CALDERA PHASE 3-4)
+     ========================================================================= */
+  const lakeGroup = new T.Group();
+  lakeGroup.visible = false;
+  worldGroup.add(lakeGroup);
+
+  const lakeClipPlane = new T.Plane(new T.Vector3(0, 0, -1), 0.02);
+  renderer.localClippingEnabled = true;
+
+  // Top surface of the crater lake
+  const lakeTopGeom = new T.CircleGeometry(2.55, 56);
+  lakeTopGeom.rotateX(-Math.PI / 2);
+  const lakeTopMat = new T.MeshStandardMaterial({
+    color: 0x1d7c92,
+    roughness: 0.14,
+    metalness: 0.16,
+    transparent: true,
+    opacity: 0.88
+  });
+  const lakeTopMesh = new T.Mesh(lakeTopGeom, lakeTopMat);
+  lakeGroup.add(lakeTopMesh);
+
+  // Front cross-section water mass wall (z = 0.03) showing real depth down to the caldera rock floor
+  const LAKE_SEGS = 64;
+  const lakeWallGeom = new T.BufferGeometry();
+  const lwPos = new Float32Array((LAKE_SEGS + 1) * 2 * 3);
+  const lwCol = new Float32Array((LAKE_SEGS + 1) * 2 * 3);
+  const lwIdx = [];
+  for (let i = 0; i < LAKE_SEGS; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    lwIdx.push(a, b, c, b, d, c);
+  }
+  lakeWallGeom.setAttribute('position', new T.BufferAttribute(lwPos, 3));
+  lakeWallGeom.setAttribute('color', new T.BufferAttribute(lwCol, 3));
+  lakeWallGeom.setIndex(lwIdx);
+  const lakeWallMat = new T.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.84,
+    side: T.DoubleSide,
+    depthWrite: false
+  });
+  const lakeWallMesh = new T.Mesh(lakeWallGeom, lakeWallMat);
+  lakeWallMesh.renderOrder = 2;
+  lakeGroup.add(lakeWallMesh);
+
+  function updateVolumetricLake(waterLevel, opacity, p) {
+    lakeTopMesh.position.y = waterLevel;
+    lakeTopMat.opacity = opacity * 0.88;
+    lakeTopMat.clippingPlanes = S.cutaway ? [lakeClipPlane] : [];
+
+    lakeWallMesh.visible = S.cutaway;
+    if (!S.cutaway) return;
+
+    lakeWallMat.opacity = opacity * 0.86;
+    const pos = lakeWallGeom.attributes.position.array;
+    const col = lakeWallGeom.attributes.color.array;
+    const xSpan = 2.65;
+
+    for (let i = 0; i <= LAKE_SEGS; i++) {
+      const x = lerp(-xSpan, xSpan, i / LAKE_SEGS);
+      const rockY = getSurfaceY(x, 0, 'caldera', p);
+      // If rock is above waterLevel (walls or rising Phase 4 cone), collapse water strip to zero height
+      const topY = Math.max(rockY, waterLevel);
+      const botY = rockY;
+
+      // Top vertex (water surface: bright clear turquoise-teal)
+      const kt = (i * 2) * 3;
+      pos[kt] = x;
+      pos[kt + 1] = topY;
+      pos[kt + 2] = 0.035;
+      col[kt] = 0.17; col[kt + 1] = 0.56; col[kt + 2] = 0.66;
+
+      // Bottom vertex (caldera floor: deeper rich marine blue)
+      const kb = (i * 2 + 1) * 3;
+      pos[kb] = x;
+      pos[kb + 1] = botY;
+      pos[kb + 2] = 0.035;
+      col[kb] = 0.05; col[kb + 1] = 0.25; col[kb + 2] = 0.36;
+    }
+    lakeWallGeom.attributes.position.needsUpdate = true;
+    lakeWallGeom.attributes.color.needsUpdate = true;
+  }
+
+  /* =========================================================================
+     7b. FOOTHILL VILLAGE & NATURAL TREE GROVES (STRATOVULKAAN & CALDERA)
+     ========================================================================= */
+  const villageGroup = new T.Group();
+  worldGroup.add(villageGroup);
+
+  function buildVillageAndTrees() {
+    const wallMats = [
+      new T.MeshStandardMaterial({ color: 0xddd4c5, roughness: 0.88 }),
+      new T.MeshStandardMaterial({ color: 0xcfc4b2, roughness: 0.90 }),
+      new T.MeshStandardMaterial({ color: 0xe3dcd0, roughness: 0.86 })
+    ];
+    const roofMats = [
+      new T.MeshStandardMaterial({ color: 0x964830, roughness: 0.82 }), // terracotta
+      new T.MeshStandardMaterial({ color: 0x7c3d2c, roughness: 0.85 }), // dark tile
+      new T.MeshStandardMaterial({ color: 0x4b5158, roughness: 0.84 })  // slate
+    ];
+    const trunkMat = new T.MeshStandardMaterial({ color: 0x4d3a2a, roughness: 0.95 });
+    const foliageMats = [
+      new T.MeshStandardMaterial({ color: 0x2a4524, roughness: 0.92 }),
+      new T.MeshStandardMaterial({ color: 0x35532c, roughness: 0.90 }),
+      new T.MeshStandardMaterial({ color: 0x405c2e, roughness: 0.90 })
+    ];
+
+    // Organic foothill village cluster on the fertile back-left terrace (z < -1.8)
+    const houses = [
+      [-6.8, -3.4, 0.42, 0.28, 0.30, 0.3],
+      [-6.2, -3.7, 0.36, 0.24, 0.28, -0.2],
+      [-7.3, -4.0, 0.48, 0.30, 0.32, 0.5],
+      [-6.5, -4.4, 0.38, 0.25, 0.26, 0.1],
+      [-5.7, -4.2, 0.44, 0.27, 0.30, -0.4],
+      [-7.9, -3.5, 0.40, 0.24, 0.28, 0.8],
+      [-7.1, -2.7, 0.36, 0.22, 0.26, -0.15],
+      [-8.3, -4.4, 0.46, 0.26, 0.32, 0.35],
+      [-6.0, -5.0, 0.40, 0.25, 0.28, 0.6],
+      [-7.5, -5.1, 0.38, 0.24, 0.26, -0.5],
+      [-5.2, -4.8, 0.35, 0.22, 0.25, 0.2],
+      [-8.7, -3.8, 0.42, 0.24, 0.30, -0.3],
+      // Small secondary farmstead on the right foothill
+      [6.9, -4.5, 0.46, 0.27, 0.32, -0.3],
+      [7.5, -4.8, 0.36, 0.23, 0.26, 0.4],
+      [6.4, -5.1, 0.40, 0.24, 0.28, 0.15]
+    ];
+
+    houses.forEach((h, i) => {
+      const [x, z, w, ht, d, rot] = h;
+      const g = new T.Group();
+      const base = new T.Mesh(new T.BoxGeometry(w, ht, d), wallMats[i % wallMats.length]);
+      base.position.y = ht * 0.5;
+      base.castShadow = true; base.receiveShadow = true;
+      // Pitched roof (4-sided cone rotated 45 deg)
+      const roof = new T.Mesh(new T.ConeGeometry(Math.max(w, d) * 0.78, ht * 0.65, 4), roofMats[i % roofMats.length]);
+      roof.position.y = ht + ht * 0.32;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      g.add(base, roof);
+      g.position.set(x, getSurfaceY(x, z, 'strato', 0) - 0.04, z);
+      g.rotation.y = rot;
+      g.userData = { gx: x, gz: z, yOff: -0.04 };
+      villageGroup.add(g);
+    });
+
+    // Small village church with bell tower at (-6.7, -3.95)
+    const ch = new T.Group();
+    const nave = new T.Mesh(new T.BoxGeometry(0.46, 0.34, 0.72), wallMats[2]);
+    nave.position.y = 0.17; nave.castShadow = true;
+    const naveRoof = new T.Mesh(new T.ConeGeometry(0.52, 0.26, 4), roofMats[0]);
+    naveRoof.position.y = 0.47; naveRoof.rotation.y = Math.PI / 4;
+    const tower = new T.Mesh(new T.BoxGeometry(0.24, 0.68, 0.24), wallMats[2]);
+    tower.position.set(0, 0.34, -0.28); tower.castShadow = true;
+    const spire = new T.Mesh(new T.ConeGeometry(0.19, 0.34, 4), roofMats[2]);
+    spire.position.set(0, 0.84, -0.28); spire.rotation.y = Math.PI / 4;
+    ch.add(nave, naveRoof, tower, spire);
+    ch.position.set(-6.7, getSurfaceY(-6.7, -3.95, 'strato', 0) - 0.04, -3.95);
+    ch.rotation.y = 0.25;
+    ch.userData = { gx: -6.7, gz: -3.95, yOff: -0.04 };
+    villageGroup.add(ch);
+
+    // Natural tree clusters around the village, curved field hedgerows & lower volcano foot
+    const treeGeom = new T.ConeGeometry(0.19, 0.52, 6);
+    const trunkGeom = new T.CylinderGeometry(0.035, 0.045, 0.16, 5);
+    for (let i = 0; i < 68; i++) {
+      const ang = lerp(-Math.PI + 0.14, -0.14, hash2(i * 3.1, 7.2));
+      const rad = lerp(5.2, 9.4, hash2(i * 5.7, 2.9));
+      const tx = Math.cos(ang) * rad;
+      const tz = Math.sin(ang) * rad;
+      if (Math.abs(tx) > WORLD_X - 0.8 || tz < -WORLD_Z + 0.8 || tz > -0.6) continue;
+      // Avoid placing trees directly on top of village center houses
+      if (Math.hypot(tx + 6.7, tz + 3.95) < 0.75) continue;
+
+      const sc = 0.72 + hash2(i, 11.4) * 0.65;
+      const tg = new T.Group();
+      const tr = new T.Mesh(trunkGeom, trunkMat);
+      tr.position.y = 0.08 * sc;
+      const fo = new T.Mesh(treeGeom, foliageMats[i % foliageMats.length]);
+      fo.position.y = 0.34 * sc;
+      fo.scale.setScalar(sc);
+      tg.add(tr, fo);
+      tg.position.set(tx, getSurfaceY(tx, tz, 'strato', 0) - 0.03, tz);
+      tg.userData = { gx: tx, gz: tz, yOff: -0.03 };
+      villageGroup.add(tg);
+    }
+  }
+  buildVillageAndTrees();
+
+  function snapVillageToTerrain(mode, p) {
+    villageGroup.visible = (mode === 'strato' || mode === 'caldera');
+    if (!villageGroup.visible) return;
+    villageGroup.children.forEach(obj => {
+      if (obj.userData && obj.userData.gx !== undefined) {
+        obj.position.y = getSurfaceY(obj.userData.gx, obj.userData.gz, mode, p) + obj.userData.yOff;
+      }
+    });
+  }
+
+  /* =========================================================================
+     7c. VOLUMETRIC 3D OCEAN AROUND SHIELD VOLCANO
+     ========================================================================= */
+  const shieldOceanGroup = new T.Group();
+  shieldOceanGroup.visible = false;
+  worldGroup.add(shieldOceanGroup);
+
+  const oceanUniforms = { uTime: magmaUniforms.uTime };
+  const oceanTopMat = new T.ShaderMaterial({
+    uniforms: oceanUniforms,
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      void main() {
+        float r = length(vWorldPos.xz);
+        float wave = sin(vWorldPos.x * 2.2 + uTime * 1.4) * cos(vWorldPos.z * 2.0 - uTime * 1.1) * 0.5 + 0.5;
+        vec3 shallow = vec3(0.11, 0.45, 0.54);
+        vec3 deep    = vec3(0.04, 0.19, 0.31);
+        vec3 col = mix(shallow, deep, smoothstep(7.2, 10.8, r));
+        col += vec3(0.05, 0.08, 0.10) * wave;
+        // Subtle coastal surf foam near shoreline
+        float foam = smoothstep(8.2, 7.3, r) * (0.55 + 0.45 * sin(r * 14.0 - uTime * 2.4));
+        col = mix(col, vec3(0.84, 0.91, 0.94), foam * 0.42);
+        gl_FragColor = vec4(col, 0.89);
+      }
+    `,
+    transparent: true,
+    side: T.DoubleSide
+  });
+
+  // Back ocean plane (z in [-WORLD_Z, 0]) and front ocean plane (z in [0, +WORLD_Z] when cutaway closed)
+  const oceanTopBack = new T.Mesh(new T.PlaneGeometry(WORLD_X * 2, WORLD_Z), oceanTopMat);
+  oceanTopBack.rotation.x = -Math.PI / 2;
+  oceanTopBack.position.set(0, 0.0, -WORLD_Z / 2);
+  shieldOceanGroup.add(oceanTopBack);
+
+  const oceanTopFront = new T.Mesh(new T.PlaneGeometry(WORLD_X * 2, WORLD_Z), oceanTopMat);
+  oceanTopFront.rotation.x = -Math.PI / 2;
+  oceanTopFront.position.set(0, 0.0, WORLD_Z / 2);
+  shieldOceanGroup.add(oceanTopFront);
+
+  // Volumetric front cross-section ocean wall at z = 0 (fills between submerged shield flanks and y = 0)
+  const OCEAN_SEGS = 96;
+  const oceanWallGeom = new T.BufferGeometry();
+  const owPos = new Float32Array((OCEAN_SEGS + 1) * 2 * 3);
+  const owCol = new Float32Array((OCEAN_SEGS + 1) * 2 * 3);
+  const owIdx = [];
+  for (let i = 0; i < OCEAN_SEGS; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    owIdx.push(a, b, c, b, d, c);
+  }
+  for (let i = 0; i <= OCEAN_SEGS; i++) {
+    const x = lerp(-WORLD_X, WORLD_X, i / OCEAN_SEGS);
+    const rockY = getSurfaceY(x, 0, 'shield', 0);
+    // ONLY draw ocean water wall where terrain is actually BELOW sea level (rockY < 0)!
+    const topY = 0.0;
+    const botY = Math.min(rockY, 0.0);
+    const kt = (i * 2) * 3;
+    owPos[kt] = x; owPos[kt + 1] = topY; owPos[kt + 2] = 0.03;
+    owCol[kt] = 0.11; owCol[kt + 1] = 0.44; owCol[kt + 2] = 0.56;
+    const kb = (i * 2 + 1) * 3;
+    owPos[kb] = x; owPos[kb + 1] = botY; owPos[kb + 2] = 0.03;
+    owCol[kb] = 0.03; owCol[kb + 1] = 0.17; owCol[kb + 2] = 0.29;
+  }
+  oceanWallGeom.setAttribute('position', new T.BufferAttribute(owPos, 3));
+  oceanWallGeom.setAttribute('color', new T.BufferAttribute(owCol, 3));
+  oceanWallGeom.setIndex(owIdx);
+  const oceanWallMesh = new T.Mesh(oceanWallGeom, new T.MeshBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.86, side: T.DoubleSide, depthWrite: false
+  }));
+  oceanWallMesh.renderOrder = 2;
+  shieldOceanGroup.add(oceanWallMesh);
+
+  /* =========================================================================
+     8. RISING MAGMA PARTICLES, ASH CLOUD, PYROCLASTIC FLOWS, BOMBS & LAVA STREAMS
+     ========================================================================= */
+  function createSoftPuffTexture(innerHex, outerHex) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    g.addColorStop(0, innerHex);
+    g.addColorStop(0.5, outerHex);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new T.CanvasTexture(c);
+    return tex;
+  }
+
+  const ashTex = createSoftPuffTexture('rgba(78,74,72,0.92)', 'rgba(112,108,104,0.45)');
+  const pyroTex = createSoftPuffTexture('rgba(165,78,42,0.9)', 'rgba(84,68,62,0.45)');
+  const glowTex = createSoftPuffTexture('rgba(255,168,58,1.0)', 'rgba(220,62,16,0.55)');
+
+  // 8a. Rising magma particles inside conduit
+  const MAGMA_PARTICLE_COUNT = 75;
+  const mpPositions = new Float32Array(MAGMA_PARTICLE_COUNT * 3);
+  const mpData = [];
+  for (let i = 0; i < MAGMA_PARTICLE_COUNT; i++) {
+    mpData.push({
+      u: Math.random(),
+      speed: 0.14 + Math.random() * 0.18,
+      jitter: (Math.random() - 0.5) * 0.24,
+      branch: i % 5 // 0,1,2 = main, 3 = sideL, 4 = sideR
+    });
+  }
+  const mpGeom = new T.BufferGeometry();
+  mpGeom.setAttribute('position', new T.BufferAttribute(mpPositions, 3));
+  const mpMat = new T.PointsMaterial({
+    map: glowTex, size: 0.42, transparent: true, blending: T.AdditiveBlending,
+    depthWrite: false, opacity: 0.9
+  });
+  const magmaParticles = new T.Points(mpGeom, mpMat);
+  magmaGroup.add(magmaParticles);
+
+  // 8b. Ash cloud sprites (Stratovolcano & Caldera Phase 2)
+  const eruptGroup = new T.Group();
+  worldGroup.add(eruptGroup);
+
+  const ASH_COUNT = 54;
+  const ashSprites = [];
+  for (let i = 0; i < ASH_COUNT; i++) {
+    const sp = new T.Sprite(new T.SpriteMaterial({
+      map: ashTex, transparent: true, opacity: 0, depthWrite: false
+    }));
+    eruptGroup.add(sp);
+    ashSprites.push({
+      sp,
+      phase: i / ASH_COUNT,
+      ang: Math.random() * Math.PI * 2,
+      spread: 0.6 + Math.random() * 1.1,
+      speed: 0.22 + Math.random() * 0.14
+    });
+  }
+
+  // 8c. Pyroclastic flow clouds hugging the slopes
+  const PYRO_COUNT = 26;
+  const pyroSprites = [];
+  for (let i = 0; i < PYRO_COUNT; i++) {
+    const sp = new T.Sprite(new T.SpriteMaterial({
+      map: pyroTex, transparent: true, opacity: 0, depthWrite: false
+    }));
+    eruptGroup.add(sp);
+    // Bias angles to back/sides so they don't float in front of cutaway when open
+    const sideChoice = (i % 2 === 0) ? -1 : 1;
+    const ang = sideChoice > 0
+      ? lerp(-0.18, -1.15, Math.random())
+      : lerp(Math.PI + 0.18, Math.PI + 1.15, Math.random());
+    pyroSprites.push({
+      sp,
+      phase: i / PYRO_COUNT,
+      ang,
+      speed: 0.34 + Math.random() * 0.14
+    });
+  }
+
+  // 8d. Ballistic volcanic bombs (Stratovolcano & Caldera Phase 2)
+  const BOMB_COUNT = 24;
+  const bombGeom = new T.DodecahedronGeometry(0.14, 0);
+  const bombMat = new T.MeshBasicMaterial({ color: 0xff7b24 });
+  const bombs = [];
+  for (let i = 0; i < BOMB_COUNT; i++) {
+    const m = new T.Mesh(bombGeom, bombMat);
+    m.visible = false;
+    eruptGroup.add(m);
+    const ang = lerp(-Math.PI, 0, Math.random()); // mostly back & sides
+    bombs.push({
+      mesh: m,
+      phase: i / BOMB_COUNT,
+      vx: Math.cos(ang) * (1.8 + Math.random() * 2.8),
+      vz: Math.sin(ang) * (1.4 + Math.random() * 2.2),
+      vy0: 4.5 + Math.random() * 3.8
+    });
+  }
+
+  const steamTex = createSoftPuffTexture('rgba(242,247,252,0.88)', 'rgba(210,222,232,0.38)');
+
+  // 8e. Side-vent fumarole smoke emerging from Stratovolcano side dikes
+  const SIDE_SMOKE_COUNT = 18;
+  const sideSmokeSprites = [];
+  const sideVentCoords = [
+    { x: -2.65, y: 2.05, z: -0.05 },
+    { x:  2.15, y: 2.75, z: -0.05 }
+  ];
+  for (let i = 0; i < SIDE_SMOKE_COUNT; i++) {
+    const sp = new T.Sprite(new T.SpriteMaterial({
+      map: ashTex, transparent: true, opacity: 0, depthWrite: false
+    }));
+    eruptGroup.add(sp);
+    sideSmokeSprites.push({
+      sp,
+      vent: sideVentCoords[i % 2],
+      phase: (i / SIDE_SMOKE_COUNT),
+      driftX: (i % 2 === 0 ? -1 : 1) * (0.25 + Math.random() * 0.35),
+      driftZ: -0.15 - Math.random() * 0.25,
+      speed: 0.24 + Math.random() * 0.12
+    });
+  }
+
+  // 8f. Eruption Lava Flows for Stratovolcano & Caldera Phase 2 (pouring out of crater!)
+  const stratoLavaGroup = new T.Group();
+  eruptGroup.add(stratoLavaGroup);
+
+  const stratoLavaUniforms = {
+    uTime: magmaUniforms.uTime,
+    uProgress: { value: 0.0 },
+    uCool: { value: 0.0 }
+  };
+
+  const stratoLavaMat = new T.ShaderMaterial({
+    uniforms: stratoLavaUniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uProgress;
+      uniform float uCool;
+      varying vec2 vUv;
+
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+
+      void main() {
+        float edge = 1.0 - abs(vUv.x - 0.5) * 2.0;
+        float n = noise(vec2(vUv.x * 5.0, vUv.y * 12.0 - uTime * 1.2 * (1.0 - uCool * 0.85)));
+        float front = smoothstep(uProgress + 0.06, uProgress - 0.10, vUv.y);
+        float heat = clamp((edge * 0.85 + (1.0 - vUv.y) * 0.45 + (n - 0.5) * 0.35) * (1.0 - uCool * 0.82), 0.0, 1.0);
+        vec3 crust  = vec3(0.16, 0.14, 0.14);
+        vec3 red    = vec3(0.74, 0.12, 0.03);
+        vec3 orange = vec3(0.99, 0.48, 0.08);
+        vec3 col = mix(crust, red, smoothstep(0.16, 0.52, heat));
+        col = mix(col, orange, smoothstep(0.52, 0.90, heat));
+        float fadeOut = 1.0 - smoothstep(0.65, 1.0, uCool);
+        float alpha = smoothstep(0.02, 0.28, edge) * front * smoothstep(0.0, 0.06, uProgress) * fadeOut;
+        if (alpha < 0.02) discard;
+        gl_FragColor = vec4(col, alpha * 0.96);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide
+  });
+
+  // Dedicated glowing molten crater-pool shader (works cleanly on CircleGeometry & clips neatly at z = 0!)
+  const craterPoolMat = new T.ShaderMaterial({
+    uniforms: { uTime: magmaUniforms.uTime, uHeat: { value: 1.0 }, uCutaway: { value: 1.0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uHeat;
+      uniform float uCutaway;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+
+      void main() {
+        if (uCutaway > 0.5 && vWorldPos.z > 0.01) discard;
+        float r = length(vUv - 0.5) * 2.0;
+        float n = noise(vUv * 6.0 + vec2(uTime * 0.35, -uTime * 0.28));
+        float core = clamp((1.0 - r * 0.72) + (n - 0.5) * 0.35, 0.0, 1.0) * uHeat;
+        vec3 darkRed = vec3(0.32, 0.04, 0.02);
+        vec3 orange  = vec3(0.92, 0.32, 0.05);
+        vec3 amber   = vec3(1.00, 0.66, 0.14);
+        vec3 col = mix(darkRed, orange, smoothstep(0.18, 0.62, core));
+        col = mix(col, amber, smoothstep(0.62, 0.96, core));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: T.DoubleSide
+  });
+
+  function buildNaturalLavaPath(startX, startZ, initDirX, initDirZ, mode, maxSteps, stepLen, stopY) {
+    const pts = [];
+    let x = startX, z = startZ;
+    let dx = initDirX, dz = initDirZ;
+    const len0 = Math.hypot(dx, dz) || 1;
+    dx /= len0; dz /= len0;
+
+    for (let i = 0; i <= maxSteps; i++) {
+      const y = getSurfaceY(x, z, mode, 0);
+      pts.push({ x, y, z });
+      if (i > 4 && y <= stopY) break;
+
+      const r = Math.hypot(x, z) || 0.001;
+      const rx = x / r, rz = z / r; // outward radial unit vector
+
+      // Only follow terrain gradient outside summit crater depression so paths NEVER double back or fold!
+      if (r > 1.35) {
+        const eps = 0.25;
+        const gx = (getSurfaceY(x + eps, z, mode, 0) - getSurfaceY(x - eps, z, mode, 0)) / (2 * eps);
+        const gz = (getSurfaceY(x, z + eps, mode, 0) - getSurfaceY(x, z - eps, mode, 0)) / (2 * eps);
+        const gLen = Math.hypot(gx, gz);
+        if (gLen > 0.01) {
+          const downX = -gx / gLen, downZ = -gz / gLen;
+          // Only blend downhill gradient if it points outward from the volcano
+          if (downX * rx + downZ * rz > 0.2) {
+            dx = dx * 0.68 + downX * 0.32;
+            dz = dz * 0.68 + downZ * 0.32;
+          }
+        }
+      }
+
+      // Gentle organic meander (never reverses direction)
+      const defl = fbm(x * 0.55 + 4.1, z * 0.55 - 2.7, 2) * 0.16;
+      let nx = dx * Math.cos(defl) - dz * Math.sin(defl);
+      let nz = dx * Math.sin(defl) + dz * Math.cos(defl);
+
+      // Guarantee strictly outward progress so ribbon triangles NEVER fold on themselves
+      const radialDot = nx * rx + nz * rz;
+      if (radialDot < 0.55) {
+        nx = nx * 0.5 + rx * 0.5;
+        nz = nz * 0.5 + rz * 0.5;
+      }
+      const nLen = Math.hypot(nx, nz) || 1;
+      dx = nx / nLen; dz = nz / nLen;
+
+      x += dx * stepLen;
+      z += dz * stepLen;
+      // Keep back-half paths cleanly behind cutaway plane z <= -0.20 if started in back
+      if (initDirZ < -0.05 && z > -0.20) z = -0.20;
+      if (Math.abs(x) > WORLD_X - 0.3 || Math.abs(z) > WORLD_Z - 0.3) break;
+    }
+    return pts;
+  }
+
+  function buildRibbonFromPoints(pts, widthStart, widthEnd, mode, mat, yLift = 0.045) {
+    const geom = new T.BufferGeometry();
+    const verts = [];
+    const uvs = [];
+    const indices = [];
+    const n = pts.length;
+    const cols = 4; // 5 vertices across width so wide lava plains hug curved terrain smoothly!
+
+    for (let i = 0; i < n; i++) {
+      const t = i / Math.max(1, n - 1);
+      const p = pts[i];
+      const prev = pts[Math.max(0, i - 1)];
+      const next = pts[Math.min(n - 1, i + 1)];
+      let tx = next.x - prev.x, tz = next.z - prev.z;
+      const tl = Math.hypot(tx, tz) || 1;
+      tx /= tl; tz /= tl;
+      const px = -tz, pz = tx;
+      const w = lerp(widthStart, widthEnd, t) * (0.88 + 0.18 * Math.sin(t * 7.5 + p.x));
+
+      for (let c = 0; c <= cols; c++) {
+        const u = c / cols;
+        const off = (u - 0.5) * 2.0 * w;
+        const vx = p.x + px * off;
+        const vz = p.z + pz * off;
+        const vy = getSurfaceY(vx, vz, mode, 0) + yLift;
+        verts.push(vx, vy, vz);
+        uvs.push(u, t);
+      }
+
+      if (i < n - 1) {
+        const row0 = i * (cols + 1);
+        const row1 = (i + 1) * (cols + 1);
+        for (let c = 0; c < cols; c++) {
+          const a = row0 + c, b = a + 1, cc = row1 + c, d = cc + 1;
+          indices.push(a, cc, b, b, cc, d);
+        }
+      }
+    }
+    geom.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+    geom.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+    geom.setIndex(indices);
+    return new T.Mesh(geom, mat);
+  }
+
+  // Build Stratovolcano / Caldera Phase 2 eruption lava tongues pouring over crater rim
+  [
+    [0.15, -0.35,  0.42, -0.90, 0.24, 0.42],
+    [-0.25, -0.30, -0.78, -0.62, 0.22, 0.38],
+    [0.35, -0.20,  0.88, -0.45, 0.20, 0.34],
+    [-0.10, -0.40, -0.18, -0.98, 0.20, 0.36]
+  ].forEach(([sx, sz, dx, dz, w0, w1]) => {
+    const pts = buildNaturalLavaPath(sx, sz, dx, dz, 'strato', 24, 0.22, 0.65);
+    stratoLavaGroup.add(buildRibbonFromPoints(pts, w0, w1, 'strato', stratoLavaMat, 0.11));
+  });
+
+  // Glowing molten lava pool sitting neatly INSIDE the stratovolcano summit crater (visible from above, clipped at z = 0)
+  const stratoCraterY = getSurfaceY(0, 0, 'strato', 0) + 0.16;
+  const stratoCraterLava = new T.Mesh(new T.CircleGeometry(0.48, 28), craterPoolMat);
+  stratoCraterLava.rotation.x = -Math.PI / 2;
+  stratoCraterLava.position.set(0, stratoCraterY, 0);
+  stratoLavaGroup.add(stratoCraterLava);
+
+  // 8g. Realistic Shield Volcano Lava Channels, Pahoehoe Lava Plains & Ocean-Entry Steam
+  const shieldLavaGroup = new T.Group();
+  eruptGroup.add(shieldLavaGroup);
+
+  // Realistic dark-crusted pahoehoe lava flow & lava plain shader (molten incandescent veins inside cooling basalt crust)
+  const shieldLavaMat = new T.ShaderMaterial({
+    uniforms: { uTime: magmaUniforms.uTime, uCutaway: { value: 1.0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uCutaway;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+        return v;
+      }
+
+      void main() {
+        if (uCutaway > 0.5 && vWorldPos.z > -0.02) discard;
+        float edge = 1.0 - abs(vUv.x - 0.5) * 2.0;
+        // Flowing braided molten filaments & cooling basalt crust plates
+        vec2 flowUv = vec2(vUv.x * 3.8, vUv.y * 8.5 - uTime * 0.45);
+        float n1 = fbm(flowUv);
+        float n2 = fbm(flowUv * 2.3 + vec2(n1 * 1.4, -uTime * 0.25));
+        // Incandescent cracks/channels along the center & braided strands
+        float coreChannel = smoothstep(0.18, 0.85, edge) * (0.65 + 0.35 * n2);
+        float hotVeins = smoothstep(0.46, 0.72, n2) * smoothstep(0.05, 0.5, edge);
+        float heat = clamp(coreChannel * (1.0 - vUv.y * 0.38) + hotVeins * 0.55, 0.0, 1.0);
+
+        vec3 basaltCrust = vec3(0.11, 0.09, 0.10);
+        vec3 deepRed     = vec3(0.55, 0.08, 0.02);
+        vec3 moltenOrg   = vec3(0.95, 0.36, 0.05);
+        vec3 brightCore  = vec3(1.00, 0.68, 0.16);
+
+        vec3 col = mix(basaltCrust, deepRed, smoothstep(0.18, 0.44, heat));
+        col = mix(col, moltenOrg, smoothstep(0.42, 0.74, heat));
+        col = mix(col, brightCore, smoothstep(0.76, 0.98, heat));
+
+        // Organic irregular edge & soft start/end fade so junctions blend seamlessly with zero square seams
+        float startFade = smoothstep(0.0, 0.10, vUv.y);
+        float alpha = smoothstep(0.0, 0.28, edge + (n1 - 0.5) * 0.28) * startFade;
+        if (alpha < 0.04) discard;
+        gl_FragColor = vec4(col, alpha * 0.96);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide
+  });
+
+  // Glowing summit lava lake inside Shield Volcano pit crater (sits snugly inside pit below rim, clipped at z = 0)
+  const shieldSummitLake = new T.Mesh(new T.CircleGeometry(0.84, 32), craterPoolMat);
+  shieldSummitLake.rotation.x = -Math.PI / 2;
+  shieldSummitLake.position.set(0, getSurfaceY(0, 0, 'shield', 0) + 0.08, 0);
+  shieldLavaGroup.add(shieldSummitLake);
+
+  // Trace natural terrain-guided lava paths starting smoothly at crater rim -> all the way to the ocean!
+  const oceanEntryPoints = [];
+  let shieldRibbonIdx = 0;
+
+  function addShieldFlowAndPlain(startX, startZ, dirX, dirZ, wStart, wEnd, targetGroup) {
+    const pts = buildNaturalLavaPath(startX, startZ, dirX, dirZ, 'shield', 52, 0.22, -0.04);
+    const lift = 0.035 + (shieldRibbonIdx++) * 0.004;
+    const mesh = buildRibbonFromPoints(pts, wStart, wEnd, 'shield', shieldLavaMat, lift);
+    targetGroup.add(mesh);
+
+    // Record ocean entry point if stream reached sea level
+    const lastPt = pts[pts.length - 1];
+    if (lastPt && lastPt.y <= 0.08) {
+      oceanEntryPoints.push({ x: lastPt.x, y: 0.08, z: lastPt.z, isFront: lastPt.z > 0.05 });
+    }
+    return pts;
+  }
+
+  // Primary & branching back-half lava channels starting cleanly at summit rim (r ~ 0.85) + wide coastal lava plains
+  const mainBackL = addShieldFlowAndPlain(-0.74, -0.45, -0.86, -0.50, 0.30, 1.35, shieldLavaGroup);
+  if (mainBackL.length > 16) {
+    const b = mainBackL[14];
+    addShieldFlowAndPlain(b.x, b.z, -0.45, -0.89, 0.24, 1.15, shieldLavaGroup);
+  }
+  const mainBackR = addShieldFlowAndPlain(0.72, -0.46, 0.84, -0.54, 0.30, 1.45, shieldLavaGroup);
+  if (mainBackR.length > 18) {
+    const b = mainBackR[16];
+    addShieldFlowAndPlain(b.x, b.z, 0.35, -0.94, 0.24, 1.10, shieldLavaGroup);
+  }
+  addShieldFlowAndPlain(-0.10, -0.85, -0.12, -0.99, 0.28, 1.25, shieldLavaGroup);
+
+  // Lateral fissure lava flows starting right at the left & right fissure dike outlets!
+  addShieldFlowAndPlain(-4.45, -0.25, -0.94, -0.34, 0.24, 1.15, shieldLavaGroup);
+  addShieldFlowAndPlain(4.35, -0.25, 0.93, -0.36, 0.24, 1.20, shieldLavaGroup);
+
+  // Front-half shield flows (shown when cutaway is CLOSED)
+  const shieldFrontGroup = new T.Group();
+  shieldLavaGroup.add(shieldFrontGroup);
+  addShieldFlowAndPlain(-0.58, 0.62, -0.68, 0.73, 0.28, 1.30, shieldFrontGroup);
+  addShieldFlowAndPlain(0.62, 0.58, 0.72, 0.69, 0.28, 1.25, shieldFrontGroup);
+
+  // Coastal Ocean-Entry Steam Plumes where molten basalt lava enters the sea!
+  const OCEAN_STEAM_PER_ENTRY = 6;
+  const oceanSteamSprites = [];
+  oceanEntryPoints.forEach((ep, ei) => {
+    for (let j = 0; j < OCEAN_STEAM_PER_ENTRY; j++) {
+      const sp = new T.Sprite(new T.SpriteMaterial({
+        map: steamTex, transparent: true, opacity: 0, depthWrite: false
+      }));
+      eruptGroup.add(sp);
+      oceanSteamSprites.push({
+        sp,
+        entry: ep,
+        phase: (j / OCEAN_STEAM_PER_ENTRY) + (ei * 0.17),
+        spreadX: (Math.random() - 0.5) * 0.65,
+        spreadZ: (Math.random() - 0.5) * 0.65,
+        speed: 0.28 + Math.random() * 0.14
+      });
+    }
+  });
+
+  /* =========================================================================
+     9. DIDACTIC DATA: HOTSPOTS (3 TABS) & RTI SPEURTOCHT PER VOLCANO
+     ========================================================================= */
+  const VOLCANO_META = {
+    strato: {
+      title: 'Stratovulkaan',
+      sub: 'Steile kegel met taai magma en explosieve uitbarsting',
+      tlStart: 'Drukopbouw',
+      tlEnd: 'Explosieve uitbarsting',
+      meterTitle: 'Gasdruk in de magmakamer'
+    },
+    caldera: {
+      title: 'Calderavulkaan',
+      sub: 'Vier fasen van uitbarsting, instorting en nieuwe kegelvorming',
+      tlStart: 'Fase 1',
+      tlEnd: 'Fase 4',
+      meterTitle: 'Vulling van de magmakamer'
+    },
+    shield: {
+      title: 'Schildvulkaan',
+      sub: 'Brede, flauwe hellingen met dunne, rustig stromende basaltlava',
+      tlStart: 'Rustige uitstroom',
+      tlEnd: 'Continu proces',
+      meterTitle: 'Lavastroom-intensiteit'
+    }
+  };
+
+  const HOTSPOTS = {
+    strato: [
+      {
+        id: 'chamber', name: 'Magmakamer', pos: () => [0, -3.55, 0.2],
+        see: 'Diep in de aardkorst verzamelt zich een grote, onregelmatige lens van taai, gasrijk magma. De randen zijn koeler (dieprood), terwijl de kern heter en beweeglijker is (donkeroranje/amber).',
+        fact: 'Het magma van een stratovulkaan bevat veel siliciumdioxide (SiO₂) en opgeloste gassen uit de gesmolten oceanische plaat. Daardoor is het stroperig en bouwt de druk hoog op.',
+        think: 'Waarom leidt een hoog gasgehalte in combinatie met taai magma juist tot een explosieve uitbarsting?'
+      },
+      {
+        id: 'conduit', name: 'Kraterpijp & zijgangen', pos: () => [0.25, 1.8, 0.2],
+        see: 'Via een grillige hoofdpijp en smalle zijgangen perst het magma zich onder hoge druk omhoog door de opgebouwde vulkaanlagen.',
+        fact: 'Als de hoofdpijp verstopt raakt door een gestolde lavaprop, kan magma via een zijgang naar buiten breken en een zijkegel (parasitaire kegel) vormen.',
+        think: 'Wat gebeurt er met de druk in de magmakamer als een oude lavaprop de kraterpijp tijdelijk afsluit?'
+      },
+      {
+        id: 'strata', name: 'Afwisselende lava- en aslagen', pos: () => [-3.1, 1.35, 0.2],
+        see: 'In de dwarsdoorsnede zie je steile, afwisselende lagen van donkere gestolde lava en lichtere lagen vulkanische as en tefra.',
+        fact: 'Het woord "strato" betekent laag. Een stratovulkaan wordt daarom ook wel een samengestelde vulkaan genoemd: elke uitbarsting voegt nieuwe as- en lavalagen toe.',
+        think: 'Waaraan kun je in de doorsnede direct herkennen dat deze vulkaan meerdere uitbarstingen heeft meegemaakt?'
+      },
+      {
+        id: 'plume', name: 'Aswolk & gloedwolk', pos: () => [1.3, 6.2, -0.3],
+        see: 'Bij een uitbarsting schiet een hoge aswolk kilometers de atmosfeer in, terwijl hete pyroclastische gloedwolken en vulkanische bommen langs de steile hellingen razen.',
+        fact: 'Een pyroclastische gloedwolk is een mengsel van hete gassen en gloeiende as dat met snelheden tot meer dan 100 km/u van de helling stort.',
+        think: 'Waarom zijn pyroclastische gloedwolken voor omwonenden vaak gevaarlijker dan langzame lavastromen?'
+      }
+    ],
+    caldera: [
+      {
+        id: 'cal_chamber', name: 'Grote magmakamer', pos: () => [0, -3.55, 0.2],
+        see: 'Onder een calderavulkaan ligt een uitzonderlijk grote, ondiepe magmakamer. Tijdens Fase 2 loopt deze grotendeels leeg, waarna in Fase 4 weer nieuw magma toestroomt.',
+        fact: 'Een grote calderauitbarsting kan tientallen tot honderden kubieke kilometers magma en as in korte tijd uitstoten.',
+        think: 'Welk direct gevolg heeft het snel leeglopen van de magmakamer voor de stabiliteit van de vulkaan erboven?'
+      },
+      {
+        id: 'cal_rim', name: 'Oude vulkaanflank & calderarand', pos: () => [-3.35, 1.45, 0.2],
+        see: 'De buitenste, gelaagde hellingen van de oorspronkelijke stratovulkaan blijven staan en vormen na de instorting in Fase 3 een steile rand rondom de brede caldera.',
+        fact: 'Een caldera is geen gewone explosiekrater, maar vooral een enorme instortingskrater die veel breder is dan de oorspronkelijke kraterpijp.',
+        think: 'Hoe kun je aan de dwarsdoorsnede in Fase 3 zien dat het dak is ingestort en niet alleen weggeblazen?'
+      },
+      {
+        id: 'lake', name: 'Caldera & kratermeer', pos: () => [1.55, 1.25, -0.6],
+        see: 'De brede, diepe kom die na instorting ontstaat heet een caldera. Regenwater en smeltwater vullen de kom vaak tot een diep kratermeer.',
+        fact: 'Crater Lake in de Verenigde Staten is een beroemd voorbeeld: het meer is bijna 600 meter diep en ligt in de caldera van de ingestorte Mount Mazama.',
+        think: 'Waarom heeft een kratermeer in een caldera meestal geen rivieren die erin of eruit stromen?'
+      },
+      {
+        id: 'new_cone', name: 'Nieuwe vulkaankegel', pos: () => [0, 2.55, 0.15],
+        see: 'In Fase 4 perst nieuwe magmatoevoer midden in de oude caldera langzaam een jonge, donkere vulkaankegel omhoog.',
+        fact: 'Na de verwoestende calderauitbarsting van de Krakatau in 1883 groeide vanaf 1927 midden in de zeecaldera een nieuwe vulkaan: Anak Krakatau ("Kind van Krakatau").',
+        think: 'Wat betekent de groei van een nieuwe kegel in de caldera voor het vulkanische risico in de toekomst?'
+      }
+    ],
+    shield: [
+      {
+        id: 'sh_chamber', name: 'Basaltische magmakamer', pos: () => [0, -3.55, 0.2],
+        see: 'Diep onder de schildvulkaan stijgt zeer heet, dun vloeibaar en gasarm magma op vanuit de bovenmantel.',
+        fact: 'Dit basische (basaltische) magma heeft een temperatuur van 1100 tot 1250 °C en bevat weinig siliciumdioxide, waardoor het zo vloeibaar is als warme stroop.',
+        think: 'Waarom bouwt dit magma bijna geen explosieve gasdruk op in de magmakamer?'
+      },
+      {
+        id: 'sh_layers', name: 'Dunne basaltlagen', pos: () => [-5.4, 0.85, 0.2],
+        see: 'De dwarsdoorsnede toont tientallen dunne, ver uitgestrekte lagen van donker basalt. Daardoor krijgt de vulkaan een zeer brede basis en een flauwe helling.',
+        fact: 'De Mauna Loa op Hawaï is een schildvulkaan die vanaf de oceaanbodem gemeten meer dan 9 kilometer hoog is, maar toch een hellingshoek van slechts enkele graden heeft.',
+        think: 'Leg het verband uit tussen de vloeibaarheid van basaltlava en de flauwe hellingshoek van een schildvulkaan.'
+      },
+      {
+        id: 'sh_fissure', name: 'Fissuur', pos: () => [4.35, 1.35, 0.2],
+        see: 'Naast de hoofdkrater stroomt lava vaak rustig naar buiten via lange scheuren (fissuren) op de flanken van de vulkaan.',
+        fact: 'Op IJsland en Hawaï beginnen veel uitbarstingen als een kilometerslange fissuureruptie ("gordijn van vuur") voordat de activiteit zich op enkele punten concentreert.',
+        think: 'Waarom is een uitbarsting uit een fissuur op een schildvulkaan meestal beter voorspelbaar en minder dodelijk dan een stratovulkaan-uitbarsting?'
+      },
+      {
+        id: 'sh_flows', name: 'Gloeiende lavastromen & lavavlaktes', pos: () => [-2.8, 1.85, -1.5],
+        see: 'Hete, gloeiende lavastromen vloeien continu en zonder grote explosies over grote afstanden langs de flauwe hellingen en brede lavavlaktes naar zee.',
+        fact: 'Dunne basaltlava stolt aan het oppervlak tot gladde touwlava (pāhoehoe) of ruwe, brokkelige bloklava (ʻaʻā). Wanneer de lava de zee bereikt, ontstaan grote witte stoomwolken.',
+        think: 'Welke schade kunnen rustige lavastromen toch aanrichten aan dorpen en infrastructuur?'
+      }
+    ]
+  };
+
+  const SPEURTOCHT = {
+    strato: [
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'strata',
+        task: 'Wijs in het 3D-model het onderdeel aan waar de afwisselende lagen van gestolde lava en as zichtbaar zijn.',
+        hint: 'Klik op een van de letters A, B, C of D in het model.'
+      },
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'chamber',
+        task: 'Wijs in het 3D-model de magmakamer diep in de aardkorst aan.',
+        hint: 'Let op de organische, gloeiende vorm diep onder de kraterpijp.'
+      },
+      {
+        type: 'mc', rti: 'R · Reproductie',
+        task: 'Geef de juiste omschrijving van het magma in een stratovulkaan.',
+        options: [
+          'Dun vloeibaar, zeer heet en gasarm (basaltisch).',
+          'Taai (viskeus), relatief koeler en gasrijk (hoog SiO₂-gehalte).',
+          'Volledig gestold gesteente dat alleen door regenwater smelt.'
+        ],
+        answer: 1,
+        fbGood: 'Juist. Stratovulkanen hebben taai, silicarijk en gasrijk magma, waardoor gas moeilijk ontsnapt.',
+        fbBad: 'Niet helemaal. Dun en gasarm magma hoort bij een schildvulkaan; een stratovulkaan heeft juist taai, gasrijk magma.'
+      },
+      {
+        type: 'mc', rti: 'T · Toepassing',
+        task: 'Leg uit waarom een stratovulkaan zulke steile hellingen ontwikkelt.',
+        options: [
+          'Doordat de lava kilometers ver wegstroomt voordat het afkoelt.',
+          'Doordat de vulkaan altijd midden op een divergente plaatgrens ligt.',
+          'Doordat taaie lava snel stolt dicht bij de krater en zich afwisselt met opgehoopte as- en tefralagen.'
+        ],
+        answer: 2,
+        fbGood: 'Precies. Taaie lava vloeit niet ver uit en stapelt zich samen met aslagen steil rond de krater op.',
+        fbBad: 'Kijk naar de vloeibaarheid: als lava ver wegstroomt krijg je juist een brede, flauwe schildvulkaan.'
+      },
+      {
+        type: 'mc', rti: 'I · Inzicht',
+        task: 'Beredeneer bij welke plaatgrens stratovulkanen het vaakst voorkomen en waarom.',
+        options: [
+          'Bij convergente subductiezones, omdat de duikende oceanische plaat water en sedimenten meeneemt die taai, gasrijk magma vormen.',
+          'Bij divergente grenzen, omdat platen uit elkaar bewegen en direct heet basalt uit de mantel opstijgt.',
+          'Bij transforme breuken, omdat platen alleen horizontaal langs elkaar schuren.'
+        ],
+        answer: 0,
+        fbGood: 'Uitstekend beredeneerd. Water uit de subducerende plaat verlaagt het smeltpunt en maakt het magma gasrijk en explosief.',
+        fbBad: 'Denk aan de herkomst van het water en gas: dat komt mee met een duikende oceanische plaat bij een subductiezone.'
+      },
+      {
+        type: 'reflect', rti: 'I · Inzicht (Reflectievraag)',
+        task: 'Beredeneer waarom mensen ondanks het grote gevaar van explosies en gloedwolken toch vaak dicht bij een stratovulkaan wonen.',
+        model: 'Verweerde vulkanische as maakt de bodem rond een stratovulkaan uitzonderlijk vruchtbaar voor landbouw (zoals op Java rond de Merapi). Daarnaast bieden vulkanische gebieden geothermische energie, bouwmaterialen en toerisme.'
+      }
+    ],
+    caldera: [
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'cal_chamber',
+        task: 'Wijs in het 3D-model de grote magmakamer aan die tijdens Fase 2 grotendeels leegloopt.',
+        hint: 'Klik op de juiste letter (A, B, C of D) diep in de aardkorst.'
+      },
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'lake', setP: 0.70,
+        task: 'Wijs in Fase 3 de ingestorte caldera met het kratermeer aan.',
+        hint: 'De tijdlijn staat op Fase 3. Klik op de juiste letter in de ingestorte kom.'
+      },
+      {
+        type: 'mc', rti: 'R · Reproductie',
+        task: 'Geef de juiste volgorde van de fasen bij het ontstaan van een calderavulkaan.',
+        options: [
+          'Instorting → nieuwe kegel → stratovulkaan → uitbarsting.',
+          'Schildvulkaan → rustige lavastroom → erosie door rivieren → kratermeer.',
+          'Stratovulkaan met volle magmakamer → enorme uitbarsting → instorting van het dak → nieuwe kegel.'
+        ],
+        answer: 2,
+        fbGood: 'Helemaal goed. Eerst leegt de enorme uitbarsting de magmakamer, daarna stort het dak in en later groeit vaak een nieuwe kegel.',
+        fbBad: 'Kijk nog eens naar de 4 fasen op de tijdlijn onderaan: instorting gebeurt altijd ná het leeglopen van de magmakamer.'
+      },
+      {
+        type: 'mc', rti: 'T · Toepassing',
+        task: 'Leg uit waardoor het dak van de vulkaan in Fase 3 naar beneden zakt.',
+        options: [
+          'Het gewicht van het kratermeer drukt de top van de berg omlaag.',
+          'De magmakamer loopt tijdens de megauitbarsting grotendeels leeg, waardoor het gesteente erboven zijn steun verliest.',
+          'Het magma verandert plotseling in dunne basaltlava.'
+        ],
+        answer: 1,
+        fbGood: 'Juist. Zonder de tegendruk van het magma in de grote kamer verliest het dak zijn steun en stort het in.',
+        fbBad: 'Het kratermeer ontstaat pas nádat de kom door instorting is gevormd. De echte oorzaak is het wegvallen van steun onder het dak.'
+      },
+      {
+        type: 'mc', rti: 'I · Inzicht',
+        task: 'Beredeneer hoe het komt dat een caldera veel breder is dan de krater van een gewone stratovulkaan.',
+        options: [
+          'Omdat niet alleen de smalle kraterpijp wordt weggeblazen, maar het hele gebied boven de brede magmakamer instort.',
+          'Omdat de lava zo dun is dat de hellingen heel flauw zijn.',
+          'Omdat wind en regen de krater binnen enkele weken kilometers breed schuren.'
+        ],
+        answer: 0,
+        fbGood: 'Sterk inzicht! De diameter van een caldera weerspiegelt grofweg de grootte van de onderliggende magmakamer.',
+        fbBad: 'Let op het verschil tussen een kraterpijp en een magmakamer: bij instorting zakt het gehele dak boven de brede magmakamer weg.'
+      },
+      {
+        type: 'reflect', rti: 'I · Inzicht (Reflectievraag)',
+        task: 'Beredeneer waarom geologen een schijnbaar rustig kratermeer met een kleine nieuwe kegel (Fase 4) toch scherp blijven monitoren.',
+        model: 'De groei van een nieuwe vulkaankegel bewijst dat het magmasysteem onder de caldera nog steeds actief is en opnieuw wordt aangevuld. Als de druk door taai, gasrijk magma weer toeneemt, kunnen nieuwe explosieve uitbarstingen (of tsunami’s bij zeecaldera’s zoals Anak Krakatau) ontstaan.'
+      }
+    ],
+    shield: [
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'sh_layers',
+        task: 'Wijs in het 3D-model de dunne, ver uitgestrekte basaltlagen in de dwarsdoorsnede aan.',
+        hint: 'Klik op een van de letters A, B, C of D in het model.'
+      },
+      {
+        type: 'find', rti: 'R · Reproductie', target: 'sh_flows',
+        task: 'Wijs op de flank van de vulkaan de gloeiende lavastromen en lavavlaktes aan.',
+        hint: 'Kijk op het oppervlak van de flauwe helling richting de kust.'
+      },
+      {
+        type: 'mc', rti: 'R · Reproductie',
+        task: 'Geef de twee belangrijkste eigenschappen van het magma bij een schildvulkaan.',
+        options: [
+          'Zeer taai (ryolitisch) en extreem gasrijk.',
+          'Dun vloeibaar (basaltisch) en gasarm.',
+          'Koud, rijk aan as en onder zeer hoge gasdruk.'
+        ],
+        answer: 1,
+        fbGood: 'Juist. Basaltisch magma is zeer heet, dun vloeibaar en bevat weinig opgelost gas.',
+        fbBad: 'Taai en gasrijk magma hoort bij explosieve strato- en calderavulkanen, niet bij een schildvulkaan.'
+      },
+      {
+        type: 'mc', rti: 'T · Toepassing',
+        task: 'Leg uit waarom een schildvulkaan een zeer brede basis en lage hellingshoek heeft.',
+        options: [
+          'Zware explosies blazen telkens de hele top van de vulkaan weg.',
+          'Het magma stolt al diep in de kraterpijp.',
+          'De dunne, hete basaltlava stroomt snel en over grote afstanden uit voordat het stolt.'
+        ],
+        answer: 2,
+        fbGood: 'Klopt helemaal. Elke nieuwe uitstroming vormt een dunne, brede laag basalt die de vulkaan steeds breder maakt.',
+        fbBad: 'Denk aan de stroperigheid: dunne vloeistof spreidt zich breed uit tot een flauwe helling.'
+      },
+      {
+        type: 'mc', rti: 'I · Inzicht',
+        task: 'Beredeneer waarom schildvulkanen vooral voorkomen bij hotspots (zoals Hawaï) en divergente plaatgrenzen (zoals IJsland).',
+        options: [
+          'Daar stijgt heet, basaltisch mantelmagma vrijwel direct op zonder dat er waterrijke oceanische korst subduceert.',
+          'Daar botsen twee continentale platen met enorme druk op elkaar.',
+          'Daar is de aardkorst altijd meer dan 70 kilometer dik.'
+        ],
+        answer: 0,
+        fbGood: 'Uitstekend! Rechtstreeks mantelmagma is basisch, heet en gasarm — precies de ingrediënten voor een schildvulkaan.',
+        fbBad: 'Bij botsende continenten of subductiezones ontstaat juist zuurder, taaier magma. Hotspots en divergente grenzen leveren heet basaltmagma.'
+      },
+      {
+        type: 'reflect', rti: 'I · Inzicht (Reflectievraag)',
+        task: 'Beredeneer waarom een uitbarsting van een schildvulkaan meestal minder dodelijke slachtoffers eist dan die van een stratovulkaan, maar toch enorme economische schade kan veroorzaken.',
+        model: 'Omdat de uitbarsting rustig (effusief) verloopt zonder plotselinge explosies of snelle pyroclastische gloedwolken, kunnen inwoners meestal op tijd worden geëvacueerd. Toch zijn de brede, gloeiende lavastromen niet te stoppen en verwoesten ze huizen, wegen, landbouwgrond en infrastructuur blijvend.'
+      }
+    ]
+  };
+
+  /* =========================================================================
+     10. 3D HOTSPOT PINS PROJECTION
+     ========================================================================= */
+  const labelsEl = document.getElementById('labels');
+  let pinElements = [];
+  const projVec = new T.Vector3();
+
+  function rebuildPins() {
+    labelsEl.innerHTML = '';
+    pinElements = [];
+    const list = HOTSPOTS[S.last3DMode];
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+
+    list.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pin';
+      btn.dataset.idx = idx;
+      btn.dataset.id = item.id;
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.textContent = S.questActive && isCurrentQuestFind() ? letters[idx] : String(idx + 1);
+      const lbl = document.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = item.name;
+      btn.append(dot, lbl);
+      btn.addEventListener('click', () => onPinClick(idx, item));
+      labelsEl.appendChild(btn);
+      pinElements.push({ btn, dot, item });
+    });
+    updatePinStyles();
+  }
+
+  function isCurrentQuestFind() {
+    if (!S.questActive) return false;
+    const step = SPEURTOCHT[S.last3DMode][S.questStep];
+    return step && step.type === 'find';
+  }
+
+  function updatePinStyles() {
+    const findMode = isCurrentQuestFind();
+    appEl.classList.toggle('quest-find', findMode);
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    pinElements.forEach((p, idx) => {
+      p.dot.textContent = findMode ? letters[idx] : String(idx + 1);
+      p.btn.classList.toggle('on', !S.questActive && S.activePin === idx);
+      if (!findMode) {
+        p.btn.classList.remove('right', 'miss');
+      }
+    });
+  }
+
+  function projectPins() {
+    if (S.mode === 'compare') {
+      labelsEl.style.display = 'none';
+      return;
+    }
+    labelsEl.style.display = 'block';
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (let i = 0; i < pinElements.length; i++) {
+      const p = pinElements[i];
+      const [px, py, pz] = p.item.pos();
+      projVec.set(px, py, pz);
+      projVec.project(camera);
+      if (projVec.z > 1) {
+        p.btn.style.opacity = '0';
+        p.btn.style.pointerEvents = 'none';
+      } else {
+        const sx = (projVec.x * 0.5 + 0.5) * w;
+        const sy = (-projVec.y * 0.5 + 0.5) * h;
+        p.btn.style.opacity = '1';
+        p.btn.style.pointerEvents = 'auto';
+        p.btn.style.transform = `translate(${sx - 13}px, ${sy - 13}px)`;
+      }
+    }
+  }
+
+  /* =========================================================================
+     11. INFO CARD (3 TABS) & RTI SPEURTOCHT UI
+     ========================================================================= */
+  const infoEl = document.getElementById('info');
+  const infoTagEl = document.getElementById('infoTag');
+  const infoTitleEl = document.getElementById('infoTitle');
+  const infoBodyEl = document.getElementById('infoBody');
+
+  function onPinClick(idx, item) {
+    if (S.questActive && isCurrentQuestFind()) {
+      handleQuestFindClick(idx, item);
+      return;
+    }
+    if (S.questActive) return;
+    S.activePin = idx;
+    S.activeTab = 0;
+    infoEl.classList.remove('min');
+    renderHotspotCard();
+    updatePinStyles();
+  }
+
+  function renderHotspotCard() {
+    const list = HOTSPOTS[S.last3DMode];
+    if (S.activePin < 0 || S.activePin >= list.length) {
+      infoEl.hidden = true;
+      return;
+    }
+    const item = list[S.activePin];
+    infoEl.hidden = false;
+    infoTagEl.textContent = `${VOLCANO_META[S.last3DMode].title} · Onderdeel ${S.activePin + 1}`;
+    infoTitleEl.textContent = item.name;
+
+    const tabsHtml = `
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" data-tab="0" aria-selected="${S.activeTab === 0}">Wat zie je?</button>
+        <button type="button" class="tab-btn" data-tab="1" aria-selected="${S.activeTab === 1}">Wist je dat?</button>
+        <button type="button" class="tab-btn" data-tab="2" aria-selected="${S.activeTab === 2}">Denkvraag</button>
+      </div>
+    `;
+    let contentHtml = '';
+    if (S.activeTab === 0) {
+      contentHtml = `<div class="tab-content"><p>${item.see}</p></div>`;
+    } else if (S.activeTab === 1) {
+      contentHtml = `<div class="tab-content"><div class="callout"><b>Geologische achtergrond</b>${item.fact}</div></div>`;
+    } else {
+      contentHtml = `<div class="tab-content"><div class="callout q"><b>Denkvraag voor in de klas</b>${item.think}</div></div>`;
+    }
+
+    const navHtml = `
+      <div class="info-nav">
+        <button type="button" class="nav-btn" id="hPrev">Vorige</button>
+        <span class="nav-counter">${S.activePin + 1} / ${list.length}</span>
+        <button type="button" class="nav-btn" id="hNext">Volgende</button>
+      </div>
+    `;
+    infoBodyEl.innerHTML = tabsHtml + contentHtml + navHtml;
+
+    infoBodyEl.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        S.activeTab = Number(btn.dataset.tab);
+        renderHotspotCard();
+      });
+    });
+    document.getElementById('hPrev').addEventListener('click', () => {
+      S.activePin = (S.activePin - 1 + list.length) % list.length;
+      S.activeTab = 0;
+      renderHotspotCard();
+      updatePinStyles();
+    });
+    document.getElementById('hNext').addEventListener('click', () => {
+      S.activePin = (S.activePin + 1) % list.length;
+      S.activeTab = 0;
+      renderHotspotCard();
+      updatePinStyles();
+    });
+  }
+
+  function startQuest() {
+    if (S.mode === 'compare') setMode(S.last3DMode);
+    S.questActive = true;
+    S.questStep = 0;
+    S.questScore = 0;
+    S.questAnswered = false;
+    S.questModelShown = false;
+    S.activePin = -1;
+    // Ensure cutaway is open so internal structures can be found
+    if (!S.cutaway) setCutaway(true);
+    document.getElementById('bQuest').setAttribute('aria-pressed', 'true');
+    infoEl.classList.remove('min');
+    renderQuestStep();
+    updatePinStyles();
+  }
+
+  function stopQuest() {
+    S.questActive = false;
+    document.getElementById('bQuest').setAttribute('aria-pressed', 'false');
+    infoEl.hidden = true;
+    updatePinStyles();
+  }
+
+  function handleQuestFindClick(idx, item) {
+    if (S.questAnswered) return;
+    const step = SPEURTOCHT[S.last3DMode][S.questStep];
+    const pinObj = pinElements[idx];
+    if (item.id === step.target) {
+      S.questAnswered = true;
+      S.questScore++;
+      pinObj.btn.classList.add('right');
+      renderQuestStep(true, `Goed aangewezen! Dit is: ${item.name}.`);
+    } else {
+      pinObj.btn.classList.remove('miss');
+      void pinObj.btn.offsetWidth;
+      pinObj.btn.classList.add('miss');
+      renderQuestStep(false, `Dat is ${item.name}. Kijk nog eens goed naar de dwarsdoorsnede en probeer opnieuw.`);
+    }
+  }
+
+  function renderQuestStep(fbGood = null, fbText = '') {
+    const steps = SPEURTOCHT[S.last3DMode];
+    infoEl.hidden = false;
+    infoTagEl.textContent = `Speurtocht · ${VOLCANO_META[S.last3DMode].title}`;
+
+    // Finished summary
+    if (S.questStep >= steps.length) {
+      const gradedCount = steps.filter(s => s.type !== 'reflect').length;
+      infoTitleEl.textContent = 'Speurtocht afgerond';
+      infoBodyEl.innerHTML = `
+        <div class="q-wrap">
+          <div class="score-box">${S.questScore} / ${gradedCount}</div>
+          <p>Je hebt alle aanwijs-, reproductie-, toepassings- en inzichtvragen voor de <b>${VOLCANO_META[S.last3DMode].title.toLowerCase()}</b> doorlopen.</p>
+          <div class="q-row">
+            <button type="button" class="q-btn" id="qRestart">Opnieuw spelen</button>
+            <button type="button" class="q-btn ghost" id="qExit">Sluiten</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('qRestart').addEventListener('click', startQuest);
+      document.getElementById('qExit').addEventListener('click', stopQuest);
+      return;
+    }
+
+    const step = steps[S.questStep];
+    if (step.setP !== undefined && !S.questAnswered && fbText === '') {
+      S.p = step.setP;
+      S.playing = false;
+      tlInput.value = Math.round(S.p * 1000);
+      S.geoDirty = true;
+      updatePlayIcon();
+    }
+    infoTitleEl.textContent = `Opdracht ${S.questStep + 1} van ${steps.length}`;
+    const prog = steps.map((_, i) =>
+      `<i class="${i < S.questStep ? 'done' : i === S.questStep ? 'cur' : ''}"></i>`
+    ).join('');
+
+    let body = `<div class="q-wrap"><div class="q-progress">${prog}</div>`;
+    body += `<span class="rti-badge">${step.rti}</span>`;
+    body += `<p class="q-task">${step.task}</p>`;
+
+    if (step.type === 'find') {
+      body += `<p class="q-hintline">${step.hint}</p>`;
+      if (fbText) {
+        body += `<div class="q-fb ${fbGood ? 'good' : 'bad'}">${fbText}</div>`;
+      }
+      if (S.questAnswered) {
+        body += `<div class="q-row"><button type="button" class="q-btn" id="qNext">Volgende opdracht</button></div>`;
+      }
+    } else if (step.type === 'mc') {
+      const letters = ['A', 'B', 'C', 'D'];
+      body += `<div class="q-options">` + step.options.map((opt, i) => `
+        <button type="button" class="q-opt" data-opt="${i}" ${S.questAnswered ? 'disabled' : ''}>
+          <span class="q-opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('') + `</div>`;
+      body += `<div id="qFbSlot"></div>`;
+      body += `<div class="q-row" id="qNextRow" style="display:none"><button type="button" class="q-btn" id="qNext">Volgende opdracht</button></div>`;
+    } else if (step.type === 'reflect') {
+      body += `<textarea class="q-textarea" id="qRefText" placeholder="Formuleer hier eerst je eigen antwoord..."></textarea>`;
+      body += `<div id="qModelSlot"></div>`;
+      body += `
+        <div class="q-row">
+          <button type="button" class="q-btn" id="qShowModel">Toon modelantwoord</button>
+          <button type="button" class="q-btn ghost" id="qNext" style="display:none">Afronden</button>
+        </div>
+      `;
+    }
+    body += `</div>`;
+    infoBodyEl.innerHTML = body;
+
+    if (step.type === 'mc') {
+      infoBodyEl.querySelectorAll('.q-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (S.questAnswered) return;
+          S.questAnswered = true;
+          const chosen = Number(btn.dataset.opt);
+          const correct = chosen === step.answer;
+          if (correct) S.questScore++;
+          infoBodyEl.querySelectorAll('.q-opt').forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === step.answer) b.classList.add('right');
+            else if (idx === chosen) b.classList.add('wrong');
+          });
+          document.getElementById('qFbSlot').innerHTML =
+            `<div class="q-fb ${correct ? 'good' : 'bad'}">${correct ? step.fbGood : step.fbBad}</div>`;
+          document.getElementById('qNextRow').style.display = 'flex';
+        });
+      });
+    }
+
+    if (step.type === 'reflect') {
+      document.getElementById('qShowModel').addEventListener('click', () => {
+        document.getElementById('qModelSlot').innerHTML =
+          `<div class="callout"><b>Modelantwoord</b>${step.model}</div>`;
+        document.getElementById('qShowModel').style.display = 'none';
+        document.getElementById('qNext').style.display = 'inline-flex';
+      });
+    }
+
+    const nextBtn = document.getElementById('qNext');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        S.questStep++;
+        S.questAnswered = false;
+        pinElements.forEach(p => p.btn.classList.remove('right', 'miss'));
+        renderQuestStep();
+        updatePinStyles();
+      });
+    }
+  }
+
+  /* =========================================================================
+     12. CAMERA CONTROLS & PRESETS
+     ========================================================================= */
+  const CAM_PRESETS = {
+    cross: { yaw: 0.0, pitch: 0.12, dist: 23.5, tx: 0, ty: 0.1, tz: 0 },
+    angle: { yaw: 0.42, pitch: 0.34, dist: 23.5, tx: 0, ty: 0.35, tz: 0 },
+    top:   { yaw: 0.0, pitch: 1.24, dist: 25.0, tx: 0, ty: 0.0, tz: -0.6 }
+  };
+
+  function setCameraPreset(name) {
+    const p = CAM_PRESETS[name];
+    if (!p) return;
+    camState.goalYaw = p.yaw;
+    camState.goalPitch = p.pitch;
+    camState.goalDist = p.dist;
+    camState.goalTx = p.tx;
+    camState.goalTy = p.ty;
+    camState.goalTz = p.tz;
+    document.querySelectorAll('#viewBtns button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.view === name));
+    });
+  }
+
+  let dragMode = null; // 'orbit' | 'pan'
+  let keyA = false;
+  let lastX = 0, lastY = 0;
+  let hasLastPos = false;
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.key.toLowerCase() === 'a') {
+      keyA = true;
+      canvas.style.cursor = 'move';
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key.toLowerCase() === 'a') {
+      keyA = false;
+      hasLastPos = false;
+      canvas.style.cursor = '';
+    }
+  });
+  window.addEventListener('blur', () => {
+    keyA = false;
+    hasLastPos = false;
+    dragMode = null;
+    canvas.style.cursor = '';
+  });
+
+  function applyPan(dx, dy) {
+    const panScale = camState.dist * 0.0012;
+    const rightX = Math.cos(camState.yaw);
+    const rightZ = -Math.sin(camState.yaw);
+    camState.goalTx = clamp(camState.goalTx - dx * panScale * rightX, -8, 8);
+    camState.goalTz = clamp(camState.goalTz - dx * panScale * rightZ, -8, 8);
+    camState.goalTy = clamp(camState.goalTy + dy * panScale, -5, 7);
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (S.mode === 'compare') return;
+    canvas.setPointerCapture(e.pointerId);
+    dragMode = (e.button === 2 || e.shiftKey || keyA) ? 'pan' : 'orbit';
+    lastX = e.clientX;
+    lastY = e.clientY;
+    hasLastPos = true;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (S.mode === 'compare') return;
+    if (!dragMode && !keyA) {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      hasLastPos = true;
+      return;
+    }
+    if (!hasLastPos) {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      hasLastPos = true;
+      return;
+    }
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    if (keyA || dragMode === 'pan') {
+      applyPan(dx, dy);
+    } else if (dragMode === 'orbit') {
+      camState.goalYaw -= dx * 0.0068;
+      camState.goalPitch = clamp(camState.goalPitch + dy * 0.0062, -0.18, 1.42);
+    }
+  });
+  canvas.addEventListener('pointerup', () => { dragMode = null; });
+  canvas.addEventListener('pointercancel', () => { dragMode = null; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('wheel', e => {
+    if (S.mode === 'compare') return;
+    e.preventDefault();
+    camState.goalDist = clamp(camState.goalDist * (1 + e.deltaY * 0.001), 11, 40);
+  }, { passive: false });
+
+  /* =========================================================================
+     13. MODE SWITCHING, CUTAWAY & UI WIRING
+     ========================================================================= */
+  const ttlEl = document.getElementById('ttl');
+  const subEl = document.getElementById('sub');
+  const tlInput = document.getElementById('tl');
+  const tlStartEl = document.getElementById('tlStart');
+  const tlPhaseEl = document.getElementById('tlPhase');
+  const tlEndEl = document.getElementById('tlEnd');
+  const phasesBar = document.getElementById('phasesBar');
+  const compareOverlay = document.getElementById('compareOverlay');
+  const hudEl = document.getElementById('hud');
+  const hudCaption = document.getElementById('hudCaption');
+  const meterTitle = document.getElementById('meterTitle');
+  const meterVal = document.getElementById('meterVal');
+  const meterFill = document.getElementById('meterFill');
+  const lakeToggleWrap = document.getElementById('lakeToggleWrap');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2100);
+  }
+
+  function updatePlayIcon() {
+    document.getElementById('icoPlay').style.display = S.playing ? 'none' : 'block';
+    document.getElementById('icoPause').style.display = S.playing ? 'block' : 'none';
+    document.getElementById('bPlay').setAttribute('aria-label', S.playing ? 'Pauzeren' : 'Afspelen');
+  }
+
+  function setCutaway(open) {
+    S.cutaway = open;
+    const btn = document.getElementById('bCutaway');
+    btn.setAttribute('aria-pressed', String(open));
+    document.getElementById('cutBadge').textContent = open ? 'Open' : 'Dicht';
+    S.geoDirty = true;
+    showToast(open ? 'Dwarsdoorsnede geopend' : 'Dwarsdoorsnede gesloten (volledig 3D)');
+  }
+
+  function setMode(mode) {
+    S.mode = mode;
+    document.querySelectorAll('#modeSwitch button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    });
+
+    if (mode === 'compare') {
+      compareOverlay.classList.add('show');
+      hudEl.style.display = 'none';
+      phasesBar.classList.remove('show');
+      document.getElementById('transportBar').style.display = 'none';
+      document.getElementById('panel').style.display = 'none';
+      infoEl.hidden = true;
+      return;
+    }
+
+    compareOverlay.classList.remove('show');
+    hudEl.style.display = 'flex';
+    document.getElementById('transportBar').style.display = 'grid';
+    document.getElementById('panel').style.display = '';
+
+    S.last3DMode = mode;
+    const meta = VOLCANO_META[mode];
+    ttlEl.textContent = meta.title;
+    subEl.textContent = meta.sub;
+    tlStartEl.textContent = meta.tlStart;
+    tlEndEl.textContent = meta.tlEnd;
+    meterTitle.textContent = meta.meterTitle;
+
+    phasesBar.classList.toggle('show', mode === 'caldera');
+    lakeToggleWrap.style.display = mode === 'caldera' ? 'flex' : 'none';
+
+    // Reset timeline sensibly per volcano
+    S.p = mode === 'caldera' ? 0.05 : 0.15;
+    tlInput.value = Math.round(S.p * 1000);
+    S.activePin = -1;
+    if (S.questActive) {
+      startQuest();
+    } else {
+      infoEl.hidden = true;
+    }
+
+    // Configure magma chamber shape & visible conduits per volcano
+    conduits.strato.forEach(c => { c.mesh.visible = (mode === 'strato'); });
+    conduits.caldera.forEach(c => { c.mesh.visible = (mode === 'caldera'); });
+    conduits.calderaNew.mesh.visible = (mode === 'caldera');
+    conduits.shield.forEach(c => { c.mesh.visible = (mode === 'shield'); });
+
+    if (mode === 'caldera') {
+      chamberMesh.scale.set(1.28, 1.15, 1.1);
+    } else if (mode === 'shield') {
+      chamberMesh.scale.set(1.15, 0.85, 1.0);
+    } else {
+      chamberMesh.scale.set(0.95, 1.0, 1.0);
+    }
+
+    S.geoDirty = true;
+    rebuildPins();
+    updatePlayIcon();
+  }
+
+  // Event listeners
+  document.querySelectorAll('#modeSwitch button').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+  document.getElementById('bCloseCompare').addEventListener('click', () => setMode(S.last3DMode));
+  document.querySelectorAll('.cmp-jump').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.jump));
+  });
+
+  document.querySelectorAll('#viewBtns button').forEach(btn => {
+    btn.addEventListener('click', () => setCameraPreset(btn.dataset.view));
+  });
+
+  document.getElementById('bCutaway').addEventListener('click', () => setCutaway(!S.cutaway));
+  document.getElementById('tMagma').addEventListener('change', e => { S.showMagma = e.target.checked; });
+  document.getElementById('tErupt').addEventListener('change', e => { S.showErupt = e.target.checked; });
+  document.getElementById('tLake').addEventListener('change', e => { S.showLake = e.target.checked; });
+  document.getElementById('tDark').addEventListener('change', e => {
+    S.dark = e.target.checked;
+    document.documentElement.setAttribute('data-theme', S.dark ? 'dark' : 'light');
+    hemiLight.intensity = S.dark ? 0.48 : 0.72;
+  });
+
+  document.querySelectorAll('#labBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.labStyle = btn.dataset.lab;
+      appEl.classList.remove('lab-stip', 'lab-naam', 'lab-uit');
+      appEl.classList.add('lab-' + S.labStyle);
+      document.querySelectorAll('#labBtns button').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    });
+  });
+
+  document.getElementById('bQuest').addEventListener('click', () => {
+    if (S.questActive) stopQuest(); else startQuest();
+  });
+  document.getElementById('infoClose').addEventListener('click', () => {
+    if (S.questActive) stopQuest();
+    else { S.activePin = -1; infoEl.hidden = true; updatePinStyles(); }
+  });
+  document.getElementById('infoMin').addEventListener('click', () => {
+    infoEl.classList.toggle('min');
+  });
+  document.getElementById('optBtn').addEventListener('click', () => {
+    const p = document.getElementById('panel');
+    const open = p.classList.toggle('open');
+    document.getElementById('optBtn').setAttribute('aria-expanded', String(open));
+  });
+
+  // Transport controls
+  document.getElementById('bPlay').addEventListener('click', () => {
+    S.playing = !S.playing;
+    updatePlayIcon();
+  });
+  document.getElementById('bReset').addEventListener('click', () => {
+    S.p = 0;
+    tlInput.value = 0;
+    if (S.last3DMode === 'caldera') S.geoDirty = true;
+  });
+  function stepTimeline(dir) {
+    if (S.last3DMode === 'caldera') {
+      const targets = [0.06, 0.36, 0.68, 0.94];
+      const curIdx = S.p < 0.25 ? 0 : S.p < 0.52 ? 1 : S.p < 0.78 ? 2 : 3;
+      const nextIdx = clamp(curIdx + dir, 0, 3);
+      S.p = targets[nextIdx];
+      S.geoDirty = true;
+    } else {
+      S.p = clamp(S.p + dir * 0.22, 0, 1);
+    }
+    tlInput.value = Math.round(S.p * 1000);
+  }
+  document.getElementById('bBack').addEventListener('click', () => stepTimeline(-1));
+  document.getElementById('bFwd').addEventListener('click', () => stepTimeline(1));
+
+  tlInput.addEventListener('input', e => {
+    S.p = Number(e.target.value) / 1000;
+    if (S.last3DMode === 'caldera') S.geoDirty = true;
+  });
+
+  document.getElementById('spd').addEventListener('input', e => {
+    S.speed = Number(e.target.value) / 100;
+    document.getElementById('spdOut').textContent = S.speed.toFixed(1) + '×';
+  });
+
+  document.querySelectorAll('#phasesBar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.phase);
+      const targets = [0.08, 0.37, 0.68, 0.94];
+      S.p = targets[idx];
+      tlInput.value = Math.round(S.p * 1000);
+      S.geoDirty = true;
+    });
+  });
+
+  // Keyboard shortcuts for digibord & clicker
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      S.playing = !S.playing;
+      updatePlayIcon();
+      showToast(S.playing ? 'Animatie hervat' : 'Animatie gepauzeerd');
+    } else if (e.code === 'ArrowRight' || e.code === 'PageDown') {
+      e.preventDefault();
+      stepTimeline(1);
+    } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
+      e.preventDefault();
+      stepTimeline(-1);
+    } else if (e.key === '1') {
+      setMode('strato');
+    } else if (e.key === '2') {
+      setMode('caldera');
+    } else if (e.key === '3') {
+      setMode('shield');
+    } else if (e.key === '4') {
+      setMode('compare');
+    } else if (e.key.toLowerCase() === 'c') {
+      setCutaway(!S.cutaway);
+    }
+  });
+
+  /* =========================================================================
+     14. ANIMATION LOOP
+     ========================================================================= */
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let lastTime = performance.now();
+  let lastCalderaGeoP = -1;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = clamp((now - lastTime) / 1000, 0, 0.05);
+    lastTime = now;
+
+    if (S.mode === 'compare') return;
+
+    const mode = S.last3DMode;
+
+    // Advance simulation clock & timeline
+    if (S.playing) {
+      S.t += dt * S.speed;
+      const cycleDur = mode === 'caldera' ? 24.0 : mode === 'strato' ? 14.0 : 18.0;
+      S.p += (dt * S.speed) / cycleDur;
+      if (S.p > 1) S.p = mode === 'caldera' ? 0 : (S.p - 1);
+      tlInput.value = Math.round(S.p * 1000);
+    }
+
+    magmaUniforms.uTime.value = S.t;
+
+    // Rebuild Caldera geometry smoothly ONLY when collapse or newCone is actually changing!
+    if (mode === 'caldera') {
+      const cfCheck = getCalderaFactors(S.p);
+      const morphSig = cfCheck.collapse + cfCheck.newCone * 2.0;
+      if (Math.abs(morphSig - lastCalderaGeoP) > 0.008) {
+        if (!S.geoDirty) rebuildGeology(true);
+        lastCalderaGeoP = morphSig;
+      }
+    }
+    if (S.geoDirty) {
+      rebuildGeology(false);
+      if (mode === 'caldera') {
+        const cfCheck = getCalderaFactors(S.p);
+        lastCalderaGeoP = cfCheck.collapse + cfCheck.newCone * 2.0;
+      }
+    }
+
+    // Update magma visibility (visible inside cutaway)
+    magmaGroup.visible = S.showMagma && S.cutaway;
+    eruptGroup.visible = S.showErupt;
+
+    // Compute eruption intensity, HUD captions & phase states
+    let eruptStrength = 0;
+    let summitY = 5.4;
+
+    if (mode === 'strato') {
+      // 0..0.48 pressure buildup, 0.48..0.88 explosive eruption, 0.88..1.00 subsiding
+      const pressure = S.p < 0.50 ? smoothstep(0.0, 0.50, S.p) : (1 - smoothstep(0.55, 0.98, S.p));
+      eruptStrength = S.p > 0.45 && S.p < 0.92 ? Math.sin(((S.p - 0.45) / 0.47) * Math.PI) : 0;
+      magmaUniforms.uIntensity.value = 0.72 + pressure * 0.45;
+      magmaLight.intensity = 1.3 + pressure * 1.4;
+      S.shake = eruptStrength * 0.09;
+
+      meterFill.style.width = Math.round(pressure * 100) + '%';
+      if (eruptStrength > 0.25) {
+        meterVal.textContent = 'Explosieve uitbarsting';
+        tlPhaseEl.textContent = 'Uitbarsting';
+        hudCaption.textContent = 'Taai, gasrijk magma explodeert uit de krater met een hoge aswolk, pyroclastische gloedwolken en vulkanische bommen.';
+      } else if (S.p < 0.45) {
+        meterVal.textContent = pressure > 0.6 ? 'Hoge gasdruk' : 'Drukopbouw';
+        tlPhaseEl.textContent = 'Drukopbouw';
+        hudCaption.textContent = 'Gasrijk, stroperig magma stijgt door de kraterpijp. Omdat gassen niet kunnen ontsnappen, loopt de druk hoog op.';
+      } else {
+        meterVal.textContent = 'Afnemende druk';
+        tlPhaseEl.textContent = 'Rustfase';
+        hudCaption.textContent = 'De druk neemt af. Gestolde lava en neergedaalde as vormen weer een nieuwe laag op de steile helling.';
+      }
+      summitY = 5.3;
+      lakeGroup.visible = false;
+      shieldOceanGroup.visible = false;
+      shieldLavaGroup.visible = false;
+      // Clip crater lava pool cleanly at z = 0 when cutaway is open (never protrudes!)
+      craterPoolMat.uniforms.uCutaway.value = S.cutaway ? 1.0 : 0.0;
+      craterPoolMat.uniforms.uHeat.value = 0.65 + pressure * 0.45;
+      // Lava advances downhill during eruption (0.45..0.72), then STAYS down on the slope and cools/solidifies (0.76..0.99) — NEVER flows backward uphill!
+      const lavaAdvance = smoothstep(0.45, 0.72, S.p);
+      const lavaCool = smoothstep(0.76, 0.99, S.p);
+      stratoLavaGroup.visible = S.showErupt && S.p >= 0.44 && lavaCool < 0.99;
+      stratoLavaUniforms.uProgress.value = lavaAdvance;
+      stratoLavaUniforms.uCool.value = lavaCool;
+      stratoCraterLava.position.y = stratoCraterY;
+    } else if (mode === 'caldera') {
+      const cf = getCalderaFactors(S.p);
+      eruptStrength = cf.erupt;
+      const chamberFill = clamp(1.0 - cf.drain * 0.78 + cf.refill * 0.52, 0.2, 1.0);
+      chamberMesh.scale.set(
+        lerp(0.88, 1.28, chamberFill),
+        lerp(0.58, 1.15, chamberFill),
+        lerp(0.85, 1.1, chamberFill)
+      );
+      magmaUniforms.uIntensity.value = 0.35 + chamberFill * 0.85;
+      magmaLight.intensity = 0.7 + chamberFill * 1.6;
+      S.shake = eruptStrength * 0.14;
+
+      const centerSurfY = getSurfaceY(0, 0, 'caldera', S.p);
+
+      // Phase 1-2 main conduit retracts downward with the collapsing roof (never floats in air!)
+      const mainVisible = cf.collapse < 0.32;
+      conduits.caldera[0].mesh.visible = mainVisible;
+      if (mainVisible) {
+        const mainScaleY = clamp((centerSurfY - 0.08 - CALDERA_BASE_Y) / 8.0, 0.05, 1.0) * (1.0 - smoothstep(0.18, 0.32, cf.collapse));
+        conduits.caldera[0].mesh.scale.set(1, Math.max(0.01, mainScaleY), 1);
+      }
+
+      // Phase 4 new conduit grows smoothly UPWARD from the magma chamber (y = -2.6) into the new cone
+      const newVisible = cf.refill > 0.06;
+      conduits.calderaNew.mesh.visible = newVisible;
+      if (newVisible) {
+        const coneTopY = Math.max(CALDERA_BASE_Y + 0.2, centerSurfY - 0.12);
+        const targetScale = clamp((coneTopY - CALDERA_BASE_Y) / 5.2, 0.02, 1.0);
+        // Smooth upward emergence from chamber bottom -> surface -> new cone summit
+        const growFactor = smoothstep(0.06, 0.55, cf.refill);
+        conduits.calderaNew.mesh.scale.set(1, Math.max(0.02, targetScale * growFactor), 1);
+      }
+
+      // Volumetric 3D Crater Lake (fills caldera bowl down to the rock floor)
+      lakeGroup.visible = S.showLake && cf.lakeFill > 0.04;
+      if (lakeGroup.visible) {
+        const waterLevel = lerp(0.45, 1.45, cf.lakeFill);
+        updateVolumetricLake(waterLevel, cf.lakeFill, S.p);
+      }
+
+      meterFill.style.width = Math.round(chamberFill * 100) + '%';
+      const phaseIdx = S.p < 0.25 ? 0 : S.p < 0.52 ? 1 : S.p < 0.78 ? 2 : 3;
+      document.querySelectorAll('#phasesBar button').forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(i === phaseIdx));
+      });
+
+      if (phaseIdx === 0) {
+        tlPhaseEl.textContent = 'Fase 1: Stratovulkaan';
+        meterVal.textContent = 'Volle magmakamer';
+        hudCaption.textContent = 'Fase 1: Een hoge stratovulkaan rust op een uitzonderlijk grote, sterk gevulde magmakamer.';
+      } else if (phaseIdx === 1) {
+        tlPhaseEl.textContent = 'Fase 2: Megauitbarsting';
+        meterVal.textContent = 'Kamer loopt leeg';
+        hudCaption.textContent = 'Fase 2: Een enorme explosieve uitbarsting slingert kolossale hoeveelheden as de lucht in; de magmakamer loopt grotendeels leeg.';
+      } else if (phaseIdx === 2) {
+        tlPhaseEl.textContent = 'Fase 3: Instorting & Caldera';
+        meterVal.textContent = 'Grotendeels leeg';
+        hudCaption.textContent = 'Fase 3: Het dak verliest steun en stort in. Zo ontstaat een brede, diepe caldera met vaak een kratermeer.';
+      } else {
+        tlPhaseEl.textContent = 'Fase 4: Nieuwe kegel';
+        meterVal.textContent = 'Nieuwe magmatoevoer';
+        hudCaption.textContent = 'Fase 4: Nieuwe aanvoer van magma duwt midden in de oude caldera langzaam een jonge vulkaankegel omhoog.';
+      }
+      summitY = getSurfaceY(0, 0, mode, S.p) + 0.15;
+      shieldOceanGroup.visible = false;
+      shieldLavaGroup.visible = false;
+      craterPoolMat.uniforms.uCutaway.value = S.cutaway ? 1.0 : 0.0;
+      craterPoolMat.uniforms.uHeat.value = 0.95;
+      // Show eruption lava ONLY while the summit is still intact (before collapse starts), advancing downhill and cooling out cleanly
+      const calderaAdv = smoothstep(0.24, 0.42, S.p);
+      const calderaCool = smoothstep(0.43, 0.49, S.p);
+      stratoLavaGroup.visible = S.showErupt && S.p >= 0.24 && cf.collapse < 0.02 && calderaCool < 0.99;
+      stratoLavaUniforms.uProgress.value = calderaAdv;
+      stratoLavaUniforms.uCool.value = calderaCool;
+      stratoCraterLava.position.y = getSurfaceY(0, 0, 'caldera', 0) + 0.16;
+    } else {
+      // Shield volcano
+      eruptStrength = 0;
+      const pulse = 0.78 + 0.16 * Math.sin(S.t * 1.4);
+      magmaUniforms.uIntensity.value = 0.98;
+      magmaLight.intensity = 1.65;
+      S.shake = 0;
+      meterFill.style.width = Math.round(pulse * 100) + '%';
+      meterVal.textContent = 'Rustig & continu';
+      tlPhaseEl.textContent = 'Effusieve lavastroom naar zee';
+      hudCaption.textContent = 'Zeer heet, dun vloeibaar basaltmagma stroomt rustig via natuurlijke geulen en brede lavavlaktes tot in de zee, waar witte stoomwolken ontstaan.';
+      lakeGroup.visible = false;
+      stratoLavaGroup.visible = false;
+      craterPoolMat.uniforms.uCutaway.value = S.cutaway ? 1.0 : 0.0;
+      craterPoolMat.uniforms.uHeat.value = 1.0;
+      shieldLavaMat.uniforms.uCutaway.value = S.cutaway ? 1.0 : 0.0;
+      shieldOceanGroup.visible = true;
+      oceanTopFront.visible = !S.cutaway;
+      oceanWallMesh.visible = S.cutaway;
+      shieldLavaGroup.visible = S.showErupt;
+      shieldFrontGroup.visible = !S.cutaway;
+    }
+
+    // Update rising magma particles along active conduits (never floating in mid-air!)
+    const calderaCf = mode === 'caldera' ? getCalderaFactors(S.p) : null;
+    const calderaHasConduit = mode !== 'caldera' || conduits.caldera[0].mesh.visible || conduits.calderaNew.mesh.visible;
+    magmaParticles.visible = magmaGroup.visible && calderaHasConduit;
+
+    if (magmaParticles.visible) {
+      const usingCalderaMain = mode === 'caldera' && conduits.caldera[0].mesh.visible;
+      const usingCalderaNew  = mode === 'caldera' && !usingCalderaMain && conduits.calderaNew.mesh.visible;
+      const activeConduits = mode === 'strato' ? conduits.strato
+        : mode === 'shield' ? conduits.shield
+        : (usingCalderaNew ? [conduits.calderaNew] : conduits.caldera);
+
+      for (let i = 0; i < MAGMA_PARTICLE_COUNT; i++) {
+        const d = mpData[i];
+        d.u = (((d.u + dt * d.speed * S.speed * (0.8 + eruptStrength * 1.5)) % 1) + 1) % 1;
+        const cIdx = d.branch < 3 ? 0 : Math.min(d.branch - 2, activeConduits.length - 1);
+        const cond = activeConduits[cIdx];
+        const pt = cond.curve.getPoint(d.u);
+        let py = pt.y;
+        if (usingCalderaMain || usingCalderaNew) {
+          py = CALDERA_BASE_Y + pt.y * cond.mesh.scale.y;
+        }
+        mpPositions[i * 3] = pt.x + d.jitter;
+        mpPositions[i * 3 + 1] = py;
+        mpPositions[i * 3 + 2] = 0.14;
+      }
+      mpGeom.attributes.position.needsUpdate = true;
+    }
+
+    // Update ash cloud, pyroclastic flows & volcanic bombs (Stratovolcano & Caldera Phase 2)
+    const showExplosive = S.showErupt && (mode === 'strato' || mode === 'caldera');
+    const allowFumarole = mode === 'strato' || (mode === 'caldera' && (calderaCf.collapse < 0.35 || calderaCf.newCone > 0.45));
+    for (let i = 0; i < ASH_COUNT; i++) {
+      const a = ashSprites[i];
+      if (!showExplosive) { a.sp.visible = false; continue; }
+
+      // Gentle fumarole steam only when an active vent is above water/intact
+      const isFumarole = eruptStrength < 0.08 && allowFumarole && i < 10;
+      if (eruptStrength < 0.08 && !isFumarole) {
+        a.sp.visible = false;
+        continue;
+      }
+      a.sp.visible = true;
+      const life = (a.phase + S.t * a.speed * (isFumarole ? 0.5 : 1.15)) % 1;
+      const maxRise = isFumarole ? 2.1 : (mode === 'caldera' ? 9.5 : 7.6) * (0.55 + 0.45 * eruptStrength);
+      const y = summitY + life * maxRise;
+      // Umbrella cloud expansion near top
+      const umbrella = smoothstep(0.55, 1.0, life);
+      const rad = (isFumarole ? 0.35 : 0.45) + life * (isFumarole ? 0.8 : 1.5) + umbrella * (mode === 'caldera' ? 4.8 : 3.2) * a.spread;
+      const x = Math.cos(a.ang) * rad;
+      const z = Math.sin(a.ang) * rad * (S.cutaway ? 0.75 : 1.0) - (S.cutaway ? 0.35 : 0);
+
+      a.sp.position.set(x, y, z);
+      const sc = isFumarole ? lerp(0.55, 1.5, life) : lerp(0.95, 3.6 + umbrella * 1.4, life);
+      a.sp.scale.set(sc, sc, 1);
+      a.sp.material.opacity = (isFumarole ? 0.28 : 0.78 * eruptStrength) * Math.sin(life * Math.PI);
+    }
+
+    // Pyroclastic flows hugging volcano flanks
+    for (let i = 0; i < PYRO_COUNT; i++) {
+      const py = pyroSprites[i];
+      if (!showExplosive || eruptStrength < 0.15) {
+        py.sp.visible = false;
+        continue;
+      }
+      py.sp.visible = true;
+      const life = (py.phase + S.t * py.speed) % 1;
+      const r = lerp(0.8, 6.4, life);
+      const x = Math.cos(py.ang) * r;
+      const z = Math.sin(py.ang) * r;
+      const y = getSurfaceY(x, z, mode, S.p) + 0.45 + life * 0.35;
+      py.sp.position.set(x, y, z);
+      const sc = lerp(0.85, 2.35, life);
+      py.sp.scale.set(sc, sc, 1);
+      py.sp.material.opacity = 0.76 * eruptStrength * Math.sin(life * Math.PI);
+    }
+
+    // Ballistic volcanic bombs
+    for (let i = 0; i < BOMB_COUNT; i++) {
+      const b = bombs[i];
+      if (!showExplosive || eruptStrength < 0.22) {
+        b.mesh.visible = false;
+        continue;
+      }
+      b.mesh.visible = true;
+      const life = (b.phase + S.t * 0.62) % 1;
+      const tFlight = life * 1.55;
+      const x = b.vx * tFlight;
+      const z = b.vz * tFlight;
+      const y = summitY + b.vy0 * tFlight - 4.9 * tFlight * tFlight;
+      if (y < getSurfaceY(x, z, mode, S.p) - 0.1) {
+        b.mesh.visible = false;
+      } else {
+        b.mesh.position.set(x, y, z);
+        b.mesh.rotation.set(tFlight * 4, tFlight * 3, 0);
+      }
+    }
+
+    // Side-vent fumarole smoke rising from Stratovolcano side dikes
+    const showSideSmoke = S.showErupt && mode === 'strato';
+    for (let i = 0; i < SIDE_SMOKE_COUNT; i++) {
+      const s = sideSmokeSprites[i];
+      if (!showSideSmoke) { s.sp.visible = false; continue; }
+      s.sp.visible = true;
+      const life = (s.phase + S.t * s.speed) % 1;
+      s.sp.position.set(
+        s.vent.x + s.driftX * life * 1.4,
+        s.vent.y + 0.15 + life * (1.8 + eruptStrength * 1.1),
+        s.vent.z + s.driftZ * life
+      );
+      const sc = lerp(0.32, 1.35 + eruptStrength * 0.45, life);
+      s.sp.scale.set(sc, sc, 1);
+      s.sp.material.opacity = (0.42 + eruptStrength * 0.28) * Math.sin(life * Math.PI);
+    }
+
+    // Coastal white steam plumes where Shield Volcano lava enters the ocean
+    const showOceanSteam = S.showErupt && mode === 'shield';
+    for (let i = 0; i < oceanSteamSprites.length; i++) {
+      const st = oceanSteamSprites[i];
+      if (!showOceanSteam || (st.entry.isFront && S.cutaway)) {
+        st.sp.visible = false;
+        continue;
+      }
+      st.sp.visible = true;
+      const life = (st.phase + S.t * st.speed) % 1;
+      st.sp.position.set(
+        st.entry.x + st.spreadX * life,
+        st.entry.y + life * 2.1,
+        st.entry.z + st.spreadZ * life
+      );
+      const sc = lerp(0.42, 1.75, life);
+      st.sp.scale.set(sc, sc, 1);
+      st.sp.material.opacity = 0.65 * Math.sin(life * Math.PI);
+    }
+
+    // Smooth camera interpolation + subtle eruption shake
+    const k = 1 - Math.exp(-dt * 9);
+    camState.yaw = lerp(camState.yaw, camState.goalYaw, k);
+    camState.pitch = lerp(camState.pitch, camState.goalPitch, k);
+    camState.dist = lerp(camState.dist, camState.goalDist, k);
+    camState.tx = lerp(camState.tx, camState.goalTx, k);
+    camState.ty = lerp(camState.ty, camState.goalTy, k);
+    camState.tz = lerp(camState.tz, camState.goalTz, k);
+
+    const sx = S.shake ? (Math.random() - 0.5) * S.shake : 0;
+    const sy = S.shake ? (Math.random() - 0.5) * S.shake : 0;
+
+    const cp = Math.cos(camState.pitch);
+    camera.position.set(
+      camState.tx + Math.sin(camState.yaw) * cp * camState.dist + sx,
+      camState.ty + Math.sin(camState.pitch) * camState.dist + sy,
+      camState.tz + Math.cos(camState.yaw) * cp * camState.dist
+    );
+    camera.lookAt(camState.tx, camState.ty, camState.tz);
+
+    renderer.render(scene, camera);
+    projectPins();
+  }
+
+  // Initialize
+  setMode('strato');
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
