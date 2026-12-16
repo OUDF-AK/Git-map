@@ -202,7 +202,7 @@ body {
       rgba(6, 16, 16, 0.04) 55%,
       rgba(6, 16, 16, 0.52) 100%
     ),
-    url('../images/nasa-oceans.jpg');
+    url('../images/nasa-oceans-hd.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1023,7 +1023,7 @@ body {
         rgba(6, 16, 16, 0.68) 60%,
         rgba(6, 16, 16, 0.84) 100%
       ),
-      url('../images/nasa-oceans.jpg');
+      url('../images/nasa-oceans-hd.jpg');
     background-position: center;
   }
 

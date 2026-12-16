@@ -453,14 +453,14 @@
     });
   }
 
-  // Hero-knoppen (Klas 1, Klas 2, Klas 3): selecteren de klas + scrollen naar het overzicht
+  // Hero-knoppen (Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
   if (heroClassActions) {
     heroClassActions.querySelectorAll('[data-hero-klas]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         if (state.activeModelId) closeModel();
         selectGrade(btn.dataset.heroKlas, true);
-        scrollToChapters();
+        requestAnimationFrame(scrollToChapters);
       });
     });
   }
