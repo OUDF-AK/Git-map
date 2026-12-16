@@ -103,12 +103,14 @@ body {
   color: var(--ink-primary);
 }
 
-.brand-globe {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
+.brand-globe-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
   flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(6, 26, 24, 0.16);
 }
 
 .brand-text {
