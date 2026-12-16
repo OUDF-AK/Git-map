@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoe ontstaat stuwingsneerslag?</title>
+<!--
+  Hoe ontstaat stuwingsneerslag?  –  interactieve uitleg voor aardrijkskunde klas 3 havo/vwo
+  Eén bestand, geen build-stap, geen externe bibliotheken: dubbelklik op dit bestand om het te openen.
+
+  Opbouw van dit bestand
+    1. CSS            – kleuren, lay-out, animaties
+    2. HTML           – kop, tabbladen (Doorsnede / Kaart), begrippenlijst, controlevragen
+    3. JavaScript     – (a) doorsnede  (b) kaart  (c) tabbladen en begrippen  (d) controlevragen
+
+  Bronnen: PowerPoint van de docent + leerboek De Geo (tekst over stuwingsregen, loefzijde,
+  lijzijde en regenschaduw). Termen en volgorde van de stappen volgen die bronnen.
+
+  Handige instellingen voor de docent staan bovenaan het script (const INSTELLINGEN).
+  Deep links (voor het digibord):  #stap=4   #wind=west   #hoogte=100   #kaart
+  (te combineren, bijvoorbeeld  index.html#stap=6&wind=west )
+-->
+<style>
+/* ===================== 1. CSS ===================== */
+:root{
+  --groen:#00793a;        /* groen van de PowerPoint (kop- en voetbalk) */
+  --groen-licht:#e3f3ea;
+  --inkt:#14283a;         /* hoofdtekst: hoog contrast */
+  --grijs:#4a5b6b;
+  --bg:#f2f7fb;
+  --kaart:#ffffff;
+  --rand:#cfdbe6;
+  --blauw:#0f5f9e;        /* loefzijde / nat */
+  --blauw-licht:#e2f0fb;
+  --zand:#a8480f;         /* lijzijde / droog */
+  --zand-licht:#fdeedd;
+  --warm:#ef5b3c;         /* warme lucht (rood/oranje pijl) */
+  --koud:#2f7fd1;         /* koude lucht (blauwe pijl) */
+  --focus:#ffb400;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(17px,0.9vw + 11px,22px)}
+body{margin:0;font-family:"Segoe UI",Verdana,Arial,sans-serif;color:var(--inkt);background:var(--bg);line-height:1.5}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:.5em 1em;z-index:100}
+.skip:focus{left:0}
+
+/* Kop */
+header.top{background:var(--groen);color:#fff;padding:1rem clamp(1rem,4vw,3rem) 0}
+header.top h1{font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:.15em}
+header.top p{margin:0 0 1rem;max-width:60rem;font-size:1.05rem}
+.tabs{display:flex;gap:.4rem}
+.tab{border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:700;padding:.65rem 1.4rem;border-radius:12px 12px 0 0;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--groen)}
+.tab:hover{background:rgba(255,255,255,.32)}
+.tab[aria-selected="true"]:hover{background:var(--bg)}
+
+main{padding:1.2rem clamp(1rem,4vw,3rem) 2rem;max-width:1700px;margin:0 auto}
+section.blok{margin-top:2.2rem}
+section.blok>h2{font-size:1.6rem;color:var(--groen);border-bottom:3px solid var(--groen);padding-bottom:.2em}
+
+/* Knoppen */
+.knop{border:2px solid var(--groen);background:#fff;color:var(--groen);font-weight:700;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer;transition:background .15s,transform .1s}
+.knop:hover:not(:disabled){background:var(--groen-licht)}
+.knop:active:not(:disabled){transform:scale(.97)}
+.knop.vol{background:var(--groen);color:#fff}
+.knop.vol:hover:not(:disabled){background:#005f2d}
+.knop:disabled{opacity:.45;cursor:not-allowed}
+
+/* Tijdlijn */
+.tijdlijn{list-style:none;margin:0 0 1rem;padding:0;display:flex;gap:.4rem;flex-wrap:wrap}
+.tijdlijn li{flex:1 1 7rem}
+.tijdlijn button{width:100%;display:flex;align-items:center;gap:.5rem;text-align:left;border:2px solid var(--rand);background:#fff;border-radius:12px;padding:.45rem .7rem;cursor:pointer;font-weight:600;transition:all .2s}
+.tijdlijn .nr{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--rand);color:var(--inkt);display:grid;place-items:center;font-weight:800;transition:all .2s}
+.tijdlijn button:hover{border-color:var(--groen)}
+.tijdlijn button[aria-current="step"]{border-color:var(--groen);background:var(--groen-licht)}
+.tijdlijn button[aria-current="step"] .nr{background:var(--groen);color:#fff}
+.tijdlijn button.gedaan .nr{background:#9bd3b3}
+
+/* Hoofdraster doorsnede */
+.raster{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:1.2rem;align-items:start}
+@media (max-width:980px){.raster{grid-template-columns:1fr}}
+.kaartje{background:var(--kaart);border:2px solid var(--rand);border-radius:16px;padding:1rem;box-shadow:0 2px 8px rgba(20,40,58,.06)}
+.kaartje.nopad{padding:0;overflow:hidden}
+.kaartje h2,.kaartje h3{color:var(--groen)}
+svg.scene{display:block;width:100%;height:auto;max-height:68vh}
+
+/* Bediening */
+.bediening{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:flex-end;margin-top:1rem}
+.bediening fieldset{border:0;margin:0;padding:0;min-width:0}
+.bediening legend,.bediening label.kop{font-weight:700;display:block;margin-bottom:.3rem;padding:0}
+input[type=range]{width:min(260px,70vw);height:2rem;accent-color:var(--groen)}
+.waarde{font-weight:700;color:var(--groen);margin-left:.4rem}
+.seg{display:inline-flex;border:2px solid var(--groen);border-radius:10px;overflow:hidden}
+.seg label{padding:.45rem .9rem;cursor:pointer;font-weight:700;color:var(--groen);background:#fff;display:flex;align-items:center}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label:has(input:checked){background:var(--groen);color:#fff}
+.seg label:has(input:focus-visible){outline:4px solid var(--focus);outline-offset:-4px}
+.hint{font-size:.85rem;color:var(--grijs);margin:.25rem 0 0}
+.schakel{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
+.schakel input{width:1.3rem;height:1.3rem;accent-color:var(--groen)}
+
+/* Uitlegpaneel */
+.paneel .stapnr{display:inline-block;background:var(--groen);color:#fff;font-weight:800;border-radius:999px;padding:.1rem .8rem;font-size:.9rem}
+.paneel h2{margin-top:.4rem;font-size:1.45rem}
+.paneel p{margin:.4em 0;font-size:1.05rem}
+.paneel .voorbeeld{background:var(--groen-licht);border-left:5px solid var(--groen);padding:.5rem .8rem;border-radius:0 10px 10px 0}
+.paneel .extra{background:#fff6d6;border-left:5px solid #d9a400;padding:.5rem .8rem;border-radius:0 10px 10px 0;font-size:.95rem}
+.navknoppen{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.tipregel{font-size:.85rem;color:var(--grijs);margin-top:.6rem}
+
+/* Neerslagmeter */
+.meter{margin-top:1rem;border-top:2px dashed var(--rand);padding-top:.8rem}
+.meter h3{font-size:1rem;margin-bottom:.4rem;color:var(--inkt)}
+.meterrij{display:grid;grid-template-columns:6.2rem 1fr;align-items:center;gap:.6rem;margin:.35rem 0;font-size:.95rem;font-weight:600}
+.spoor{height:1.1rem;background:#e8eef4;border-radius:999px;overflow:hidden}
+.vulling{height:100%;width:0;border-radius:999px;transition:width .8s cubic-bezier(.3,.7,.3,1)}
+.vulling.loef{background:linear-gradient(90deg,#5aa7e0,var(--blauw))}
+.vulling.lij{background:linear-gradient(90deg,#f1c98c,var(--zand))}
+.vulling.puls{animation:puls .9s ease 2}
+@keyframes puls{50%{filter:brightness(1.35);box-shadow:0 0 0 6px rgba(255,180,0,.5)}}
+.uitkomst{margin-top:.8rem;min-height:3.2rem;background:#fff;border:2px solid var(--rand);border-radius:12px;padding:.6rem .8rem;font-size:1rem}
+.uitkomst.vol{border-color:var(--groen);background:var(--groen-licht)}
+.uitkomst .let{display:block;margin-top:.4rem;font-size:.85rem;color:#6a5200}
+
+/* Begrippen in de tekst (hover/klik) */
+button.term{border:0;background:none;padding:0 .1em;font-weight:700;color:var(--blauw);border-bottom:2px dotted var(--blauw);cursor:help;border-radius:2px}
+button.term:hover{background:var(--blauw-licht)}
+#tip{position:fixed;z-index:50;max-width:min(22rem,90vw);background:#14283a;color:#fff;border-radius:10px;padding:.6rem .8rem;font-size:.95rem;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none;left:0;top:0}
+#tip b{color:#ffd45e}
+#tip small{display:block;margin-top:.3rem;opacity:.8}
+
+/* SVG-onderdelen van de doorsnede */
+.lab{opacity:0;transition:opacity .6s}
+.lab.aan{opacity:1}
+.pill{fill:#fff;stroke:#14283a;stroke-width:1.5}
+.pilltxt{font-size:19px;font-weight:600;fill:#14283a}
+.leader{stroke:#14283a;stroke-width:1.6;stroke-dasharray:4 4}
+.dot{fill:#fff;stroke:#14283a;stroke-width:2}
+.chip rect{stroke-width:2.5}
+.chip text{font-size:20px;font-weight:800;letter-spacing:.08em}
+.zonelijn{stroke:#14283a;stroke-width:3;stroke-dasharray:1 8;stroke-linecap:round}
+.golf1{animation:golf 5s linear infinite}
+.golf2{animation:golf 8s linear infinite reverse}
+@keyframes golf{to{transform:translateX(-100px)}}
+.bob{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.wolk{transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .9s;transform-origin:0 0;transform-box:view-box}
+.veg{transition:opacity .9s}
+.stil .golf1,.stil .golf2,.stil .bob,.stil .windpijl,.stil .hotspot circle.ring{animation:none}
+@media (prefers-reduced-motion:reduce){.golf1,.golf2,.bob,.windpijl,.hotspot circle.ring{animation:none}}
+
+/* Legenda onder de doorsnede */
+.legenda{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem;margin-top:.9rem;align-items:center}
+.legenda .balk{display:inline-block;width:4.5rem;height:.7rem;border-radius:99px;background:linear-gradient(90deg,var(--warm),#8f6d86,var(--koud));vertical-align:middle;margin:0 .3rem}
+
+/* Kaart */
+.kaartraster{display:grid;grid-template-columns:minmax(260px,480px) minmax(0,1fr);gap:1.2rem;align-items:start}
+@media (max-width:900px){.kaartraster{grid-template-columns:1fr}}
+svg.kaartsvg{width:100%;height:auto;max-height:78vh;display:block;background:#bfe0f5}
+.kaartlabel{font-size:14px;fill:#14283a;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font-weight:600}
+.kaartlabel.oceaan{fill:#1d5f8f;font-style:italic;font-size:15px}
+.kaartlabel.windtekst{fill:#c4151c}
+.natdroog{font-size:24px;font-weight:800;fill:#c00000;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;opacity:0;transition:opacity .6s}
+.natdroog.aan{opacity:1}
+.windpijl{fill:none;stroke:#c4151c;stroke-width:7;stroke-linecap:round;stroke-dasharray:16 12;animation:stroom 1.2s linear infinite}
+@keyframes stroom{to{stroke-dashoffset:-28}}
+.hotspot{cursor:pointer}
+.hotspot circle.ring{fill:none;stroke:#14283a;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+.hotspot circle.kern{fill:#ffd45e;stroke:#14283a;stroke-width:3}
+.hotspot.gekozen circle.kern{fill:#fff;stroke-width:5}
+.hotspot:focus-visible{outline:none}
+.hotspot:focus-visible circle.kern{stroke:#ff8a00;stroke-width:6}
+.kleurbalk{height:1rem;border-radius:99px;background:linear-gradient(90deg,#1565a8,#5aa7e0 45%,#ecd9ad);border:1px solid var(--rand)}
+.kleurbalk-tekst{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.locatie img{width:100%;max-width:340px;border-radius:10px;border:2px solid var(--rand);display:block;margin:.6rem 0}
+.etiket{display:inline-block;font-weight:800;border-radius:999px;padding:.1rem .8rem;font-size:.9rem;margin-right:.4rem}
+.etiket.nat{background:var(--blauw-licht);color:var(--blauw);border:2px solid var(--blauw)}
+.etiket.droog{background:var(--zand-licht);color:var(--zand);border:2px solid var(--zand)}
+.etiket.bron{background:#eef1f4;color:var(--grijs);border:1px solid var(--rand);font-weight:600;font-size:.78rem}
+.opval{margin-top:1rem;border-top:2px dashed var(--rand);padding-top:.8rem}
+.antwoord{background:var(--groen-licht);border-left:5px solid var(--groen);padding:.5rem .8rem;border-radius:0 10px 10px 0}
+
+/* Begrippenlijst */
+.begrippen{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem;align-items:start}
+.begrip{background:#fff;border:2px solid var(--rand);border-radius:14px;overflow:hidden}
+.begrip>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:none;border:0;padding:.7rem 1rem;font-weight:800;font-size:1.1rem;color:var(--blauw);cursor:pointer;text-align:left}
+.begrip>button::after{content:"+";font-size:1.5rem}
+.begrip>button[aria-expanded="true"]::after{content:"–"}
+.begrip>button:hover{background:var(--blauw-licht)}
+.begrip .uitleg{padding:0 1rem .8rem}
+.begrip .uitleg p{margin:.2em 0}
+
+/* Controlevragen */
+.vraag{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+.vraag legend{font-weight:800;font-size:1.1rem;padding:0 .4rem;color:var(--groen)}
+.vraag .vt{margin:.2em 0;font-size:1.1rem;font-weight:600}
+.vraag.goed{border-color:#1d9a55;background:#f2fbf6}
+.opties{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;margin:.6rem 0}
+.optie{border:2px solid var(--rand);background:#fff;border-radius:10px;padding:.6rem .9rem;text-align:left;cursor:pointer;font-weight:600;transition:all .15s}
+.optie:hover:not([disabled]){border-color:var(--groen);background:var(--groen-licht)}
+.optie.goed{border-color:#1d9a55;background:#d6f2e2}
+.optie.fout{border-color:#c0392b;background:#fbe3df}
+.optie[disabled]{cursor:default;color:var(--inkt)}
+.feedback{min-height:1.6em;font-weight:600}
+.feedback.goed{color:#0d6b37}
+.feedback.fout{color:#a52a1d}
+.score{font-size:1.2rem;font-weight:800;margin:.6rem 0}
+.minikaart{max-width:640px;width:100%;height:auto;border-radius:12px;border:2px solid var(--rand);display:block;margin:.4rem 0}
+.klikzone{cursor:pointer}
+.klikzone circle{fill:#fff;stroke:#14283a;stroke-width:3}
+.klikzone text{font-size:26px;font-weight:800;text-anchor:middle;fill:#14283a}
+.klikzone:hover circle{fill:var(--groen-licht)}
+.klikzone:focus-visible{outline:none}
+.klikzone:focus-visible circle{stroke:#ff8a00;stroke-width:6}
+.klikzone.goed circle{fill:#d6f2e2;stroke:#1d9a55}
+.klikzone.fout circle{fill:#fbe3df;stroke:#c0392b}
+
+footer{background:#fff;border-top:3px solid var(--groen);padding:1rem clamp(1rem,4vw,3rem);font-size:.9rem;color:var(--grijs)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Ga naar de inhoud</a>
+
+<header class="top">
+  <h1>Hoe ontstaat stuwingsneerslag?</h1>
+  <p>Wind waait tegen een gebergte. Wat gebeurt er dan met de lucht en met de neerslag? Ontdek het stap voor stap.</p>
+  <div class="tabs" role="tablist" aria-label="Kies een weergave">
+    <button class="tab" role="tab" id="tab-doorsnede" aria-controls="view-doorsnede" aria-selected="true">Doorsnede</button>
+    <button class="tab" role="tab" id="tab-kaart" aria-controls="view-kaart" aria-selected="false" tabindex="-1">Kaart</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ WEERGAVE 1: DOORSNEDE ============ -->
+<section id="view-doorsnede" role="tabpanel" aria-labelledby="tab-doorsnede">
+  <ol class="tijdlijn" id="tijdlijn" aria-label="Stappen van de uitleg"></ol>
+
+  <div class="raster">
+    <div class="kaartje nopad">
+      <!-- De doorsnede wordt door JavaScript getekend in dit SVG-element -->
+      <svg id="scene" class="scene" viewBox="0 0 1000 560" role="img" aria-label="Doorsnede van een gebergte"></svg>
+      <div style="padding:0 1rem 1rem">
+        <div class="bediening">
+          <div>
+            <label class="kop" for="hoogte">Hoogte van het gebergte <span class="waarde" id="hoogteTekst">hoog</span></label>
+            <input type="range" id="hoogte" min="35" max="100" step="5" value="80" aria-describedby="hoogteHint">
+            <p class="hint" id="hoogteHint">Schuif om de berg hoger of lager te maken.</p>
+          </div>
+          <fieldset>
+            <legend>Waar komt de wind vandaan?</legend>
+            <div class="seg">
+              <label><input type="radio" name="wind" value="oost" checked><span>Uit het oosten</span></label>
+              <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
+            </div>
+            <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
+          </fieldset>
+          <button class="knop vol" id="watVerandert" type="button">Wat verandert er?</button>
+        </div>
+        <div class="legenda">
+          <span><span class="balk" aria-hidden="true"></span>warmere lucht → koudere lucht</span>
+          <span class="schakel"><input type="checkbox" id="pauze"><label for="pauze">Animatie pauzeren</label></span>
+          <span class="schakel"><input type="checkbox" id="extra"><label for="extra">Extra uitleg tonen (niet in het leerboek)</label></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="kaartje paneel" aria-label="Uitleg bij de stap">
+      <div aria-live="polite" id="stapPaneel">
+        <span class="stapnr" id="stapNr">Stap 1 van 6</span>
+        <h2 id="stapTitel"></h2>
+        <div id="stapTekst"></div>
+      </div>
+      <div class="navknoppen">
+        <button class="knop" id="terug" type="button" aria-label="Vorige stap">← Terug</button>
+        <button class="knop vol" id="volgende" type="button" aria-label="Volgende stap">Volgende →</button>
+        <button class="knop" id="afspelen" type="button" aria-pressed="false">▶ Automatisch afspelen</button>
+      </div>
+      <p class="tipregel">Tip: gebruik de pijltjestoetsen ← en → om door de stappen te gaan.</p>
+
+      <div class="meter">
+        <h3>Neerslag (schema, geen echte cijfers)</h3>
+        <div class="meterrij"><span>Loefzijde</span><div class="spoor"><div class="vulling loef" id="mLoef"></div></div></div>
+        <div class="meterrij"><span>Lijzijde</span><div class="spoor"><div class="vulling lij" id="mLij"></div></div></div>
+      </div>
+      <div class="uitkomst" id="uitkomst" aria-live="polite">Verander de hoogte of de windrichting. Klik daarna op <b>Wat verandert er?</b></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ WEERGAVE 2: KAART ============ -->
+<section id="view-kaart" role="tabpanel" aria-labelledby="tab-kaart" hidden>
+  <div class="kaartraster">
+    <div class="kaartje nopad">
+      <svg id="kaart" class="kaartsvg" viewBox="0 0 520 710" role="img" aria-label="Kaart van Zuid-Amerika met de Andes, windpijlen en natte en droge gebieden"></svg>
+      <div style="padding:.8rem 1rem 1rem">
+        <div class="kleurbalk" aria-hidden="true"></div>
+        <div class="kleurbalk-tekst"><span>veel neerslag</span><span>weinig neerslag</span></div>
+        <p class="hint">Schematische kaart. De kleuren laten alleen zien waar het nat of droog is; het zijn geen echte neerslagcijfers.</p>
+      </div>
+    </div>
+    <div class="kaartje locatie" id="locatie" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ BEGRIPPENLIJST ============ -->
+<section class="blok" id="begrippenblok" aria-labelledby="h-begrippen">
+  <h2 id="h-begrippen">Begrippenlijst</h2>
+  <p>Klik op een begrip voor de uitleg. De gestippelde woorden in de uitleg kun je ook aanwijzen of aanklikken.</p>
+  <div class="begrippen" id="begrippen"></div>
+</section>
+
+<!-- ============ CONTROLEVRAGEN ============ -->
+<section class="blok" id="vragenblok" aria-labelledby="h-vragen">
+  <h2 id="h-vragen">Controleer jezelf</h2>
+  <div id="vragen"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button class="knop" id="opnieuw" type="button" hidden>Alle vragen opnieuw</button>
+</section>
+
+</main>
+
+<footer>
+  Bronnen: PowerPoint van de docent (doorsnede Andes, kaart Zuid-Amerika) en het leerboek De Geo (neerslag, weer en klimaat).
+  Doorsnede en kaart zijn schematisch en bedoeld voor onderwijs.
+</footer>
+
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+/* ===================== 3. JAVASCRIPT ===================== */
+(() => {
+'use strict';
+
+/* ---------- Instellingen voor de docent ---------- */
+const INSTELLINGEN = {
+  // Zet op true om de "extra uitleg" (condensatie/wolkvorming; staat niet in het leerboek) standaard aan te hebben.
+  extraUitlegStandaardAan: false,
+  // Foto's uit de PowerPoint (ingebed in dit bestand). Vervang door een eigen bestandsnaam, bijv. 'atacama.jpg', als je wilt.
+  fotoAtacama: 'data:image/jpeg;base64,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',
+  fotoIguassa: 'data:image/jpeg;base64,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'
+};
+
+/* ---------- Hulpfuncties ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mixKleur = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+function el(naam, attrs, ouder) {                              // maakt een SVG-element
+  const e = document.createElementNS(NS, naam);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (ouder) ouder.appendChild(e);
+  return e;
+}
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Begrippen (definities uit het leerboek) ---------- */
+// bron: 'boek'   = (bijna) letterlijk uit het leerboek
+//       'uitleg' = korte uitleg van een woord dat boek/PowerPoint wel gebruiken maar niet uitleggen
+//       'extra'  = staat niet in de bronnen (alleen zichtbaar met "Extra uitleg tonen")
+const BEGRIPPEN = {
+  loefzijde: { naam: 'loefzijde', bron: 'boek',
+    def: 'De windkant van een gebergte.',
+    plus: 'Aan de loefzijde wordt de vochtige lucht omhooggestuwd, koelt af en brengt neerslag.' },
+  lijzijde: { naam: 'lijzijde', bron: 'boek',
+    def: 'De kant van het gebergte die uit de wind ligt.',
+    plus: 'De lucht daalt daar en wordt warmer. Aan die kant valt weinig of geen neerslag.' },
+  stuwingsregen: { naam: 'stuwingsregen (stuwingsneerslag)', bron: 'boek',
+    def: 'Neerslag die ontstaat door stijgende lucht tegen een gebergte.',
+    plus: 'Het leerboek zegt "stuwingsregen". In de PowerPoint heet het "stuwingsneerslag". Het is hetzelfde.' },
+  regenschaduw: { naam: 'regenschaduw', bron: 'boek',
+    def: 'Het gebied achter de berg, aan de lijzijde.',
+    plus: 'Daar valt weinig of geen neerslag.' },
+  'aanlandige wind': { naam: 'aanlandige wind', bron: 'uitleg',
+    def: 'Wind die van zee naar het land waait.', plus: '' },
+  westenwinden: { naam: 'westenwinden', bron: 'uitleg',
+    def: 'Winden die uit het westen waaien.',
+    plus: 'Ten zuiden van 40° Z.B. overheersen westenwinden (leerboek).' },
+  condensatie: { naam: 'condensatie', bron: 'extra',
+    def: 'Waterdamp (onzichtbaar water in de lucht) wordt vloeibaar water.',
+    plus: 'Zo ontstaan wolken. Deze uitleg staat niet in het leerboek of de PowerPoint.' }
+};
+const BRONLABEL = { boek: 'uit het leerboek', uitleg: 'uitleg bij het woord', extra: 'extra, niet in het leerboek' };
+
+/* ---------- Toestand van de pagina ---------- */
+const state = {
+  view: 'doorsnede',
+  step: 1,                 // 1..6
+  h: 0.8,                  // hoogte van het gebergte (0.35 – 1)
+  dir: -1,                 // -1 = wind uit het oosten (loefzijde rechts, zoals in de PowerPoint); +1 = wind uit het westen
+  extra: INSTELLINGEN.extraUitlegStandaardAan,
+  paused: reduceMotion,
+  last: null               // laatste verandering, voor de knop "Wat verandert er?"
+};
+
+/* =========================================================
+   (a) DOORSNEDE
+   ========================================================= */
+const W = 1000, H = 560, SEA = 480, MAXH = 340;      // tekenvlak, zeeniveau en maximale berghoogte (SVG-eenheden)
+const WARM = [239, 91, 60], KOUD = [47, 127, 209];   // kleur van warme en koude lucht
+const root = $('#scene');
+
+// Profiel van het gebergte: [x, relatieve hoogte 0..1]. Vorm gebaseerd op de Andes uit de PowerPoint:
+// steile westkant, twee toppen, langzaam aflopende oostkant.
+const PROFIEL = [[295,0],[312,.12],[330,.35],[352,.6],[372,.82],[388,1],[400,.9],[412,.86],[430,.94],[448,.98],[462,1],
+  [476,.88],[495,.8],[515,.74],[530,.66],[548,.6],[556,.72],[562,.5],[580,.37],[600,.3],[640,.22],[700,.17],[760,.12],[800,.05],[812,0]]
+  .map(([sx, r]) => [250 + (sx - 295), r]);
+const KUST_W = PROFIEL[0][0], KUST_O = PROFIEL[PROFIEL.length - 1][0];
+
+function relAt(x) {
+  const P = PROFIEL;
+  if (x <= P[0][0] || x >= P[P.length - 1][0]) return 0;
+  let i = 1; while (P[i][0] < x) i++;
+  const [x0, r0] = P[i - 1], [x1, r1] = P[i];
+  return r0 + (r1 - r0) * (x - x0) / (x1 - x0);
+}
+const groundY = x => SEA - relAt(x) * MAXH * state.h;
+
+// Drie luchtlagen waar de lucht langs stroomt (0 en 1 krijgen een pijl, 2 alleen bolletjes)
+const LAGEN = [
+  { base: SEA - 58,  clear: 58, breed: 15, n: 9 },
+  { base: SEA - 125, clear: 72, breed: 9,  n: 8 },
+  { base: SEA - 190, clear: 85, breed: 0,  n: 7 }
+];
+
+/* ----- SVG opbouw (eenmalig) ----- */
+root.innerHTML = `
+<defs>
+  <linearGradient id="hemel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8fd3f4"/><stop offset=".75" stop-color="#d9f0fb"/><stop offset="1" stop-color="#ffffff"/>
+  </linearGradient>
+  <linearGradient id="zee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc0ee"/><stop offset="1" stop-color="#2a86c8"/></linearGradient>
+  <linearGradient id="berg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d98f"/><stop offset="1" stop-color="#e8b95d"/></linearGradient>
+  <linearGradient id="wolkvul" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="45">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b5c3"/>
+  </linearGradient>
+  <g id="wolkvorm">
+    <ellipse cx="0" cy="18" rx="105" ry="26"/><circle cx="-55" cy="0" r="30"/><circle cx="-15" cy="-18" r="40"/>
+    <circle cx="40" cy="-6" r="34"/><circle cx="75" cy="10" r="22"/>
+  </g>
+  <g id="boom"><rect x="-2.5" y="-6" width="5" height="10" fill="#6b4a2b"/>
+    <polygon points="0,-34 -13,-12 13,-12" fill="#1f6b36"/><polygon points="0,-24 -16,0 16,0" fill="#2c8a45"/></g>
+  <g id="cactus"><rect x="-4" y="-30" width="8" height="32" rx="4" fill="#3c8d4a"/>
+    <path d="M-4 -14 H-12 V-24" fill="none" stroke="#3c8d4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 -10 H12 V-20" fill="none" stroke="#3c8d4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g id="rots"><ellipse cx="0" cy="-3" rx="8" ry="5" fill="#6d6259"/></g>
+  <g id="ijs" stroke="#7cc4ee" stroke-width="2.5" stroke-linecap="round">
+    <line x1="-7" y1="0" x2="7" y2="0"/><line x1="-3.5" y1="-6" x2="3.5" y2="6"/><line x1="-3.5" y1="6" x2="3.5" y2="-6"/></g>
+  <clipPath id="klipBerg"><path id="klipPad" d=""/></clipPath>
+</defs>
+<rect width="${W}" height="${H}" fill="url(#hemel)"/>
+<text x="14" y="26" font-size="16" fill="#3b5163" font-weight="700">west</text>
+<text x="${W - 14}" y="26" font-size="16" fill="#3b5163" font-weight="700" text-anchor="end">oost</text>
+<g id="wolk0" class="wolk" style="opacity:0"><g class="bob"><use href="#wolkvorm" fill="url(#wolkvul)"/></g></g>
+<path id="bergPad" d="" fill="url(#berg)" stroke="#b98a3e" stroke-width="2.5" stroke-linejoin="round"/>
+<g clip-path="url(#klipBerg)"><polygon id="sneeuw" points="" fill="#ffffff" opacity="0" style="transition:opacity .6s"/></g>
+<text id="bergNaam" text-anchor="middle" font-size="30" font-weight="700" fill="#5b4630">Andes</text>
+<g id="bomen" class="veg" opacity="0"></g>
+<g id="cactussen" class="veg" opacity="0"></g>
+<rect x="0" y="${SEA}" width="${W}" height="${H - SEA}" fill="url(#zee)"/>
+<g class="golf1" opacity=".55"><path id="golfA" d="" fill="none" stroke="#fff" stroke-width="3"/></g>
+<g class="golf2" opacity=".35"><path id="golfB" d="" fill="none" stroke="#fff" stroke-width="2"/></g>
+<g id="lint0" opacity=".92"></g>
+<g id="lint1" opacity=".75"></g>
+<polygon id="kop0" points="0,-15 28,0 0,15" fill="#ef5b3c" stroke="#fff" stroke-width="2" opacity="0"/>
+<polygon id="kop1" points="0,-10 19,0 0,10" fill="#ef5b3c" stroke="#fff" stroke-width="2" opacity="0"/>
+<g id="deeltjes"></g>
+<g id="ijsG"></g>
+<g id="wolkB" class="wolk" style="opacity:0"><use href="#wolkvorm" fill="url(#wolkvul)"/></g>
+<g id="wolkA" class="wolk" style="opacity:0"><use href="#wolkvorm" fill="url(#wolkvul)"/></g>
+<g id="regen"></g>
+<g id="chips"></g>
+<g id="labels"></g>`;
+
+const g = id => root.querySelector('#' + id);
+
+// Golven in de zee
+(function golven() {
+  const pad = (amp, per, fase, dy) => {
+    let d = '';
+    for (let x = -100; x <= 1200; x += 10) d += (d ? 'L' : 'M') + x + ' ' + (SEA + dy + Math.sin((x + fase) / per * 2 * Math.PI) * amp).toFixed(1);
+    return d;
+  };
+  g('golfA').setAttribute('d', pad(4, 100, 0, 4));
+  g('golfB').setAttribute('d', pad(3, 100, 50, 26));
+})();
+
+/* ----- Labels (witte tekstbalkjes met stippellijn, zoals in de figuur van het leerboek) ----- */
+function maakPil(tekst) {
+  const gr = el('g', { class: 'lab' }, g('labels'));
+  const leader = el('polyline', { class: 'leader', fill: 'none' }, gr);
+  const dot = el('circle', { class: 'dot', r: 6 }, gr);
+  const w = tekst.length * 10 + 26;
+  const rect = el('rect', { class: 'pill', rx: 10, height: 36, width: w }, gr);
+  const txt = el('text', { class: 'pilltxt', 'text-anchor': 'middle' }, gr);
+  txt.textContent = tekst;
+  return { gr, leader, dot, rect, txt, w };
+}
+function plaatsPil(p, cx, cy, ax, ay) {
+  p.rect.setAttribute('x', cx - p.w / 2); p.rect.setAttribute('y', cy - 18);
+  p.txt.setAttribute('x', cx); p.txt.setAttribute('y', cy + 6);
+  let sx = cx, sy = cy;
+  if (ax < cx - p.w / 2) sx = cx - p.w / 2;
+  else if (ax > cx + p.w / 2) sx = cx + p.w / 2;
+  else sy = ay > cy ? cy + 18 : cy - 18;
+  p.leader.setAttribute('points', `${sx},${sy} ${ax},${ay}`);
+  p.dot.setAttribute('cx', ax); p.dot.setAttribute('cy', ay);
+}
+const PILLEN = {
+  wind:   maakPil('windrichting'),
+  stijgt: maakPil('lucht stijgt en koelt af'),
+  regen:  maakPil('stuwingsregen'),
+  daalt:  maakPil('lucht daalt en warmt op'),
+  droog:  maakPil('droog, regenschaduw')
+};
+// Zone-chips (loefzijde / lijzijde) met stippellijn, zoals in de PowerPoint
+function maakChip(tekst, kleur) {
+  const gr = el('g', { class: 'lab chip' }, g('chips'));
+  const lijn = el('line', { class: 'zonelijn' }, gr);
+  const w = tekst.length * 14 + 34;
+  const rect = el('rect', { rx: 10, width: w, height: 38, fill: '#fff', stroke: kleur }, gr);
+  const t = el('text', { 'text-anchor': 'middle', fill: kleur }, gr); t.textContent = tekst;
+  return { gr, lijn, rect, t, w };
+}
+const CHIPS = { loef: maakChip('LOEFZIJDE', '#0f5f9e'), lij: maakChip('LIJZIJDE', '#a8480f') };
+function plaatsChip(c, van, tot, cx) {
+  const y = 100;
+  c.lijn.setAttribute('x1', van); c.lijn.setAttribute('x2', tot); c.lijn.setAttribute('y1', y); c.lijn.setAttribute('y2', y);
+  c.rect.setAttribute('x', cx - c.w / 2); c.rect.setAttribute('y', y - 19);
+  c.t.setAttribute('x', cx); c.t.setAttribute('y', y + 7);
+}
+
+/* ----- Geometrie van luchtpaden ----- */
+let paden = [], eindX = {}, regenZone = { lo: 0, hi: 0 }, wolkPos = {};
+
+function bouwPad(L) {
+  const d = state.dir, STAP = 6, n = Math.round(1060 / STAP), start = d > 0 ? -30 : 1030;
+  const xs = [], gr = [];
+  for (let i = 0; i <= n; i++) { const x = start + d * i * STAP; xs.push(x); gr.push(groundY(x)); }
+  // 1) hoogste punt in de buurt, 2) twee keer afvlakken: de lucht glijdt zacht over de berg
+  let s = gr.map((_, i) => { let v = Infinity; for (let k = Math.max(0, i - 10); k <= Math.min(n, i + 10); k++) v = Math.min(v, gr[k]); return v; });
+  for (let pass = 0; pass < 2; pass++) {
+    const oud = s;
+    s = oud.map((_, i) => { let som = 0, c = 0; for (let k = Math.max(0, i - 8); k <= Math.min(n, i + 8); k++) { som += oud[k]; c++; } return som / c; });
+  }
+  const ys = s.map(v => Math.min(L.base, v - L.clear));
+  const cum = [0];
+  for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]));
+  return { xs, ys, cum, n, totaal: cum[n], L };
+}
+function puntOpS(p, s) {
+  s = clamp(s, 0, p.totaal);
+  let lo = 0, hi = p.n;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p.cum[m] <= s) lo = m; else hi = m; }
+  const seg = p.cum[hi] - p.cum[lo] || 1, t = (s - p.cum[lo]) / seg;
+  return { x: p.xs[lo] + (p.xs[hi] - p.xs[lo]) * t, y: p.ys[lo] + (p.ys[hi] - p.ys[lo]) * t,
+           ang: Math.atan2(p.ys[hi] - p.ys[lo], p.xs[hi] - p.xs[lo]) };
+}
+function sOpX(p, x) {                       // afstand langs het pad tot de positie x
+  const d = state.dir;
+  for (let i = 0; i <= p.n; i++) if ((p.xs[i] - x) * d >= 0) return p.cum[i];
+  return p.totaal;
+}
+const yOpX = (p, x) => puntOpS(p, sOpX(p, x)).y;
+// Kleur van de lucht: warm (laag) → koud (hoog). "afkoeling" is 0 in stap 1-2 en 1 vanaf stap 3.
+let afkoeling = 0;
+const luchtKleur = y => mixKleur(WARM, KOUD, clamp((SEA - y - 55) / 230, 0, 1) * afkoeling);
+
+/* ----- Alles opnieuw tekenen als hoogte of windrichting verandert ----- */
+let lintSegs = [[], []], deeltjes = [], druppels = [], ijsjes = [];
+let lintHuidig = [0, 0], lintDoel = [0, 0], lintDirty = true;
+
+function layout() {
+  const d = state.dir, h = state.h;
+  // Berg
+  let pad = `M${KUST_W} ${SEA}`;
+  for (let x = KUST_W; x <= KUST_O; x += 3) pad += ` L${x} ${groundY(x).toFixed(1)}`;
+  pad += ` L${KUST_O} ${SEA} L${KUST_O} ${SEA + 40} L${KUST_W} ${SEA + 40} Z`;
+  g('bergPad').setAttribute('d', pad); g('klipPad').setAttribute('d', pad);
+  g('bergNaam').setAttribute('x', 455); g('bergNaam').setAttribute('y', SEA - 30 - 0.22 * MAXH * h);
+  // Sneeuw op de toppen (zoals op de figuur uit het leerboek)
+  const sy = SEA - 0.82 * MAXH * h; let sp = '220,0 ';
+  for (let x = 220; x <= 800; x += 12) sp += `${x},${(sy + ((x / 12) % 2 ? 9 : -6)).toFixed(1)} `;
+  sp += '800,0';
+  g('sneeuw').setAttribute('points', sp);
+  g('sneeuw').setAttribute('opacity', (clamp((h - 0.4) / 0.25, 0, 1) * 0.95).toFixed(2));
+
+  // Luchtpaden
+  paden = LAGEN.map(bouwPad);
+  const p0 = paden[0];
+  const minY = Math.min(...p0.ys), top = p0.xs.filter((_, i) => p0.ys[i] < minY + 1);
+  const xp = top.reduce((a, b) => a + b, 0) / top.length;                   // x van de hoogste lucht boven de top
+  const xcW = d < 0 ? KUST_O : KUST_W, xcL = d < 0 ? KUST_W : KUST_O;       // kust loefzijde / lijzijde
+  eindX = { 1: xcW - d * 60, 2: xcW + (xp - xcW) * 0.5, 3: xp - d * 30, 4: xp - d * 30, 5: xp + (xcL - xp) * 0.9, 6: d < 0 ? -30 : 1030 };
+
+  // Linten (de gekleurde pijlen) opnieuw opbouwen
+  for (let k = 0; k < 2; k++) {
+    const gr = g('lint' + k); gr.textContent = ''; lintSegs[k] = [];
+    const p = paden[k];
+    for (let i = 0; i + 2 <= p.n; i += 2) {
+      const seg = el('path', { d: `M${p.xs[i]} ${p.ys[i].toFixed(1)} L${p.xs[i + 2]} ${p.ys[i + 2].toFixed(1)}`, fill: 'none',
+        'stroke-width': p.L.breed, 'stroke-linecap': 'round', opacity: 0 }, gr);
+      lintSegs[k].push({ el: seg, s: p.cum[i + 2], y: (p.ys[i] + p.ys[i + 2]) / 2, zichtbaar: false, afk: -1 });
+    }
+  }
+  lintDirty = true;
+  // Deeltjes (lucht die langs de berg stroomt)
+  g('deeltjes').textContent = ''; deeltjes = [];
+  LAGEN.forEach((L, k) => {
+    for (let i = 0; i < L.n; i++) {
+      deeltjes.push({ k, s: Math.random() * paden[k].totaal, v: 85 + Math.random() * 25,
+        el: el('circle', { r: 6.5, stroke: '#fff', 'stroke-width': 2, opacity: 0 }, g('deeltjes')) });
+    }
+  });
+
+  // Regenzone aan de loefzijde: waar de helling tussen 10% en 70% van de hoogte zit (+40 eenheden richting zee)
+  const xsK = [];
+  for (let x = KUST_W; x <= KUST_O; x += 4) { const r = relAt(x); if (r > 0.1 && r < 0.7 && (x - 380) * d > 0) xsK.push(x); }
+  regenZone = { lo: Math.min(...xsK) - (d > 0 ? 40 : 0), hi: Math.max(...xsK) + (d < 0 ? 40 : 0) };
+  const xA = (regenZone.lo + regenZone.hi) / 2, topY = SEA - MAXH * h;
+  wolkPos = {
+    A: { x: xA, y: Math.max(85, groundY(xA) - 170), s: 0.5 + 0.6 * h },
+    B: { x: 385, y: Math.max(62, topY - 82), s: 0.55 + 0.75 * h },
+    '0': { x: d < 0 ? 890 : 110, y: 250, s: 0.5 }
+  };
+  zetWolk('wolk0', wolkPos['0'], true);
+
+  // Regendruppels
+  g('regen').textContent = ''; druppels = [];
+  const aantal = clamp(Math.round((regenZone.hi - regenZone.lo) * 0.38 * (0.45 + 0.8 * h)), 24, 120);
+  for (let i = 0; i < aantal; i++) {
+    const dr = { el: el('line', { stroke: '#4db8ea', 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0 }, g('regen')) };
+    nieuweDruppel(dr, true); druppels.push(dr);
+  }
+  // IJskristallen bij de top van een hoog gebergte (komen ook voor op de figuur in het leerboek)
+  g('ijsG').textContent = ''; ijsjes = [];
+  for (let i = 0; i < 9; i++) ijsjes.push({ el: el('use', { href: '#ijs', opacity: 0 }, g('ijsG')), dx: (Math.random() - 0.5) * 170, t: Math.random() });
+  // Bomen (loefzijde) en cactussen en stenen (lijzijde), zoals op de figuur in het leerboek
+  g('bomen').textContent = ''; g('cactussen').textContent = '';
+  for (let x = KUST_W + 6; x < KUST_O - 6; x += 15) {
+    const r = relAt(x), j = Math.sin(x * 12.9898) * 43758.5453, rnd = j - Math.floor(j), loef = (x - 380) * d > 0;
+    const tr = `translate(${(x + rnd * 8).toFixed(1)} ${(groundY(x) + 3).toFixed(1)}) scale(${(0.7 + rnd * 0.6).toFixed(2)})`;
+    if (loef && r > 0.03 && r < 0.55) el('use', { href: '#boom', transform: tr }, g('bomen'));
+    if (!loef && r > 0.03 && r < 0.5) el('use', { href: rnd > 0.55 ? '#rots' : '#cactus', transform: tr }, g('cactussen'));
+  }
+
+  // Labels en zone-chips
+  const buitenLoef = d < 0 ? 855 : 145, buitenLij = d < 0 ? 145 : 855;
+  const A = (k, x) => ({ x, y: yOpX(paden[k], x) });
+  const a1 = A(0, d < 0 ? 880 : 120);
+  plaatsPil(PILLEN.wind, a1.x, SEA + 45, a1.x, a1.y);
+  const a2 = A(0, xcW + (xp - xcW) * 0.45);
+  plaatsPil(PILLEN.stijgt, buitenLoef, 185, a2.x, a2.y);
+  plaatsPil(PILLEN.regen, buitenLoef, 245, wolkPos.A.x + (d < 0 ? 60 : -60) * wolkPos.A.s, wolkPos.A.y + 6);
+  const a4 = A(0, xp + (xcL - xp) * 0.45);
+  plaatsPil(PILLEN.daalt, buitenLij, 185, a4.x, a4.y);
+  const a5 = A(0, d < 0 ? 170 : 830);
+  plaatsPil(PILLEN.droog, a5.x, SEA + 45, a5.x, a5.y);
+  if (d < 0) { plaatsChip(CHIPS.loef, 610, 975, 860); plaatsChip(CHIPS.lij, 30, 300, 140); }
+  else       { plaatsChip(CHIPS.loef, 25, 390, 140); plaatsChip(CHIPS.lij, 700, 975, 860); }
+  stapScene(true);
+}
+
+function zetWolk(id, pos, aan) {
+  const e = g(id);
+  e.style.transform = `translate(${pos.x}px, ${pos.y}px) scale(${aan ? pos.s : pos.s * 0.4})`;
+  e.style.opacity = aan ? 1 : 0;
+}
+
+/* ----- Wat is zichtbaar bij welke stap? ----- */
+function stapScene(direct) {
+  const s = state.step;
+  lintDoel = [sOpX(paden[0], eindX[s]), sOpX(paden[1], eindX[s])];     // hoe ver de pijlen reiken
+  if (direct) lintHuidig = lintDoel.slice();
+  CHIPS.loef.gr.classList.toggle('aan', s >= 2);
+  CHIPS.lij.gr.classList.toggle('aan', s >= 5);
+  PILLEN.wind.gr.classList.toggle('aan', s <= 2);
+  PILLEN.stijgt.gr.classList.toggle('aan', s >= 3);
+  PILLEN.regen.gr.classList.toggle('aan', s >= 4);
+  PILLEN.daalt.gr.classList.toggle('aan', s >= 5);
+  PILLEN.droog.gr.classList.toggle('aan', s >= 6);
+  zetWolk('wolkA', wolkPos.A, s >= 4); zetWolk('wolkB', wolkPos.B, s >= 4);
+  g('bomen').setAttribute('opacity', s >= 4 ? 1 : 0);
+  g('cactussen').setAttribute('opacity', s >= 6 ? 1 : 0);
+  const stuw = s >= 4;     // schema van de neerslag: aan de loefzijde meer, bij een hogere berg meer; lijzijde weinig
+  $('#mLoef').style.width = ((stuw ? 0.22 + 0.7 * (state.h - 0.35) / 0.65 : 0) * 100) + '%';
+  $('#mLij').style.width = ((stuw ? 0.06 : 0) * 100) + '%';
+}
+
+/* ----- Animatie-lus ----- */
+function nieuweDruppel(dr, startWillekeurig) {
+  const x = regenZone.lo + Math.random() * (regenZone.hi - regenZone.lo), gy = groundY(x);
+  const top = Math.min(wolkPos.A.y + 28 + Math.random() * 40, gy - 40);
+  dr.x = x; dr.y0 = top; dr.gy = gy; dr.v = 190 + Math.random() * 90;
+  dr.y = startWillekeurig ? top + Math.random() * Math.max(10, gy - top) : top;
+}
+let vorige = performance.now();
+function frame(nu) {
+  const dt = Math.min(0.05, (nu - vorige) / 1000); vorige = nu;
+  if (state.view === 'doorsnede') teken(dt);
+  requestAnimationFrame(frame);
+}
+function teken(dt) {
+  const s = state.step, bew = state.paused ? 0 : dt, d = state.dir;
+  // Kleur (afkoeling) glijdt rustig mee
+  const vorigAfk = afkoeling;
+  afkoeling += clamp((s >= 3 ? 1 : 0) - afkoeling, -dt * 1.2, dt * 1.2);
+  // Pijlen laten groeien naar het doel van de stap
+  for (let k = 0; k < 2; k++) {
+    const oud = lintHuidig[k];
+    lintHuidig[k] += clamp(lintDoel[k] - lintHuidig[k], -dt * 900, dt * 900);
+    if (reduceMotion) lintHuidig[k] = lintDoel[k];
+    if (lintDirty || lintHuidig[k] !== oud || afkoeling !== vorigAfk) {
+      for (const sg of lintSegs[k]) {
+        const zicht = sg.s <= lintHuidig[k] + 0.1;
+        if (zicht !== sg.zichtbaar) { sg.el.setAttribute('opacity', zicht ? 1 : 0); sg.zichtbaar = zicht; }
+        if (zicht && sg.afk !== afkoeling) { sg.el.setAttribute('stroke', luchtKleur(sg.y)); sg.afk = afkoeling; }
+      }
+    }
+    const kop = g('kop' + k);
+    if (lintHuidig[k] > 12) {                                  // pijlpunt aan het eind van de pijl
+      const p = puntOpS(paden[k], lintHuidig[k]);
+      kop.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(p.ang * 180 / Math.PI).toFixed(1)})`);
+      kop.setAttribute('fill', luchtKleur(p.y)); kop.setAttribute('opacity', 1);
+    } else kop.setAttribute('opacity', 0);
+  }
+  lintDirty = false;
+  // Lucht-deeltjes
+  for (const dl of deeltjes) {
+    const p = paden[dl.k], limiet = dl.k < 2 ? lintHuidig[dl.k] : sOpX(p, eindX[s]);
+    dl.s += dl.v * bew;
+    if (dl.s > limiet) dl.s = state.paused ? Math.random() * limiet : 0;
+    const pt = puntOpS(p, dl.s);
+    const op = limiet < 30 ? 0 : clamp(dl.s / 25, 0, 1) * clamp((limiet - dl.s) / 45, 0, 1);
+    dl.el.setAttribute('cx', pt.x.toFixed(1)); dl.el.setAttribute('cy', pt.y.toFixed(1));
+    dl.el.setAttribute('fill', luchtKleur(pt.y)); dl.el.setAttribute('opacity', op.toFixed(2));
+  }
+  // Regen (vanaf stap 4)
+  const regenAan = s >= 4, dx = -d * 0.25;
+  for (const dr of druppels) {
+    if (regenAan) { dr.y += dr.v * bew; if (dr.y >= dr.gy) nieuweDruppel(dr, false); }
+    const op = regenAan ? clamp((dr.gy - dr.y) / 18, 0, 1) * clamp((dr.y - dr.y0) / 12, 0, 1) * 0.9 : 0;
+    dr.el.setAttribute('x1', dr.x.toFixed(1)); dr.el.setAttribute('y1', dr.y.toFixed(1));
+    dr.el.setAttribute('x2', (dr.x + dx * 14).toFixed(1)); dr.el.setAttribute('y2', (dr.y + 14).toFixed(1));
+    dr.el.setAttribute('opacity', op.toFixed(2));
+  }
+  // IJskristallen
+  const ijsAan = s >= 4 && state.h > 0.6, wB = wolkPos.B;
+  for (const ij of ijsjes) {
+    ij.t += bew / 4; if (ij.t > 1) { ij.t = 0; ij.dx = (Math.random() - 0.5) * 170; }
+    ij.el.setAttribute('transform', `translate(${(wB.x + ij.dx * wB.s).toFixed(1)} ${(wB.y + 40 * wB.s + ij.t * 90).toFixed(1)}) rotate(${(ij.t * 90).toFixed(0)})`);
+    ij.el.setAttribute('opacity', ijsAan ? (Math.sin(ij.t * Math.PI) * 0.9).toFixed(2) : 0);
+  }
+}
+
+/* ----- Stap-teksten (volgorde uit PowerPoint en leerboek) ----- */
+const RICHTING = {
+  '-1': { naam: 'oosten', kant: 'oostkant', anders: 'westkant',
+          voorbeeld: 'Zoals in het noorden van Chili: de vochtige lucht komt aanwaaien vanaf de Atlantische Oceaan.',
+          slot: 'Voorbeeld: de Atacamawoestijn ligt aan de westkant van de Andes. De westkant ligt dus in de regenschaduw.' },
+  '1':  { naam: 'westen', kant: 'westkant', anders: 'oostkant',
+          voorbeeld: 'Zoals ten zuiden van 40° Z.B.: daar overheersen [[westenwinden]].',
+          slot: 'Voorbeeld: ten zuiden van 40° Z.B. brengen de westenwinden stuwingsregens aan de westkant van het Andesgebergte. De oostkant ligt dan aan de lijzijde.' }
+};
+const STAPPEN = [
+  { kort: 'Wind', titel: 'De wind brengt vochtige lucht',
+    tekst: r => `<p>De wind waait van de zee naar het land. Zo’n wind heet een [[aanlandige wind]]. De lucht is vochtig.</p>
+                 <p>Hier komt de wind uit het <b>${r.naam}</b>.</p><p class="voorbeeld">${r.voorbeeld}</p>` },
+  { kort: 'Omhoog', titel: 'De lucht stuit op het gebergte',
+    tekst: r => `<p>De wind stuit op het gebergte. De lucht kan maar één kant op: <b>omhoog</b>.</p>
+                 <p>De windkant van het gebergte heet de [[loefzijde]]. Hier is dat de ${r.kant}.</p>` },
+  { kort: 'Afkoelen', titel: 'Stijgende lucht koelt af',
+    tekst: r => `<p>Aan de loefzijde wordt de vochtige lucht omhooggestuwd. De lucht <b>koelt af</b>.</p>
+                 <p>Kijk naar de kleur van de pijl: van rood (warmer) naar blauw (kouder).</p>` },
+  { kort: 'Neerslag', titel: 'Stuwingsneerslag aan de loefzijde',
+    tekst: r => `<p>De afgekoelde lucht brengt neerslag. Neerslag die ontstaat door stijgende lucht tegen een gebergte, noem je [[stuwingsregen]].
+                 In de PowerPoint heet dat <b>stuwingsneerslag</b>.</p>
+                 <p>Aan de loefzijde (de ${r.kant}) is het dus nat.</p>
+                 ${state.extra ? '<p class="extra"><b>Extra (niet in het leerboek):</b> de koude lucht kan minder waterdamp vasthouden. De waterdamp wordt vloeibaar water: [[condensatie]]. Zo ontstaan de wolken.</p>' : ''}` },
+  { kort: 'Dalen', titel: 'Aan de lijzijde daalt de lucht',
+    tekst: r => `<p>Aan de andere kant van het gebergte ligt de [[lijzijde]]. Dat is de kant die uit de wind ligt. Hier is dat de ${r.anders}.</p>
+                 <p>De lucht <b>daalt</b> daar en wordt <b>warmer</b>. Kijk naar de pijl: van blauw naar rood.</p>` },
+  { kort: 'Droog', titel: 'Weinig of geen neerslag: regenschaduw',
+    tekst: r => `<p>Aan de lijzijde valt weinig of geen neerslag. Het gebied achter de berg ligt in de [[regenschaduw]].</p>
+                 <p class="voorbeeld">${r.slot}</p>
+                 <p>Probeer nu zelf: maak de berg hoger of lager, of laat de wind uit een andere richting komen.</p>` }
+];
+
+/* ----- Tekst met klikbare begrippen: [[begrip]] of [[begrip|weergegeven tekst]] → knop ----- */
+function fmt(html) {
+  return html.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, label) => `<button type="button" class="term" data-term="${k}">${label || k}</button>`);
+}
+function renderStap() {
+  const r = RICHTING[state.dir], st = STAPPEN[state.step - 1];
+  $('#stapNr').textContent = `Stap ${state.step} van ${STAPPEN.length}`;
+  $('#stapTitel').textContent = st.titel;
+  $('#stapTekst').innerHTML = fmt(st.tekst(r));
+  $$('#tijdlijn button').forEach((b, i) => {
+    if (i + 1 === state.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.classList.toggle('gedaan', i + 1 < state.step);
+  });
+  $('#terug').disabled = state.step === 1;
+  $('#volgende').disabled = state.step === STAPPEN.length;
+  root.setAttribute('aria-label', `Doorsnede van een gebergte met wind uit het ${r.naam}. Stap ${state.step}: ${st.titel}.`);
+  $('#windHint').textContent = state.dir < 0 ? 'Zoals in het noorden van de Andes.' : 'Zoals ten zuiden van 40° Z.B.';
+  stapScene(false);
+}
+function gaNaarStap(n) { state.step = clamp(n, 1, STAPPEN.length); renderStap(); }
+const hoogteTekst = h => h < 0.5 ? 'laag' : h < 0.75 ? 'gemiddeld' : 'hoog';
+
+/* ----- Tijdlijn en knoppen ----- */
+STAPPEN.forEach((st, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button" aria-label="Stap ${i + 1}: ${st.kort}"><span class="nr">${i + 1}</span><span>${st.kort}</span></button>`;
+  li.firstChild.addEventListener('click', () => { stopAuto(); gaNaarStap(i + 1); });
+  $('#tijdlijn').appendChild(li);
+});
+$('#terug').addEventListener('click', () => { stopAuto(); gaNaarStap(state.step - 1); });
+$('#volgende').addEventListener('click', () => { stopAuto(); gaNaarStap(state.step + 1); });
+
+// Automatisch afspelen
+let autoTimer = null;
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  const b = $('#afspelen'); b.textContent = '▶ Automatisch afspelen'; b.setAttribute('aria-pressed', 'false');
+}
+$('#afspelen').addEventListener('click', () => {
+  if (autoTimer) return stopAuto();
+  if (state.step >= STAPPEN.length) gaNaarStap(1);
+  const b = $('#afspelen'); b.textContent = '❚❚ Stop afspelen'; b.setAttribute('aria-pressed', 'true');
+  autoTimer = setInterval(() => { if (state.step >= STAPPEN.length) stopAuto(); else gaNaarStap(state.step + 1); }, 6500);
+});
+
+/* ----- Bediening: hoogte, windrichting, pauze, extra uitleg ----- */
+$('#hoogte').addEventListener('input', e => {
+  const nieuw = +e.target.value / 100, oud = state.h;
+  state.h = nieuw;
+  $('#hoogteTekst').textContent = hoogteTekst(nieuw);
+  e.target.setAttribute('aria-valuetext', hoogteTekst(nieuw));
+  if (nieuw !== oud) state.last = { type: 'hoogte', hoger: nieuw > oud };
+  layout(); wisUitkomst();
+});
+$$('input[name="wind"]').forEach(r => r.addEventListener('change', e => {
+  const nieuw = e.target.value === 'west' ? 1 : -1;
+  if (nieuw !== state.dir) { state.dir = nieuw; state.last = { type: 'wind' }; layout(); renderStap(); wisUitkomst(); }
+}));
+$('#pauze').addEventListener('change', e => { state.paused = e.target.checked; document.body.classList.toggle('stil', state.paused); });
+$('#extra').addEventListener('change', e => { state.extra = e.target.checked; renderStap(); bouwBegrippen(); });
+
+function wisUitkomst() {
+  const u = $('#uitkomst'); u.classList.remove('vol');
+  u.innerHTML = 'Er is iets veranderd. Klik op <b>Wat verandert er?</b> om het effect te zien.';
+}
+$('#watVerandert').addEventListener('click', () => {
+  const u = $('#uitkomst'), r = RICHTING[state.dir];
+  if (!state.last) { u.classList.remove('vol'); u.innerHTML = 'Verander eerst de <b>hoogte</b> van het gebergte of de <b>windrichting</b>. Klik daarna nog een keer op deze knop.'; return; }
+  let html = '';
+  if (state.step < 4) { stopAuto(); gaNaarStap(6); html += '<i>Ik laat nu de hele animatie zien (stap 6).</i><br>'; }
+  if (state.last.type === 'hoogte') {
+    html += state.last.hoger
+      ? '<b>Het gebergte is hoger.</b> De lucht moet verder omhoog. In de animatie valt aan de <b>loefzijde meer neerslag</b> en de wolk is groter. De <b>lijzijde</b> blijft droog (regenschaduw).'
+      : '<b>Het gebergte is lager.</b> De lucht stijgt minder ver. In de animatie valt aan de <b>loefzijde minder neerslag</b> en de wolk is kleiner. De lijzijde blijft droog.';
+    html += '<span class="let">Let op: “hoger = meer neerslag” staat niet letterlijk in het leerboek. Het is een aanname in dit model.</span>';
+  } else {
+    html += `<b>De wind komt nu uit het ${r.naam}.</b> De kant waar de wind tegenaan waait is nu de <b>loefzijde</b> (de ${r.kant}): daar valt stuwingsregen. `
+          + `De ${r.anders} is nu de <b>lijzijde</b>. Die ligt in de regenschaduw.`
+          + (state.dir > 0 ? ' Zo is het ten zuiden van 40° Z.B. bij de Andes.' : ' Zo is het in het noorden bij de Andes.');
+  }
+  u.innerHTML = html; u.classList.add('vol');
+  [$('#mLoef'), $('#mLij')].forEach(m => { m.classList.remove('puls'); void m.offsetWidth; m.classList.add('puls'); });
+});
+
+// Toetsenbord: pijltjes door de stappen (niet als je in een schuifregelaar of op een tabblad staat)
+document.addEventListener('keydown', e => {
+  if (state.view !== 'doorsnede') return;
+  if (e.target.tagName === 'INPUT' || e.target.closest('.tab')) return;
+  if (e.key === 'ArrowRight') { stopAuto(); gaNaarStap(state.step + 1); }
+  else if (e.key === 'ArrowLeft') { stopAuto(); gaNaarStap(state.step - 1); }
+});
+
+/* =========================================================
+   (b) KAART  (bovenaanzicht van Zuid-Amerika, schematisch)
+   ========================================================= */
+const kaartRoot = $('#kaart');
+const proj = (lon, lat) => [(lon + 86) * 9.6, (12 - lat) * 10.2];         // eenvoudige projectie lengte/breedte → SVG
+const pts = arr => arr.map(([lo, la]) => proj(lo, la).map(v => v.toFixed(1)).join(',')).join(' ');
+
+// Grove omtrek van Zuid-Amerika (lengte, breedte), met de klok mee vanaf Panama
+const LAND = [[-77.3,8.7],[-75.5,10.8],[-72,12],[-71.5,10.5],[-69.5,11.5],[-66,10.6],[-62,10.7],[-61,8.5],[-57.5,6],[-54,5.8],[-51.5,4.5],
+  [-50,1.5],[-50,0],[-48,-1],[-44.5,-2.5],[-41,-3],[-38,-4],[-35,-5.5],[-34.8,-8],[-37,-11.5],[-39,-14],[-39.2,-17.5],[-40.8,-22],[-43,-23],
+  [-46,-24],[-48.5,-26],[-48.8,-28.5],[-50.5,-31],[-53,-34],[-56,-34.9],[-57.5,-34.5],[-58.4,-34.6],[-57.2,-36],[-57,-38],[-62,-39],[-62.3,-40.6],
+  [-65,-41],[-64.5,-42.5],[-65.5,-45],[-67.5,-46.5],[-66,-48],[-68.5,-50.5],[-69,-52],[-68.3,-53.5],[-66,-55],[-68,-55.2],[-71,-54.8],[-74,-52.5],
+  [-75.5,-48],[-74,-44],[-73.7,-41],[-73.3,-37],[-72.5,-35],[-71.6,-33],[-71.5,-30],[-71.3,-27],[-70.4,-23.5],[-70.2,-19],[-71.5,-17.5],[-75,-15],
+  [-77,-12],[-79,-8],[-81.2,-5.5],[-80,-3],[-80.5,-1],[-80,0.5],[-78.8,1.8],[-77.5,4],[-77.3,6.5]];
+// Bergketen van de Andes (kam)
+const RUG = [[-71.5,10],[-72.5,7],[-75.5,2],[-78,-1],[-78.3,-5],[-77,-9],[-75,-13],[-72,-15.5],[-69.5,-17],[-68.7,-20],[-68.6,-24],[-69.3,-28],
+  [-70,-32],[-70.5,-36],[-71.3,-40],[-72,-44],[-73,-48],[-73.5,-52]];
+
+// Voorbeeldlocaties: alleen wat in PowerPoint of leerboek staat
+const LOCATIES = [
+  { id: 'atacama', naam: 'Atacamawoestijn (Chili)', lon: -69.4, lat: -23.6, soort: 'droog', zijde: 'lijzijde, regenschaduw',
+    foto: INSTELLINGEN.fotoAtacama, alt: 'Foto van de Atacamawoestijn: droog, rood zand en stenen met een voertuig',
+    tekst: 'De Atacamawoestijn ligt aan de westkant van de Andes. Vochtige, [[aanlandige wind]] komt vanuit het oosten (Atlantische Oceaan). De lucht stijgt op door het Andesgebergte en er valt [[stuwingsregen|stuwingsneerslag]] aan de oostkant. De westkant van de Andes ligt dus in de [[regenschaduw]].' },
+  { id: 'iguassa', naam: 'Iguassa watervallen', lon: -54.4, lat: -25.7, soort: 'nat', zijde: 'oostkant van de Andes',
+    foto: INSTELLINGEN.fotoIguassa, alt: 'Foto van de Iguassa watervallen met een regenboog en veel groen',
+    tekst: 'Aan de oostkant van het gebergte valt [[stuwingsregen|stuwingsneerslag]]. Het gebied is groen en nat. (Dit voorbeeld komt uit je PowerPoint, naast de Atacamawoestijn.)' },
+  { id: 'zuidwest', naam: 'Westkant van de Andes, ten zuiden van 40° Z.B.', lon: -73.6, lat: -46.2, soort: 'nat', zijde: 'loefzijde', foto: null,
+    tekst: 'Ten zuiden van 40° Z.B. overheersen [[westenwinden]]. Deze [[aanlandige wind|aanlandige winden]] brengen [[stuwingsregen|stuwingsregens]] aan de westkant van het Andesgebergte. Het is daar dus nat.' },
+  { id: 'zuidoost', naam: 'Oostkant van de Andes, ten zuiden van 40° Z.B.', lon: -68.6, lat: -46.6, soort: 'droog', zijde: 'lijzijde, regenschaduw', foto: null,
+    tekst: 'Als de wind uit het westen komt, ligt de oostkant van de Andes aan de [[lijzijde]]. Daar is het droog, zoals je ook op de kaart in je PowerPoint ziet.' }
+];
+let gekozenLocatie = null, antwoordZichtbaar = false;
+
+function bouwKaart() {
+  const ox = proj(-35, 0)[0], rx = proj(-68.6, 0)[0], wx = proj(-76, 0)[0], rw = proj(-72, 0)[0];
+  const rugPunten = pts(RUG);
+  const by0 = proj(...RUG[0])[1], by1 = proj(...RUG[RUG.length - 1])[1];
+  const yN0 = proj(0, -8)[1], yN1 = proj(0, -37)[1], yS1 = proj(0, -56)[1];
+  // Windpijlen (zoals de rode pijlen in de PowerPoint)
+  const [n1x, n1y] = proj(-38, -18.5), [n2x, n2y] = proj(-68.2, -21.5), [nc1x, nc1y] = proj(-50, -17), [nc2x, nc2y] = proj(-60, -20);
+  const [s1x, s1y] = proj(-82, -41.5), [s2x, s2y] = proj(-66, -46.5);
+  const l40a = proj(-84, 0)[0], l40b = proj(-35, 0)[0], l40y = proj(0, -40)[1];
+  // Kleine bergdriehoekjes langs de kam
+  let driehoeken = '';
+  for (let i = 0; i < RUG.length - 1; i++) {
+    for (let t = 0.25; t < 1; t += 0.5) {
+      const a = proj(...RUG[i]), b = proj(...RUG[i + 1]), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+      driehoeken += `<path d="M${(x - 6).toFixed(1)} ${(y + 5).toFixed(1)} L${x.toFixed(1)} ${(y - 8).toFixed(1)} L${(x + 6).toFixed(1)} ${(y + 5).toFixed(1)} Z" fill="#7a4b22" stroke="#fff" stroke-width="1"/>`;
+    }
+  }
+  const lab = (lon, lat, t, kl = '', anker = 'middle', extra = '') => { const [x, y] = proj(lon, lat); return `<text class="kaartlabel ${kl}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anker}" ${extra}>${t}</text>`; };
+  const nd = (lon, lat, t, anker) => { const [x, y] = proj(lon, lat); return `<text class="natdroog" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anker}">${t}</text>`; };
+  const [ax, ay] = proj(-74.6, -9);
+  kaartRoot.innerHTML = `
+  <defs>
+    <clipPath id="landClip"><polygon points="${pts(LAND)}"/></clipPath>
+    <clipPath id="oostClip"><polygon points="${rugPunten} ${ox + 200},${by1} ${ox + 200},${by0}"/></clipPath>
+    <clipPath id="westClip"><polygon points="${rugPunten} -100,${by1} -100,${by0}"/></clipPath>
+    <linearGradient id="vNoord" gradientUnits="userSpaceOnUse" x1="0" y1="${yN0}" x2="0" y2="${yN1}">
+      <stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <linearGradient id="vZuid" gradientUnits="userSpaceOnUse" x1="0" y1="${yN1}" x2="0" y2="${yS1}">
+      <stop offset="0" stop-color="#000"/><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="mNoord" maskUnits="userSpaceOnUse" x="-100" y="0" width="900" height="710"><rect x="-100" y="0" width="900" height="710" fill="url(#vNoord)"/></mask>
+    <mask id="mZuid" maskUnits="userSpaceOnUse" x="-100" y="0" width="900" height="710"><rect x="-100" y="0" width="900" height="710" fill="url(#vZuid)"/></mask>
+    <linearGradient id="natOost" gradientUnits="userSpaceOnUse" x1="${ox}" y1="0" x2="${rx}" y2="0">
+      <stop offset="0" stop-color="#5aa7e0" stop-opacity=".45"/><stop offset="1" stop-color="#1565a8" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="natWest" gradientUnits="userSpaceOnUse" x1="${wx}" y1="0" x2="${rw}" y2="0">
+      <stop offset="0" stop-color="#5aa7e0" stop-opacity=".5"/><stop offset="1" stop-color="#1565a8" stop-opacity=".9"/></linearGradient>
+    <marker id="pijlkop" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#c4151c"/></marker>
+  </defs>
+  <rect width="520" height="710" fill="#bfe0f5"/>
+  <polygon points="${pts(LAND)}" fill="#ecd9ad" stroke="#8a6b3a" stroke-width="1.5"/>
+  <g clip-path="url(#landClip)">
+    <g mask="url(#mNoord)"><g clip-path="url(#oostClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natOost)"/></g></g>
+    <g mask="url(#mZuid)"><g clip-path="url(#westClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natWest)"/></g></g>
+  </g>
+  <line x1="${l40a}" x2="${l40b}" y1="${l40y}" y2="${l40y}" stroke="#14283a" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text class="kaartlabel" x="${l40b - 4}" y="${l40y - 6}" text-anchor="end">40° Z.B.</text>
+  <polyline points="${rugPunten}" fill="none" stroke="#7a4b22" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${driehoeken}
+  ${lab(-74.6, -9, 'Andes', '', 'middle', `transform="rotate(68 ${ax.toFixed(1)} ${ay.toFixed(1)})" style="font-size:17px"`)}
+  ${lab(-64.3, -17, 'Bolivia')}${lab(-58.5, -22.4, 'Paraguay')}${lab(-56, -32.7, 'Uruguay')}${lab(-65, -38, 'Argentinië')}
+  ${lab(-72.3, -32, 'Chili', '', 'end')}
+  ${lab(-44, -38, 'Atlantische Oceaan', 'oceaan')}
+  ${lab(-79.5, -38, 'Stille Oceaan', 'oceaan')}
+  <path class="windpijl" d="M${n1x} ${n1y} C${nc1x} ${nc1y} ${nc2x} ${nc2y} ${n2x} ${n2y}" marker-end="url(#pijlkop)"/>
+  <path class="windpijl" d="M${s1x} ${s1y} Q${(s1x + s2x) / 2} ${s1y + 20} ${s2x} ${s2y}" marker-end="url(#pijlkop)"/>
+  ${lab(-47, -13.5, 'wind uit het oosten', 'windtekst')}
+  ${lab(-79.5, -44, 'westenwinden', 'windtekst')}
+  ${nd(-59, -20, 'Nat', 'middle')}${nd(-70.6, -20.5, 'Droog', 'end')}
+  ${nd(-75.5, -48.5, 'Nat', 'end')}${nd(-62.5, -48.5, 'Droog', 'middle')}
+  <g id="spots"></g>`;
+  const sp = kaartRoot.querySelector('#spots');
+  LOCATIES.forEach(l => {
+    const [x, y] = proj(l.lon, l.lat);
+    const gr = el('g', { class: 'hotspot', tabindex: 0, role: 'button', 'data-id': l.id, 'aria-label': `${l.naam}: ${l.soort === 'nat' ? 'nat' : 'droog'}. Klik voor uitleg.` }, sp);
+    el('circle', { class: 'ring', cx: x, cy: y, r: 11 }, gr);
+    el('circle', { class: 'kern', cx: x, cy: y, r: 9 }, gr);
+    gr.addEventListener('click', () => kiesLocatie(l.id));
+    gr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kiesLocatie(l.id); } });
+  });
+}
+function renderLocatie() {
+  const l = LOCATIES.find(x => x.id === gekozenLocatie);
+  let html = '';
+  if (l) {
+    html += `<h2>${l.naam}</h2>
+      <p><span class="etiket ${l.soort}">${l.soort === 'nat' ? 'NAT' : 'DROOG'}</span><span class="etiket bron">${l.zijde}</span></p>
+      ${l.foto ? `<img src="${l.foto}" alt="${l.alt}">` : ''}<p>${fmt(l.tekst)}</p>`;
+  } else {
+    html += `<h2>Voorbeelden op de kaart</h2>
+      <p>Op de kaart zie je de <b>Andes</b> (bruine lijn met driehoekjes), rode <b>windpijlen</b> en blauwe vlakken waar veel neerslag valt.</p>
+      <p><b>Klik op een gele stip</b> voor een voorbeeld. Je kunt ook met de Tab-toets naar de stippen gaan.</p>`;
+  }
+  html += `<div class="opval"><button class="knop vol" id="opval" type="button" aria-expanded="${antwoordZichtbaar}">Wat valt je op?</button>
+    <div style="margin-top:.6rem">${antwoordZichtbaar
+      ? `<p><b>In het noorden</b> komt de wind uit het oosten. Aan de oostkant van de Andes is het <b>nat</b>. Chili ligt in de regenschaduw: <b>droog</b>.</p>
+         <p><b>In het zuiden</b> (ten zuiden van 40° Z.B.) komt de wind uit het westen. Aan de westkant is het <b>nat</b>. Aan de oostkant is het <b>droog</b>.</p>
+         <p class="antwoord">Waar de wind het gebergte raakt (loefzijde) is het nat. Achter het gebergte (lijzijde) is het droog.</p>`
+      : '<p>Kijk goed naar de pijlen en de kleuren. Waar is het nat? Waar is het droog? Klik op de knop als je het weet.</p>'}</div></div>`;
+  $('#locatie').innerHTML = html;
+  $('#opval').addEventListener('click', () => {
+    antwoordZichtbaar = !antwoordZichtbaar; renderLocatie();
+    $$('.natdroog', kaartRoot).forEach(t => t.classList.toggle('aan', antwoordZichtbaar)); $('#opval').focus();
+  });
+  $$('.hotspot', kaartRoot).forEach(h => h.classList.toggle('gekozen', h.dataset.id === gekozenLocatie));
+}
+function kiesLocatie(id) { gekozenLocatie = id; renderLocatie(); }
+
+/* =========================================================
+   (c) TABBLADEN en BEGRIPPEN
+   ========================================================= */
+function toonView(v) {
+  state.view = v;
+  $('#view-doorsnede').hidden = v !== 'doorsnede';
+  $('#view-kaart').hidden = v !== 'kaart';
+  $('#tab-doorsnede').setAttribute('aria-selected', v === 'doorsnede'); $('#tab-doorsnede').tabIndex = v === 'doorsnede' ? 0 : -1;
+  $('#tab-kaart').setAttribute('aria-selected', v === 'kaart');         $('#tab-kaart').tabIndex = v === 'kaart' ? 0 : -1;
+  if (v === 'kaart' && !kaartRoot.firstChild) { bouwKaart(); renderLocatie(); }
+  if (v !== 'doorsnede') stopAuto();
+}
+$('#tab-doorsnede').addEventListener('click', () => toonView('doorsnede'));
+$('#tab-kaart').addEventListener('click', () => toonView('kaart'));
+$$('.tab').forEach(t => t.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const nieuw = state.view === 'doorsnede' ? 'kaart' : 'doorsnede';
+    toonView(nieuw); $('#tab-' + nieuw).focus();
+  }
+}));
+
+// Begrippenlijst (open/dicht klappen)
+function bouwBegrippen() {
+  const box = $('#begrippen');
+  const open = new Set($$('.begrip > button[aria-expanded="true"]', box).map(b => b.dataset.k));
+  box.textContent = '';
+  Object.entries(BEGRIPPEN).forEach(([k, b]) => {
+    if (b.bron === 'extra' && !state.extra) return;
+    const wrap = document.createElement('div'); wrap.className = 'begrip';
+    const id = 'bg-' + k.replace(/\W/g, '');
+    wrap.innerHTML = `<button type="button" data-k="${k}" aria-expanded="${open.has(k)}" aria-controls="${id}">${b.naam}</button>
+      <div class="uitleg" id="${id}" ${open.has(k) ? '' : 'hidden'}><p>${b.def}</p>${b.plus ? `<p>${b.plus}</p>` : ''}
+      <span class="etiket bron">${BRONLABEL[b.bron]}</span></div>`;
+    wrap.firstElementChild.addEventListener('click', e => {
+      const btn = e.currentTarget, nu = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', nu); $('#' + id).hidden = !nu;
+    });
+    box.appendChild(wrap);
+  });
+}
+
+// Pop-up met uitleg bij begrippen in de lopende tekst (hover, focus of klik)
+const tip = $('#tip'); let tipVast = null;
+function toonTip(btn) {
+  const b = BEGRIPPEN[btn.dataset.term]; if (!b) return;
+  tip.innerHTML = `<b>${b.naam}</b><br>${b.def}${b.plus ? '<br>' + b.plus : ''}<small>${BRONLABEL[b.bron]}</small>`;
+  tip.hidden = false;
+  const r = btn.getBoundingClientRect(), tr = tip.getBoundingClientRect();
+  tip.style.left = clamp(r.left, 8, window.innerWidth - tr.width - 8) + 'px';
+  tip.style.top = (r.bottom + tr.height + 12 > window.innerHeight ? r.top - tr.height - 8 : r.bottom + 8) + 'px';
+  btn.setAttribute('aria-describedby', 'tip');
+}
+function verbergTip() { tip.hidden = true; tipVast = null; }
+const termVan = t => t.closest && t.closest('button.term');
+document.addEventListener('mouseover', e => { const b = termVan(e.target); if (b && !tipVast) toonTip(b); });
+document.addEventListener('mouseout', e => { if (termVan(e.target) && !tipVast) verbergTip(); });
+document.addEventListener('focusin', e => { const b = termVan(e.target); if (b) toonTip(b); });
+document.addEventListener('focusout', e => { if (termVan(e.target)) verbergTip(); });
+document.addEventListener('click', e => {
+  const b = termVan(e.target);
+  if (b) { if (tipVast === b) verbergTip(); else { tipVast = b; toonTip(b); } } else verbergTip();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') verbergTip(); });
+
+/* =========================================================
+   (d) CONTROLEVRAGEN  (gebaseerd op de leerboektekst en de PowerPoint)
+   ========================================================= */
+const VRAGEN = [
+  { type: 'kies', vraag: 'Aan welke kant van een gebergte valt de meeste neerslag?',
+    opties: [['Aan de loefzijde (de windkant)', true], ['Aan de lijzijde (uit de wind)', false], ['Aan beide kanten evenveel', false], ['Alleen op de top', false]],
+    goed: 'Goed! Aan de loefzijde wordt de vochtige lucht omhooggestuwd, koelt af en brengt neerslag.',
+    fout: 'Nog niet. Denk aan de kant waar de wind tegenaan waait. Daar stijgt de lucht.' },
+  { type: 'kies', vraag: 'Waarom is het aan de lijzijde droog?',
+    opties: [['De lucht daalt daar en wordt warmer. Er valt weinig of geen neerslag.', true], ['De lucht stijgt daar en koelt af.', false],
+             ['Daar waait de vochtige wind vanaf de zee tegenaan.', false], ['Daar valt de stuwingsregen.', false]],
+    goed: 'Goed! Het gebied achter de berg ligt in de regenschaduw.',
+    fout: 'Nog niet. Wat gebeurt er met de lucht aan de kant die uit de wind ligt? Kijk nog eens naar stap 5 en 6.' },
+  { type: 'klik', vraag: 'De wind waait uit het oosten (zie de pijl). Klik op het cijfer bij de loefzijde.',
+    goed: 'Goed! De wind komt van rechts, dus de loefzijde is rechts (2). Links (1) is de lijzijde.',
+    fout: 'Nog niet. De loefzijde is de windkant. Uit welke kant komt de pijl?' },
+  { type: 'kies', vraag: 'De Atacamawoestijn ligt aan de westkant van de Andes. De wind komt uit het oosten. Wat is de westkant van de Andes dan?',
+    opties: [['De lijzijde, in de regenschaduw', true], ['De loefzijde, waar stuwingsneerslag valt', false], ['Een gebied waar de lucht omhoog wordt gestuwd', false]],
+    goed: 'Goed! De westkant ligt aan de lijzijde: de lucht daalt en het is er droog.',
+    fout: 'Nog niet. De wind komt uit het oosten. Welke kant ligt dan uit de wind?' },
+  { type: 'kies', vraag: 'Ten zuiden van 40° Z.B. overheersen westenwinden. Aan welke kant van de Andes valt daar stuwingsregen?',
+    opties: [['Aan de westkant', true], ['Aan de oostkant', false], ['Nergens', false]],
+    goed: 'Goed! Deze aanlandige winden brengen stuwingsregens aan de westkant van het Andesgebergte.',
+    fout: 'Nog niet. De wind komt uit het westen. Welke kant is dan de windkant?' }
+];
+let eerstGoed = 0, beantwoord = 0;
+function schud(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+function bouwVragen() {
+  const box = $('#vragen'); box.textContent = ''; eerstGoed = 0; beantwoord = 0;
+  $('#score').textContent = ''; $('#opnieuw').hidden = true;
+  VRAGEN.forEach((v, qi) => {
+    const fs = document.createElement('fieldset'); fs.className = 'vraag'; fs.dataset.fouten = 0;
+    fs.innerHTML = `<legend>Vraag ${qi + 1} van ${VRAGEN.length}</legend><p class="vt">${v.vraag}</p>`;
+    const fb = document.createElement('div'); fb.className = 'feedback'; fb.setAttribute('aria-live', 'polite');
+    if (v.type === 'kies') {
+      const ops = document.createElement('div'); ops.className = 'opties'; ops.setAttribute('role', 'group');
+      schud(v.opties).forEach(([t, ok]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'optie'; b.textContent = t;
+        b.addEventListener('click', () => antwoord(fs, v, ok, b, fb, ops.querySelectorAll('.optie')));
+        ops.appendChild(b);
+      });
+      fs.appendChild(ops);
+    } else {
+      // Klikvraag met een kleine doorsnede, zoals de cijfers 1 en 2 in de PowerPoint
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<svg class="minikaart" viewBox="0 0 640 240" role="group" aria-label="Doorsnede van een gebergte. Links ligt de zee bij cijfer 1, rechts bij cijfer 2. De wind waait van rechts naar links.">
+        <defs><linearGradient id="mkHemel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <linearGradient id="mkZee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc0ee"/><stop offset="1" stop-color="#2a86c8"/></linearGradient></defs>
+        <rect width="640" height="240" fill="url(#mkHemel)"/>
+        <polygon points="170,200 205,140 232,70 252,40 272,80 292,60 318,100 350,95 400,130 470,160 540,190 560,200" fill="#f1cd7c" stroke="#b98a3e" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="360" y="182" font-size="22" font-weight="700" fill="#5b4630" text-anchor="middle">Andes</text>
+        <rect y="200" width="640" height="40" fill="url(#mkZee)"/>
+        <path d="M610 110 C 570 105 530 95 500 72" fill="none" stroke="#2f7fd1" stroke-width="8" stroke-linecap="round"/>
+        <polygon points="0,-12 24,0 0,12" fill="#ef5b3c" stroke="#fff" stroke-width="2" transform="translate(498 70) rotate(-135)"/>
+        <text x="590" y="140" font-size="18" font-weight="700" fill="#14283a" text-anchor="middle">wind</text>
+        <g class="klikzone" tabindex="0" role="button" data-ok="0" aria-label="Cijfer 1, links van het gebergte"><circle cx="85" cy="220" r="19"/><text x="85" y="228">1</text></g>
+        <g class="klikzone" tabindex="0" role="button" data-ok="1" aria-label="Cijfer 2, rechts van het gebergte"><circle cx="555" cy="220" r="19"/><text x="555" y="228">2</text></g></svg>`;
+      const zones = wrap.querySelectorAll('.klikzone');
+      zones.forEach(z => {
+        const doe = () => antwoord(fs, v, z.dataset.ok === '1', z, fb, zones);
+        z.addEventListener('click', doe);
+        z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doe(); } });
+      });
+      fs.appendChild(wrap);
+    }
+    fs.appendChild(fb); box.appendChild(fs);
+  });
+}
+function antwoord(fs, v, ok, knop, fb, alle) {
+  if (fs.classList.contains('goed')) return;
+  if (ok) {
+    knop.classList.add('goed'); fs.classList.add('goed');
+    fb.className = 'feedback goed'; fb.textContent = '✔ ' + v.goed;
+    alle.forEach(b => { if (b.tagName === 'BUTTON') b.disabled = true; else b.setAttribute('aria-disabled', 'true'); });
+    beantwoord++; if (+fs.dataset.fouten === 0) eerstGoed++;
+    if (beantwoord === VRAGEN.length) {
+      $('#score').textContent = `Je hebt ${eerstGoed} van de ${VRAGEN.length} vragen in één keer goed.` + (eerstGoed === VRAGEN.length ? ' Top!' : ' Goed gedaan!');
+      $('#opnieuw').hidden = false;
+    }
+  } else {
+    fs.dataset.fouten = +fs.dataset.fouten + 1;
+    knop.classList.add('fout');
+    if (knop.tagName === 'BUTTON') knop.disabled = true;
+    fb.className = 'feedback fout'; fb.textContent = '✘ ' + v.fout;
+  }
+}
+$('#opnieuw').addEventListener('click', () => { bouwVragen(); $('#vragenblok').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+/* =========================================================
+   Opstarten  (+ optionele deep links, bijv. #stap=4&wind=west)
+   ========================================================= */
+function start() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('wind') === 'west') { state.dir = 1; $('input[name="wind"][value="west"]').checked = true; }
+  if (hash.get('hoogte')) { state.h = clamp((+hash.get('hoogte') || 80) / 100, 0.35, 1); $('#hoogte').value = Math.round(state.h * 100); }
+  if (hash.get('stap')) state.step = clamp(+hash.get('stap') || 1, 1, 6);
+  if (state.extra) $('#extra').checked = true;
+  if (state.paused) { $('#pauze').checked = true; document.body.classList.add('stil'); }
+  $('#hoogteTekst').textContent = hoogteTekst(state.h);
+  $('#hoogte').setAttribute('aria-valuetext', hoogteTekst(state.h));
+  afkoeling = state.step >= 3 ? 1 : 0;
+  layout(); renderStap(); stapScene(true);
+  bouwBegrippen(); bouwVragen();
+  if (hash.has('kaart')) { toonView('kaart'); if (hash.get('kaart')) kiesLocatie(hash.get('kaart')); }
+  requestAnimationFrame(frame);
+}
+start();
+})();
+</script>
+</body>
+</html>
