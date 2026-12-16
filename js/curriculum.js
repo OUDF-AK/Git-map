@@ -88,6 +88,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Grand Canyon: Ontstaan van een V-dal',
+            url: 'modellen/grand-canyon-vdal.html',
+            type: 'Animatie',
+            note: 'Riviererosie, verwering, sedimentatie, opheffing, V-dal vs. U-dal & quiz'
+          },
+          {
             title: 'Gletsjer 3D',
             url: 'gletsjer-3d/index.html',
             type: '3D-model',
