@@ -66,7 +66,9 @@
     'global-circulation':
       '<svg class="card-banner-svg" viewBox="0 0 200 130" fill="none" stroke="white" stroke-width="2.6"><circle cx="115" cy="70" r="48"/><path d="M67 70 H163"/><path d="M74 44 H156" stroke-dasharray="5 5"/><path d="M74 96 H156" stroke-dasharray="5 5"/><path d="M168 42 C188 50 188 68 168 70"/></svg>',
     'river-profile':
-      '<svg class="card-banner-svg" viewBox="0 0 200 130" fill="none" stroke="white" stroke-width="3.2"><path d="M15 24 C45 78 90 95 190 105"/><path d="M15 115 H190" stroke-opacity="0.4"/><path d="M15 42 C45 90 92 104 190 112" stroke-dasharray="6 6"/></svg>'
+      '<svg class="card-banner-svg" viewBox="0 0 200 130" fill="none" stroke="white" stroke-width="3.2"><path d="M15 24 C45 78 90 95 190 105"/><path d="M15 115 H190" stroke-opacity="0.4"/><path d="M15 42 C45 90 92 104 190 112" stroke-dasharray="6 6"/></svg>',
+    'gletsjer-simulatie-3d':
+      '<svg class="card-banner-svg" viewBox="0 0 200 130" fill="none" stroke="white" stroke-width="3"><path d="M10 115 L62 28 L102 74 L138 36 L192 115"/><path d="M44 58 L62 70 L80 50"/><path d="M55 115 C78 88 122 88 145 115" stroke-dasharray="6 4"/></svg>'
   };
 
   // Statistieken in hero invullen
@@ -128,6 +130,7 @@
               <div class="card-badges">
                 <span class="badge badge-glass">${escapeHtml(m.gradeLabel)}</span>
                 <span class="badge badge-glass">${escapeHtml(m.themeLabel)}</span>
+                ${m.is3D ? '<span class="badge badge-glass">3D Simulatie</span>' : ''}
               </div>
               <h3 class="card-banner-title">${escapeHtml(m.title)}</h3>
             </div>
@@ -135,7 +138,7 @@
               <p class="card-desc">${escapeHtml(m.summary)}</p>
               <div class="card-terms">${previewTerms}</div>
               <div class="card-footer">
-                <span>Open interactief model</span>
+                <span>${m.externalUrl ? 'Open 3D-simulatie' : 'Open interactief model'}</span>
                 <span aria-hidden="true">→</span>
               </div>
             </div>
@@ -209,8 +212,13 @@
   // Open een specifiek aardrijkskunde-model
   function openModel(modelId, pushHash) {
     const modelData = models.find((m) => m.id === modelId);
+    if (!modelData) return;
+    if (modelData.externalUrl) {
+      window.location.href = modelData.externalUrl;
+      return;
+    }
     const factory = window.GEO_MODELS && window.GEO_MODELS[modelId];
-    if (!modelData || !factory) return;
+    if (!factory) return;
 
     appState.activeModelId = modelId;
     appState.isPlaying = true;
@@ -338,10 +346,11 @@
 
   function stepModel(delta) {
     if (!appState.activeModelId) return;
-    const idx = models.findIndex((m) => m.id === appState.activeModelId);
+    const studioModels = models.filter((m) => !m.externalUrl);
+    const idx = studioModels.findIndex((m) => m.id === appState.activeModelId);
     if (idx === -1) return;
-    const nextIdx = (idx + delta + models.length) % models.length;
-    openModel(models[nextIdx].id, true);
+    const nextIdx = (idx + delta + studioModels.length) % studioModels.length;
+    openModel(studioModels[nextIdx].id, true);
   }
 
   function updatePlayPauseButton() {
@@ -355,8 +364,9 @@
     boardModeLabel.textContent = appState.boardMode ? 'Digibord: AAN' : 'Digibord-modus';
 
     // Als gebruiker op de homepage op Digibord klikt, open direct het eerste model voor de klas
-    if (appState.boardMode && !appState.activeModelId && models.length > 0) {
-      openModel(models[0].id, true);
+    if (appState.boardMode && !appState.activeModelId) {
+      const firstStudioModel = models.find((m) => !m.externalUrl);
+      if (firstStudioModel) openModel(firstStudioModel.id, true);
     } else if (appState.activeModelId) {
       setTimeout(resizeCanvas, 40);
     }

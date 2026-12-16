@@ -337,6 +337,61 @@ window.GEO_DATA = {
           a: 'Niet aan de buitenbocht! Daar is de stroomsnelheid het hoogst en slijt de oever door erosie steeds verder weg.'
         }
       ]
+    },
+    {
+      id: 'gletsjer-simulatie-3d',
+      title: 'Alpiene Gletsjersimulatie (3D)',
+      shortTitle: 'Gletsjersimulatie 3D',
+      theme: 'Water',
+      themeLabel: 'Water & landschap',
+      grades: ['1', '2', '3'],
+      gradeLabel: 'Klas 1–3 havo/vwo',
+      bannerClass: 'theme-glacier',
+      is3D: true,
+      externalUrl: 'gletsjer-simulatie-3d/index.html',
+      summary:
+        'Verken in interactief 3D hoe een Alpiene gletsjer ontstaat uit firn, een V-dal uitschuurt tot een U-dal, morenen afzet, smeltwatertunnels vormt en zich terugtrekt door klimaatverandering.',
+      steps: [
+        {
+          title: 'Van sneeuw naar firn en gletsjerijs',
+          text: 'Boven de sneeuwgrens blijft sneeuw liggen, klinkt in tot korrelige firn en wordt onder hoge druk omgevormd tot gletsjerijs.'
+        },
+        {
+          title: 'Gletsjererosie: van V-dal naar U-dal',
+          text: 'De bewegende ijsmassa schuurt met meegenomen puin (abrasie) de dalwanden en bodem uit tot een breed, steil U-dal.'
+        },
+        {
+          title: 'Morenen en smeltwater',
+          text: 'De gletsjer vervoert en deponeert gesteente als zij-, midden-, grond- en eindmorene. Onder het ijs stroomt smeltwater via de gletsjerpoort naar buiten.'
+        }
+      ],
+      glossary: [
+        {
+          term: 'Firn',
+          def: 'Oude, samengeperste korrelige sneeuw die de tussenstap vormt tussen verse sneeuw en massief gletsjerijs.'
+        },
+        {
+          term: 'U-dal',
+          def: 'Een breed dal met steile wanden en een vlakke bodem, uitgeschuurd door een gletsjer (in tegenstelling tot het V-dal van een rivier).'
+        },
+        {
+          term: 'Abrasie',
+          def: 'Het schurende effect van stenen en puin die aan de onderkant van een bewegende gletsjer over de rotsbodem krassen.'
+        },
+        {
+          term: 'Morene',
+          def: 'Puin, stenen en zand die door een gletsjer worden meegenomen en afgezet (zoals zijmorene, grondmorene en eindmorene).'
+        },
+        {
+          term: 'Gletsjerpoort',
+          def: 'De tunnelopening aan het uiteinde (de tong) van een gletsjer waaruit het smeltwater als gletsjerrivier naar buiten stroomt.'
+        },
+        {
+          term: 'Terugtrekking',
+          def: 'Het korter en dunner worden van een gletsjer wanneer er door opwarming meer ijs smelt dan er bovenin aan nieuwe sneeuw bijkomt.'
+        }
+      ],
+      questions: []
     }
   ]
 };
