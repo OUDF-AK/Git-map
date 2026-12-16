@@ -16,7 +16,7 @@
   const studioView = document.getElementById('studioView');
   const brandHomeBtn = document.getElementById('brandHomeBtn');
   const headerNav = document.getElementById('headerNav');
-  const heroModelsBtn = document.getElementById('heroModelsBtn');
+  const heroClassActions = document.getElementById('heroClassActions');
   const chaptersSection = document.getElementById('hoofdstukken');
   const gradeFilterBar = document.getElementById('gradeFilterBar');
   const chaptersContainer = document.getElementById('chaptersContainer');
@@ -453,17 +453,15 @@
     });
   }
 
-  // "Direct naar 3D-modellen": toon alle klassen, open hoofdstukken met 3D-modellen en scroll
-  if (heroModelsBtn) {
-    heroModelsBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      selectGrade('alles', true);
-      chaptersContainer.querySelectorAll('.chapter-card').forEach((details) => {
-        if (details.querySelector('.type-3d')) {
-          details.open = true;
-        }
+  // Hero-knoppen (Klas 1, Klas 2, Klas 3): selecteren de klas + scrollen naar het overzicht
+  if (heroClassActions) {
+    heroClassActions.querySelectorAll('[data-hero-klas]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (state.activeModelId) closeModel();
+        selectGrade(btn.dataset.heroKlas, true);
+        scrollToChapters();
       });
-      scrollToChapters();
     });
   }
 

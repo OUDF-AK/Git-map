@@ -1064,8 +1064,12 @@ body {
   }
 
   .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
+    gap: 8px;
+  }
+
+  .hero-btn {
+    flex: 1 1 auto;
+    padding: 11px 14px;
   }
 
   .hero-meta-strip {
