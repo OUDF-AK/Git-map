@@ -157,6 +157,14 @@ button.term:hover{background:var(--blauw-licht)}
 .stil .golf1,.stil .golf2,.stil .bob,.stil .windpijl,.stil .hotspot circle.ring{animation:none}
 @media (prefers-reduced-motion:reduce){.golf1,.golf2,.bob,.windpijl,.hotspot circle.ring{animation:none}}
 
+/* Realistische vormgeving: wolk-, label- en achtergrondstijlen */
+.wolk-r,#realTerrein{display:none}
+.realistisch .wolk-s,.realistisch .zonelijn,.realistisch #schematischTerrein{display:none}
+.realistisch .wolk-r,.realistisch #realTerrein{display:inline}
+.realistisch .chip rect{fill:#faefe3!important;stroke:#8c7a6b!important;stroke-dasharray:5 4;stroke-width:2}
+.realistisch .chip text{fill:#261d17!important}
+.realistisch .pill{stroke:#8c7a6b;stroke-dasharray:4 3}
+
 /* Legenda onder de doorsnede */
 .legenda{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem;margin-top:.9rem;align-items:center}
 .legenda .balk{display:inline-block;width:4.5rem;height:.7rem;border-radius:99px;background:linear-gradient(90deg,var(--warm),#8f6d86,var(--koud));vertical-align:middle;margin:0 .3rem}
@@ -268,6 +276,14 @@ footer{background:#fff;border-top:3px solid var(--groen);padding:1rem clamp(1rem
               <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
             </div>
             <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Vormgeving</legend>
+            <div class="seg">
+              <label><input type="radio" name="stijl" value="schematisch" checked><span>Schematisch</span></label>
+              <label><input type="radio" name="stijl" value="realistisch"><span>Realistisch</span></label>
+            </div>
+            <p class="hint">PowerPoint-stijl of leerboekstijl.</p>
           </fieldset>
           <button class="knop vol" id="watVerandert" type="button">Wat verandert er?</button>
         </div>
@@ -403,6 +419,7 @@ const state = {
   step: 1,                 // 1..6
   h: 0.8,                  // hoogte van het gebergte (0.35 – 1)
   dir: -1,                 // -1 = wind uit het oosten (loefzijde rechts, zoals in de PowerPoint); +1 = wind uit het westen
+  style: 'schematisch',    // 'schematisch' (PowerPoint) of 'realistisch' (leerboekstijl)
   extra: INSTELLINGEN.extraUitlegStandaardAan,
   paused: reduceMotion,
   last: null               // laatste verandering, voor de knop "Wat verandert er?"
@@ -411,31 +428,43 @@ const state = {
 /* =========================================================
    (a) DOORSNEDE
    ========================================================= */
-const W = 1000, H = 560, SEA = 480, MAXH = 340;      // tekenvlak, zeeniveau en maximale berghoogte (SVG-eenheden)
+const W = 1000, H = 560;
+const SEA_S = 480, MAXH_S = 340, SEA_R = 424, MAXH_R = 285;
+const isReal = () => state.style === 'realistisch';
+const seaY = () => isReal() ? SEA_R : SEA_S;
+const maxH = () => isReal() ? MAXH_R : MAXH_S;
 const WARM = [239, 91, 60], KOUD = [47, 127, 209];   // kleur van warme en koude lucht
 const root = $('#scene');
 
-// Profiel van het gebergte: [x, relatieve hoogte 0..1]. Vorm gebaseerd op de Andes uit de PowerPoint:
-// steile westkant, twee toppen, langzaam aflopende oostkant.
+// Profiel van het gebergte: [x, relatieve hoogte 0..1].
+// Schematisch: Andes uit de PowerPoint (steile westkant, twee toppen, langzaam aflopende oostkant).
 const PROFIEL = [[295,0],[312,.12],[330,.35],[352,.6],[372,.82],[388,1],[400,.9],[412,.86],[430,.94],[448,.98],[462,1],
   [476,.88],[495,.8],[515,.74],[530,.66],[548,.6],[556,.72],[562,.5],[580,.37],[600,.3],[640,.22],[700,.17],[760,.12],[800,.05],[812,0]]
   .map(([sx, r]) => [250 + (sx - 295), r]);
 const KUST_W = PROFIEL[0][0], KUST_O = PROFIEL[PROFIEL.length - 1][0];
+// Realistisch: rotsachtige bergtop rond het midden van het landschapsblok (x = 295..705, top x = 500)
+const PROFIEL_REAL = [[295,0],[322,.08],[348,.21],[372,.36],[392,.44],[410,.56],[426,.64],[442,.78],[456,.73],[474,.9],
+  [488,.98],[500,1],[512,.98],[526,.9],[544,.73],[558,.78],[574,.64],[590,.56],[608,.44],[628,.36],[652,.21],[678,.08],[705,0]];
 
 function relAt(x) {
-  const P = PROFIEL;
+  const P = isReal() ? PROFIEL_REAL : PROFIEL;
   if (x <= P[0][0] || x >= P[P.length - 1][0]) return 0;
   let i = 1; while (P[i][0] < x) i++;
   const [x0, r0] = P[i - 1], [x1, r1] = P[i];
   return r0 + (r1 - r0) * (x - x0) / (x1 - x0);
 }
-const groundY = x => SEA - relAt(x) * MAXH * state.h;
+const groundY = x => seaY() - relAt(x) * maxH() * state.h;
 
 // Drie luchtlagen waar de lucht langs stroomt (0 en 1 krijgen een pijl, 2 alleen bolletjes)
-const LAGEN = [
-  { base: SEA - 58,  clear: 58, breed: 15, n: 9 },
-  { base: SEA - 125, clear: 72, breed: 9,  n: 8 },
-  { base: SEA - 190, clear: 85, breed: 0,  n: 7 }
+const LAGEN_S = [
+  { base: SEA_S - 58,  clear: 58, breed: 15, n: 9 },
+  { base: SEA_S - 125, clear: 72, breed: 9,  n: 8 },
+  { base: SEA_S - 190, clear: 85, breed: 0,  n: 7 }
+];
+const LAGEN_R = [
+  { base: SEA_R - 48,  clear: 52, breed: 14, n: 8 },
+  { base: SEA_R - 108, clear: 66, breed: 8,  n: 7 },
+  { base: SEA_R - 165, clear: 80, breed: 0,  n: 6 }
 ];
 
 /* ----- SVG opbouw (eenmalig) ----- */
@@ -444,14 +473,37 @@ root.innerHTML = `
   <linearGradient id="hemel" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#8fd3f4"/><stop offset=".75" stop-color="#d9f0fb"/><stop offset="1" stop-color="#ffffff"/>
   </linearGradient>
+  <linearGradient id="hemelReal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#eef7fc"/><stop offset=".28" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>
+  </linearGradient>
   <linearGradient id="zee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc0ee"/><stop offset="1" stop-color="#2a86c8"/></linearGradient>
   <linearGradient id="berg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d98f"/><stop offset="1" stop-color="#e8b95d"/></linearGradient>
   <linearGradient id="wolkvul" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="45">
     <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b5c3"/>
   </linearGradient>
+  <linearGradient id="wolkRealTop" gradientUnits="userSpaceOnUse" x1="0" y1="-65" x2="0" y2="44">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eff4f8"/><stop offset="1" stop-color="#9fb0c2"/>
+  </linearGradient>
+  <linearGradient id="wolkRealOnder" gradientUnits="userSpaceOnUse" x1="0" y1="-10" x2="0" y2="46">
+    <stop offset="0" stop-color="#cfd9e3"/><stop offset="1" stop-color="#8597aa"/>
+  </linearGradient>
   <g id="wolkvorm">
     <ellipse cx="0" cy="18" rx="105" ry="26"/><circle cx="-55" cy="0" r="30"/><circle cx="-15" cy="-18" r="40"/>
     <circle cx="40" cy="-6" r="34"/><circle cx="75" cy="10" r="22"/>
+  </g>
+  <g id="wolkRealVorm">
+    <g fill="url(#wolkRealOnder)" opacity=".88">
+      <ellipse cx="2" cy="20" rx="104" ry="24"/><circle cx="-64" cy="10" r="26"/><circle cx="68" cy="12" r="25"/>
+      <circle cx="-18" cy="8" r="34"/><circle cx="28" cy="8" r="32"/>
+    </g>
+    <g fill="url(#wolkRealTop)">
+      <ellipse cx="0" cy="12" rx="98" ry="21"/><circle cx="-68" cy="2" r="24"/><circle cx="-42" cy="-14" r="30"/>
+      <circle cx="-10" cy="-26" r="38"/><circle cx="32" cy="-16" r="33"/><circle cx="64" cy="-2" r="26"/>
+      <circle cx="84" cy="10" r="18"/>
+    </g>
+    <g fill="#ffffff" opacity=".82">
+      <circle cx="-12" cy="-32" r="27"/><circle cx="30" cy="-22" r="22"/><circle cx="-42" cy="-19" r="20"/>
+    </g>
   </g>
   <g id="boom"><rect x="-2.5" y="-6" width="5" height="10" fill="#6b4a2b"/>
     <polygon points="0,-34 -13,-12 13,-12" fill="#1f6b36"/><polygon points="0,-24 -16,0 16,0" fill="#2c8a45"/></g>
@@ -461,39 +513,113 @@ root.innerHTML = `
   <g id="rots"><ellipse cx="0" cy="-3" rx="8" ry="5" fill="#6d6259"/></g>
   <g id="ijs" stroke="#7cc4ee" stroke-width="2.5" stroke-linecap="round">
     <line x1="-7" y1="0" x2="7" y2="0"/><line x1="-3.5" y1="-6" x2="3.5" y2="6"/><line x1="-3.5" y1="6" x2="3.5" y2="-6"/></g>
+  <!-- Realistische symbolen: loofboom, dennenboom, cactus, rotsblok, woestijnstruik, regendruppel, sneeuwvlok -->
+  <g id="boomLoof">
+    <ellipse cx="2" cy="1" rx="14" ry="4.5" fill="#153515" opacity=".32"/>
+    <rect x="-2" y="-12" width="4" height="13" rx="1.5" fill="#5b3d28"/>
+    <circle cx="-7" cy="-16" r="9.5" fill="#23571f"/><circle cx="7" cy="-15" r="9" fill="#1e4b1a"/>
+    <circle cx="0" cy="-23" r="11" fill="#357d2b"/><circle cx="-4" cy="-26" r="7" fill="#55a640"/>
+  </g>
+  <g id="boomDen">
+    <ellipse cx="2" cy="1" rx="10" ry="3.5" fill="#122e14" opacity=".32"/>
+    <rect x="-1.8" y="-9" width="3.6" height="10" fill="#4f3422"/>
+    <polygon points="0,-42 -10,-22 10,-22" fill="#235927"/><polygon points="0,-32 -13,-13 13,-13" fill="#1d4d21"/>
+    <polygon points="0,-22 -15,-4 15,-4" fill="#163f1a"/><polygon points="0,-42 -5,-22 0,-22" fill="#397a3a" opacity=".65"/>
+  </g>
+  <g id="cactusReal">
+    <ellipse cx="2" cy="1" rx="11" ry="3.5" fill="#5b4735" opacity=".35"/>
+    <rect x="-4" y="-34" width="8" height="35" rx="4" fill="#3a6e38"/>
+    <path d="M-4 -17 H-11 V-27" fill="none" stroke="#3a6e38" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 -12 H11 V-22" fill="none" stroke="#3a6e38" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-2.8" y="-32" width="2.2" height="30" rx="1" fill="#64a158" opacity=".7"/>
+  </g>
+  <g id="rotsReal">
+    <ellipse cx="2" cy="1" rx="13" ry="4" fill="#4f3e31" opacity=".35"/>
+    <polygon points="-12,0 -8,-10 2,-12 11,-4 10,1 -5,2" fill="#7c6c5d"/>
+    <polygon points="-12,0 -8,-10 2,-12 -1,-2" fill="#a99684"/>
+    <polygon points="2,-12 11,-4 10,1 -1,-2" fill="#5b4d42"/>
+  </g>
+  <g id="struikReal">
+    <ellipse cx="1" cy="1" rx="10" ry="3" fill="#5b4735" opacity=".28"/>
+    <circle cx="-4" cy="-5" r="5" fill="#7a8458"/><circle cx="4" cy="-4" r="4.5" fill="#677048"/>
+    <circle cx="0" cy="-8" r="5" fill="#8f9a69"/>
+  </g>
+  <linearGradient id="druppelGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#96e4ff"/><stop offset="1" stop-color="#1782c9"/>
+  </linearGradient>
+  <g id="druppelReal">
+    <path d="M0 -8 C3.8 -2 5 2 4.5 5 A4.5 4.5 0 1 1 -4.5 5 C-5 2 -3.8 -2 0 -8 Z" fill="url(#druppelGrad)"/>
+    <ellipse cx="-1.5" cy="3.5" rx="1.1" ry="2.2" fill="#ffffff" opacity=".75" transform="rotate(-12 -1.5 3.5)"/>
+  </g>
+  <g id="sneeuwvlokReal" stroke="#42a5e6" stroke-width="2" stroke-linecap="round">
+    <line x1="-6" y1="0" x2="6" y2="0"/><line x1="-3" y1="-5.2" x2="3" y2="5.2"/><line x1="-3" y1="5.2" x2="3" y2="-5.2"/>
+    <circle cx="0" cy="0" r="2" fill="#ffffff" stroke="none"/>
+  </g>
+  <!-- Realistische terreinkleuren en textuurpatroon -->
+  <linearGradient id="schaduwL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#5d666e" stop-opacity=".42"/><stop offset="1" stop-color="#5d666e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="schaduwR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d666e" stop-opacity=".42"/><stop offset="1" stop-color="#5d666e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="zeeRealTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4fd8ef"/><stop offset=".55" stop-color="#1ca2cf"/><stop offset="1" stop-color="#0e7299"/>
+  </linearGradient>
+  <linearGradient id="zeeRealVoor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#28b8dc"/><stop offset="1" stop-color="#0a5f82"/>
+  </linearGradient>
+  <linearGradient id="groenHelling" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d993e"/><stop offset=".55" stop-color="#2f7027"/><stop offset="1" stop-color="#1e4d1b"/>
+  </linearGradient>
+  <linearGradient id="woestijnVlak" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#bfa07c"/><stop offset=".55" stop-color="#dbc2a4"/><stop offset="1" stop-color="#cfb290"/>
+  </linearGradient>
+  <linearGradient id="rotsBasis" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b98b6d"/><stop offset=".5" stop-color="#875d48"/><stop offset="1" stop-color="#5b3f33"/>
+  </linearGradient>
+  <linearGradient id="aardeCut" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8e7d70"/><stop offset=".5" stop-color="#76655a"/><stop offset="1" stop-color="#5c4e44"/>
+  </linearGradient>
+  <pattern id="steenKorrel" width="36" height="36" patternUnits="userSpaceOnUse">
+    <circle cx="5" cy="7" r="1.4" fill="#2c1e16" opacity=".16"/><circle cx="19" cy="4" r="1" fill="#fff5eb" opacity=".12"/>
+    <circle cx="29" cy="14" r="1.7" fill="#2c1e16" opacity=".13"/><circle cx="11" cy="21" r="1.2" fill="#fff5eb" opacity=".1"/>
+    <circle cx="24" cy="29" r="1.5" fill="#2c1e16" opacity=".15"/><circle cx="6" cy="32" r=".9" fill="#2c1e16" opacity=".12"/>
+    <path d="M13 11 L17 13 M26 22 L31 20 M2 25 L6 24" stroke="#2c1e16" stroke-width=".9" opacity=".14"/>
+  </pattern>
   <clipPath id="klipBerg"><path id="klipPad" d=""/></clipPath>
+  <clipPath id="klipRealBerg"><path id="klipRealBergPad" d=""/></clipPath>
+  <clipPath id="klipRealAarde"><path id="klipRealAardePad" d=""/></clipPath>
 </defs>
-<rect width="${W}" height="${H}" fill="url(#hemel)"/>
+<rect id="hemelBg" width="${W}" height="${H}" fill="url(#hemel)"/>
 <text x="14" y="26" font-size="16" fill="#3b5163" font-weight="700">west</text>
 <text x="${W - 14}" y="26" font-size="16" fill="#3b5163" font-weight="700" text-anchor="end">oost</text>
-<g id="wolk0" class="wolk" style="opacity:0"><g class="bob"><use href="#wolkvorm" fill="url(#wolkvul)"/></g></g>
-<path id="bergPad" d="" fill="url(#berg)" stroke="#b98a3e" stroke-width="2.5" stroke-linejoin="round"/>
-<g clip-path="url(#klipBerg)"><polygon id="sneeuw" points="" fill="#ffffff" opacity="0" style="transition:opacity .6s"/></g>
-<text id="bergNaam" text-anchor="middle" font-size="30" font-weight="700" fill="#5b4630">Andes</text>
-<g id="bomen" class="veg" opacity="0"></g>
-<g id="cactussen" class="veg" opacity="0"></g>
-<rect x="0" y="${SEA}" width="${W}" height="${H - SEA}" fill="url(#zee)"/>
-<g class="golf1" opacity=".55"><path id="golfA" d="" fill="none" stroke="#fff" stroke-width="3"/></g>
-<g class="golf2" opacity=".35"><path id="golfB" d="" fill="none" stroke="#fff" stroke-width="2"/></g>
+<g id="wolk0" class="wolk" style="opacity:0"><g class="bob"><use class="wolk-s" href="#wolkvorm" fill="url(#wolkvul)"/><use class="wolk-r" href="#wolkRealVorm"/></g></g>
+<g id="schematischTerrein">
+  <path id="bergPad" d="" fill="url(#berg)" stroke="#b98a3e" stroke-width="2.5" stroke-linejoin="round"/>
+  <g clip-path="url(#klipBerg)"><polygon id="sneeuw" points="" fill="#ffffff" opacity="0" style="transition:opacity .6s"/></g>
+  <text id="bergNaam" text-anchor="middle" font-size="30" font-weight="700" fill="#5b4630">Andes</text>
+  <g id="bomen" class="veg" opacity="0"></g>
+  <g id="cactussen" class="veg" opacity="0"></g>
+  <rect x="0" y="${SEA_S}" width="${W}" height="${H - SEA_S}" fill="url(#zee)"/>
+  <g class="golf1" opacity=".55"><path id="golfA" d="" fill="none" stroke="#fff" stroke-width="3"/></g>
+  <g class="golf2" opacity=".35"><path id="golfB" d="" fill="none" stroke="#fff" stroke-width="2"/></g>
+</g>
+<g id="realTerrein"></g>
 <g id="lint0" opacity=".92"></g>
 <g id="lint1" opacity=".75"></g>
 <polygon id="kop0" points="0,-15 28,0 0,15" fill="#ef5b3c" stroke="#fff" stroke-width="2" opacity="0"/>
 <polygon id="kop1" points="0,-10 19,0 0,10" fill="#ef5b3c" stroke="#fff" stroke-width="2" opacity="0"/>
 <g id="deeltjes"></g>
 <g id="ijsG"></g>
-<g id="wolkB" class="wolk" style="opacity:0"><use href="#wolkvorm" fill="url(#wolkvul)"/></g>
-<g id="wolkA" class="wolk" style="opacity:0"><use href="#wolkvorm" fill="url(#wolkvul)"/></g>
+<g id="wolkB" class="wolk" style="opacity:0"><use class="wolk-s" href="#wolkvorm" fill="url(#wolkvul)"/><use class="wolk-r" href="#wolkRealVorm"/></g>
+<g id="wolkA" class="wolk" style="opacity:0"><use class="wolk-s" href="#wolkvorm" fill="url(#wolkvul)"/><use class="wolk-r" href="#wolkRealVorm"/></g>
 <g id="regen"></g>
 <g id="chips"></g>
 <g id="labels"></g>`;
 
 const g = id => root.querySelector('#' + id);
 
-// Golven in de zee
+// Golven in de zee (schematisch)
 (function golven() {
   const pad = (amp, per, fase, dy) => {
     let d = '';
-    for (let x = -100; x <= 1200; x += 10) d += (d ? 'L' : 'M') + x + ' ' + (SEA + dy + Math.sin((x + fase) / per * 2 * Math.PI) * amp).toFixed(1);
+    for (let x = -100; x <= 1200; x += 10) d += (d ? 'L' : 'M') + x + ' ' + (SEA_S + dy + Math.sin((x + fase) / per * 2 * Math.PI) * amp).toFixed(1);
     return d;
   };
   g('golfA').setAttribute('d', pad(4, 100, 0, 4));
@@ -549,7 +675,9 @@ function plaatsChip(c, van, tot, cx) {
 let paden = [], eindX = {}, regenZone = { lo: 0, hi: 0 }, wolkPos = {};
 
 function bouwPad(L) {
-  const d = state.dir, STAP = 6, n = Math.round(1060 / STAP), start = d > 0 ? -30 : 1030;
+  const d = state.dir, STAP = 6, real = isReal();
+  const start = real ? (d > 0 ? 115 : 885) : (d > 0 ? -30 : 1030);
+  const n = Math.round((real ? 770 : 1060) / STAP);
   const xs = [], gr = [];
   for (let i = 0; i <= n; i++) { const x = start + d * i * STAP; xs.push(x); gr.push(groundY(x)); }
   // 1) hoogste punt in de buurt, 2) twee keer afvlakken: de lucht glijdt zacht over de berg
@@ -579,34 +707,131 @@ function sOpX(p, x) {                       // afstand langs het pad tot de posi
 const yOpX = (p, x) => puntOpS(p, sOpX(p, x)).y;
 // Kleur van de lucht: warm (laag) → koud (hoog). "afkoeling" is 0 in stap 1-2 en 1 vanaf stap 3.
 let afkoeling = 0;
-const luchtKleur = y => mixKleur(WARM, KOUD, clamp((SEA - y - 55) / 230, 0, 1) * afkoeling);
+const luchtKleur = y => mixKleur(WARM, KOUD, clamp((seaY() - y - 48) / (isReal() ? 200 : 230), 0, 1) * afkoeling);
 
-/* ----- Alles opnieuw tekenen als hoogte of windrichting verandert ----- */
+/* ----- Realistisch 2,5D-landschap opbouwen (voor wind uit west; gespiegeld bij wind uit oost) ----- */
+function bouwRealTerrein() {
+  const h = state.h, d = state.dir, rt = g('realTerrein');
+  rt.setAttribute('transform', d < 0 ? 'translate(1000 0) scale(-1 1)' : '');
+  const ry = r => (SEA_R - r * MAXH_R * h).toFixed(1);
+  const bergPts = PROFIEL_REAL.map(([x, r]) => `${x},${ry(r)}`).join(' ');
+  const bergPad = `M295,436 L${PROFIEL_REAL.map(([x, r]) => `${x},${ry(r)}`).join(' L')} L705,436 Z`;
+  const sneeuwOp = clamp((h - 0.36) / 0.25, 0, 1).toFixed(2);
+  // Bomen (loefzijde) en woestijnbegroeiing/rotsen (lijzijde), gesorteerd op diepte (y)
+  const loofPos = [[306,392,.85],[328,376,.78],[318,412,.95],[346,396,.9],[362,374,.8],[358,416,1],[380,404,.92]];
+  const denPos  = [[366,.33,.82],[384,.40,.92],[398,.48,.96],[414,.55,.88],[376,.22,.98],[394,.29,1.02],[416,.38,.94],[432,.44,.86],[408,.16,1.02],[428,.22,.95]];
+  const bomenSvg = [
+    ...loofPos.map(([x, y, s]) => ({ y, s: `<use href="#boomLoof" transform="translate(${x} ${y}) scale(${s})"/>` })),
+    ...denPos.map(([x, r, s]) => {
+      const y = +(SEA_R - r * MAXH_R * h + 4).toFixed(1);
+      return { y, s: `<use href="#boomDen" transform="translate(${x} ${y}) scale(${s})"/>` };
+    })
+  ].sort((a, b) => a.y - b.y).map(o => o.s).join('');
+
+  const woestijnItems = [
+    { x: 642, y: +(SEA_R - 0.21 * MAXH_R * h + 4).toFixed(1), h: '#rotsReal', s: .85 },
+    { x: 672, y: +(SEA_R - 0.11 * MAXH_R * h + 4).toFixed(1), h: '#cactusReal', s: .88 },
+    { x: 705, y: 374, h: '#struikReal', s: .82 }, { x: 734, y: 386, h: '#rotsReal', s: .92 },
+    { x: 760, y: 376, h: '#cactusReal', s: .78 }, { x: 792, y: 392, h: '#rotsReal', s: 1.05 },
+    { x: 718, y: 406, h: '#cactusReal', s: .96 }, { x: 750, y: 416, h: '#struikReal', s: 1.05 },
+    { x: 778, y: 422, h: '#rotsReal', s: 1.15 }, { x: 816, y: 412, h: '#cactusReal', s: .92 },
+    { x: 846, y: 424, h: '#struikReal', s: .9 },  { x: 700, y: 424, h: '#rotsReal', s: .88 }
+  ].sort((a, b) => a.y - b.y).map(o => `<use href="${o.h}" transform="translate(${o.x} ${o.y}) scale(${o.s})"/>`).join('');
+
+  const rim = 'M110,442 L288,434 Q500,384 700,432 L890,442';
+  const aardePad = `${rim} L890,502 L110,502 Z`;
+  const sneeuwPad = `M442,${ry(.78)} L456,${ry(.73)} L474,${ry(.9)} L488,${ry(.98)} L500,${ry(1)} L512,${ry(.98)} L526,${ry(.9)} L538,${ry(.78)} L524,${ry(.70)} L508,${ry(.76)} L496,${ry(.65)} L480,${ry(.72)} L464,${ry(.62)} L450,${ry(.70)} Z`;
+  const sneeuwSchad = `M500,${ry(1)} L512,${ry(.98)} L526,${ry(.9)} L538,${ry(.78)} L524,${ry(.70)} L508,${ry(.76)} L496,${ry(.65)} Z`;
+
+  g('klipRealBergPad').setAttribute('d', bergPad);
+  g('klipRealAardePad').setAttribute('d', aardePad);
+  rt.innerHTML = `
+  <!-- Slagschaduwen op witte achtergrond -->
+  <ellipse cx="500" cy="503" rx="405" ry="9" fill="#4f565c" opacity=".18"/>
+  <polygon points="110,442 62,502 110,502" fill="url(#schaduwL)"/>
+  <polygon points="890,442 938,502 890,502" fill="url(#schaduwR)"/>
+  <!-- 2,5D oppervlak: zee, strand, groene kustvlakte en droge woestijnvlakte -->
+  <polygon points="284,434 326,360 505,360 505,430" fill="url(#groenHelling)"/>
+  <polygon points="500,430 500,360 790,360 890,442 700,432" fill="url(#woestijnVlak)"/>
+  <polygon points="110,442 210,360 330,360 288,434" fill="url(#zeeRealTop)"/>
+  <path d="M150,418 Q200,408 245,416 M185,392 Q235,384 275,392 M210,372 Q255,368 295,374" fill="none" stroke="#b6f3ff" stroke-width="1.8" opacity=".45"/>
+  <polygon points="280,434 322,360 340,360 298,434" fill="#ead8b7"/>
+  <path d="M280,434 L322,360" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/>
+  <!-- Rotsachtige berg met licht- en schaduwvlakken, textuur en sneeuwkap -->
+  <g clip-path="url(#klipRealBerg)">
+    <polygon points="${bergPts} 705,436 295,436" fill="url(#rotsBasis)"/>
+    <polygon points="500,${ry(1)} 488,${ry(.98)} 474,${ry(.9)} 456,${ry(.73)} 468,${ry(.55)} 495,${ry(.65)}" fill="#c89a7c" opacity=".88"/>
+    <polygon points="474,${ry(.9)} 442,${ry(.78)} 426,${ry(.64)} 410,${ry(.56)} 445,${ry(.44)} 476,${ry(.54)}" fill="#b68668" opacity=".85"/>
+    <polygon points="500,${ry(1)} 512,${ry(.98)} 526,${ry(.9)} 544,${ry(.73)} 558,${ry(.78)} 574,${ry(.64)} 548,${ry(.38)} 515,${ry(.46)} 494,${ry(.64)}" fill="#4a3128" opacity=".82"/>
+    <polygon points="558,${ry(.78)} 590,${ry(.56)} 608,${ry(.44)} 628,${ry(.36)} 598,${ry(.20)} 564,${ry(.40)}" fill="#5d4034" opacity=".72"/>
+    <path d="M474,${ry(.9)} L468,${ry(.52)} M442,${ry(.78)} L432,${ry(.45)} M512,${ry(.96)} L536,${ry(.52)} M558,${ry(.78)} L585,${ry(.40)}" stroke="#35231c" stroke-width="2" opacity=".45" fill="none"/>
+    <path d="M498,${ry(.99)} L482,${ry(.68)} M456,${ry(.73)} L444,${ry(.52)}" stroke="#e9cbb6" stroke-width="1.6" opacity=".42" fill="none"/>
+    <rect x="290" y="120" width="420" height="330" fill="url(#steenKorrel)"/>
+    <!-- Groene helling (loefzijde) en droge voet (lijzijde) -->
+    <path d="M295,436 L322,${ry(.08)} L348,${ry(.21)} L372,${ry(.36)} L392,${ry(.44)} L415,${ry(.52)} Q432,${ry(.36)} 446,${ry(.22)} Q466,${ry(.12)} 490,436 Z" fill="url(#groenHelling)" opacity=".92"/>
+    <path d="M585,436 Q608,${ry(.24)} 628,${ry(.36)} L652,${ry(.21)} L678,${ry(.08)} L705,436 Z" fill="url(#woestijnVlak)" opacity=".92"/>
+    <!-- Sneeuwkap -->
+    <g opacity="${sneeuwOp}">
+      <path d="${sneeuwPad}" fill="#ffffff"/>
+      <path d="${sneeuwSchad}" fill="#b7cde0" opacity=".88"/>
+    </g>
+  </g>
+  <!-- Bomen en woestijn -->
+  <g>${bomenSvg}</g>
+  <g>${woestijnItems}</g>
+  <!-- Aardecoupe vooraan + 3D-zeedoosnede -->
+  <path d="${aardePad}" fill="url(#aardeCut)"/>
+  <g clip-path="url(#klipRealAarde)"><rect x="110" y="380" width="780" height="125" fill="url(#steenKorrel)"/></g>
+  <polygon points="110,442 288,434 248,468 110,502" fill="url(#zeeRealVoor)" opacity=".92"/>
+  <path d="M110,502 L248,468 L288,434" fill="none" stroke="#8de8ff" stroke-width="1.6"/>
+  <path d="${rim}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M110,502 L110,442 L210,360 M890,502 L890,442 L790,360" fill="none" stroke="#ffffff" stroke-width="2" opacity=".9"/>`;
+}
+
+/* ----- Alles opnieuw tekenen als hoogte, windrichting of stijl verandert ----- */
 let lintSegs = [[], []], deeltjes = [], druppels = [], ijsjes = [];
 let lintHuidig = [0, 0], lintDoel = [0, 0], lintDirty = true;
 
 function layout() {
-  const d = state.dir, h = state.h;
-  // Berg
-  let pad = `M${KUST_W} ${SEA}`;
-  for (let x = KUST_W; x <= KUST_O; x += 3) pad += ` L${x} ${groundY(x).toFixed(1)}`;
-  pad += ` L${KUST_O} ${SEA} L${KUST_O} ${SEA + 40} L${KUST_W} ${SEA + 40} Z`;
-  g('bergPad').setAttribute('d', pad); g('klipPad').setAttribute('d', pad);
-  g('bergNaam').setAttribute('x', 455); g('bergNaam').setAttribute('y', SEA - 30 - 0.22 * MAXH * h);
-  // Sneeuw op de toppen (zoals op de figuur uit het leerboek)
-  const sy = SEA - 0.82 * MAXH * h; let sp = '220,0 ';
-  for (let x = 220; x <= 800; x += 12) sp += `${x},${(sy + ((x / 12) % 2 ? 9 : -6)).toFixed(1)} `;
-  sp += '800,0';
-  g('sneeuw').setAttribute('points', sp);
-  g('sneeuw').setAttribute('opacity', (clamp((h - 0.4) / 0.25, 0, 1) * 0.95).toFixed(2));
+  const d = state.dir, h = state.h, real = isReal();
+  const sY = seaY(), mH = maxH();
+  root.classList.toggle('realistisch', real);
+  g('schematischTerrein').style.display = real ? 'none' : '';
+  g('realTerrein').style.display = real ? 'inline' : 'none';
+  g('hemelBg').setAttribute('fill', real ? 'url(#hemelReal)' : 'url(#hemel)');
+
+  if (real) {
+    bouwRealTerrein();
+  } else {
+    // Schematische berg (PowerPoint-stijl)
+    let pad = `M${KUST_W} ${SEA_S}`;
+    for (let x = KUST_W; x <= KUST_O; x += 3) pad += ` L${x} ${groundY(x).toFixed(1)}`;
+    pad += ` L${KUST_O} ${SEA_S} L${KUST_O} ${SEA_S + 40} L${KUST_W} ${SEA_S + 40} Z`;
+    g('bergPad').setAttribute('d', pad); g('klipPad').setAttribute('d', pad);
+    g('bergNaam').setAttribute('x', 455); g('bergNaam').setAttribute('y', SEA_S - 30 - 0.22 * MAXH_S * h);
+    const sy = SEA_S - 0.82 * MAXH_S * h; let sp = '220,0 ';
+    for (let x = 220; x <= 800; x += 12) sp += `${x},${(sy + ((x / 12) % 2 ? 9 : -6)).toFixed(1)} `;
+    sp += '800,0';
+    g('sneeuw').setAttribute('points', sp);
+    g('sneeuw').setAttribute('opacity', (clamp((h - 0.4) / 0.25, 0, 1) * 0.95).toFixed(2));
+  }
 
   // Luchtpaden
-  paden = LAGEN.map(bouwPad);
+  const lagen = real ? LAGEN_R : LAGEN_S;
+  paden = lagen.map(bouwPad);
   const p0 = paden[0];
   const minY = Math.min(...p0.ys), top = p0.xs.filter((_, i) => p0.ys[i] < minY + 1);
-  const xp = top.reduce((a, b) => a + b, 0) / top.length;                   // x van de hoogste lucht boven de top
-  const xcW = d < 0 ? KUST_O : KUST_W, xcL = d < 0 ? KUST_W : KUST_O;       // kust loefzijde / lijzijde
-  eindX = { 1: xcW - d * 60, 2: xcW + (xp - xcW) * 0.5, 3: xp - d * 30, 4: xp - d * 30, 5: xp + (xcL - xp) * 0.9, 6: d < 0 ? -30 : 1030 };
+  const xp = top.reduce((a, b) => a + b, 0) / top.length;
+  const kustW = real ? 295 : KUST_W, kustO = real ? 705 : KUST_O;
+  const xcW = d < 0 ? kustO : kustW, xcL = d < 0 ? kustW : kustO;
+  eindX = {
+    1: xcW - d * 60,
+    2: xcW + (xp - xcW) * 0.5,
+    3: xp - d * 30,
+    4: xp - d * 30,
+    5: xp + (xcL - xp) * 0.9,
+    6: real ? (d < 0 ? 115 : 885) : (d < 0 ? -30 : 1030)
+  };
 
   // Linten (de gekleurde pijlen) opnieuw opbouwen
   for (let k = 0; k < 2; k++) {
@@ -621,66 +846,96 @@ function layout() {
   lintDirty = true;
   // Deeltjes (lucht die langs de berg stroomt)
   g('deeltjes').textContent = ''; deeltjes = [];
-  LAGEN.forEach((L, k) => {
+  lagen.forEach((L, k) => {
     for (let i = 0; i < L.n; i++) {
       deeltjes.push({ k, s: Math.random() * paden[k].totaal, v: 85 + Math.random() * 25,
-        el: el('circle', { r: 6.5, stroke: '#fff', 'stroke-width': 2, opacity: 0 }, g('deeltjes')) });
+        el: el('circle', { r: real ? 5.5 : 6.5, stroke: '#fff', 'stroke-width': 2, opacity: 0 }, g('deeltjes')) });
     }
   });
 
-  // Regenzone aan de loefzijde (de kant waar de wind vandaan komt: bij oostenwind x > 380, bij westenwind x < 380)
-  const isLoefX = x => (x - 380) * d < 0;
+  // Regenzone aan de loefzijde (de kant waar de wind vandaan komt)
+  const crestX = real ? 500 : 380;
+  const isLoefX = x => (x - crestX) * d < 0;
   const xsK = [];
-  for (let x = KUST_W; x <= KUST_O; x += 4) { const r = relAt(x); if (r > 0.1 && r < 0.7 && isLoefX(x)) xsK.push(x); }
-  regenZone = { lo: Math.min(...xsK) - (d > 0 ? 40 : 0), hi: Math.max(...xsK) + (d < 0 ? 40 : 0) };
-  const xA = (regenZone.lo + regenZone.hi) / 2, topY = SEA - MAXH * h, sB = 0.55 + 0.75 * h;
-  wolkPos = {
+  for (let x = kustW; x <= kustO; x += 4) { const r = relAt(x); if (r > 0.1 && r < 0.7 && isLoefX(x)) xsK.push(x); }
+  regenZone = { lo: Math.min(...xsK) - (d > 0 ? (real ? 20 : 40) : 0), hi: Math.max(...xsK) + (d < 0 ? (real ? 20 : 40) : 0) };
+  const xA = (regenZone.lo + regenZone.hi) / 2, topY = sY - mH * h;
+  const sB = real ? (0.55 + 0.65 * h) : (0.55 + 0.75 * h);
+  wolkPos = real ? {
+    A: { x: xA, y: Math.max(95, groundY(xA) - 135), s: 0.48 + 0.52 * h },
+    B: { x: 500 - d * 42, y: Math.max(Math.ceil(64 * sB), topY - 72), s: sB },
+    '0': { x: 500 - d * 340, y: 275, s: 0.48 }
+  } : {
     A: { x: xA, y: Math.max(85, groundY(xA) - 170), s: 0.5 + 0.6 * h },
     B: { x: 385, y: Math.max(Math.ceil(62 * sB), topY - 82), s: sB },
     '0': { x: d < 0 ? 905 : 95, y: 330, s: 0.48 }
   };
   zetWolk('wolk0', wolkPos['0'], true);
 
-  // Regendruppels
+  // Regendruppels (streepjes bij schematisch, druppels bij realistisch)
   g('regen').textContent = ''; druppels = [];
-  const aantal = clamp(Math.round((regenZone.hi - regenZone.lo) * 0.38 * (0.45 + 0.8 * h)), 24, 120);
+  const aantal = clamp(Math.round((regenZone.hi - regenZone.lo) * (real ? 0.24 : 0.38) * (0.45 + 0.8 * h)), real ? 16 : 24, real ? 55 : 120);
   for (let i = 0; i < aantal; i++) {
-    const dr = { el: el('line', { stroke: '#4db8ea', 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0 }, g('regen')) };
+    const e = real
+      ? el('use', { href: '#druppelReal', opacity: 0 }, g('regen'))
+      : el('line', { stroke: '#4db8ea', 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0 }, g('regen'));
+    const dr = { el: e };
     nieuweDruppel(dr, true); druppels.push(dr);
   }
-  // IJskristallen bij de top van een hoog gebergte (komen ook voor op de figuur in het leerboek)
+  // IJskristallen / sneeuwvlokken bij de top
   g('ijsG').textContent = ''; ijsjes = [];
-  for (let i = 0; i < 9; i++) ijsjes.push({ el: el('use', { href: '#ijs', opacity: 0 }, g('ijsG')), dx: (Math.random() - 0.5) * 170, t: Math.random() });
-  // Bomen (loefzijde) en cactussen en stenen (lijzijde), zoals op de figuur in het leerboek
-  g('bomen').textContent = ''; g('cactussen').textContent = '';
-  for (let x = KUST_W + 6; x < KUST_O - 6; x += (x < 343 ? 10 : 15)) {
-    const r = relAt(x), j = Math.sin(x * 12.9898) * 43758.5453, rnd = j - Math.floor(j), loef = isLoefX(x);
-    const tr = `translate(${(x + rnd * 8).toFixed(1)} ${(groundY(x) + 3).toFixed(1)}) scale(${(0.7 + rnd * 0.6).toFixed(2)})`;
-    if (loef && r > 0.03 && r < 0.55) el('use', { href: '#boom', transform: tr }, g('bomen'));
-    if (!loef && r > 0.03 && r < 0.5) el('use', { href: rnd > 0.55 ? '#rots' : '#cactus', transform: tr }, g('cactussen'));
+  for (let i = 0; i < 9; i++) {
+    ijsjes.push({ el: el('use', { href: real ? '#sneeuwvlokReal' : '#ijs', opacity: 0 }, g('ijsG')), dx: (Math.random() - 0.5) * 160, t: Math.random() });
+  }
+  // Schematische bomen/cactussen
+  if (!real) {
+    g('bomen').textContent = ''; g('cactussen').textContent = '';
+    for (let x = KUST_W + 6; x < KUST_O - 6; x += (x < 343 ? 10 : 15)) {
+      const r = relAt(x), j = Math.sin(x * 12.9898) * 43758.5453, rnd = j - Math.floor(j), loef = isLoefX(x);
+      const tr = `translate(${(x + rnd * 8).toFixed(1)} ${(groundY(x) + 3).toFixed(1)}) scale(${(0.7 + rnd * 0.6).toFixed(2)})`;
+      if (loef && r > 0.03 && r < 0.55) el('use', { href: '#boom', transform: tr }, g('bomen'));
+      if (!loef && r > 0.03 && r < 0.5) el('use', { href: rnd > 0.55 ? '#rots' : '#cactus', transform: tr }, g('cactussen'));
+    }
   }
 
   // Labels en zone-chips
   const A = (k, x) => ({ x, y: yOpX(paden[k], x) });
-  const a1 = A(0, d < 0 ? 880 : 120);
-  plaatsPil(PILLEN.wind, a1.x, SEA + 45, a1.x, a1.y);
-  if (d < 0) {
-    plaatsPil(PILLEN.regen, 735, 155, wolkPos.A.x + 40 * wolkPos.A.s, wolkPos.A.y + 4);
-    const a2 = A(0, xcW + (xp - xcW) * 0.45);
-    plaatsPil(PILLEN.stijgt, 855, 225, a2.x, a2.y);
-    const a4 = A(0, xp + (xcL - xp) * 0.45);
-    plaatsPil(PILLEN.daalt, 128, 185, a4.x, a4.y);
-    plaatsChip(CHIPS.loef, 550, 975, 835); plaatsChip(CHIPS.lij, 25, 275, 145);
+  if (real) {
+    const xWind = d > 0 ? 175 : 825, xDroog = d > 0 ? 825 : 175;
+    plaatsPil(PILLEN.wind, xWind, 532, xWind, A(0, xWind).y);
+    plaatsPil(PILLEN.droog, xDroog, 532, xDroog, A(0, xDroog).y);
+    if (d > 0) {
+      plaatsPil(PILLEN.regen, 150, 142, 330, wolkPos.A.y - 10);
+      plaatsPil(PILLEN.stijgt, 132, 222, 355, A(0, 355).y);
+      plaatsPil(PILLEN.daalt, 860, 195, 605, A(0, 605).y);
+      plaatsChip(CHIPS.loef, 40, 210, 125); plaatsChip(CHIPS.lij, 790, 960, 875);
+    } else {
+      plaatsPil(PILLEN.regen, 850, 142, 670, wolkPos.A.y - 10);
+      plaatsPil(PILLEN.stijgt, 868, 222, 645, A(0, 645).y);
+      plaatsPil(PILLEN.daalt, 140, 195, 395, A(0, 395).y);
+      plaatsChip(CHIPS.loef, 790, 960, 875); plaatsChip(CHIPS.lij, 40, 210, 125);
+    }
   } else {
-    const a2 = A(0, xcW + (xp - xcW) * 0.65);
-    plaatsPil(PILLEN.stijgt, 130, 145, a2.x, a2.y);
-    plaatsPil(PILLEN.regen, 95, 210, wolkPos.A.x - 45 * wolkPos.A.s, wolkPos.A.y + 18);
-    const a4 = A(0, xp + (xcL - xp) * 0.45);
-    plaatsPil(PILLEN.daalt, 860, 185, a4.x, a4.y);
-    plaatsChip(CHIPS.loef, 25, 275, 145); plaatsChip(CHIPS.lij, 550, 975, 835);
+    const a1 = A(0, d < 0 ? 880 : 120);
+    plaatsPil(PILLEN.wind, a1.x, SEA_S + 45, a1.x, a1.y);
+    if (d < 0) {
+      plaatsPil(PILLEN.regen, 735, 155, wolkPos.A.x + 40 * wolkPos.A.s, wolkPos.A.y + 4);
+      const a2 = A(0, xcW + (xp - xcW) * 0.45);
+      plaatsPil(PILLEN.stijgt, 855, 225, a2.x, a2.y);
+      const a4 = A(0, xp + (xcL - xp) * 0.45);
+      plaatsPil(PILLEN.daalt, 128, 185, a4.x, a4.y);
+      plaatsChip(CHIPS.loef, 550, 975, 835); plaatsChip(CHIPS.lij, 25, 275, 145);
+    } else {
+      const a2 = A(0, xcW + (xp - xcW) * 0.65);
+      plaatsPil(PILLEN.stijgt, 130, 145, a2.x, a2.y);
+      plaatsPil(PILLEN.regen, 95, 210, wolkPos.A.x - 45 * wolkPos.A.s, wolkPos.A.y + 18);
+      const a4 = A(0, xp + (xcL - xp) * 0.45);
+      plaatsPil(PILLEN.daalt, 860, 185, a4.x, a4.y);
+      plaatsChip(CHIPS.loef, 25, 275, 145); plaatsChip(CHIPS.lij, 550, 975, 835);
+    }
+    const a5 = A(0, d < 0 ? 170 : 830);
+    plaatsPil(PILLEN.droog, a5.x, SEA_S + 45, a5.x, a5.y);
   }
-  const a5 = A(0, d < 0 ? 170 : 830);
-  plaatsPil(PILLEN.droog, a5.x, SEA + 45, a5.x, a5.y);
   stapScene(true);
 }
 
@@ -759,12 +1014,16 @@ function teken(dt) {
     dl.el.setAttribute('fill', luchtKleur(pt.y)); dl.el.setAttribute('opacity', op.toFixed(2));
   }
   // Regen (vanaf stap 4)
-  const regenAan = s >= 4, dx = -d * 0.25;
+  const regenAan = s >= 4, dx = -d * 0.25, real = isReal();
   for (const dr of druppels) {
     if (regenAan) { dr.y += dr.v * bew; if (dr.y >= dr.gy) nieuweDruppel(dr, false); }
-    const op = regenAan ? clamp((dr.gy - dr.y) / 18, 0, 1) * clamp((dr.y - dr.y0) / 12, 0, 1) * 0.9 : 0;
-    dr.el.setAttribute('x1', dr.x.toFixed(1)); dr.el.setAttribute('y1', dr.y.toFixed(1));
-    dr.el.setAttribute('x2', (dr.x + dx * 14).toFixed(1)); dr.el.setAttribute('y2', (dr.y + 14).toFixed(1));
+    const op = regenAan ? clamp((dr.gy - dr.y) / 18, 0, 1) * clamp((dr.y - dr.y0) / 12, 0, 1) * 0.92 : 0;
+    if (real) {
+      dr.el.setAttribute('transform', `translate(${dr.x.toFixed(1)} ${dr.y.toFixed(1)})`);
+    } else {
+      dr.el.setAttribute('x1', dr.x.toFixed(1)); dr.el.setAttribute('y1', dr.y.toFixed(1));
+      dr.el.setAttribute('x2', (dr.x + dx * 14).toFixed(1)); dr.el.setAttribute('y2', (dr.y + 14).toFixed(1));
+    }
     dr.el.setAttribute('opacity', op.toFixed(2));
   }
   // IJskristallen
@@ -866,6 +1125,9 @@ $('#hoogte').addEventListener('input', e => {
 $$('input[name="wind"]').forEach(r => r.addEventListener('change', e => {
   const nieuw = e.target.value === 'west' ? 1 : -1;
   if (nieuw !== state.dir) { state.dir = nieuw; state.last = { type: 'wind' }; layout(); renderStap(); wisUitkomst(); }
+}));
+$$('input[name="stijl"]').forEach(r => r.addEventListener('change', e => {
+  if (e.target.value !== state.style) { state.style = e.target.value; layout(); }
 }));
 $('#pauze').addEventListener('change', e => { state.paused = e.target.checked; document.body.classList.toggle('stil', state.paused); });
 $('#extra').addEventListener('change', e => { state.extra = e.target.checked; renderStap(); bouwBegrippen(); });
@@ -1191,6 +1453,7 @@ $('#opnieuw').addEventListener('click', () => { bouwVragen(); $('#vragenblok').s
 function start() {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.get('wind') === 'west') { state.dir = 1; $('input[name="wind"][value="west"]').checked = true; }
+  if (hash.get('stijl') === 'realistisch') { state.style = 'realistisch'; $('input[name="stijl"][value="realistisch"]').checked = true; }
   if (hash.get('hoogte')) { state.h = clamp((+hash.get('hoogte') || 80) / 100, 0.35, 1); $('#hoogte').value = Math.round(state.h * 100); }
   if (hash.get('stap')) state.step = clamp(+hash.get('stap') || 1, 1, 6);
   if (state.extra) $('#extra').checked = true;
