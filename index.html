@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAtlas — Aardrijkskunde Modellen & Animaties (Onderbouw HAVO/VWO)</title>
+  <meta name="description" content="Interactieve aardrijkskunde-modellen, animaties, begrippen en klassikale uitleg voor de onderbouw havo/vwo." />
+
+  <!-- Fraunces & Plus Jakarta Sans (met automatische systeem-fallback offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandHomeBtn">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">GeoAtlas</span>
+          <span class="brand-sub">Onderbouw HAVO / VWO</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Hoofdnavigatie">
+        <a href="#modellen" class="nav-link active" id="navModels">Modellen</a>
+        <a href="#begrippen-tip" class="nav-link" id="navTeacher">Voor in de les</a>
+        <a href="#uitbreiden" class="nav-link" id="navExtend">Zelf uitbreiden</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-board btn-sm" id="globalBoardModeBtn" title="Schakel grote klassikale weergave in of uit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span id="boardModeLabel">Digibord-modus</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HOMEPAGE / OVERZICHT
+       ===================================================================== -->
+  <div id="homeView" class="home-view">
+    <section class="hero topo-bg" id="top">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+            </svg>
+            Aardrijkskunde uitlegportaal
+          </span>
+          <h1>De aarde in beweging, helder uitgelegd.</h1>
+          <p class="hero-lead">
+            Interactieve modellen en animaties voor de onderbouw havo/vwo. Gebruik ze klassikaal op het digibord of laat leerlingen thuis stap voor stap oefenen met begrippen en processen.
+          </p>
+          <div class="hero-cta">
+            <a href="#modellen" class="btn btn-accent">Bekijk alle modellen</a>
+            <button type="button" class="btn btn-secondary" id="openQuickDemoBtn">Start direct: Platentektoniek</button>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Overzicht platform">
+          <h2>Klaar voor het digibord &amp; thuiswerk</h2>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-num" id="statModelCount">5</span>
+              <span class="stat-label">Animaties</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="statTermCount">30</span>
+              <span class="stat-label">Begrippen</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">1–3</span>
+              <span class="stat-label">Havo / Vwo</span>
+            </div>
+          </div>
+          <div class="hero-tip">
+            <span aria-hidden="true">💡</span>
+            <span>
+              <strong>Docententip:</strong> Zet in een model de <em>Labels op afbeelding</em> uit en laat leerlingen op het digibord zelf de begrippen aanwijzen voordat je ze onthult.
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <main class="main-section" id="modellen">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Interactieve modellen &amp; animaties</h2>
+            <p class="section-sub">Kies een leerjaar, thema of zoek direct op een aardrijkskundig begrip.</p>
+          </div>
+        </div>
+
+        <!-- Filter- en zoekbalk -->
+        <div class="filter-bar" role="region" aria-label="Filters">
+          <div class="filter-groups">
+            <div class="filter-group" id="gradeFilters">
+              <span class="filter-label">Leerjaar</span>
+              <button type="button" class="chip active" data-grade="alle">Alle</button>
+              <button type="button" class="chip" data-grade="1">Klas 1</button>
+              <button type="button" class="chip" data-grade="2">Klas 2</button>
+              <button type="button" class="chip" data-grade="3">Klas 3</button>
+            </div>
+
+            <div class="filter-group" id="themeFilters">
+              <span class="filter-label">Thema</span>
+              <button type="button" class="chip active" data-theme="alle">Alle</button>
+              <button type="button" class="chip" data-theme="Fysisch">Fysisch</button>
+              <button type="button" class="chip" data-theme="Klimaat">Klimaat &amp; Weer</button>
+              <button type="button" class="chip" data-theme="Water">Water &amp; Landschap</button>
+              <button type="button" class="chip" data-theme="Sociaal">Bevolking</button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Zoek op onderwerp of begrip (bijv. subductie)..." aria-label="Zoek model of begrip" />
+          </div>
+        </div>
+
+        <!-- Kaarten overzicht -->
+        <div class="models-grid" id="modelsGrid"></div>
+
+        <!-- Docenteninfo & uitbreiden -->
+        <div class="extra-sections">
+          <section class="info-box" id="begrippen-tip">
+            <h3>Gebruik in de les (HAVO/VWO onderbouw)</h3>
+            <p>Elke module is ontworpen volgens een vaste didactische opbouw die zowel klassikaal als zelfstandig werkt:</p>
+            <ul>
+              <li><strong>Digibord-modus:</strong> Vergroot de animatie en lettergrootte met één klik voor goede leesbaarheid achter in het lokaal.</li>
+              <li><strong>Quiz-stand op het model:</strong> Verberg de labels in de animatie om voorkennis te activeren of een les af te sluiten.</li>
+              <li><strong>Flashcards &amp; checkvragen:</strong> Leerlingen klikken begrippen en controlevragen open om direct te testen of ze het proces snappen.</li>
+            </ul>
+          </section>
+
+          <section class="info-box" id="uitbreiden">
+            <h3>Zelf lessen aanpassen of toevoegen</h3>
+            <p>De website draait op pure HTML, CSS en JavaScript — zonder ingewikkelde software of server.</p>
+            <ul>
+              <li>Pas uitleg, leerjaren, begrippen of checkvragen aan in <code>js/data.js</code>.</li>
+              <li>Open <code>index.html</code> lokaal op je schoollaptop (ook zonder internet!) of zet de map direct op <strong>GitHub Pages</strong> voor leerlingen.</li>
+              <li>In <code>README.md</code> staat stap voor stap hoe je de site in 2 minuten online zet.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       INTERACTIEVE MODEL-STUDIO (DETAILWEERGAVE)
+       ===================================================================== -->
+  <section id="studioView" class="studio-overlay" aria-live="polite">
+    <div class="container">
+      <div class="studio-topbar">
+        <div>
+          <button type="button" class="btn btn-secondary btn-sm" id="backToOverviewBtn">
+            ← Terug naar alle modellen
+          </button>
+          <h1 class="studio-header-title" id="studioTitle" style="margin-top: 12px;">Modeltitel</h1>
+          <div class="studio-meta" id="studioMeta"></div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="prevModelBtn">← Vorige</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="nextModelBtn">Volgende →</button>
+        </div>
+      </div>
+
+      <div class="studio-workspace">
+        <!-- Animatie-podium -->
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <div class="stage-controls-left">
+              <button type="button" class="btn btn-primary btn-sm" id="playPauseBtn">⏸ Pauzeren</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="resetModelBtn">↺ Reset</button>
+              <div id="modelModeControls"></div>
+            </div>
+
+            <div class="stage-controls-right">
+              <label class="toggle-label" title="Zet uit op het digibord om leerlingen zelf begrippen te laten noemen">
+                <input type="checkbox" id="toggleLabelsCheckbox" checked />
+                <span>Labels op afbeelding</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="modelCanvas"></canvas>
+          </div>
+
+          <!-- Extra sliders / specifieke bediening van het huidige model -->
+          <div class="stage-subbar" id="modelSubControls"></div>
+
+          <!-- Dynamische uitlegbalk onder de animatie -->
+          <div class="stage-caption" id="stageCaption">
+            <span aria-hidden="true">🧭</span>
+            <div id="stageCaptionText"></div>
+          </div>
+        </div>
+
+        <!-- Didactische panelen: Stappenplan, Begrippen & Checkvragen -->
+        <div class="lesson-grid">
+          <div class="panel-card">
+            <h2 class="panel-title">📖 Stap-voor-stap uitleg</h2>
+            <ol class="step-list" id="lessonSteps"></ol>
+
+            <div class="quiz-list" id="lessonQuiz"></div>
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+              <h2 class="panel-title" style="margin:0;">🗂️ Begrippenkader</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleAllTermsBtn">Alles inklappen</button>
+            </div>
+            <p style="margin:0 0 14px; font-size:0.86rem; color:var(--ink-muted);">
+              Klik op een begrip om de omschrijving te verbergen of te tonen (handig om te overhoren).
+            </p>
+            <div class="glossary-list" id="lessonGlossary"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>GeoAtlas</strong> — Lesmateriaal Aardrijkskunde Onderbouw HAVO/VWO</span>
+      <span>Gemaakt voor klassikale uitleg op het digibord en zelfstandig oefenen.</span>
+    </div>
+  </footer>
+
+  <!-- Data & Modellen (klassieke scripts, dus ook zonder webserver direct via index.html te openen!) -->
+  <script src="js/data.js"></script>
+  <script src="js/models/plateTectonics.js"></script>
+  <script src="js/models/demographicTransition.js"></script>
+  <script src="js/models/orographicRain.js"></script>
+  <script src="js/models/globalCirculation.js"></script>
+  <script src="js/models/riverProfile.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
