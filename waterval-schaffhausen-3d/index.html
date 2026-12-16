@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rheinfall 3D — Waterval bij Schaffhausen (3 Fases)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="viewport-container">
+    <canvas id="gl-canvas" aria-label="Interactief 3D-model van de waterval bij Schaffhausen"></canvas>
+
+    <!-- 3D Geprojecteerde Hotspots -->
+    <div id="hotspots-layer" aria-label="Interactieve geologische labels"></div>
+
+    <!-- Top Navigation Bar -->
+    <header id="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h9c1.5 0 2 1 2 2.5V19" />
+            <path d="M3 10h6c1 0 1.5.7 1.5 1.8V19" />
+            <path d="M9 19c1.5 1.3 3.5 1.3 5 0s3.5-1.3 5 0" />
+          </svg>
+        </div>
+        <div>
+          <h1>Rheinfall 3D</h1>
+          <p class="brand-sub">Waterval bij Schaffhausen · 3 fases</p>
+        </div>
+      </div>
+
+      <!-- 3-Fase Navigatie -->
+      <nav id="phase-nav" aria-label="De 3 fases van watervalerosie"></nav>
+
+      <div class="top-actions">
+        <a href="../index.html" class="icon-btn" title="Terug naar GeoAtlas overzicht">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>GeoAtlas</span>
+        </a>
+        <button type="button" id="btn-photo" class="icon-btn" title="Bekijk Bron 12: foto van de Rheinfall bij Schaffhausen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 4"/></svg>
+          <span>Foto Rheinfall</span>
+        </button>
+        <button type="button" id="btn-glossary" class="icon-btn" title="Begrippenlijst openen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Begrippen</span>
+        </button>
+        <button type="button" id="btn-play-pause" class="icon-btn" title="Animatie pauzeren/hervatten (Spatie)">
+          <svg id="icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <svg id="icon-play" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="lbl-play-pause">Pauze</span>
+        </button>
+        <button type="button" id="btn-cutaway" class="icon-btn active" title="Wissel tussen geologische doorsnede en volledig 3D-landschap (D)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="11" x2="21" y2="11"/><line x1="12" y1="4" x2="12" y2="20" stroke-dasharray="3 2"/></svg>
+          <span id="lbl-cutaway">Doorsnede</span>
+        </button>
+        <button type="button" id="btn-labels" class="icon-btn active" title="Labels & laagletters A/B tonen of verbergen voor digibord-quiz (L)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg>
+          <span>Labels</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Educational Panel -->
+    <aside id="info-panel" class="glass-panel">
+      <div class="panel-header">
+        <div>
+          <span id="phase-badge" class="section-badge">Fase 1 / 3</span>
+          <h2 id="phase-title">Ontstaan van de waterval</h2>
+        </div>
+        <button type="button" id="btn-collapse-panel" class="mini-btn" title="Paneel inklappen" aria-label="Paneel inklappen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <div id="panel-body">
+        <p id="phase-desc" class="section-desc"></p>
+
+        <!-- Interactieve Tijdlijn & Debiet -->
+        <div class="controls-box">
+          <div class="control-row">
+            <div class="control-head">
+              <label for="timeline-slider">Erosie-tijdlijn (3 fases)</label>
+              <span id="timeline-readout" class="control-readout">Fase 1 · Waterval</span>
+            </div>
+            <input id="timeline-slider" class="range-slider" type="range" min="0" max="200" value="0" />
+            <div class="timeline-ticks">
+              <span>Fase 1</span>
+              <span>Fase 2</span>
+              <span>Fase 3</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-auto-cycle" class="btn-cycle">▶ Speel 3 fases af</button>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="flow-slider">Debiet Rijn (waterkracht)</label>
+              <span id="flow-readout" class="control-readout">373 m³/s (gemiddeld)</span>
+            </div>
+            <input id="flow-slider" class="range-slider" type="range" min="150" max="700" step="10" value="373" />
+          </div>
+        </div>
+
+        <!-- Metrieken per fase -->
+        <div id="phase-metrics" class="metrics-grid"></div>
+
+        <!-- Geologische Legenda -->
+        <div class="legend-box">
+          <span class="legend-title">Geologische opbouw</span>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-a">A</span>
+            <span><strong>Hard gesteente</strong> — kalksteen, slijt langzaam</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-b">B</span>
+            <span><strong>Zacht gesteente</strong> — zandsteen/grind, slijt snel</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-water"></span>
+            <span><strong>Rijn &amp; kolkgat</strong> — erosie en ondermijning</span>
+          </div>
+        </div>
+
+        <!-- Denkvraag -->
+        <div id="phase-quiz"></div>
+      </div>
+
+      <div class="panel-footer">
+        <button type="button" id="btn-prev-phase" class="nav-step-btn">&larr; Vorige fase</button>
+        <button type="button" id="btn-next-phase" class="nav-step-btn nav-step-primary">Volgende fase &rarr;</button>
+      </div>
+    </aside>
+
+    <!-- Knop om ingeklapt paneel weer te openen -->
+    <button type="button" id="btn-reopen-panel" class="glass-pill hidden" title="Uitlegpaneel openen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Uitleg</span>
+    </button>
+
+    <!-- Hotspot Popup Card -->
+    <div id="hotspot-popup" class="glass-panel hidden" role="dialog" aria-modal="false">
+      <div class="popup-header">
+        <div class="popup-title-wrap">
+          <span class="popup-dot"></span>
+          <h3 id="popup-title">Hotspot</h3>
+        </div>
+        <button type="button" id="popup-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+      </div>
+      <p id="popup-text" class="popup-text"></p>
+      <div id="popup-photo-wrap" class="popup-photo-wrap hidden">
+        <button type="button" id="popup-photo-btn" class="real-photo-btn" title="Klik om de foto te vergroten">
+          <img id="popup-photo-img" alt="" />
+        </button>
+        <p id="popup-photo-caption" class="popup-photo-caption"></p>
+      </div>
+      <div id="popup-details" class="popup-details"></div>
+    </div>
+
+    <!-- Praktijkfoto Lightbox (Bron 12: Rheinfall bij Schaffhausen) -->
+    <div id="photo-lightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="lightbox-dialog glass-panel">
+        <div class="lightbox-header">
+          <h3 id="lightbox-title">Bron 12 · De Rheinfall bij Schaffhausen</h3>
+          <button type="button" id="lightbox-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+        </div>
+        <img id="lightbox-img" class="lightbox-img" src="img/rheinfall-schaffhausen.jpg" alt="De Rheinfall bij Schaffhausen" />
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <!-- Begrippenlijst Modal -->
+    <div id="glossary-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+      <div class="glossary-dialog glass-panel">
+        <div class="glossary-header">
+          <div>
+            <span class="section-badge">Begrippenlijst · Waterval &amp; Erosie</span>
+            <h2 id="glossary-title">Alle begrippen bij de waterval van Schaffhausen</h2>
+          </div>
+          <button type="button" id="glossary-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+        </div>
+        <div class="glossary-toolbar">
+          <input id="glossary-search" class="glossary-search" type="search" placeholder="Zoek op begrip (bijv. ondermijning, kolkgat)..." aria-label="Zoek begrip" />
+          <div class="glossary-level-filters" role="group" aria-label="Filter op niveau">
+            <button type="button" class="glossary-level-btn is-active" data-level="all">Alle</button>
+            <button type="button" class="glossary-level-btn" data-level="onderbouw">Onderbouw</button>
+            <button type="button" class="glossary-level-btn" data-level="bovenbouw">Bovenbouw</button>
+          </div>
+        </div>
+        <div id="glossary-list" class="glossary-list"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Camera Control Bar -->
+    <div id="camera-bar" class="glass-panel">
+      <div class="cam-group">
+        <span class="cam-group-label">Standpunt</span>
+        <button type="button" class="cam-preset-btn" data-preset="diagram" title="Klassiek 3/4 blokdiagram">Blokdiagram</button>
+        <button type="button" class="cam-preset-btn" data-preset="section" title="Recht op de geologische doorsnede">Doorsnede</button>
+        <button type="button" class="cam-preset-btn" data-preset="undercut" title="Close-up van de ondermijning en het kolkgat">Ondermijning</button>
+        <button type="button" class="cam-preset-btn" data-preset="top" title="Bovenaanzicht van de rivier en terugschrijding">Bovenover</button>
+        <button type="button" class="cam-preset-btn" data-preset="reset" title="Terug naar standaard standpunt">Reset</button>
+      </div>
+      <div class="cam-divider"></div>
+      <div class="cam-group">
+        <button type="button" id="btn-zoom-in" class="mini-btn" title="Inzoomen">+</button>
+        <button type="button" id="btn-zoom-out" class="mini-btn" title="Uitzoomen">&minus;</button>
+      </div>
+    </div>
+
+    <!-- Bedieningshint -->
+    <div id="controls-hint" class="glass-pill">
+      Sleep om te draaien &bull; Scroll om te zoomen &bull; Rechtermuisknop = verschuiven &bull; Toetsen 1–3 = fases
+    </div>
+
+    <!-- Laadscherm -->
+    <div id="loading-screen">
+      <div class="loader-card">
+        <div class="loader-spinner"></div>
+        <h2>Rheinfall 3D Opbouwen...</h2>
+        <p>Gesteentelagen A &amp; B, waterval en kolkgat worden gegenereerd.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r147 UMD (werkt zowel via HTTP als direct via file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/build/three.min.js';"></script>
+
+  <!-- Modulaire 3D-simulatiescripts -->
+  <script src="js/textures.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/hotspots.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
