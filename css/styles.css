@@ -187,24 +187,24 @@ body {
 .atlas-hero {
   position: relative;
   color: #fafaf6;
-  background-color: #061a18;
+  background-color: #090d0e;
   background-image:
     linear-gradient(
       90deg,
-      rgba(6, 26, 24, 0.93) 0%,
-      rgba(6, 26, 24, 0.85) 38%,
-      rgba(6, 26, 24, 0.48) 68%,
-      rgba(6, 26, 24, 0.20) 100%
+      rgba(6, 16, 16, 0.88) 0%,
+      rgba(6, 16, 16, 0.72) 38%,
+      rgba(6, 16, 16, 0.28) 68%,
+      rgba(6, 16, 16, 0.10) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(6, 26, 24, 0.16) 0%,
-      rgba(6, 26, 24, 0.05) 55%,
-      rgba(6, 26, 24, 0.58) 100%
+      rgba(6, 16, 16, 0.14) 0%,
+      rgba(6, 16, 16, 0.04) 55%,
+      rgba(6, 16, 16, 0.52) 100%
     ),
-    url('../images/hero-baltic.jpg');
+    url('../images/nasa-oceans.jpg');
   background-size: cover;
-  background-position: 68% 42%;
+  background-position: center;
   background-repeat: no-repeat;
   border-bottom: 1px solid rgba(6, 26, 24, 0.18);
 }
@@ -1019,11 +1019,11 @@ body {
     background-image:
       linear-gradient(
         180deg,
-        rgba(6, 26, 24, 0.88) 0%,
-        rgba(6, 26, 24, 0.74) 60%,
-        rgba(6, 26, 24, 0.88) 100%
+        rgba(6, 16, 16, 0.84) 0%,
+        rgba(6, 16, 16, 0.68) 60%,
+        rgba(6, 16, 16, 0.84) 100%
       ),
-      url('../images/hero-baltic.jpg');
+      url('../images/nasa-oceans.jpg');
     background-position: center;
   }
 
