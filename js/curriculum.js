@@ -86,7 +86,14 @@ window.CURRICULUM_DATA = [
         id: 'k2-h2',
         title: 'H2 Van de bergen naar de zee',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Gletsjer 3D',
+            url: 'gletsjer-3d/index.html',
+            type: '3D-model',
+            note: 'Van V-dal naar U-dal, firnbekken, morenen en terugtrekking'
+          }
+        ]
       },
       {
         id: 'k2-h3',
@@ -134,7 +141,20 @@ window.CURRICULUM_DATA = [
         id: 'k3-h5',
         title: 'H5 Verschillen in India',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Zon, Aarde & Seizoenen 3D',
+            url: 'seizoenen-3d/index.html',
+            type: '3D-model',
+            note: 'Aardas, zonnestand, daglengte en invalshoek per breedtegraad'
+          },
+          {
+            title: 'ITCZ & Moesson in India',
+            url: 'moesson-itcz-3d/index.html',
+            type: '3D-model',
+            note: 'Hadleycel, luchtdruk, verschuiving van de ITCZ en zomer-/wintermoesson'
+          }
+        ]
       },
       {
         id: 'k3-h2',
