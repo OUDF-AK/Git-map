@@ -1725,12 +1725,13 @@
     }
 
     function drawRoundedRect(x, y, w, h, r) {
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
       ctx.closePath();
     }
 
@@ -2259,7 +2260,7 @@
           // Clean, non-overlapping educational labels with pointer lines
           drawCallout(hsVerwPt.x, hsVerwPt.y, Math.max(blockLeft + 88, hsVerwPt.x - 95), Math.max(horizonY + 26, rimY - 22), 'Verwering', 'Gesteente brokkelt af', '#d97706');
           drawCallout(hsErosPt.x, hsErosPt.y - 6, Math.min(blockRight - 108, frontCX + canyonTopHalfW + 86), rimY - 26, 'Erosie & transport', 'Rivier schuurt bodem uit', '#0284c7');
-          drawCallout(hsOphPt.x + 28, blockBottom - 26, blockLeft + 106, blockBottom - 62, 'Opheffing (endogeen)', 'Plateau komt omhoog', '#7c3aed');
+          drawCallout(hsOphPt.x + 28, blockBottom - 26, blockLeft + 106, blockBottom - 78, 'Opheffing (endogeen)', 'Plateau komt omhoog', '#7c3aed');
 
           // Small label above sedimentation inset (only when inset is visible)
           if (sedAlpha > 0.05) {
@@ -2545,7 +2546,7 @@
       const bx = clamp(cx - tw / 2, 8, canvasW - tw - 8);
       const by = cy - th / 2;
       ctx.fillStyle = color;
-      drawRoundedRect(bx, by, tw, th, 999);
+      drawRoundedRect(bx, by, tw, th, th / 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
