@@ -230,6 +230,12 @@
       touch-action: none;
     }
 
+    #webglMount canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
     #webglMount:active {
       cursor: grabbing;
     }
@@ -1043,7 +1049,7 @@
           <span>Hawaï (heden)</span>
         </button>
 
-        <button type="button" class="btn" id="btnToggleWater" aria-pressed="true" title="Zet oceaanwater uit om de 3D-bathymetrie van de zeebodem te zien">
+        <button type="button" class="btn" id="btnToggleWater" aria-pressed="true" title="Zet oceaanwater uit om de droge oceaanbodem en volledige vulkaanhoogte te zien">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
             <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
@@ -1606,21 +1612,26 @@
       };
 
       const CAM_PRESETS = {
-        iso:   { theta: 0.30, phi: 1.04, radius: 25.5, target: [0.3, -1.75, 0.2] },
-        cross: { theta: 0.0,  phi: 1.44, radius: 24.5, target: [0.3, -2.05, 0.4] },
-        bathy: { theta: 0.42, phi: 0.56, radius: 23.5, target: [0.2, -0.85, 0.0] }
+        iso:   { theta: 0.28, phi: 1.04, radius: 26.5, target: [0.0, -1.75, 0.1] },
+        cross: { theta: 0.0,  phi: 1.44, radius: 25.5, target: [0.0, -2.05, 0.3] },
+        bathy: { theta: 0.38, phi: 0.56, radius: 24.5, target: [0.0, -0.85, 0.0] }
       };
+
+      function getAspectRadiusScale() {
+        const aspect = camera.aspect || 1.6;
+        return aspect < 1.55 ? clamp(1.55 / aspect, 1.0, 1.45) : 1.0;
+      }
 
       function applyCamPreset(name) {
         const p = CAM_PRESETS[name] || CAM_PRESETS.iso;
         camCtrl.thetaGoal = p.theta;
         camCtrl.phiGoal = p.phi;
-        camCtrl.radiusGoal = p.radius;
+        camCtrl.radiusGoal = p.radius * getAspectRadiusScale();
         camCtrl.targetGoal.set(p.target[0], p.target[1], p.target[2]);
         state.activeCamPreset = name;
         camButtons.forEach(b => b.classList.toggle("active", b.dataset.cam === name));
 
-        // Bij Bathymetrie-stand automatisch water transparant/uit tonen (net als Interactive Explainers!)
+        // Bij Bathymetrie-stand automatisch water uitzetten zodat de 10 km hoge vulkanen droog zichtbaar zijn
         if (name === "bathy" && state.showWater) {
           state.showWater = false;
           syncWaterVisibility();
@@ -1646,6 +1657,7 @@
           camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
         );
         camera.lookAt(camCtrl.target);
+        camera.updateMatrixWorld();
 
         // Draai het kompas exact 360° mee (NW = -X, ZO = +X, NO = -Z)
         const headingDeg = (camCtrl.theta * 180) / Math.PI - 45;
@@ -1976,7 +1988,7 @@
         [
           lithoWallSolid,
           lithoWallSolid,
-          new THREE.MeshStandardMaterial({ color: 0x163864, roughness: 0.95 }), // onder terrein
+          new THREE.MeshStandardMaterial({ color: 0x4b4844, roughness: 0.95 }), // basaltische ondergrond
           lithoWallSolid,
           lithoWallFront, // voorkant halfdoorzichtig zodat alle 3D magmakanalen zichtbaar zijn!
           lithoWallSolid
@@ -2038,12 +2050,12 @@
       waterTopGeo.rotateX(-Math.PI / 2);
 
       const waterTopMat = new THREE.MeshPhysicalMaterial({
-        color: 0x2ca3d9,
-        roughness: 0.16,
-        metalness: 0.05,
+        color: 0x1e8ec9,
+        roughness: 0.18,
+        metalness: 0.06,
         transmission: 0.0,
         transparent: true,
-        opacity: 0.44,
+        opacity: 0.56,
         side: THREE.DoubleSide,
         depthWrite: false
       });
@@ -2276,17 +2288,19 @@
       }
 
       /**
-       * Bereken een prachtige hypsometrische & bathymetrische kleur (Interactive Explainers + geologische stijl)
+       * Natuurlijke gesteentekleuren voor oceaanbodem & vulkaanhellingen
+       * (zodat bij 'Water: uit' de onderkant van elke vulkaan echt vulkanisch gesteente/basalt is
+       * en NIET blauw blijft; met 'Water: aan' geeft het halftransparante oceaanwater de blauwe kleur!)
        */
-      const cDeepAbyss   = new THREE.Color(0x163864);
-      const cMidSea      = new THREE.Color(0x23629e);
-      const cCyanRidge   = new THREE.Color(0x41b3cc);
-      const cShallowAqua = new THREE.Color(0x9ce8d6);
-      const cCoastSand   = new THREE.Color(0xdfd29f);
-      const cGreenLush   = new THREE.Color(0x4f9144);
-      const cOchreRidge  = new THREE.Color(0xb8965c);
-      const cDarkBasalt  = new THREE.Color(0x433b37);
-      const cLavaGlow    = new THREE.Color(0xff5b14);
+      const cAbyssRock   = new THREE.Color(0x4a4d50); // diepe oceanische basaltkorst
+      const cSubSlope    = new THREE.Color(0x6b645c); // onderste onderzeese vulkaanflank (basalt/sediment)
+      const cUpperSlope  = new THREE.Color(0x8d8274); // hogere onderzeese vulkaanhelling
+      const cShallowReef = new THREE.Color(0xc4b998); // ondiepe kustbank / koraalzand net onder zeeniveau
+      const cCoastSand   = new THREE.Color(0xdfd2a2); // strand / kustlijn (0 m)
+      const cGreenLush   = new THREE.Color(0x4f9144); // begroeide flanken op oudere eilanden
+      const cOchreRidge  = new THREE.Color(0xb6955e); // geërodeerde bergkammen
+      const cDarkBasalt  = new THREE.Color(0x3f3834); // jong donker lavagesteente
+      const cLavaGlow    = new THREE.Color(0xff5b14); // gloeiende lavastromen
       const tmpCol       = new THREE.Color();
 
       function rebuildTerrainAndConduits() {
@@ -2415,16 +2429,23 @@
           y += ridgeBoost;
           pos.setY(i, y);
 
-          // 4. Hypsometrische & bathymetrische kleur bepalen op basis van hoogte y (t.o.v. zeeniveau = 0)
-          if (y < -0.78) {
-            const k = smoothstep(-1.42, -0.78, y);
-            tmpCol.copy(cDeepAbyss).lerp(cMidSea, k);
-          } else if (y < -0.26) {
-            const k = smoothstep(-0.78, -0.26, y);
-            tmpCol.copy(cMidSea).lerp(cCyanRidge, k);
+          // 4. Natuurlijke vulkanische gesteentekleuren (oceaanbodem -> onderzeese vulkaanvoet -> eiland)
+          if (y < -0.82) {
+            const k = smoothstep(-1.42, -0.82, y);
+            tmpCol.copy(cAbyssRock).lerp(cSubSlope, k);
+          } else if (y < -0.22) {
+            const k = smoothstep(-0.82, -0.22, y);
+            tmpCol.copy(cSubSlope).lerp(cUpperSlope, k);
+            // Actieve jonge vulkaanvoet is iets donkerder basalt
+            if (localActive > 0.35) {
+              tmpCol.lerp(cDarkBasalt, localActive * 0.38);
+            }
           } else if (y < 0.0) {
-            const k = smoothstep(-0.26, 0.0, y);
-            tmpCol.copy(cCyanRidge).lerp(cShallowAqua, k);
+            const k = smoothstep(-0.22, 0.0, y);
+            tmpCol.copy(cUpperSlope).lerp(cShallowReef, k);
+            if (localActive > 0.45) {
+              tmpCol.lerp(cDarkBasalt, localActive * 0.42);
+            }
           } else if (y < 0.09) {
             const k = smoothstep(0.0, 0.09, y);
             tmpCol.copy(cCoastSand).lerp(localActive > 0.45 ? cDarkBasalt : cGreenLush, k);
@@ -2446,17 +2467,20 @@
         col.needsUpdate = true;
         terrainGeo.computeVertexNormals();
 
-        // Bewaar nauwkeurige tophoogtes voor labels, rook & magmakanalen
+        // Bewaar nauwkeurige tophoogtes door de werkelijke hoogte van de terrain-mesh te samplen
         for (const v of currentVolcanoes) {
-          v.peakY = Y_SEAFLOOR_BASE + v.height * 1.05;
+          v.peakY = sampleTerrainHeight(v.x, v.z);
           if (v.isHawaiiComplex) {
             const r = v.radius;
-            const h = v.height;
+            const mkX = v.x - r * 0.42, mkZ = v.z - r * 0.24;
+            const mlX = v.x + r * 0.02, mlZ = v.z + r * 0.04;
+            const kilX = v.x + r * 0.48, kilZ = v.z + r * 0.26;
             v.subPeaks = [
-              { name: "Mauna Kea", x: v.x - r * 0.42, z: v.z - r * 0.24, y: Y_SEAFLOOR_BASE + h * 0.96, active: v.activeLevel * 0.28 },
-              { name: "Mauna Loa", x: v.x + r * 0.02, z: v.z + r * 0.04, y: Y_SEAFLOOR_BASE + h * 1.08, active: v.activeLevel },
-              { name: "Kīlauea",   x: v.x + r * 0.48, z: v.z + r * 0.26, y: Y_SEAFLOOR_BASE + h * 0.82, active: v.activeLevel * 0.96 }
+              { name: "Mauna Kea", x: mkX,  z: mkZ,  y: sampleTerrainHeight(mkX, mkZ),   active: v.activeLevel * 0.28 },
+              { name: "Mauna Loa", x: mlX,  z: mlZ,  y: sampleTerrainHeight(mlX, mlZ),   active: v.activeLevel },
+              { name: "Kīlauea",   x: kilX, z: kilZ, y: sampleTerrainHeight(kilX, kilZ), active: v.activeLevel * 0.96 }
             ];
+            v.peakY = Math.max(v.subPeaks[0].y, v.subPeaks[1].y, v.subPeaks[2].y);
           }
         }
 
@@ -2464,6 +2488,15 @@
         rebuildConduitsAndHitboxes();
         rebuildLabelsDOM();
         state.terrainDirty = false;
+      }
+
+      function sampleTerrainHeight(wx, wz) {
+        const u = clamp((wx + HALF_W) / BLOCK_W, 0, 1);
+        const v = clamp((wz + HALF_D) / BLOCK_D, 0, 1);
+        const ix = Math.round(u * SEG_X);
+        const iz = Math.round(v * SEG_Z);
+        const idx = iz * (SEG_X + 1) + ix;
+        return terrainGeo.attributes.position.getY(idx);
       }
 
       function clearGroup(group) {
@@ -2610,7 +2643,7 @@
           domLabels.push({
             el,
             id: v.id,
-            worldPos: new THREE.Vector3(v.x, Math.max(v.peakY + 0.08, Y_SEA_LEVEL + 0.08), v.z)
+            worldPos: new THREE.Vector3(v.x, v.peakY + 0.04, v.z)
           });
 
           // Sub-labels voor Mauna Kea, Mauna Loa & Kīlauea op Hawaiʻi
@@ -2623,19 +2656,51 @@
               domLabels.push({
                 el: sub,
                 isSub: true,
-                worldPos: new THREE.Vector3(sp.x, sp.y + 0.04, sp.z)
+                worldPos: new THREE.Vector3(sp.x, sp.y + 0.03, sp.z)
               });
             }
           }
         }
 
-        // 2. Geologische laag-labels op strategische 3D-posities
+        // 2. Geologische laag-labels: exact verankerd in de 3D-onderdelen zelf (zodat ze bij 360° draaien altijd kloppen!)
         const layerTags = [
-          { id: "mantelpluim", text: "Stationaire mantelpluim", cls: "tag-plume", pos: new THREE.Vector3(HOTSPOT_X, Y_ASTHENO_BOT + 1.05, HALF_D + 0.2) },
-          { id: "hotspot",     text: "Hotspot",                 cls: "tag-hotspot", pos: new THREE.Vector3(HOTSPOT_X + 2.25, Y_LITHO_BOT + 0.72, HALF_D + 0.2) },
-          { id: "lithosfeer",  text: `Lithosfeer · Pacifische plaat (${state.speed} cm/jr ← NW)`, cls: "tag-litho", pos: new THREE.Vector3(-4.2, (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2, HALF_D + 0.25) },
-          { id: "asthenosfeer",text: "Asthenosfeer",            cls: "tag-astheno", pos: new THREE.Vector3(-5.2, (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2, HALF_D + 0.25) },
-          { id: "oceaan",      text: "Grote Oceaan",            cls: "tag-ocean", pos: new THREE.Vector3(-6.4, Y_SEA_LEVEL + 0.1, -3.9) }
+          {
+            id: "mantelpluim",
+            text: "Stationaire mantelpluim",
+            cls: "tag-plume",
+            pos: new THREE.Vector3(HOTSPOT_X, Y_ASTHENO_BOT + 1.15, HOTSPOT_Z)
+          },
+          {
+            id: "hotspot",
+            text: "Hotspot",
+            cls: "tag-hotspot",
+            pos: new THREE.Vector3(HOTSPOT_X, Y_LITHO_BOT + 0.45, HOTSPOT_Z)
+          },
+          {
+            id: "lithosfeer",
+            text: `Lithosfeer · Pacifische plaat (${state.speed} cm/jr)`,
+            cls: "tag-litho",
+            dynamicEdge: true,
+            baseX: -4.2,
+            baseY: (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2,
+            pos: new THREE.Vector3(-4.2, (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2, HALF_D)
+          },
+          {
+            id: "asthenosfeer",
+            text: "Asthenosfeer",
+            cls: "tag-astheno",
+            dynamicEdge: true,
+            baseX: -4.8,
+            baseY: (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2,
+            pos: new THREE.Vector3(-4.8, (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2, HALF_D)
+          },
+          {
+            id: "oceaan",
+            text: "Grote Oceaan",
+            cls: "tag-ocean",
+            hideWhenNoWater: true,
+            pos: new THREE.Vector3(-5.8, Y_SEA_LEVEL + 0.08, -3.8)
+          }
         ];
 
         for (const lt of layerTags) {
@@ -2648,7 +2713,15 @@
             openInfoCard(lt.id);
           });
           labelsLayer.appendChild(el);
-          domLabels.push({ el, id: lt.id, worldPos: lt.pos });
+          domLabels.push({
+            el,
+            id: lt.id,
+            worldPos: lt.pos,
+            dynamicEdge: lt.dynamicEdge,
+            baseX: lt.baseX,
+            baseY: lt.baseY,
+            hideWhenNoWater: lt.hideWhenNoWater
+          });
         }
       }
 
@@ -2662,22 +2735,42 @@
         const W = mount.clientWidth;
         const H = mount.clientHeight;
         const closeEnoughForSub = camCtrl.radius < 22.5;
+        const camOnBack = camera.position.z < 0;
 
         for (const item of domLabels) {
+          if (item.hideWhenNoWater && !state.showWater) {
+            item.el.style.opacity = "0";
+            item.el.style.pointerEvents = "none";
+            continue;
+          }
           if (item.isSub && !closeEnoughForSub) {
             item.el.style.opacity = "0";
             continue;
           }
+
+          // Plaats laaglabels op de zijde van het blok die naar de camera gericht is
+          if (item.dynamicEdge) {
+            item.worldPos.set(item.baseX, item.baseY, camOnBack ? -HALF_D : HALF_D);
+          }
+
           projVec.copy(item.worldPos).project(camera);
           if (projVec.z > 1 || projVec.z < -1) {
             item.el.style.opacity = "0";
+            item.el.style.pointerEvents = "none";
             continue;
           }
+
           const sx = (projVec.x * 0.5 + 0.5) * W;
           const sy = (-projVec.y * 0.5 + 0.5) * H;
+          const visible = sx >= -20 && sx <= W + 20 && sy >= 14 && sy <= H + 24;
           item.el.style.left = `${sx.toFixed(1)}px`;
           item.el.style.top = `${sy.toFixed(1)}px`;
-          item.el.style.opacity = (sx < -40 || sx > W + 40 || sy < 12 || sy > H + 30) ? "0" : "1";
+          item.el.style.opacity = visible ? "1" : "0";
+          if (!item.isSub) {
+            item.el.style.pointerEvents = visible ? "auto" : "none";
+          }
+          // Dichtstbijzijnde labels altijd voorop in z-index (voorkomt verkeerde overlap bij 360° draaien)
+          item.el.style.zIndex = String(Math.round((1 - projVec.z) * 1000));
         }
       }
 
@@ -2776,7 +2869,8 @@
         oceanGroup.visible = state.showWater;
         btnToggleWater.setAttribute("aria-pressed", String(state.showWater));
         btnToggleWater.classList.toggle("btn-water-off", !state.showWater);
-        waterToggleText.textContent = state.showWater ? "Water: aan" : "Water: uit (bathymetrie)";
+        waterToggleText.textContent = state.showWater ? "Water: aan" : "Water: uit (droge bodem)";
+        state.terrainDirty = true;
       }
 
       function syncXrayVisibility() {
@@ -3044,9 +3138,12 @@
         const h = Math.max(240, mount.clientHeight);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
+        renderer.setSize(w, h, true);
       }
       window.addEventListener("resize", onResize);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(onResize).observe(mount);
+      }
 
       /* =====================================================================
          11. ANIMATION LOOP (WATER, MANTELPLUIM, ROOK, PLAATBEWEGING)
@@ -3155,6 +3252,12 @@
 
       // Initialiseer alles
       onResize();
+      const initScale = getAspectRadiusScale();
+      camCtrl.radius = camCtrl.radiusGoal = CAM_PRESETS.iso.radius * initScale;
+      camCtrl.theta = camCtrl.thetaGoal = CAM_PRESETS.iso.theta;
+      camCtrl.phi = camCtrl.phiGoal = CAM_PRESETS.iso.phi;
+      camCtrl.target.set(...CAM_PRESETS.iso.target);
+      camCtrl.targetGoal.set(...CAM_PRESETS.iso.target);
       syncWaterVisibility();
       syncXrayVisibility();
       rebuildTerrainAndConduits();
