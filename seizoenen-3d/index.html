@@ -217,7 +217,8 @@
       border-color: #b45309;
     }
 
-    #top-btn-beams {
+    #top-btn-beams,
+    #top-btn-insolation {
       transition: none;
     }
 
@@ -285,6 +286,43 @@
     .beam-card.beam-b {
       border-color: rgba(255, 90, 38, 0.88);
       box-shadow: 0 0 22px rgba(255, 90, 38, 0.24), 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .beam-card.beam-insolation {
+      min-width: 228px;
+      border-color: rgba(245, 158, 11, 0.90);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.22), 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .beam-insolation .beam-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    .beam-insolation .v.highlight { color: #fde68a; }
+
+    .ins-meter {
+      margin-top: 7px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .ins-meter-fill {
+      display: block;
+      height: 100%;
+      width: 88%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      transition: width 0.12s ease;
+    }
+
+    .ins-note {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      line-height: 1.3;
     }
 
     .beam-card-title {
@@ -480,7 +518,7 @@
       top: 66px;
       right: 14px;
       width: 326px;
-      max-height: calc(100vh - 122px);
+      max-height: calc(100vh - 152px);
       overflow-y: auto;
       padding: 14px 15px;
       background: var(--surface);
@@ -667,34 +705,75 @@
       font-size: 11px;
     }
 
-    /* Prominente Invalshoek Toggle */
-    #control-panel #btn-beams.feature-toggle {
+    /* Prominente Invalshoek & Instraling Toggles */
+    #control-panel .feature-toggle {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-radius: 10px;
       background: rgba(180, 83, 9, 0.09);
       border: 1.5px solid rgba(180, 83, 9, 0.36);
       color: #7c2d12;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       transition: none;
     }
 
-    #control-panel #btn-beams.feature-toggle:hover {
+    #control-panel .feature-toggle + .feature-toggle {
+      margin-top: 6px;
+    }
+
+    #control-panel .feature-toggle:hover {
       background: rgba(180, 83, 9, 0.16);
       border-color: rgba(180, 83, 9, 0.58);
     }
 
-    #control-panel #btn-beams.feature-toggle.active,
-    #control-panel #btn-beams.feature-toggle.active:hover {
+    #control-panel .feature-toggle.active,
+    #control-panel .feature-toggle.active:hover {
       background: #b45309;
       border-color: #b45309;
       box-shadow: 0 3px 12px rgba(180, 83, 9, 0.32);
       color: #ffffff;
+    }
+
+    .feature-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .insolation-subpanel {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .lat-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    #control-panel .lat-preset-btn {
+      padding: 5px 3px;
+      font-size: 10.5px;
+      border-radius: 7px;
+      text-align: center;
+    }
+
+    .insolation-hint {
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--muted);
     }
 
     .beams-badge {
@@ -800,8 +879,9 @@
       display: flex;
     }
 
-    /* Legenda onderaan wanneer invalshoek aan staat */
-    #beam-legend {
+    /* Legenda onderaan wanneer invalshoek of instraling aan staat */
+    #beam-legend,
+    #insolation-legend {
       position: fixed;
       bottom: 50px;
       left: 50%;
@@ -822,7 +902,8 @@
       color: var(--fg);
     }
 
-    #beam-legend.visible {
+    #beam-legend.visible,
+    #insolation-legend.visible {
       display: flex;
     }
 
@@ -1032,7 +1113,8 @@
       #btn-play { flex: 1 1 100%; }
       .speed-group { flex: 1 1 100%; }
       #digibord-restore-btn { top: 102px; }
-      #beam-legend { font-size: 10.5px; gap: 10px; padding: 7px 12px; bottom: 52px; }
+      #beam-legend,
+      #insolation-legend { font-size: 10.5px; gap: 10px; padding: 7px 12px; bottom: 52px; }
       #sun-hint { display: none; }
       #app-footer { font-size: 10px; right: 10px; left: 10px; justify-content: space-between; }
     }
@@ -1040,7 +1122,8 @@
     @media (max-width: 640px) {
       #info-panel { display: none; }
       #control-panel { width: calc(100vw - 24px); right: 12px; }
-      #beam-legend { white-space: normal; max-width: calc(100vw - 24px); text-align: left; }
+      #beam-legend,
+      #insolation-legend { white-space: normal; max-width: calc(100vw - 24px); text-align: left; }
     }
   </style>
 
@@ -1091,6 +1174,21 @@
         <span class="k">Verlicht oppervlak:</span><span class="v" id="bb-area">2,1× groter (lagere energie/m²)</span>
       </div>
     </div>
+
+    <!-- Instraling van zonnestralen kaart (vast grondvlak + breedtegraad-slider) -->
+    <div id="card-insolation" class="beam-card beam-insolation" style="display:none;">
+      <div class="beam-card-title">
+        <span class="beam-dot"></span>
+        <span>Instraling op vast grondvlak</span>
+      </div>
+      <div class="beam-metrics">
+        <span class="k">Breedteligging:</span><span class="v" id="ins-lat">52° NB</span>
+        <span class="k">Invalshoek:</span><span class="v highlight" id="ins-angle">61,5°</span>
+        <span class="k">Instraling:</span><span class="v highlight" id="ins-pct">87,9% van max.</span>
+      </div>
+      <div class="ins-meter" aria-hidden="true"><span id="ins-bar-fill" class="ins-meter-fill"></span></div>
+      <div class="ins-note" id="ins-note">100% = loodrechte zonnestralen op dit grondvlak</div>
+    </div>
   </div>
 
   <!-- Vaste bovenbalk (GeoAtlas-stijl) -->
@@ -1119,6 +1217,14 @@
     <div class="top-tools">
       <a class="tool-btn" href="../index.html?klas=3">← Overzicht</a>
       <button class="tool-btn" id="top-btn-beams" type="button" aria-pressed="false">☀ Invalshoek</button>
+      <button class="tool-btn" id="top-btn-insolation" type="button" aria-pressed="false">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="2" y1="13" x2="14" y2="10"/>
+          <line x1="13" y1="3" x2="6" y2="12"/>
+          <polyline points="9,12 6,12 6.5,9"/>
+        </svg>
+        Instraling
+      </button>
     </div>
   </header>
 
@@ -1180,13 +1286,41 @@
 
   <!-- Zwevend Bedieningspaneel rechts -->
   <aside id="control-panel">
-    <!-- Module 2: Invalshoek & Atmosfeer -->
+    <!-- Module 2: Invalshoek & Atmosfeer + Instraling -->
     <div class="control-group">
       <div class="section-title">Temperatuurfactor breedteligging</div>
       <button id="btn-beams" class="feature-toggle" type="button">
         <span>☀️ Invalshoek &amp; Atmosfeer vergelijken</span>
         <span id="beams-status-badge" class="beams-badge">UIT</span>
       </button>
+      <button id="btn-insolation" class="feature-toggle" type="button">
+        <span class="feature-label-wrap">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="2" y1="13" x2="14" y2="10"/>
+            <line x1="13" y1="3" x2="6" y2="12"/>
+            <polyline points="9,12 6,12 6.5,9"/>
+          </svg>
+          <span>Instraling zonnestralen (breedte)</span>
+        </span>
+        <span id="insolation-status-badge" class="beams-badge">UIT</span>
+      </button>
+
+      <div id="insolation-controls" class="insolation-subpanel" style="display:none;">
+        <div class="section-title" style="margin-bottom:0;">
+          <span>Kies breedtegraad (NH)</span>
+          <span class="val-inline" id="insolation-lat-label">52° NB</span>
+        </div>
+        <input id="insolation-lat-slider" type="range" min="0" max="90" step="0.5" value="52" />
+        <div class="lat-preset-grid">
+          <button class="lat-preset-btn" data-lat="0" type="button">0°</button>
+          <button class="lat-preset-btn" data-lat="23.5" type="button">23,5°</button>
+          <button class="lat-preset-btn active" data-lat="52" type="button">52° NL</button>
+          <button class="lat-preset-btn" data-lat="80" type="button">80°</button>
+        </div>
+        <div class="insolation-hint">
+          Rood grondvlak houdt gelijke grootte: bij een schuinere stand vangt het minder zonnestralen op.
+        </div>
+      </div>
     </div>
 
     <!-- Seizoenen-slider -->
@@ -1280,6 +1414,18 @@
     </div>
   </div>
 
+  <!-- Legenda onderaan bij Instraling-module -->
+  <div id="insolation-legend">
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>
+      <span>Vast grondvlak (altijd even groot) + waarnemer</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span>
+      <span>Opgevangen zonnestralen (bundelbreedte = % instraling)</span>
+    </div>
+  </div>
+
   <div id="sun-hint">☀ Zonlicht vanaf rechts • Sleep = draaien • Houd <strong>A</strong> ingedrukt + sleep = verplaatsen • Scroll = zoomen</div>
 
   <!-- Footer met licentie & credits -->
@@ -1335,6 +1481,8 @@
       showSubsolar: true,
       showAtmosphere: true,
       showBeams: false,
+      showInsolation: false,
+      insolationLat: 52.0,  // Start op 52° NB (Nederland)
       digibordMode: false,
     };
 
@@ -1561,7 +1709,7 @@
       0.05,
       200
     );
-    camera.position.set(0.65, 0.48, 4.55);
+    camera.position.set(0.65, 0.48, 4.75);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -2229,6 +2377,116 @@
     }
 
     // =========================================================================
+    // 12B. MODULE INSTRALING ZONNESTRALEN (Vast grondvlak + variabele bundel)
+    // =========================================================================
+    const INSOLATION_PATCH_LEN = 0.28;
+    const INSOLATION_PATCH_W = 0.056;
+    const INSOLATION_RAY_END_X = 2.58;
+    const INSOLATION_RAY_STEP = INSOLATION_PATCH_LEN / 8; // Fysieke afstand tussen stralen blijft constant
+
+    const insolationGroup = new THREE.Group();
+    insolationGroup.visible = false;
+    scene.add(insolationGroup);
+
+    // 1. Vast rood stuk aardoppervlak + waarnemer loodrecht op de grond
+    const surfacePlateGroup = new THREE.Group();
+    insolationGroup.add(surfacePlateGroup);
+
+    const surfacePlateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(INSOLATION_PATCH_W, INSOLATION_PATCH_LEN, 0.014),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    surfacePlateGroup.add(surfacePlateMesh);
+
+    const plateOutlinePts = [
+      new THREE.Vector3(-INSOLATION_PATCH_W * 0.5, -INSOLATION_PATCH_LEN * 0.5, 0.008),
+      new THREE.Vector3(INSOLATION_PATCH_W * 0.5, -INSOLATION_PATCH_LEN * 0.5, 0.008),
+      new THREE.Vector3(INSOLATION_PATCH_W * 0.5, INSOLATION_PATCH_LEN * 0.5, 0.008),
+      new THREE.Vector3(-INSOLATION_PATCH_W * 0.5, INSOLATION_PATCH_LEN * 0.5, 0.008),
+    ];
+    const plateOutline = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(plateOutlinePts),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+    );
+    surfacePlateGroup.add(plateOutline);
+
+    // Gestileerde waarnemer op het rode vlak (+Z is loodrecht omhoog van het oppervlak)
+    const observerGroup = new THREE.Group();
+    observerGroup.position.set(0, 0, 0.008);
+    observerGroup.rotation.x = Math.PI / 2;
+    surfacePlateGroup.add(observerGroup);
+
+    const obsLegs = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.011, 0.012, 0.042, 10),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+    );
+    obsLegs.position.y = 0.021;
+    observerGroup.add(obsLegs);
+
+    const obsTorso = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.016, 0.013, 0.046, 12),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 })
+    );
+    obsTorso.position.y = 0.064;
+    observerGroup.add(obsTorso);
+
+    const obsHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.015, 14, 14),
+      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.65 })
+    );
+    obsHead.position.y = 0.101;
+    observerGroup.add(obsHead);
+
+    // 2. Variabele oranje lichtbundel die exact het rode grondvlak raakt
+    const ribbonGeom = new THREE.BufferGeometry();
+    const ribbonPositions = new Float32Array(6 * 3); // 2 driehoeken
+    ribbonGeom.setAttribute('position', new THREE.BufferAttribute(ribbonPositions, 3));
+    const ribbonMesh = new THREE.Mesh(
+      ribbonGeom,
+      new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.42,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    insolationGroup.add(ribbonMesh);
+
+    function createDynamicLine(colorHex, opacity = 0.92, pointCount = 2) {
+      const arr = new Float32Array(pointCount * 3);
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const line = new THREE.Line(
+        geom,
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity })
+      );
+      insolationGroup.add(line);
+      return line;
+    }
+
+    const ribbonTopEdge = createDynamicLine(0xfde047, 0.95, 2);
+    const ribbonBotEdge = createDynamicLine(0xfde047, 0.95, 2);
+    const ribbonFarCap = createDynamicLine(0xf59e0b, 0.7, 2);
+    const angleArcLine = createDynamicLine(0xfef08a, 0.95, 18);
+
+    // Parallelle zonnestralen op vaste onderlinge afstand (minder stralen bij schuinere inval)
+    const insolationRays = [];
+    for (let k = -4; k <= 4; k++) {
+      const rayLine = createDynamicLine(0xfef3c7, 0.68, 2);
+      const coneGeom = new THREE.ConeGeometry(0.015, 0.052, 12);
+      coneGeom.rotateZ(Math.PI / 2); // Punt naar -X (richting aarde)
+      const arrow = new THREE.Mesh(
+        coneGeom,
+        new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9 })
+      );
+      insolationGroup.add(arrow);
+      insolationRays.push({ k, line: rayLine, arrow });
+    }
+
+    const insolationLabelPos3D = new THREE.Vector3();
+
+    // =========================================================================
     // 13. SIMULATIE-UPDATE (Seizoen, Rotatie, Bundels, Infopaneel)
     // =========================================================================
     const ui = {
@@ -2253,12 +2511,32 @@
       bbArea: document.getElementById('bb-area'),
       cardBeamA: document.getElementById('card-beam-a'),
       cardBeamB: document.getElementById('card-beam-b'),
+      cardInsolation: document.getElementById('card-insolation'),
+      insLat: document.getElementById('ins-lat'),
+      insAngle: document.getElementById('ins-angle'),
+      insPct: document.getElementById('ins-pct'),
+      insBarFill: document.getElementById('ins-bar-fill'),
+      insNote: document.getElementById('ins-note'),
+      insLatLabel: document.getElementById('insolation-lat-label'),
+      insLatSlider: document.getElementById('insolation-lat-slider'),
     };
 
     const _axisWorld = new THREE.Vector3();
     const _eqSunDir = new THREE.Vector3();
     const _invQuat = new THREE.Quaternion();
     const _sunLocal = new THREE.Vector3();
+    const _insN = new THREE.Vector3();
+    const _insT = new THREE.Vector3();
+    const _insB = new THREE.Vector3();
+    const _insPerp = new THREE.Vector3();
+    const _insBasisMat = new THREE.Matrix4();
+    const _insP1 = new THREE.Vector3();
+    const _insP2 = new THREE.Vector3();
+    const _insFar1 = new THREE.Vector3();
+    const _insFar2 = new THREE.Vector3();
+    const _insHit = new THREE.Vector3();
+    const _insFar = new THREE.Vector3();
+    const _insTowardSun = new THREE.Vector3();
 
     function updateSimulation() {
       // 1. Seizoensstand (oriëntatie van de 23,5°-as t.o.v. de zon op +X)
@@ -2354,10 +2632,180 @@
       ui.bbAtm.textContent = `${fmtNum(pathB.relativeThickness, 1)}× atmosfeerdikte`;
       ui.bbArea.textContent = `${fmtNum(areaFactorB, 1)}× groter (lagere energie/m²)`;
 
-      // Subsolaire hulplijn alleen tonen als toggle aan staat én bundels uit staan
-      subsolarGroup.visible = state.showSubsolar && !state.showBeams;
+      // Subsolaire hulplijn alleen tonen als extra bundel-/instralingsmodules uit staan
+      subsolarGroup.visible = state.showSubsolar && !state.showBeams && !state.showInsolation;
       beamsGroup.visible = state.showBeams;
-      atmoUniforms.uHighlight.value = state.showBeams ? 1.0 : 0.0;
+
+      // 5. Module Instraling zonnestralen (vast grondvlak + variabele bundelbreedte)
+      const insLatRad = THREE.MathUtils.degToRad(state.insolationLat);
+      _insN.copy(_eqSunDir).multiplyScalar(Math.cos(insLatRad))
+        .addScaledVector(_axisWorld, Math.sin(insLatRad))
+        .normalize();
+      _insT.copy(_axisWorld).multiplyScalar(Math.cos(insLatRad))
+        .addScaledVector(_eqSunDir, -Math.sin(insLatRad))
+        .normalize();
+      _insB.crossVectors(_insT, _insN).normalize();
+
+      const pInsCenter = _insN.clone().multiplyScalar(EARTH_RADIUS + 0.012);
+      surfacePlateGroup.position.copy(pInsCenter);
+      _insBasisMat.makeBasis(_insB, _insT, _insN);
+      surfacePlateGroup.quaternion.setFromRotationMatrix(_insBasisMat);
+
+      const rawSinAlpha = _insN.dot(SUN_DIR);
+      const isLit = rawSinAlpha > 0.008;
+      const sinAlphaIns = Math.max(0, Math.min(1, rawSinAlpha));
+      const alphaInsDeg = THREE.MathUtils.radToDeg(Math.asin(sinAlphaIns));
+      const insolationPct = sinAlphaIns * 100;
+
+      if (isLit) {
+        _insP1.copy(pInsCenter).addScaledVector(_insT, INSOLATION_PATCH_LEN * 0.5);
+        _insP2.copy(pInsCenter).addScaledVector(_insT, -INSOLATION_PATCH_LEN * 0.5);
+        const len1 = Math.max(0.25, INSOLATION_RAY_END_X - _insP1.dot(SUN_DIR));
+        const len2 = Math.max(0.25, INSOLATION_RAY_END_X - _insP2.dot(SUN_DIR));
+        _insFar1.copy(_insP1).addScaledVector(SUN_DIR, len1);
+        _insFar2.copy(_insP2).addScaledVector(SUN_DIR, len2);
+
+        const posAttr = ribbonMesh.geometry.attributes.position;
+        posAttr.setXYZ(0, _insP1.x, _insP1.y, _insP1.z);
+        posAttr.setXYZ(1, _insP2.x, _insP2.y, _insP2.z);
+        posAttr.setXYZ(2, _insFar2.x, _insFar2.y, _insFar2.z);
+        posAttr.setXYZ(3, _insP1.x, _insP1.y, _insP1.z);
+        posAttr.setXYZ(4, _insFar2.x, _insFar2.y, _insFar2.z);
+        posAttr.setXYZ(5, _insFar1.x, _insFar1.y, _insFar1.z);
+        posAttr.needsUpdate = true;
+        ribbonMesh.geometry.computeBoundingSphere();
+        ribbonMesh.visible = true;
+
+        const updateSeg = (line, a, b) => {
+          const pa = line.geometry.attributes.position;
+          pa.setXYZ(0, a.x, a.y, a.z);
+          pa.setXYZ(1, b.x, b.y, b.z);
+          pa.needsUpdate = true;
+          line.visible = true;
+        };
+        updateSeg(ribbonTopEdge, _insP1, _insFar1);
+        updateSeg(ribbonBotEdge, _insP2, _insFar2);
+        updateSeg(ribbonFarCap, _insFar1, _insFar2);
+
+        // Hoekboog van de invalshoek tussen grondvlak en zonnestralen
+        const tDotSun = _insT.dot(SUN_DIR);
+        _insTowardSun.copy(_insT).multiplyScalar(tDotSun >= 0 ? 1 : -1);
+        const arcAttr = angleArcLine.geometry.attributes.position;
+        const arcRadius = 0.135;
+        const alphaRad = Math.asin(sinAlphaIns);
+        if (alphaInsDeg >= 88.8) {
+          // Loodrechte hoekhaak (90°)
+          const s = 0.068;
+          for (let i = 0; i < 18; i++) {
+            const u = i / 17;
+            if (u <= 0.5) {
+              const t = u * 2;
+              arcAttr.setXYZ(
+                i,
+                pInsCenter.x + _insTowardSun.x * s + _insN.x * (s * t),
+                pInsCenter.y + _insTowardSun.y * s + _insN.y * (s * t),
+                pInsCenter.z + _insTowardSun.z * s + _insN.z * (s * t)
+              );
+            } else {
+              const t = (u - 0.5) * 2;
+              arcAttr.setXYZ(
+                i,
+                pInsCenter.x + _insTowardSun.x * (s * (1 - t)) + _insN.x * s,
+                pInsCenter.y + _insTowardSun.y * (s * (1 - t)) + _insN.y * s,
+                pInsCenter.z + _insTowardSun.z * (s * (1 - t)) + _insN.z * s
+              );
+            }
+          }
+        } else {
+          for (let i = 0; i < 18; i++) {
+            const th = (i / 17) * alphaRad;
+            const cx = Math.cos(th);
+            const sx = Math.sin(th);
+            arcAttr.setXYZ(
+              i,
+              pInsCenter.x + arcRadius * (_insTowardSun.x * cx + _insN.x * sx),
+              pInsCenter.y + arcRadius * (_insTowardSun.y * cx + _insN.y * sx),
+              pInsCenter.z + arcRadius * (_insTowardSun.z * cx + _insN.z * sx)
+            );
+          }
+        }
+        arcAttr.needsUpdate = true;
+        angleArcLine.visible = true;
+
+        // Interne parallelle stralen op constante onderlinge afstand
+        _insPerp.copy(_insT).addScaledVector(SUN_DIR, -_insT.dot(SUN_DIR));
+        const perpLen = _insPerp.length();
+        const halfPerp = 0.5 * INSOLATION_PATCH_LEN * sinAlphaIns;
+        if (perpLen > 0.015) {
+          _insPerp.divideScalar(perpLen);
+          const projScale = _insT.dot(_insPerp);
+          insolationRays.forEach(({ k, line, arrow }) => {
+            const yPerp = k * INSOLATION_RAY_STEP;
+            if (Math.abs(yPerp) <= halfPerp - 0.004 && Math.abs(projScale) > 0.015) {
+              const u = yPerp / projScale;
+              _insHit.copy(pInsCenter).addScaledVector(_insT, u);
+              const rLen = Math.max(0.2, INSOLATION_RAY_END_X - _insHit.dot(SUN_DIR));
+              _insFar.copy(_insHit).addScaledVector(SUN_DIR, rLen);
+              updateSeg(line, _insFar, _insHit);
+              arrow.position.copy(_insHit).addScaledVector(SUN_DIR, Math.min(0.45, rLen * 0.42));
+              arrow.visible = true;
+            } else {
+              line.visible = false;
+              arrow.visible = false;
+            }
+          });
+        } else {
+          insolationRays.forEach(({ line, arrow }) => {
+            line.visible = false;
+            arrow.visible = false;
+          });
+        }
+      } else {
+        ribbonMesh.visible = false;
+        ribbonTopEdge.visible = false;
+        ribbonBotEdge.visible = false;
+        ribbonFarCap.visible = false;
+        angleArcLine.visible = false;
+        insolationRays.forEach(({ line, arrow }) => {
+          line.visible = false;
+          arrow.visible = false;
+        });
+      }
+
+      // Kaart-positie bij Instraling-module (schuift mee met breedte zonder buiten scherm te raken)
+      const cardYOffset = pInsCenter.y > 0.35 ? -0.34 : 0.34;
+      insolationLabelPos3D.set(
+        Math.min(1.42, Math.max(0.75, pInsCenter.x + 0.62)),
+        pInsCenter.y + cardYOffset,
+        pInsCenter.z
+      );
+
+      // Teksten in Instraling-kaart & bedieningspaneel bijwerken
+      const latFmt = Number.isInteger(state.insolationLat)
+        ? `${state.insolationLat}° NB`
+        : `${fmtNum(state.insolationLat, 1)}° NB`;
+      ui.insLat.textContent = latFmt;
+      ui.insLatLabel.textContent = latFmt;
+
+      if (!isLit) {
+        ui.insAngle.textContent = '0,0° (poolnacht)';
+        ui.insPct.textContent = '0,0% van max.';
+        ui.insBarFill.style.width = '0%';
+        ui.insNote.textContent = 'Op deze datum valt er geen direct zonlicht op deze breedte.';
+      } else if (alphaInsDeg >= 89.2) {
+        ui.insAngle.textContent = '90,0° (loodrecht)';
+        ui.insPct.textContent = '100,0% van max.';
+        ui.insBarFill.style.width = '100%';
+        ui.insNote.textContent = 'Maximale bundel: zonnestralen vallen loodrecht op het oppervlak.';
+      } else {
+        ui.insAngle.textContent = `${fmtNum(alphaInsDeg, 1)}° (schuin)`;
+        ui.insPct.textContent = `${fmtNum(insolationPct, 1)}% van max.`;
+        ui.insBarFill.style.width = `${insolationPct.toFixed(1)}%`;
+        ui.insNote.textContent = `Bundel is ${fmtNum(100 - insolationPct, 1)}% smaller dan bij loodrechte stand.`;
+      }
+
+      insolationGroup.visible = state.showInsolation;
+      atmoUniforms.uHighlight.value = state.showBeams ? 1.0 : (state.showInsolation ? 0.55 : 0.0);
     }
 
     // =========================================================================
@@ -2415,7 +2863,7 @@
       projectToScreen(_worldPt, labelElems.south, guidesOn);
 
       // Breedtecirkel-labels aan de zijkant van de bol (alleen wanneer bundels uit staan om rust te bewaren)
-      const showCircleLabels = guidesOn && !state.showBeams;
+      const showCircleLabels = guidesOn && !state.showBeams && !state.showInsolation;
       const placeLatLabel = (latDeg, el) => {
         if (!showCircleLabels) {
           el.style.display = 'none';
@@ -2433,14 +2881,27 @@
       placeLatLabel(-23.5, labelElems.tropicS);
       placeLatLabel(66.5, labelElems.arctic);
 
-      // Nederland-label
+      // Nederland-label (verbergen tijdens Instraling-module om botsing met waarnemer rond 52° NB te voorkomen)
       nlDot.getWorldPosition(_worldPt);
       const nlOffset = _worldPt.clone().multiplyScalar(1.09);
-      projectToScreen(nlOffset, labelElems.nl, guidesOn, true);
+      projectToScreen(nlOffset, labelElems.nl, guidesOn && !state.showInsolation, true);
 
-      // Bundelkaarten (Invalshoek & Atmosfeer)
+      // Bundelkaarten (Invalshoek & Atmosfeer) en Instraling-kaart
       projectToScreen(beamALabelPos3D, ui.cardBeamA, state.showBeams);
       projectToScreen(beamBLabelPos3D, ui.cardBeamB, state.showBeams);
+      projectToScreen(insolationLabelPos3D, ui.cardInsolation, state.showInsolation);
+      if (state.showInsolation && ui.cardInsolation.style.display === 'block') {
+        const curX = parseFloat(ui.cardInsolation.style.left);
+        const curY = parseFloat(ui.cardInsolation.style.top);
+        const halfW = (ui.cardInsolation.offsetWidth || 240) * 0.5;
+        const halfH = (ui.cardInsolation.offsetHeight || 120) * 0.5;
+        const minX = (window.innerWidth > 920 ? 320 : 16) + halfW;
+        const maxX = (window.innerWidth > 920 && !state.digibordMode ? window.innerWidth - 348 : window.innerWidth - 16) - halfW;
+        const clampedX = Math.min(Math.max(curX, minX), Math.max(minX, maxX));
+        const clampedY = Math.min(Math.max(curY, 72 + halfH), window.innerHeight - 92 - halfH);
+        ui.cardInsolation.style.left = `${clampedX}px`;
+        ui.cardInsolation.style.top = `${clampedY}px`;
+      }
     }
 
     // =========================================================================
@@ -2458,12 +2919,12 @@
     }
 
     function setCameraSide() {
-      animateCameraTo(new THREE.Vector3(0.65, 0.48, 4.55), new THREE.Vector3(0.02, 0.02, 0));
+      animateCameraTo(new THREE.Vector3(0.65, 0.48, 4.75), new THREE.Vector3(0.02, 0.02, 0));
     }
 
     function setCameraBeamView() {
       // Zoom iets uit en schuif doel naar rechts (+X) zodat Aarde + bundels + kaarten tussen de zijpanelen passen
-      animateCameraTo(new THREE.Vector3(1.28, 0.34, 4.80), new THREE.Vector3(0.52, 0.02, 0));
+      animateCameraTo(new THREE.Vector3(1.30, 0.34, 5.05), new THREE.Vector3(0.50, 0.02, 0));
     }
 
     function setCameraNorthPole() {
@@ -2551,16 +3012,46 @@
     const beamsBadge = document.getElementById('beams-status-badge');
     const beamLegend = document.getElementById('beam-legend');
 
+    // Instraling zonnestralen (breedtegraad + vast grondvlak)
+    const btnInsolation = document.getElementById('btn-insolation');
+    const topBtnInsolation = document.getElementById('top-btn-insolation');
+    const insolationBadge = document.getElementById('insolation-status-badge');
+    const insolationControls = document.getElementById('insolation-controls');
+    const insolationLegend = document.getElementById('insolation-legend');
+    const latPresetBtns = Array.from(document.querySelectorAll('.lat-preset-btn'));
+
     const toggleAtmosphere = document.getElementById('toggle-atmosphere');
 
+    function syncInsolationPresets(lat) {
+      latPresetBtns.forEach((b) => {
+        b.classList.toggle('active', Math.abs(Number(b.dataset.lat) - lat) < 0.26);
+      });
+    }
+
+    function setBeamsMode(on) {
+      state.showBeams = on;
+      btnBeams.classList.toggle('active', on);
+      topBtnBeams.classList.toggle('warm-active', on);
+      topBtnBeams.setAttribute('aria-pressed', String(on));
+      beamsBadge.textContent = on ? 'AAN' : 'UIT';
+      beamLegend.classList.toggle('visible', on);
+    }
+
+    function setInsolationMode(on) {
+      state.showInsolation = on;
+      btnInsolation.classList.toggle('active', on);
+      topBtnInsolation.classList.toggle('warm-active', on);
+      topBtnInsolation.setAttribute('aria-pressed', String(on));
+      insolationBadge.textContent = on ? 'AAN' : 'UIT';
+      insolationControls.style.display = on ? 'flex' : 'none';
+      insolationLegend.classList.toggle('visible', on);
+    }
+
     function toggleBeams() {
-      state.showBeams = !state.showBeams;
-      btnBeams.classList.toggle('active', state.showBeams);
-      topBtnBeams.classList.toggle('warm-active', state.showBeams);
-      topBtnBeams.setAttribute('aria-pressed', String(state.showBeams));
-      beamsBadge.textContent = state.showBeams ? 'AAN' : 'UIT';
-      beamLegend.classList.toggle('visible', state.showBeams);
-      if (state.showBeams) {
+      const next = !state.showBeams;
+      if (next && state.showInsolation) setInsolationMode(false);
+      setBeamsMode(next);
+      if (next) {
         if (!state.showAtmosphere) {
           state.showAtmosphere = true;
           toggleAtmosphere.checked = true;
@@ -2572,8 +3063,36 @@
       updateSimulation();
     }
 
+    function toggleInsolation() {
+      const next = !state.showInsolation;
+      if (next && state.showBeams) setBeamsMode(false);
+      setInsolationMode(next);
+      if (next) {
+        setActiveCamBtn('side');
+        setCameraBeamView();
+      }
+      updateSimulation();
+    }
+
     btnBeams.addEventListener('click', toggleBeams);
     topBtnBeams.addEventListener('click', toggleBeams);
+    btnInsolation.addEventListener('click', toggleInsolation);
+    topBtnInsolation.addEventListener('click', toggleInsolation);
+
+    ui.insLatSlider.addEventListener('input', (e) => {
+      state.insolationLat = parseFloat(e.target.value);
+      syncInsolationPresets(state.insolationLat);
+      updateSimulation();
+    });
+
+    latPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.insolationLat = Number(btn.dataset.lat);
+        ui.insLatSlider.value = state.insolationLat;
+        syncInsolationPresets(state.insolationLat);
+        updateSimulation();
+      });
+    });
 
     // Toggles
     document.getElementById('toggle-guides').addEventListener('change', (e) => {
