@@ -388,6 +388,13 @@ window.CURRICULUM_DATA = [
             external: true
           },
           {
+            title: 'GeoHints',
+            url: 'https://geohints.com/',
+            type: 'Open website',
+            note: 'Herken landen aan verkeersborden, kentekens, paaltjes en landschap (tips bij GeoGuessr)',
+            external: true
+          },
+          {
             title: 'Worldle',
             url: 'https://worldle.teuteuf.fr/',
             type: 'Speel spel',
