@@ -44,7 +44,14 @@ window.CURRICULUM_DATA = [
         id: 'k1-h1',
         title: 'H1 Australië',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
+            url: 'australie-h1/index.html',
+            type: 'Opdracht',
+            note: '3 speelse rondes: coördinaten-jacht (Bron W20 & toets), interactieve liniaal, kaartonderdelen, schaalniveaus, landschap & bevolking'
+          }
+        ]
       },
       {
         id: 'k1-h2',
