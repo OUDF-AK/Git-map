@@ -217,8 +217,7 @@
       border-color: #b45309;
     }
 
-    #top-btn-beams,
-    #top-btn-digibord {
+    #top-btn-beams {
       transition: none;
     }
 
@@ -1120,8 +1119,6 @@
     <div class="top-tools">
       <a class="tool-btn" href="../index.html?klas=3">← Overzicht</a>
       <button class="tool-btn" id="top-btn-beams" type="button" aria-pressed="false">☀ Invalshoek</button>
-      <button class="tool-btn" id="top-btn-digibord" type="button" aria-pressed="false">Digibord</button>
-      <button class="tool-btn" data-open-colofon type="button" title="Over deze module &amp; licentie" aria-label="Over deze module">ⓘ Over</button>
     </div>
   </header>
 
@@ -2596,17 +2593,13 @@
     });
 
     const toggleDigibord = document.getElementById('toggle-digibord');
-    const topBtnDigibord = document.getElementById('top-btn-digibord');
     const restoreBtn = document.getElementById('digibord-restore-btn');
     function setDigibordMode(on) {
       state.digibordMode = on;
       toggleDigibord.checked = on;
-      topBtnDigibord.classList.toggle('active', on);
-      topBtnDigibord.setAttribute('aria-pressed', String(on));
       document.body.classList.toggle('digibord-mode', on);
     }
     toggleDigibord.addEventListener('change', (e) => setDigibordMode(e.target.checked));
-    topBtnDigibord.addEventListener('click', () => setDigibordMode(!state.digibordMode));
     restoreBtn.addEventListener('click', () => setDigibordMode(false));
 
     // Colofon / Over deze module venster
