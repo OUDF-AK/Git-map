@@ -3,22 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aarde &amp; Zon — 3D Seizoenen, Aardas &amp; Invalshoek</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D4E89'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3Cpolygon points='32,20 39,32 32,44 25,32' fill='%23FFFFFF' transform='rotate(25 32 32)'/%3E%3C/svg%3E" />
+  <title>Zon, Aarde &amp; Seizoenen — 3D Simulatie</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f4539'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23f8f6f1' stroke-width='3.5'/%3E%3Cellipse cx='32' cy='32' rx='8' ry='16' fill='none' stroke='%23f8f6f1' stroke-width='2.2' transform='rotate(23.5 32 32)'/%3E%3Cline x1='32' y1='10' x2='32' y2='54' stroke='%23fde047' stroke-width='2.5' stroke-linecap='round' transform='rotate(23.5 32 32)'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-panel: rgba(10, 16, 30, 0.78);
-      --bg-panel-hover: rgba(20, 32, 56, 0.88);
-      --border-panel: rgba(148, 189, 255, 0.22);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-gold: #fbbf24;
-      --accent-orange: #fb7185;
+      --surface: rgba(248, 246, 241, 0.94);
+      --surface-solid: #f8f6f1;
+      --card: #ffffff;
+      --fg: #13212a;
+      --muted: #4b5f6b;
+      --line: rgba(19, 33, 42, 0.14);
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-ink: #ffffff;
+      --ice: #0e6f9e;
+      --warm: #b45309;
+      --chip: rgba(19, 33, 42, 0.055);
+      --chip-hover: rgba(19, 33, 42, 0.10);
+      --shadow: 0 10px 30px rgba(15, 28, 36, 0.18);
+      --radius: 14px;
+      --topbar-h: 54px;
       --accent-beam-a: #fde047;
       --accent-beam-b: #ff5a26;
-      --radius: 14px;
-      --shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
     }
 
     * {
@@ -32,9 +43,17 @@
       height: 100%;
       overflow: hidden;
       background: #02040a;
-      color: var(--text-main);
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--fg);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
       user-select: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--ice);
+      outline-offset: 2px;
     }
 
     #canvas-container {
@@ -44,7 +63,166 @@
       height: 100%;
     }
 
-    /* Overlay voor 3D-geprojecteerde labels */
+    /* ---------------- Topbar (GeoAtlas / Gletsjer-stijl) ---------------- */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 18px rgba(15, 28, 36, 0.10);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(31, 69, 57, 0.25);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .brand-text .sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .steps-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .steps-nav::-webkit-scrollbar { display: none; }
+
+    .step-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .step-tab:hover {
+      background: rgba(19, 33, 42, 0.08);
+      color: var(--fg);
+    }
+
+    .step-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 8px rgba(31, 69, 57, 0.25);
+    }
+
+    .step-tab .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.65;
+    }
+    .step-tab.active .dot {
+      opacity: 1;
+      background: #fde047;
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--chip-hover);
+      border-color: rgba(19, 33, 42, 0.26);
+    }
+
+    .tool-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .tool-btn.warm-active,
+    .tool-btn.warm-active:hover {
+      background: #b45309;
+      color: #ffffff;
+      border-color: #b45309;
+    }
+
+    #top-btn-beams,
+    #top-btn-digibord {
+      transition: none;
+    }
+
+    /* ---------------- 3D-geprojecteerde labels (over sterrenhemel) ---------------- */
     #labels-layer {
       position: fixed;
       inset: 0;
@@ -56,51 +234,53 @@
     .scene-label {
       position: absolute;
       transform: translate(-50%, -50%);
+      font-family: var(--font-body);
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      padding: 2px 7px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(6, 12, 24, 0.72);
-      border: 1px solid rgba(148, 189, 255, 0.28);
-      color: #e2e8f0;
+      background: rgba(13, 28, 39, 0.86);
+      border: 1px solid rgba(248, 246, 241, 0.24);
+      color: #f8f6f1;
       white-space: nowrap;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
       transition: opacity 0.2s ease;
     }
 
     .scene-label.pole {
-      font-size: 12px;
-      font-weight: 700;
-      color: #7dd3fc;
-      border-color: rgba(125, 211, 252, 0.45);
-      padding: 2px 8px;
+      font-size: 11.5px;
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.45);
+      padding: 3px 9px;
     }
 
     .scene-label.nl-label {
-      color: #ffedd5;
-      border-color: rgba(251, 146, 60, 0.7);
-      background: rgba(124, 45, 18, 0.78);
+      color: #fff7ed;
+      border-color: rgba(245, 158, 11, 0.72);
+      background: rgba(120, 53, 15, 0.86);
     }
 
     /* Bundel-labels (Invalshoek & Atmosfeer) */
     .beam-card {
       position: absolute;
       transform: translate(-50%, -50%);
-      min-width: 210px;
-      padding: 10px 12px;
+      min-width: 205px;
+      padding: 8px 11px;
       border-radius: 12px;
-      background: rgba(8, 14, 28, 0.88);
+      background: rgba(13, 24, 34, 0.90);
       backdrop-filter: blur(12px);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(248, 246, 241, 0.22);
+      color: #f8fafc;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
 
     .beam-card.beam-a {
       border-color: rgba(253, 224, 71, 0.85);
-      box-shadow: 0 0 22px rgba(253, 224, 71, 0.2), 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.20), 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
     .beam-card.beam-b {
@@ -112,8 +292,10 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 12.5px;
+      font-family: var(--font-display);
+      font-size: 13px;
       font-weight: 700;
+      color: #f8f6f1;
       margin-bottom: 6px;
     }
 
@@ -139,11 +321,11 @@
       grid-template-columns: auto 1fr;
       gap: 3px 10px;
       font-size: 11.5px;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .beam-metrics .k {
-      color: var(--text-muted);
+      color: #cbd5e1;
     }
 
     .beam-metrics .v {
@@ -155,59 +337,83 @@
     .beam-a .v.highlight { color: #fef08a; }
     .beam-b .v.highlight { color: #fdba74; }
 
-    /* Didactisch Infopaneel linksboven */
+    /* ---------------- Didactisch Infopaneel linksboven ---------------- */
     #info-panel {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      width: 300px;
-      padding: 14px 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-panel);
+      top: 66px;
+      left: 14px;
+      width: 296px;
+      max-height: calc(100vh - 122px);
+      overflow-y: auto;
+      padding: 13px 15px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
+      color: var(--fg);
       z-index: 20;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    #info-panel::-webkit-scrollbar,
+    #control-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+    #info-panel::-webkit-scrollbar-thumb,
+    #control-panel::-webkit-scrollbar-thumb {
+      background: rgba(19, 33, 42, 0.22);
+      border-radius: 999px;
     }
 
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(148, 189, 255, 0.14);
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
     }
 
     .app-title {
-      font-size: 14px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #f8fafc;
+      letter-spacing: -0.01em;
+      color: var(--fg);
     }
 
     .app-subtitle {
-      font-size: 10.5px;
-      color: var(--accent-blue);
+      font-size: 11px;
+      color: var(--muted);
       font-weight: 600;
       margin-top: 1px;
     }
 
     .date-badge {
       text-align: right;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: rgba(180, 83, 9, 0.08);
+      border: 1px solid rgba(180, 83, 9, 0.24);
+      flex-shrink: 0;
     }
 
     .date-main {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--accent-gold);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warm);
+      line-height: 1.15;
     }
 
     .date-utc {
-      font-size: 11px;
-      color: var(--text-muted);
+      font-size: 10.5px;
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
+      font-weight: 700;
     }
 
     .info-grid {
@@ -225,97 +431,98 @@
     }
 
     .info-label {
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
     .info-val {
       font-weight: 700;
       text-align: right;
-      color: #f8fafc;
+      color: var(--fg);
       font-variant-numeric: tabular-nums;
     }
 
     .info-box {
-      background: rgba(30, 41, 59, 0.45);
-      border: 1px solid rgba(148, 189, 255, 0.14);
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      box-shadow: 0 1px 2px rgba(15, 28, 36, 0.04);
     }
 
     .info-box-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: 12.5px;
       font-weight: 700;
-      color: #bae6fd;
+      color: var(--fg);
     }
 
     .season-pill {
-      font-size: 10px;
+      font-family: var(--font-body);
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(14, 111, 158, 0.10);
+      color: var(--ice);
+      border: 1px solid rgba(14, 111, 158, 0.25);
+      white-space: nowrap;
     }
 
-    /* Bedieningspaneel rechts */
+    /* ---------------- Bedieningspaneel rechts ---------------- */
     #control-panel {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      width: 332px;
-      max-height: calc(100vh - 32px);
+      top: 66px;
+      right: 14px;
+      width: 326px;
+      max-height: calc(100vh - 122px);
       overflow-y: auto;
-      padding: 15px 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-panel);
+      padding: 14px 15px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
+      color: var(--fg);
       z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
 
-    #control-panel::-webkit-scrollbar {
-      width: 6px;
-    }
-    #control-panel::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 999px;
-    }
-
     .section-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      color: var(--muted);
+      margin-bottom: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .section-title span.val-inline {
-      color: var(--accent-gold);
+      color: var(--accent);
       font-variant-numeric: tabular-nums;
       text-transform: none;
       letter-spacing: 0;
       font-size: 12px;
+      font-weight: 700;
     }
 
     .control-group {
       padding-bottom: 11px;
-      border-bottom: 1px solid rgba(148, 189, 255, 0.12);
+      border-bottom: 1px solid var(--line);
     }
 
     .control-group:last-child {
@@ -330,7 +537,7 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.25);
+      background: rgba(19, 33, 42, 0.16);
       outline: none;
       cursor: pointer;
     }
@@ -341,15 +548,25 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #f8fafc;
-      border: 2.5px solid var(--accent-blue);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      background: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 28, 36, 0.28);
       cursor: pointer;
       transition: transform 0.12s ease;
     }
 
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 28, 36, 0.28);
+      cursor: pointer;
     }
 
     /* Knoppengrids */
@@ -366,30 +583,33 @@
       gap: 6px;
     }
 
-    button {
-      font-family: inherit;
+    #control-panel button,
+    #digibord-restore-btn,
+    .about-trigger,
+    .colofon-close {
+      font-family: var(--font-body);
       cursor: pointer;
-      border: 1px solid rgba(148, 189, 255, 0.2);
-      background: rgba(30, 41, 59, 0.58);
-      color: var(--text-main);
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
       border-radius: 9px;
       padding: 7px 8px;
       font-size: 11.5px;
-      font-weight: 600;
-      transition: all 0.16s ease;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       line-height: 1.25;
     }
 
-    button:hover {
-      background: rgba(51, 65, 85, 0.85);
-      border-color: rgba(125, 211, 252, 0.45);
+    #control-panel button:hover {
+      background: var(--chip-hover);
+      border-color: rgba(19, 33, 42, 0.28);
     }
 
-    button.active {
-      background: rgba(14, 165, 233, 0.28);
-      border-color: var(--accent-blue);
-      color: #e0f2fe;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    #control-panel button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 8px rgba(31, 69, 57, 0.24);
     }
 
     button.season-btn {
@@ -397,16 +617,18 @@
       padding: 6px 8px;
     }
 
-    button.season-btn small {
+    button.season-btn small,
+    .btn-grid-3 button small {
       display: block;
       font-size: 10px;
-      font-weight: 500;
-      color: var(--text-muted);
+      font-weight: 400;
+      color: var(--muted);
       margin-top: 1px;
     }
 
-    button.season-btn.active small {
-      color: #bae6fd;
+    button.season-btn.active small,
+    .btn-grid-3 button.active small {
+      color: rgba(255, 255, 255, 0.84);
     }
 
     /* Play / Snelheid rij */
@@ -417,7 +639,7 @@
     }
 
     #btn-play {
-      flex: 1.05;
+      flex: 1.1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -428,15 +650,16 @@
     }
 
     #btn-play.playing {
-      background: rgba(251, 191, 36, 0.22);
-      border-color: var(--accent-gold);
-      color: #fef08a;
+      background: var(--warm);
+      border-color: var(--warm);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.26);
     }
 
     .speed-group {
       display: flex;
       gap: 4px;
-      flex: 1.25;
+      flex: 1.2;
     }
 
     .speed-group button {
@@ -446,30 +669,47 @@
     }
 
     /* Prominente Invalshoek Toggle */
-    .feature-toggle {
+    #control-panel #btn-beams.feature-toggle {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(255, 90, 38, 0.14));
-      border: 1.5px solid rgba(251, 191, 36, 0.45);
-      color: #fef3c7;
-      font-size: 12.5px;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(180, 83, 9, 0.09);
+      border: 1.5px solid rgba(180, 83, 9, 0.36);
+      color: #7c2d12;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 8px;
+      transition: none;
     }
 
-    .feature-toggle:hover {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(255, 90, 38, 0.24));
-      border-color: rgba(253, 224, 71, 0.85);
+    #control-panel #btn-beams.feature-toggle:hover {
+      background: rgba(180, 83, 9, 0.16);
+      border-color: rgba(180, 83, 9, 0.58);
     }
 
-    .feature-toggle.active {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(255, 90, 38, 0.32));
-      border-color: #fde047;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.28);
+    #control-panel #btn-beams.feature-toggle.active,
+    #control-panel #btn-beams.feature-toggle.active:hover {
+      background: #b45309;
+      border-color: #b45309;
+      box-shadow: 0 3px 12px rgba(180, 83, 9, 0.32);
+      color: #ffffff;
+    }
+
+    .beams-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(19, 33, 42, 0.08);
+      color: #7c2d12;
+      flex-shrink: 0;
+    }
+
+    .feature-toggle.active .beams-badge {
+      background: rgba(255, 255, 255, 0.22);
       color: #ffffff;
     }
 
@@ -484,17 +724,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
-      color: #e2e8f0;
+      color: var(--fg);
       cursor: pointer;
-      padding: 3px 2px;
+      padding: 2px 2px;
     }
 
     .switch {
       position: relative;
       width: 38px;
       height: 20px;
-      background: rgba(148, 163, 184, 0.28);
+      background: rgba(19, 33, 42, 0.22);
       border-radius: 999px;
       transition: background 0.2s ease;
       flex-shrink: 0;
@@ -508,9 +749,9 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #fff;
+      background: #ffffff;
       transition: transform 0.2s ease;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      box-shadow: 0 1px 3px rgba(15, 28, 36, 0.35);
     }
 
     .toggle-item input {
@@ -518,7 +759,7 @@
     }
 
     .toggle-item input:checked + .switch {
-      background: var(--accent-blue);
+      background: var(--accent);
     }
 
     .toggle-item input:checked + .switch::after {
@@ -534,21 +775,26 @@
 
     #digibord-restore-btn {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 66px;
+      right: 14px;
       z-index: 30;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(10, 16, 30, 0.84);
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      color: #e0f2fe;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--fg);
       font-size: 12px;
       font-weight: 700;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       box-shadow: var(--shadow);
       display: none;
       align-items: center;
       gap: 7px;
+    }
+
+    #digibord-restore-btn:hover {
+      background: var(--card);
+      border-color: var(--accent);
     }
 
     body.digibord-mode #digibord-restore-btn {
@@ -558,21 +804,23 @@
     /* Legenda onderaan wanneer invalshoek aan staat */
     #beam-legend {
       position: fixed;
-      bottom: 52px;
+      bottom: 50px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(8, 14, 28, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: var(--surface);
+      border: 1px solid rgba(180, 83, 9, 0.35);
       backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       gap: 16px;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
       z-index: 15;
       box-shadow: var(--shadow);
       white-space: nowrap;
+      color: var(--fg);
     }
 
     #beam-legend.visible {
@@ -583,88 +831,96 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      color: #e2e8f0;
+      color: var(--fg);
     }
 
     .legend-swatch {
       width: 11px;
       height: 11px;
       border-radius: 50%;
+      border: 1px solid rgba(19, 33, 42, 0.25);
+      flex-shrink: 0;
     }
 
     /* Zonrichting indicator linksonder */
     #sun-hint {
       position: fixed;
-      bottom: 14px;
-      left: 16px;
+      bottom: 12px;
+      left: 14px;
       font-size: 11px;
-      color: rgba(226, 232, 240, 0.65);
-      background: rgba(8, 14, 28, 0.6);
-      border: 1px solid rgba(148, 189, 255, 0.14);
-      padding: 5px 10px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 5px 11px;
       border-radius: 999px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(15, 28, 36, 0.14);
       z-index: 10;
       pointer-events: none;
+    }
+
+    #sun-hint strong {
+      color: var(--fg);
     }
 
     /* Licentie & Credits in infopaneel */
     .info-credits {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(148, 189, 255, 0.14);
+      border-top: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 10px;
+      font-size: 10.5px;
       line-height: 1.35;
-      color: rgba(148, 163, 184, 0.9);
+      color: var(--muted);
     }
 
     .about-trigger {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 600;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(125, 211, 252, 0.32);
-      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      color: var(--accent);
       flex-shrink: 0;
     }
 
     .about-trigger:hover {
-      background: rgba(56, 189, 248, 0.25);
-      border-color: rgba(125, 211, 252, 0.65);
-      color: #ffffff;
+      background: var(--chip-hover);
+      border-color: rgba(19, 33, 42, 0.25);
+      color: var(--accent-hover);
     }
 
     /* Footer rechtsonder */
     #app-footer {
       position: fixed;
-      bottom: 14px;
-      right: 16px;
+      bottom: 12px;
+      right: 14px;
       z-index: 18;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 5px 11px;
+      padding: 4px 6px 4px 12px;
       border-radius: 999px;
-      background: rgba(8, 14, 28, 0.72);
-      border: 1px solid rgba(148, 189, 255, 0.18);
+      background: var(--surface);
+      border: 1px solid var(--line);
       backdrop-filter: blur(10px);
       font-size: 11px;
-      color: rgba(203, 213, 225, 0.85);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      color: var(--muted);
+      box-shadow: 0 4px 14px rgba(15, 28, 36, 0.14);
     }
 
     /* Inklapbaar Colofon / Over deze module venster */
     #colofon-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 16, 0.52);
+      background: rgba(15, 28, 36, 0.48);
       backdrop-filter: blur(4px);
       z-index: 40;
       display: none;
@@ -679,69 +935,113 @@
 
     #colofon-modal {
       width: 100%;
-      max-width: 440px;
-      background: rgba(10, 17, 32, 0.94);
-      border: 1px solid rgba(125, 211, 252, 0.32);
+      max-width: 460px;
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 18px 20px;
-      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
-      color: var(--text-main);
+      padding: 20px 22px;
+      box-shadow: 0 22px 54px rgba(15, 28, 36, 0.28);
+      color: var(--fg);
     }
 
     .colofon-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(148, 189, 255, 0.16);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
     .colofon-title {
-      font-size: 14.5px;
+      font-family: var(--font-display);
+      font-size: 16px;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--fg);
       display: flex;
       align-items: center;
       gap: 7px;
     }
 
     .colofon-close {
-      padding: 3px 9px;
-      border-radius: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 12px;
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(148, 189, 255, 0.22);
-      color: #cbd5e1;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      color: var(--fg);
+    }
+    .colofon-close:hover {
+      background: var(--chip-hover);
     }
 
     .colofon-body {
-      font-size: 12.5px;
+      font-size: 13.5px;
       line-height: 1.55;
-      color: #cbd5e1;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
+    }
+
+    .colofon-body strong {
+      color: var(--fg);
     }
 
     .colofon-credit-bar {
       margin-top: 4px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(30, 41, 59, 0.55);
-      border: 1px solid rgba(148, 189, 255, 0.18);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #e2e8f0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
       text-align: center;
     }
 
-    @media (max-width: 900px) {
-      #info-panel { width: 250px; padding: 11px 12px; }
-      #control-panel { width: 280px; }
-      #beam-legend { font-size: 10.5px; gap: 10px; padding: 7px 12px; bottom: 56px; }
+    @media (max-width: 1120px) {
+      .brand-text .sub { display: none; }
+      .step-tab { padding: 5px 10px; font-size: 11.5px; }
+    }
+
+    @media (max-width: 920px) {
+      .topbar {
+        height: auto;
+        min-height: 54px;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .steps-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      #info-panel {
+        top: 102px;
+        width: 248px;
+        padding: 11px 12px;
+        max-height: calc(100vh - 156px);
+      }
+      #control-panel {
+        top: 102px;
+        width: 278px;
+        max-height: calc(100vh - 156px);
+      }
+      .play-row { flex-wrap: wrap; }
+      #btn-play { flex: 1 1 100%; }
+      .speed-group { flex: 1 1 100%; }
+      #digibord-restore-btn { top: 102px; }
+      #beam-legend { font-size: 10.5px; gap: 10px; padding: 7px 12px; bottom: 52px; }
       #sun-hint { display: none; }
       #app-footer { font-size: 10px; right: 10px; left: 10px; justify-content: space-between; }
+    }
+
+    @media (max-width: 640px) {
+      #info-panel { display: none; }
+      #control-panel { width: calc(100vw - 24px); right: 12px; }
+      #beam-legend { white-space: normal; max-width: calc(100vw - 24px); text-align: left; }
     }
   </style>
 
@@ -794,17 +1094,43 @@
     </div>
   </div>
 
+  <!-- Vaste bovenbalk (GeoAtlas-stijl) -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8"/>
+          <ellipse cx="12" cy="12" rx="4" ry="8" transform="rotate(23.5 12 12)"/>
+          <line x1="12" y1="2" x2="12" y2="22" stroke="#fde047" transform="rotate(23.5 12 12)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Zon, Aarde &amp; Seizoenen</h1>
+        <div class="sub">Basisboek § 2.2 &amp; § 2.3 · 3D-simulatie</div>
+      </div>
+    </div>
+
+    <nav class="steps-nav" aria-label="Snelle keuze seizoen">
+      <button class="step-tab top-season-tab" data-day="80" type="button"><span class="dot"></span>21 maart</button>
+      <button class="step-tab top-season-tab active" data-day="172" type="button"><span class="dot"></span>21 juni</button>
+      <button class="step-tab top-season-tab" data-day="266" type="button"><span class="dot"></span>23 sept</button>
+      <button class="step-tab top-season-tab" data-day="355" type="button"><span class="dot"></span>21 dec</button>
+    </nav>
+
+    <div class="top-tools">
+      <a class="tool-btn" href="../index.html?klas=3">← Overzicht</a>
+      <button class="tool-btn" id="top-btn-beams" type="button" aria-pressed="false">☀ Invalshoek</button>
+      <button class="tool-btn" id="top-btn-digibord" type="button" aria-pressed="false">Digibord</button>
+      <button class="tool-btn" data-open-colofon type="button" title="Over deze module &amp; licentie" aria-label="Over deze module">ⓘ Over</button>
+    </div>
+  </header>
+
   <!-- Didactisch Infopaneel linksboven -->
   <aside id="info-panel">
-    <div style="margin-bottom: 10px;">
-      <a href="../index.html?klas=3" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;text-decoration:none;font-size:12px;font-weight:600;">
-        &larr; Terug naar overzicht
-      </a>
-    </div>
     <div class="app-header">
       <div>
-        <div class="app-title">Zon, Aarde &amp; Seizoenen</div>
-        <div class="app-subtitle">Basisboek § 2.2 &amp; § 2.3 — 3D Simulatie</div>
+        <div class="app-title">Actuele zonnestand</div>
+        <div class="app-subtitle">Aardas &amp; breedteligging</div>
       </div>
       <div class="date-badge">
         <div class="date-main" id="info-date">21 juni</div>
@@ -850,8 +1176,8 @@
     </div>
 
     <div class="info-credits">
-      <span>Gemaakt door Rens van der Lubben • Code: MIT-licentie • Lesmateriaal: CC BY-SA 4.0</span>
-      <button class="about-trigger" data-open-colofon type="button" title="Over deze module & licentie" aria-label="Over deze module">ⓘ</button>
+      <span>Gemaakt door Rens van der Lubben • Code: MIT • Lesmateriaal: CC BY-SA 4.0</span>
+      <button class="about-trigger" data-open-colofon type="button" title="Over deze module &amp; licentie" aria-label="Over deze module">ⓘ</button>
     </div>
   </aside>
 
@@ -862,7 +1188,7 @@
       <div class="section-title">Temperatuurfactor breedteligging</div>
       <button id="btn-beams" class="feature-toggle" type="button">
         <span>☀️ Invalshoek &amp; Atmosfeer vergelijken</span>
-        <span id="beams-status-badge" style="font-size:11px; opacity:0.85;">UIT</span>
+        <span id="beams-status-badge" class="beams-badge">UIT</span>
       </button>
     </div>
 
@@ -908,9 +1234,9 @@
     <div class="control-group">
       <div class="section-title">Camerastandpunt</div>
       <div class="btn-grid-3">
-        <button id="cam-side" class="active" type="button">Zijaanzicht<br><small style="color:var(--text-muted)">scheve as</small></button>
-        <button id="cam-north" type="button">Noordpool<br><small style="color:var(--text-muted)">poolcirkel</small></button>
-        <button id="cam-nl" type="button">Focus op<br><small style="color:var(--text-muted)">Nederland</small></button>
+        <button id="cam-side" class="active" type="button">Zijaanzicht<small>scheve as</small></button>
+        <button id="cam-north" type="button">Noordpool<small>poolcirkel</small></button>
+        <button id="cam-nl" type="button">Focus op<small>Nederland</small></button>
       </div>
     </div>
 
@@ -1238,7 +1564,7 @@
       0.05,
       200
     );
-    camera.position.set(0.55, 0.55, 3.35);
+    camera.position.set(0.65, 0.48, 4.55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1258,6 +1584,7 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.target.set(0.02, 0.02, 0);
     controls.minDistance = 1.25;
     controls.maxDistance = 8.5;
     controls.enablePan = true;
@@ -2014,8 +2341,8 @@
       footprintUniforms.uSinAlphaB.value = sinAlphaB;
 
       // Posities voor zwevende bundelkaarten
-      beamALabelPos3D.set(pA.x + 0.85, pA.y - 0.24, pA.z);
-      beamBLabelPos3D.set(pB.x + 0.85, pB.y + 0.24, pB.z);
+      beamALabelPos3D.set(pA.x + 0.24, pA.y - 0.24, pA.z);
+      beamBLabelPos3D.set(pB.x + 0.32, pB.y - 0.04, pB.z);
 
       // Tekst op bundelkaarten bijwerken
       const latATxt = Math.abs(declDeg) < 0.15
@@ -2134,12 +2461,12 @@
     }
 
     function setCameraSide() {
-      animateCameraTo(new THREE.Vector3(0.45, 0.45, 3.35));
+      animateCameraTo(new THREE.Vector3(0.65, 0.48, 4.55), new THREE.Vector3(0.02, 0.02, 0));
     }
 
     function setCameraBeamView() {
-      // Licht van opzij (+Z, iets +X en +Y) zodat invalshoek én dampkringdikte perfect zichtbaar zijn
-      animateCameraTo(new THREE.Vector3(0.85, 0.32, 2.95));
+      // Zoom iets uit en schuif doel naar rechts (+X) zodat Aarde + bundels + kaarten tussen de zijpanelen passen
+      animateCameraTo(new THREE.Vector3(1.28, 0.34, 4.80), new THREE.Vector3(0.52, 0.02, 0));
     }
 
     function setCameraNorthPole() {
@@ -2160,8 +2487,13 @@
     // 16. UI EVENTS & INTERACTIE
     // =========================================================================
     const seasonBtns = Array.from(document.querySelectorAll('.season-btn'));
+    const topSeasonTabs = Array.from(document.querySelectorAll('.top-season-tab'));
     function highlightSeasonBtn(day) {
       seasonBtns.forEach((b) => {
+        const d = Number(b.dataset.day);
+        b.classList.toggle('active', Math.abs(d - day) < 1.5);
+      });
+      topSeasonTabs.forEach((b) => {
         const d = Number(b.dataset.day);
         b.classList.toggle('active', Math.abs(d - day) < 1.5);
       });
@@ -2173,7 +2505,7 @@
       updateSimulation();
     });
 
-    seasonBtns.forEach((btn) => {
+    [...seasonBtns, ...topSeasonTabs].forEach((btn) => {
       btn.addEventListener('click', () => {
         state.dayOfYear = Number(btn.dataset.day);
         ui.seasonSlider.value = state.dayOfYear;
@@ -2218,14 +2550,17 @@
 
     // Invalshoek & Atmosfeer vergelijken (hoofdschakelaar)
     const btnBeams = document.getElementById('btn-beams');
+    const topBtnBeams = document.getElementById('top-btn-beams');
     const beamsBadge = document.getElementById('beams-status-badge');
     const beamLegend = document.getElementById('beam-legend');
 
     const toggleAtmosphere = document.getElementById('toggle-atmosphere');
 
-    btnBeams.addEventListener('click', () => {
+    function toggleBeams() {
       state.showBeams = !state.showBeams;
       btnBeams.classList.toggle('active', state.showBeams);
+      topBtnBeams.classList.toggle('warm-active', state.showBeams);
+      topBtnBeams.setAttribute('aria-pressed', String(state.showBeams));
       beamsBadge.textContent = state.showBeams ? 'AAN' : 'UIT';
       beamLegend.classList.toggle('visible', state.showBeams);
       if (state.showBeams) {
@@ -2238,7 +2573,10 @@
         setCameraBeamView();
       }
       updateSimulation();
-    });
+    }
+
+    btnBeams.addEventListener('click', toggleBeams);
+    topBtnBeams.addEventListener('click', toggleBeams);
 
     // Toggles
     document.getElementById('toggle-guides').addEventListener('change', (e) => {
@@ -2258,13 +2596,17 @@
     });
 
     const toggleDigibord = document.getElementById('toggle-digibord');
+    const topBtnDigibord = document.getElementById('top-btn-digibord');
     const restoreBtn = document.getElementById('digibord-restore-btn');
     function setDigibordMode(on) {
       state.digibordMode = on;
       toggleDigibord.checked = on;
+      topBtnDigibord.classList.toggle('active', on);
+      topBtnDigibord.setAttribute('aria-pressed', String(on));
       document.body.classList.toggle('digibord-mode', on);
     }
     toggleDigibord.addEventListener('change', (e) => setDigibordMode(e.target.checked));
+    topBtnDigibord.addEventListener('click', () => setDigibordMode(!state.digibordMode));
     restoreBtn.addEventListener('click', () => setDigibordMode(false));
 
     // Colofon / Over deze module venster
