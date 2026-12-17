@@ -131,6 +131,31 @@
                   <circle cx="6.2" cy="5.8" r="0.95" fill="#FFFFFF" opacity="0.82" />
                 </pattern>
 
+                <!-- Bosatlas-patronen voor Vegetatie & Natuurzones -->
+                <pattern id="vegSavannaPat" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="2.5" cy="3" r="1.05" fill="#9E700B" opacity="0.42" />
+                  <circle cx="7.5" cy="8" r="0.9" fill="#9E700B" opacity="0.34" />
+                </pattern>
+                <pattern id="vegTempGrassPat" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <line x1="3" y1="2" x2="3" y2="6.5" stroke="#6B2E66" stroke-width="1" opacity="0.38" />
+                  <line x1="8" y1="5" x2="8" y2="9.5" stroke="#6B2E66" stroke-width="1" opacity="0.38" />
+                </pattern>
+                <pattern id="vegMedPat" width="12" height="10" patternUnits="userSpaceOnUse">
+                  <path d="M 2 6 L 4.5 2.5 L 7 6" fill="none" stroke="#8C4212" stroke-width="1" opacity="0.45" />
+                  <path d="M 8 9 L 10 6 L 12 9" fill="none" stroke="#8C4212" stroke-width="0.9" opacity="0.36" />
+                </pattern>
+                <pattern id="vegShrubsPat" width="11" height="11" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="0.85" fill="#9A762A" opacity="0.42" />
+                  <circle cx="8.5" cy="7.5" r="0.85" fill="#9A762A" opacity="0.38" />
+                </pattern>
+
+                <!-- De Geo stippelpatroon: Beschermd gebied voor de oorspronkelijke bevolking (Aboriginals) -->
+                <pattern id="aboriginalPattern" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <rect width="7" height="7" fill="#4A3F35" fill-opacity="0.11" />
+                  <circle cx="1.8" cy="1.8" r="1.1" fill="#2F2924" opacity="0.72" />
+                  <circle cx="5.3" cy="5.3" r="1.1" fill="#2F2924" opacity="0.72" />
+                </pattern>
+
                 <!-- Zachte vervaging voor vloeiende neerslagovergangen -->
                 <filter id="rainSmooth" x="-6%" y="-6%" width="112%" height="112%">
                   <feGaussianBlur stdDeviation="5.5" />
@@ -163,6 +188,12 @@
                 <!-- THEMATISCHE LAAG: NEERSLAG (geclipt op Australië) -->
                 <g id="layerRainfall" clip-path="url(#ausLandClip)"></g>
 
+                <!-- THEMATISCHE LAAG: VEGETATIE & NATUURZONES (Bosatlas) -->
+                <g id="layerVegetation">
+                  <g id="layerVegetationLand" clip-path="url(#ausLandClip)"></g>
+                  <g id="layerVegetationLabels"></g>
+                </g>
+
                 <!-- THEMATISCHE LAAG: LANDSCHAP & RELIËF -->
                 <g id="layerLandscape">
                   <g id="layerLandscapeLand" clip-path="url(#ausLandClip)"></g>
@@ -175,6 +206,16 @@
                   <g id="layerPopulationZones" clip-path="url(#ausLandClip)"></g>
                   <g id="layerPopulationCities"></g>
                 </g>
+
+                <!-- THEMATISCHE LAAG: OORSPRONKELIJKE BEVOLKING (BESCHERMDE GEBIEDEN) -->
+                <g id="layerAboriginal">
+                  <g id="layerAboriginalZones" clip-path="url(#ausLandClip)"></g>
+                  <g id="layerAboriginalLabels"></g>
+                </g>
+
+                <!-- RIVIEREN (MURRAY, DARLING) & ZOUTMEREN (EYREMEER) -->
+                <g id="layerWaterways" clip-path="url(#ausLandClip)"></g>
+                <g id="layerWaterwayLabels"></g>
 
                 <!-- Kustlijn & subtiele deelstaatgrenzen bovenop kleurenvlakken -->
                 <g id="layerCoastAndBorders"></g>
@@ -283,6 +324,15 @@
                 <button type="button" class="popup-close" id="popupCloseBtn" aria-label="Sluit pop-up">&times;</button>
               </div>
 
+              <!-- Landschapsfoto van de plek (klikbaar om te vergroten op het digibord) -->
+              <button type="button" class="popup-photo-btn" id="popupPhotoBtn" title="Klik om de landschapsfoto groot te bekijken">
+                <img id="popupPhotoImg" class="popup-photo-img" src="" alt="" loading="lazy" />
+                <span class="popup-photo-overlay">
+                  <span class="popup-photo-caption" id="popupPhotoCaption"></span>
+                  <span class="popup-photo-zoom" aria-hidden="true">⤢ Vergroot</span>
+                </span>
+              </button>
+
               <div class="popup-body">
                 <div class="popup-meta-grid">
                   <div class="popup-meta-item">
@@ -362,31 +412,48 @@
               </div>
             </div>
 
-            <!-- Laag 2: Neerslag -->
+            <!-- Laag 2: Vegetatie & Natuurzones (Bosatlas) -->
+            <div class="layer-item" data-layer-card="vegetation">
+              <label class="layer-toggle">
+                <input type="checkbox" id="chkVegetation" />
+                <span class="layer-swatch swatch-vegetation" aria-hidden="true"></span>
+                <span class="layer-info">
+                  <span class="layer-name">Vegetatie &amp; Natuurzones</span>
+                  <span class="layer-desc">Regenwoud, loofbos, savanne, Mulga, mediterraan &amp; woestijn</span>
+                </span>
+              </label>
+              <div class="opacity-row" data-opacity-row="vegetation" hidden>
+                <label for="opVegetation">Zichtbaarheid</label>
+                <input type="range" id="opVegetation" min="15" max="100" value="92" />
+                <span class="opacity-val" id="opValVegetation">92%</span>
+              </div>
+            </div>
+
+            <!-- Laag 3: Neerslag -->
             <div class="layer-item" data-layer-card="rainfall">
               <label class="layer-toggle">
                 <input type="checkbox" id="chkRainfall" />
                 <span class="layer-swatch swatch-rainfall" aria-hidden="true"></span>
                 <span class="layer-info">
                   <span class="layer-name">Neerslag (mm/jaar)</span>
-                  <span class="layer-desc">Droog binnenland naar natte noord-, oost- &amp; ZW-kust</span>
+                  <span class="layer-desc">Van &lt; 250 mm (woestijnkern) tot &gt; 1.500 mm (Cairns/noordkust)</span>
                 </span>
               </label>
               <div class="opacity-row" data-opacity-row="rainfall" hidden>
                 <label for="opRainfall">Zichtbaarheid</label>
-                <input type="range" id="opRainfall" min="15" max="100" value="85" />
-                <span class="opacity-val" id="opValRainfall">85%</span>
+                <input type="range" id="opRainfall" min="15" max="100" value="88" />
+                <span class="opacity-val" id="opValRainfall">88%</span>
               </div>
             </div>
 
-            <!-- Laag 3: Bevolkingsdichtheid & Steden -->
+            <!-- Laag 4: Bevolkingsdichtheid & Steden -->
             <div class="layer-item" data-layer-card="population">
               <label class="layer-toggle">
                 <input type="checkbox" id="chkPopulation" />
                 <span class="layer-swatch swatch-population" aria-hidden="true"></span>
                 <span class="layer-info">
                   <span class="layer-name">Bevolkingsdichtheid &amp; Steden</span>
-                  <span class="layer-desc">Kuststeden (oost/zuidoost &amp; Perth) vs. lege Outback</span>
+                  <span class="layer-desc">Inwoners per km² (&lt; 1 tot &gt; 50) &amp; grote agglomeraties</span>
                 </span>
               </label>
               <div class="opacity-row" data-opacity-row="population" hidden>
@@ -396,7 +463,24 @@
               </div>
             </div>
 
-            <!-- Laag 4: Coördinatenraster -->
+            <!-- Laag 5: Oorspronkelijke bevolking (Aboriginals) -->
+            <div class="layer-item" data-layer-card="aboriginal">
+              <label class="layer-toggle">
+                <input type="checkbox" id="chkAboriginal" />
+                <span class="layer-swatch swatch-aboriginal" aria-hidden="true"></span>
+                <span class="layer-info">
+                  <span class="layer-name">Oorspronkelijke bevolking</span>
+                  <span class="layer-desc">Beschermde gebieden voor Aboriginals (Arnhemland, Outback)</span>
+                </span>
+              </label>
+              <div class="opacity-row" data-opacity-row="aboriginal" hidden>
+                <label for="opAboriginal">Zichtbaarheid</label>
+                <input type="range" id="opAboriginal" min="20" max="100" value="90" />
+                <span class="opacity-val" id="opValAboriginal">90%</span>
+              </div>
+            </div>
+
+            <!-- Laag 6: Coördinatenraster -->
             <div class="layer-item active" data-layer-card="grid">
               <label class="layer-toggle">
                 <input type="checkbox" id="chkGrid" checked />
@@ -418,11 +502,15 @@
           <div class="extra-toggles">
             <label class="mini-check">
               <input type="checkbox" id="chkMarkers" checked />
-              <span>Klikbare plekken (6)</span>
+              <span>Plekken &amp; steden (11)</span>
+            </label>
+            <label class="mini-check">
+              <input type="checkbox" id="chkWaterways" checked />
+              <span>Rivieren &amp; meren</span>
             </label>
             <label class="mini-check">
               <input type="checkbox" id="chkStates" checked />
-              <span>Deelstaatgrenzen</span>
+              <span>Deelstaten</span>
             </label>
           </div>
 
@@ -435,9 +523,9 @@
           <div class="card-head discover-head">
             <div>
               <h2 class="card-title" id="discoverHeading">Ontdek de kaart</h2>
-              <p class="card-subtitle">Combineer kaartlagen en beantwoord de 3 analysevragen.</p>
+              <p class="card-subtitle">Combineer kaartlagen en beantwoord de 4 analysevragen.</p>
             </div>
-            <span class="discover-progress" id="discoverProgress">0 / 3</span>
+            <span class="discover-progress" id="discoverProgress">0 / 4</span>
           </div>
 
           <div class="question-tabs" id="questionTabs" role="tablist" aria-label="Analysevragen"></div>
@@ -454,6 +542,26 @@
       <span>Kleurenblindveilige kaartkleuren · Werkt op laptop, Chromebook, tablet &amp; digibord</span>
     </div>
   </footer>
+
+  <!-- Foto-vergroter (Lightbox) voor klassikale bespreking op het digibord -->
+  <div class="photo-lightbox" id="photoLightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <span class="lightbox-badge" id="lightboxBadge">Landschap</span>
+          <h2 class="lightbox-title" id="lightboxTitle">Sydney</h2>
+          <p class="lightbox-meta" id="lightboxMeta"></p>
+        </div>
+        <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Sluit foto">&times;</button>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-foot">
+        <p id="lightboxCaption"></p>
+      </div>
+    </div>
+  </div>
 
   <script src="js/geo-data.js"></script>
   <script src="js/app.js"></script>

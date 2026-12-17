@@ -1,27 +1,28 @@
 /**
  * ============================================================================
  * GEOJSON & THEMATISCHE DATA — Interactieve Kaart van Australië
- * 1 havo/vwo · Methode De Geo · Hoofdstuk 1: Australië
+ * 1 havo/vwo · Methode De Geo & De Bosatlas · Hoofdstuk 1: Australië
  * ============================================================================
  * Bevat echte WGS84 [lon, lat] GeoJSON-geometrie voor:
  *  - Australië (vasteland, Tasmanië, Kangaroo Island + noordelijke buureilanden)
- *  - Deelstaatgrenzen (WA, NT, SA, QLD, NSW, VIC, TAS)
- *  - Thematische kaartlagen:
- *      1. Landschap & Reliëf (Outback, Groot Australisch Scheidingsgebergte,
+ *  - Deelstaatgrenzen, rivieren (Murray, Darling, Fitzroy) & zoutmeren (Kati Thanda/Eyremeer)
+ *  - 6 Thematische kaartlagen:
+ *      1. Landschap & Reliëf (Outback met woestijnnamen, Scheidingsgebergte,
  *         Great Barrier Reef, natuurlandschap vs. ingericht landschap)
- *      2. Neerslag (5 kleurenblindveilige klassen in mm/jaar)
- *      3. Bevolkingsdichtheid & Steden (dichtheidszones + proportionele steden)
- *  - 6 klikbare locatiemarkers met pop-upgegevens
+ *      2. Vegetatie & Natuurzones (7 Bosatlas-plantengroeizones)
+ *      3. Neerslag (5 exacte De Geo-klassen in mm/jaar)
+ *      4. Bevolkingsdichtheid & Steden (exacte De Geo-klassen & agglomeraties)
+ *      5. Oorspronkelijke bevolking (beschermde gebieden van Aboriginals)
+ *      6. Coördinatenraster (breedte-/lengtecirkels + Steenbokskeerkring 23,5° ZB)
+ *  - 11 klikbare plekken & steden met eigen landschapsfoto
  *  - Oppervlaktegetrouwe GeoJSON-omtrekken van Nederland en West-Europa
- *  - 3 analysevragen voor het zijpaneel "Ontdek de kaart"
+ *  - 4 analysevragen voor het zijpaneel "Ontdek de kaart"
  */
 window.AUS_THEMATIC_DATA = (function () {
   'use strict';
 
   // --------------------------------------------------------------------------
-  // 1. KAARTPROJECTION & KADER (ca. 10° ZB – 44° ZB en 113° OL – 154° OL)
-  //    Cosinus-gecorrigeerde equirectangulaire projectie op 27° ZB (cos = 0.891)
-  //    -> Rechte breedte- en lengtecirkels én natuurgetrouwe verhoudingen!
+  // 1. KAARTPROJECTIE & KADER (ca. 10° ZB – 44° ZB en 113° OL – 154° OL)
   // --------------------------------------------------------------------------
   const MAP_BOUNDS = {
     lonMin: 110.0,
@@ -114,7 +115,6 @@ window.AUS_THEMATIC_DATA = (function () {
     ]
   };
 
-  // Subtiele context-eilanden ten noorden van Australië (Indonesië / Papoea-Nieuw-Guinea)
   const AUS_NEIGHBORS = {
     type: 'FeatureCollection',
     features: [
@@ -167,39 +167,99 @@ window.AUS_THEMATIC_DATA = (function () {
     ]
   };
 
-  // Deelstaatgrenzen van Australië (subtiele referentielijnen)
+  // Deelstaatgrenzen van Australië
   const AUS_STATE_BORDERS = [
-    // WA / NT & SA (129° OL)
     [[129.0, -14.7], [129.0, -31.65]],
-    // NT / SA (26° ZB)
     [[129.0, -26.0], [141.0, -26.0]],
-    // NT / QLD (138° OL)
     [[138.0, -16.4], [138.0, -26.0]],
-    // SA / QLD & NSW (141° OL)
     [[141.0, -26.0], [141.0, -38.1]],
-    // QLD / NSW (29° ZB -> kust)
     [[141.0, -29.0], [149.0, -29.0], [151.5, -28.8], [153.55, -28.18]],
-    // NSW / VIC (Murray-rivier -> Cape Howe)
     [[141.0, -34.0], [142.3, -34.2], [144.8, -35.8], [146.9, -36.05], [148.2, -36.8], [149.98, -37.5]]
   ];
 
   const AUS_STATE_LABELS = [
-    { abbr: 'WA',  name: 'West-Australië',   lon: 121.6, lat: -25.6 },
+    { abbr: 'WA',  name: 'West-Australië',   lon: 120.8, lat: -27.2 },
     { abbr: 'NT',  name: 'Noordelijk Terr.', lon: 133.4, lat: -19.2 },
-    { abbr: 'SA',  name: 'Zuid-Australië',   lon: 135.5, lat: -29.8 },
-    { abbr: 'QLD', name: 'Queensland',       lon: 144.5, lat: -22.5 },
-    { abbr: 'NSW', name: 'New South Wales',  lon: 146.4, lat: -32.4 },
-    { abbr: 'VIC', name: 'Victoria',         lon: 144.0, lat: -36.9 },
-    { abbr: 'TAS', name: 'Tasmanië',         lon: 146.6, lat: -42.0 }
+    { abbr: 'SA',  name: 'Zuid-Australië',   lon: 134.8, lat: -30.1 },
+    { abbr: 'QLD', name: 'Queensland',       lon: 143.8, lat: -22.2 },
+    { abbr: 'NSW', name: 'New South Wales',  lon: 146.8, lat: -32.7 },
+    { abbr: 'VIC', name: 'Victoria',         lon: 143.0, lat: -36.9 },
+    { abbr: 'TAS', name: 'Tasmanië',         lon: 146.6, lat: -41.9 }
   ];
 
+  // Grote rivieren & zoutmeren (zoals op de Bosatlas- en De Geo-kaarten)
+  const AUS_WATERWAYS = {
+    rivers: [
+      {
+        name: 'Murray',
+        labelPos: [143.1, -35.2],
+        coords: [
+          [148.2, -36.45], [147.0, -36.05], [145.6, -35.85], [144.5, -35.65],
+          [143.1, -34.85], [141.9, -34.12], [140.7, -34.15], [139.6, -34.05],
+          [139.55, -34.95], [139.1, -35.55]
+        ]
+      },
+      {
+        name: 'Darling',
+        labelPos: [145.0, -30.9],
+        coords: [
+          [151.4, -27.8], [149.8, -28.9], [148.4, -29.5], [146.9, -30.0],
+          [145.5, -30.3], [144.1, -31.1], [142.8, -32.2], [142.1, -33.2],
+          [141.9, -34.12]
+        ]
+      },
+      {
+        name: 'Fitzroy',
+        labelPos: [124.8, -18.3],
+        coords: [
+          [126.7, -17.1], [125.9, -18.0], [124.8, -18.1], [123.6, -17.5]
+        ]
+      },
+      {
+        name: 'Ashburton',
+        labelPos: null,
+        coords: [
+          [118.2, -23.4], [116.6, -22.8], [115.2, -21.9], [114.9, -21.7]
+        ]
+      }
+    ],
+    lakes: [
+      {
+        name: 'Kati Thanda / Eyremeer',
+        shortLabel: 'Eyremeer',
+        labelPos: [137.4, -27.5],
+        coords: [
+          [137.15, -27.95], [137.65, -28.05], [137.88, -28.65],
+          [137.65, -29.25], [137.22, -29.45], [136.98, -29.10],
+          [137.05, -28.45], [137.15, -27.95]
+        ]
+      },
+      {
+        name: 'Torrensmeer',
+        shortLabel: null,
+        labelPos: null,
+        coords: [
+          [137.55, -30.35], [137.85, -30.40], [138.02, -31.35],
+          [137.88, -31.90], [137.60, -31.70], [137.50, -30.85], [137.55, -30.35]
+        ]
+      },
+      {
+        name: 'Gairdnermeer',
+        shortLabel: null,
+        labelPos: null,
+        coords: [
+          [135.45, -31.25], [136.15, -31.20], [136.35, -31.85],
+          [135.95, -32.20], [135.40, -31.85], [135.45, -31.25]
+        ]
+      }
+    ]
+  };
+
   // --------------------------------------------------------------------------
-  // 3. LAAG 1: LANDSCHAP & RELIËF (Outback, Scheidingsgebergte, Great Barrier
-  //    Reef, natuurlandschap vs. ingericht landschap)
-  //    Alle landpolygonen worden netjes uitgesneden langs de kustlijn!
+  // 3. LAAG 1: LANDSCHAP & RELIËF (Outback met woestijnnamen, Scheidingsgebergte,
+  //    Great Barrier Reef, natuurlandschap vs. ingericht landschap)
   // --------------------------------------------------------------------------
   const LANDSCAPE_ZONES = {
-    // Basis natuurlandschappen (van groot naar detail)
     savanne: {
       type: 'Polygon',
       coordinates: [[
@@ -227,7 +287,6 @@ window.AUS_THEMATIC_DATA = (function () {
         [113.0, -25.8], [113.0, -21.0]
       ]]
     },
-    // Ingericht landschap (intensieve landbouw, akkers, steden & mijnbouw)
     ingerichtPolygons: [
       {
         id: 'ingericht-oost-zuidoost',
@@ -264,7 +323,6 @@ window.AUS_THEMATIC_DATA = (function () {
         ]
       }
     ],
-    // Groot Australisch Scheidingsgebergte (Great Dividing Range)
     dividingRangePolygon: [
       [144.1, -14.8], [145.6, -15.4], [146.2, -17.6], [147.6, -19.9],
       [149.2, -21.8], [150.8, -24.0], [152.2, -26.8], [152.6, -29.6],
@@ -274,14 +332,12 @@ window.AUS_THEMATIC_DATA = (function () {
       [149.6, -26.5], [148.0, -24.2], [146.5, -21.5], [145.0, -18.5],
       [143.8, -16.0], [144.1, -14.8]
     ],
-    // Bergkam-symbolen langs het Scheidingsgebergte
     dividingRangePeaks: [
       [145.1, -16.8], [146.3, -19.2], [148.0, -21.6], [149.6, -24.2],
       [151.2, -26.8], [151.6, -29.2], [150.7, -31.8], [149.9, -34.0],
       [148.3, -36.45], // Mount Kosciuszko (2.228 m)
       [146.2, -37.1], [143.6, -37.1]
     ],
-    // Great Barrier Reef (koraalrif in de Koraalzee voor de NO-kust)
     greatBarrierReef: {
       outerBand: [
         [143.1, -10.8], [144.0, -11.4], [144.7, -13.0], [145.9, -14.5],
@@ -301,105 +357,236 @@ window.AUS_THEMATIC_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 4. LAAG 2: NEERSLAG (mm per jaar — kleurenblindveilig YlBu-5 verloop)
-  //    Opbouw van droogste basis (<250 mm) naar steeds nattere kustgordels.
-  //    Gebaseerd op klimaatpatronen van het Australian Bureau of Meteorology.
+  // 4. LAAG 2 (NIEUW): VEGETATIE & NATUURZONES — Geïnspireerd op De Bosatlas
+  //    7 herkenbare plantengroeizones met kleur én subtiele textuurpatronen
   // --------------------------------------------------------------------------
-  const RAINFALL_CLASSES = [
-    { id: 'r1', label: '< 250 mm',         desc: 'Zeer droog (woestijn)', color: '#FDF2C4' },
-    { id: 'r2', label: '250 – 500 mm',     desc: 'Droog (steppe)',        color: '#C8E6F0' },
-    { id: 'r3', label: '500 – 1.000 mm',   desc: 'Matig nat',             color: '#72B6DA' },
-    { id: 'r4', label: '1.000 – 1.500 mm', desc: 'Nat',                   color: '#2875B5' },
-    { id: 'r5', label: '> 1.500 mm',       desc: 'Zeer nat (tropisch / stuwingsregen)', color: '#0A3D78' }
+  const VEGETATION_CLASSES = [
+    { id: 'tropisch-regenwoud', label: 'Tropisch regenwoud',          desc: 'Noordoostkust rond Cairns & Kaap York',   color: '#146B3A', swatchClass: '' },
+    { id: 'gematigd-bos',       label: 'Gematigd loof- & gemengd bos',desc: 'Oost- & zuidoostkust, Tasmanië',          color: '#299E89', swatchClass: '' },
+    { id: 'tropische-savanne',  label: 'Tropische savanne & grasland',desc: 'Kimberley, Arnhemland, Kaap York, N-QLD', color: '#E9BD44', swatchClass: 'legend-veg-savanne' },
+    { id: 'gematigd-grasland',  label: 'Gematigd grasland & savanne', desc: 'Westelijke Mulga, Murray-Darling',        color: '#B576AD', swatchClass: 'legend-veg-mulga' },
+    { id: 'mediterraan',        label: 'Mediterraan bosland & struiken', desc: 'Rond Perth, Adelaide & W-Victoria',    color: '#E08C4A', swatchClass: 'legend-veg-med' },
+    { id: 'droge-struiken',     label: 'Droge struiken',              desc: 'Pilbara, Oostelijke Mulga, Nullarbor',    color: '#F3D792', swatchClass: 'legend-veg-shrub' },
+    { id: 'halfwoestijn',       label: '(Half)woestijn',              desc: 'Grote Zand-, Gibson-, Victoria- & Simpsonwoestijn', color: '#FDF5D9', swatchClass: '' }
   ];
 
-  // Gelaagde polygonen: eerst hele land = r1 (<250 mm), daarna r2, r3, r4, r5 eroverheen
-  const RAINFALL_POLYGONS = [
-    // 250 – 500 mm (omringt de droge woestijnkern aan noord, oost, zuid & zuidwest)
+  // Basis = (Half)woestijn (#FDF5D9), daarop liggen de overige 6 vegetatiezones
+  const VEGETATION_ZONES = [
+    // Droge struiken: Pilbara, Oostelijke Mulga, Nullarborvlakte, MacDonnell/Alice Springs
     {
-      level: 'r2',
-      color: '#C8E6F0',
+      id: 'droge-struiken',
+      fill: '#F3D792',
+      pattern: 'url(#vegShrubsPat)',
       polygons: [
-        // Noord + Oost + Zuidoost + Zuidkust
+        // Westelijke kust + Pilbara + Oostelijke Mulga + Nullarborvlakte
         [
-          [112.0, -19.8], [121.0, -19.6], [128.5, -19.8], [134.5, -20.4],
-          [139.0, -21.8], [142.4, -24.4], [143.4, -28.0], [142.2, -31.8],
-          [138.8, -32.6], [135.2, -33.2], [132.0, -31.8], [128.2, -32.2],
-          [123.5, -33.4], [120.2, -32.2], [117.4, -29.2], [114.2, -26.4],
-          [112.0, -25.8], [112.0, -37.0], [156.0, -45.0], [156.0, -9.0],
-          [112.0, -9.0],  [112.0, -19.8]
+          [112.5, -20.0], [120.6, -19.8], [120.2, -23.0], [118.4, -24.5],
+          [121.8, -26.4], [122.4, -29.8], [126.2, -29.8], [131.5, -30.3],
+          [134.8, -31.8], [132.0, -33.5], [123.5, -34.5], [118.5, -32.2],
+          [114.2, -29.0], [112.5, -25.8], [112.5, -20.0]
+        ],
+        // Centraal-Australië (MacDonnell-gebergte / rond Alice Springs)
+        [
+          [128.4, -23.2], [131.8, -21.8], [135.8, -22.2], [136.4, -24.6],
+          [133.6, -26.4], [129.6, -26.0], [127.8, -24.5], [128.4, -23.2]
         ]
       ]
     },
-    // 500 – 1.000 mm (noorden, brede oost-/zuidoostkust, zuidwestpunt, Tasmanië)
+    // Tropische savanne & grasland (Kimberley, Arnhemland, Carpentaria, Kaap York, binnenland QLD)
+    {
+      id: 'tropische-savanne',
+      fill: '#E9BD44',
+      pattern: 'url(#vegSavannaPat)',
+      polygons: [
+        [
+          [119.8, -19.8], [122.0, -13.0], [131.0, -10.2], [138.0, -10.2],
+          [143.6, -9.6],  [146.4, -15.5], [150.2, -21.0], [153.2, -25.5],
+          [149.8, -25.8], [145.4, -23.8], [141.6, -22.8], [139.0, -21.2],
+          [136.6, -19.4], [131.8, -18.2], [126.8, -18.8], [122.0, -19.8],
+          [119.8, -19.8]
+        ]
+      ]
+    },
+    // Gematigd grasland & savanne (Westelijke Mulga, Darling- & Murray-bekken — paars-lila op Bosatlas)
+    {
+      id: 'gematigd-grasland',
+      fill: '#B576AD',
+      pattern: 'url(#vegTempGrassPat)',
+      polygons: [
+        [
+          [143.2, -23.8], [148.8, -24.5], [151.6, -27.2], [151.0, -30.5],
+          [148.6, -33.2], [146.2, -35.8], [143.2, -36.8], [141.6, -34.2],
+          [141.8, -30.8], [143.0, -28.8], [141.8, -26.0], [143.2, -23.8]
+        ]
+      ]
+    },
+    // Mediterraan bosland & struiken (ZW-Australië rond Perth, Spencergolf/Adelaide & West-Victoria)
+    {
+      id: 'mediterraan',
+      fill: '#E08C4A',
+      pattern: 'url(#vegMedPat)',
+      polygons: [
+        // Zuidwest-Australië (Perth & Wheatbelt)
+        [
+          [113.8, -28.2], [116.8, -29.0], [121.2, -31.8], [124.2, -33.5],
+          [123.5, -34.8], [114.2, -35.6], [113.8, -28.2]
+        ],
+        // Zuid-Australië (Eyre Peninsula, Spencergolf, Adelaide) & West-Victoria
+        [
+          [134.0, -32.8], [137.4, -33.0], [140.4, -33.2], [142.8, -35.0],
+          [143.8, -37.2], [141.8, -38.8], [138.2, -37.6], [134.8, -35.5],
+          [134.0, -32.8]
+        ]
+      ]
+    },
+    // Gematigd loof- en gemengd bos (oost- & zuidoostkust van Brisbane via Sydney/Canberra tot Melbourne + Tasmanië)
+    {
+      id: 'gematigd-bos',
+      fill: '#299E89',
+      pattern: null,
+      polygons: [
+        // Oost- & zuidoostkust
+        [
+          [151.4, -24.6], [154.2, -25.0], [154.0, -34.0], [150.4, -39.5],
+          [142.4, -39.4], [142.2, -37.6], [144.8, -37.2], [146.8, -35.6],
+          [148.6, -33.0], [150.6, -30.0], [151.6, -27.2], [151.4, -24.6]
+        ],
+        // Heel Tasmanië
+        [
+          [144.0, -39.8], [149.0, -39.8], [149.0, -44.2], [144.0, -44.2], [144.0, -39.8]
+        ]
+      ]
+    },
+    // Tropisch regenwoud (smalle donkergroene strook langs NO-kust bij Cairns & noordpunt Kaap York)
+    {
+      id: 'tropisch-regenwoud',
+      fill: '#146B3A',
+      pattern: null,
+      polygons: [
+        [
+          [144.8, -14.8], [146.5, -15.4], [147.2, -18.5], [146.2, -19.0],
+          [145.3, -17.0], [144.6, -15.4], [144.8, -14.8]
+        ],
+        [
+          [142.1, -10.0], [143.3, -10.8], [143.6, -13.2], [142.7, -13.0],
+          [142.2, -11.4], [142.1, -10.0]
+        ]
+      ]
+    }
+  ];
+
+  // Bosatlas-labels op de vegetatielaag
+  const VEGETATION_LABELS = [
+    { text: 'Grote Zandwoestijn',    lon: 123.6, lat: -20.8 },
+    { text: 'Tanamiwoestijn',        lon: 130.6, lat: -19.8 },
+    { text: 'Gibsonwoestijn',        lon: 125.2, lat: -24.6 },
+    { text: 'Grote Victoriawoestijn',lon: 128.4, lat: -28.8 },
+    { text: 'Simpsonwoestijn',       lon: 137.4, lat: -25.4 },
+    { text: 'Nullarborvlakte',       lon: 128.5, lat: -31.2 },
+    { text: 'Kimberley-plateau',     lon: 126.2, lat: -15.8 },
+    { text: 'Arnhemland',            lon: 134.0, lat: -13.1 },
+    { text: 'Kaap York',             lon: 142.6, lat: -13.4 },
+    { text: 'Westelijke Mulga',      lon: 145.6, lat: -26.8 },
+    { text: 'Oostelijke Mulga',      lon: 117.8, lat: -26.2 }
+  ];
+
+  // --------------------------------------------------------------------------
+  // 5. LAAG 3: NEERSLAG (mm per jaar — exacte De Geo klassen & kaartbeeld!)
+  //    Let op: < 250 mm (warm geel) ligt in de droge kern zuidelijk van de
+  //    Steenbokskeerkring (Grote Victoriawoestijn -> Eyremeer), omringd door
+  //    250–500 mm (roomgeel) en 3 steeds diepere blauwtinten!
+  // --------------------------------------------------------------------------
+  const RAINFALL_CLASSES = [
+    { id: 'r1', label: 'minder dan 250 mm', desc: 'Zeer droog (woestijnkern)',   color: '#FCE97E' },
+    { id: 'r2', label: '250 – 500 mm',      desc: 'Droog (steppe & randwoestijn)',color: '#FEF9D6' },
+    { id: 'r3', label: '500 – 1.000 mm',    desc: 'Matig nat',                   color: '#C9E6F7' },
+    { id: 'r4', label: '1.000 – 1.500 mm',  desc: 'Nat (moesson / kustregen)',   color: '#6FBCEB' },
+    { id: 'r5', label: '1.500 mm of meer',  desc: 'Zeer nat (tropisch / west-Tasmanië)', color: '#1D7EC2' }
+  ];
+
+  // Basislaag = 250 – 500 mm (#FEF9D6), daarboven de kurkdroge <250 mm kern én de 3 natte kustklassen!
+  const RAINFALL_POLYGONS = [
+    // Zeer droge kern (< 250 mm): van midden-WA door Grote Victoriawoestijn tot Kati Thanda / Eyremeer
+    {
+      level: 'r1',
+      color: '#FCE97E',
+      polygons: [
+        [
+          [115.2, -24.4], [119.5, -24.8], [125.0, -24.8], [130.5, -24.4],
+          [134.8, -23.4], [138.6, -24.0], [141.6, -26.2], [142.2, -29.2],
+          [139.6, -31.2], [135.8, -31.0], [131.0, -30.5], [126.2, -31.4],
+          [121.8, -30.6], [118.2, -29.2], [115.4, -27.2], [115.2, -24.4]
+        ]
+      ]
+    },
+    // 500 – 1.000 mm (noorden, brede oost-/zuidoostkust, Adelaide-heuvels, ZW-punt bij Perth, Tasmanië)
     {
       level: 'r3',
-      color: '#72B6DA',
+      color: '#C9E6F7',
       polygons: [
-        // Tropisch noorden + hele oostkust + Victoria + Adelaide + Tasmanië
+        // Noord + hele oostkust + Victoria + Adelaide + Tasmanië
         [
-          [120.0, -17.8], [125.8, -17.6], [131.5, -17.0], [137.0, -17.8],
-          [141.8, -19.6], [146.2, -21.8], [147.8, -25.8], [147.6, -30.2],
-          [146.0, -33.8], [143.2, -35.8], [139.4, -36.0], [138.0, -34.4],
-          [136.8, -36.4], [139.0, -39.5], [144.0, -44.6], [156.0, -44.6],
-          [156.0, -9.0],  [120.0, -9.0],  [120.0, -17.8]
+          [119.5, -18.5], [126.5, -18.2], [133.5, -18.0], [139.5, -18.8],
+          [143.8, -20.5], [146.8, -23.2], [148.6, -26.8], [148.2, -31.2],
+          [146.2, -34.2], [142.8, -35.8], [139.6, -36.2], [138.4, -34.5],
+          [137.4, -36.5], [139.5, -39.5], [144.0, -44.6], [156.0, -44.6],
+          [156.0, -9.0],  [119.5, -9.0],  [119.5, -18.5]
         ],
         // Zuidwestkust rond Perth
         [
-          [114.0, -30.0], [116.8, -31.2], [119.2, -33.8], [121.2, -34.8],
-          [114.0, -36.2], [114.0, -30.0]
+          [114.2, -30.2], [116.8, -31.6], [119.4, -33.8], [121.0, -34.8],
+          [114.2, -35.8], [114.2, -30.2]
         ]
       ]
     },
-    // 1.000 – 1.500 mm (natte noordkust, oostkust aan loefzijde Scheidingsgebergte, SW-punt, Tasmanië)
+    // 1.000 – 1.500 mm (noordkust Darwin/Arnhem, Kaap York, smalle oostkust langs Cairns–Brisbane–Sydney, SW-punt, Tasmanië)
     {
       level: 'r4',
-      color: '#2875B5',
+      color: '#6FBCEB',
       polygons: [
-        // Noordkust (Kimberley, Darwin/Arnhem, Cape York)
+        // Noordkust (Kimberley-punt, Darwin/Arnhem)
         [
-          [123.5, -15.6], [128.0, -15.4], [132.6, -14.8], [137.5, -14.4],
-          [141.4, -15.2], [145.6, -15.2], [146.0, -9.0],  [123.5, -9.0],
-          [123.5, -15.6]
+          [124.2, -15.2], [128.5, -14.8], [133.0, -14.0], [137.4, -14.2],
+          [137.6, -9.5],  [124.2, -9.5],  [124.2, -15.2]
         ],
-        // Oostkust (van Cape York via Brisbane, Sydney tot Gippsland/Melbourne-oost)
+        // Kaap York + hele natte oostkust (Cairns -> Brisbane -> Sydney -> Gippsland)
         [
-          [144.6, -14.5], [146.2, -18.5], [148.6, -21.2], [150.6, -24.2],
-          [151.8, -27.5], [151.6, -31.2], [150.2, -34.2], [148.4, -36.8],
-          [145.8, -38.0], [145.2, -39.6], [156.0, -39.6], [156.0, -13.5],
-          [144.6, -14.5]
+          [141.0, -15.6], [144.2, -16.0], [146.0, -18.8], [148.8, -21.2],
+          [151.2, -24.4], [152.0, -27.6], [151.8, -31.4], [150.2, -34.6],
+          [148.2, -37.2], [145.6, -38.4], [145.2, -39.6], [156.0, -39.6],
+          [156.0, -9.5],  [141.0, -9.5],  [141.0, -15.6]
         ],
-        // Uiterste zuidwestpunt (ten zuiden van Perth)
+        // Uiterste zuidwestpunt onder Perth
         [
-          [114.4, -32.6], [116.2, -33.6], [117.4, -35.4], [114.4, -35.6], [114.4, -32.6]
+          [114.4, -33.2], [116.4, -34.0], [117.4, -35.4], [114.4, -35.6], [114.4, -33.2]
         ],
-        // Westelijk en centraal Tasmanië
+        // Westelijk & centraal Tasmanië
         [
           [144.0, -40.2], [147.2, -40.8], [146.9, -44.2], [144.0, -44.2], [144.0, -40.2]
         ]
       ]
     },
-    // > 1.500 mm (tropische regenwoudkust Cairns, Top End/Darwin, natste stukken oostkust & west-Tasmanië)
+    // 1.500 mm of meer (noordpunt Kaap York, tropische regenwoudkust Cairns, Darwin/Tiwi, westkust Tasmanië)
     {
       level: 'r5',
-      color: '#0A3D78',
+      color: '#1D7EC2',
       polygons: [
-        // Darwin / Tiwi / noordpunt Top End
+        // Tiwi / noordpunt Darwin
         [
-          [129.6, -13.1], [132.4, -12.6], [136.6, -12.4], [136.8, -10.4],
-          [129.6, -10.4], [129.6, -13.1]
+          [129.8, -12.8], [132.4, -12.1], [136.4, -12.2], [136.6, -10.4],
+          [129.8, -10.4], [129.8, -12.8]
         ],
-        // Cape York noordpunt + Daintree / Cairns tropische kust
+        // Noordpunt Kaap York + natte regenwoudkust bij Cairns
         [
-          [141.6, -12.8], [143.8, -13.2], [146.4, -15.4], [146.9, -18.2],
-          [145.8, -18.4], [145.1, -16.4], [142.8, -13.8], [141.6, -12.8]
+          [141.6, -12.4], [143.6, -12.8], [145.8, -15.2], [146.8, -18.1],
+          [145.6, -18.3], [144.9, -16.0], [142.8, -13.6], [141.6, -12.4]
         ],
-        // Natste strook oostkust (Byron Bay / Sunshine Coast)
+        // Natte kuststrook Byron Bay / Sunshine Coast
         [
-          [152.6, -26.5], [154.0, -26.5], [154.0, -30.5], [152.7, -30.4],
-          [152.5, -28.4], [152.6, -26.5]
+          [152.7, -26.8], [154.0, -26.8], [154.0, -30.2], [152.8, -30.1],
+          [152.6, -28.4], [152.7, -26.8]
         ],
-        // Westkust Tasmanië (sterke westenwind + gebergte)
+        // Ruige westkust van Tasmanië
         [
           [144.2, -41.0], [146.1, -41.4], [146.2, -43.8], [144.2, -43.8], [144.2, -41.0]
         ]
@@ -408,39 +595,40 @@ window.AUS_THEMATIC_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 5. LAAG 3: BEVOLKINGSDICHTHEID & STEDEN (kleurenblindveilig Magenta/Paars
-  //    zodat het loepzuiver combineert met Geel-Blauw Neerslag!)
+  // 6. LAAG 4: BEVOLKINGSDICHTHEID & STEDEN — Exacte De Geo klassen & patroon!
+  //    Hoog-contrast kleurenblindveilig magenta-paars zodat hij loepzuiver over
+  //    Neerslag (geel-blauw) én Vegetatie heen te leggen is!
   // --------------------------------------------------------------------------
   const POPULATION_CLASSES = [
-    { id: 'p1', label: '< 0,1 inw./km²',   desc: 'Zeer dunbevolkt (Outback)',  color: '#F5F1F4', stroke: '#D5CBD2' },
-    { id: 'p2', label: '0,1 – 5 inw./km²', desc: 'Dunbevolkt (landbouwgebied)', color: '#DFB6CE', stroke: '#C68CB0' },
-    { id: 'p3', label: '5 – 50 inw./km²',  desc: 'Matig bevolkt kustgebied',    color: '#B85590', stroke: '#973871' },
-    { id: 'p4', label: '> 50 inw./km²',    desc: 'Dichtbevolkt (grote steden)', color: '#6E144D', stroke: '#4E0B36' }
+    { id: 'p1', label: 'minder dan 1 inw./km²', desc: 'Zeer dunbevolkt (Outback)',  color: '#F5F1F4', stroke: '#D5CBD2' },
+    { id: 'p2', label: '1 – 10 inw./km²',       desc: 'Dunbevolkt (landbouw/kust)', color: '#DFB6CE', stroke: '#C68CB0' },
+    { id: 'p3', label: '10 – 50 inw./km²',      desc: 'Matig bevolkt kustgebied',   color: '#B85590', stroke: '#973871' },
+    { id: 'p4', label: '50 of meer inw./km²',   desc: 'Dichtbevolkt (agglomeraties)',color: '#6E144D', stroke: '#4E0B36' }
   ];
 
   const POPULATION_POLYGONS = [
-    // 0,1 – 5 inw./km² (kustgordels, landbouwgebieden, Tasmanië, rond Darwin)
+    // 1 – 10 inw./km² (realistische uitlopers naar binnenland QLD, Murray-Darling, Adelaide, Wheatbelt, Darwin, Tasmanië)
     {
       level: 'p2',
       color: '#DFB6CE',
       polygons: [
-        // Oost-, zuidoost- & zuidkust (van Cairns via Brisbane, Sydney, Melbourne tot Adelaide)
+        // Oost-, zuidoost- & zuidkust (van Cairns via binnenland QLD, Murray-Darling tot Adelaide/Eyre)
         [
-          [145.0, -16.2], [148.2, -19.2], [151.6, -22.2], [154.4, -25.0],
-          [154.4, -34.2], [150.6, -39.6], [140.8, -39.2], [137.0, -36.4],
-          [135.4, -34.8], [136.4, -33.2], [139.2, -32.6], [142.2, -33.4],
-          [145.2, -31.2], [147.8, -28.0], [149.2, -24.4], [147.0, -21.2],
-          [144.6, -17.6], [145.0, -16.2]
+          [144.2, -16.0], [147.8, -18.8], [151.6, -22.0], [154.4, -25.0],
+          [154.4, -34.2], [150.6, -39.6], [140.6, -39.2], [137.0, -36.4],
+          [135.2, -34.8], [136.4, -33.2], [139.2, -32.6], [141.4, -33.8],
+          [143.8, -32.4], [145.6, -30.2], [147.0, -27.2], [145.4, -24.4],
+          [142.8, -21.8], [141.0, -19.2], [143.6, -18.2], [144.2, -16.0]
         ],
-        // Zuidwest-Australië (rond Perth & Wheatbelt)
+        // Zuidwest-Australië (Perth & Wheatbelt uitlopers)
         [
-          [114.2, -28.8], [117.4, -30.2], [120.2, -33.2], [121.6, -34.6],
-          [114.2, -35.8], [114.2, -28.8]
+          [114.2, -28.4], [116.8, -29.4], [119.8, -31.8], [122.0, -34.4],
+          [114.2, -35.8], [114.2, -28.4]
         ],
-        // Tasmanië (noord en oost)
+        // Tasmanië (noord, oost & zuidoost)
         [
-          [145.2, -40.4], [148.8, -40.4], [148.4, -43.7], [146.2, -43.5],
-          [145.8, -41.5], [145.2, -40.4]
+          [145.0, -40.4], [148.8, -40.4], [148.4, -43.7], [146.2, -43.5],
+          [145.8, -41.5], [145.0, -40.4]
         ],
         // Rond Darwin (Top End)
         [
@@ -448,89 +636,121 @@ window.AUS_THEMATIC_DATA = (function () {
         ]
       ]
     },
-    // 5 – 50 inw./km² (dichtere kustzones rond de grote steden)
+    // 10 – 50 inw./km² (kustgordels Brisbane–Sydney–Canberra–Melbourne, Adelaide, Perth, N/ZO-Tasmanië)
     {
       level: 'p3',
       color: '#B85590',
       polygons: [
-        // Oost- & zuidoostkust: Brisbane -> Sydney -> Canberra -> Melbourne
         [
           [151.9, -25.8], [154.0, -26.2], [154.0, -34.2], [150.8, -37.2],
           [148.8, -38.4], [145.4, -39.2], [142.6, -38.6], [142.8, -36.7],
           [145.6, -36.1], [147.8, -35.2], [149.0, -33.2], [150.9, -30.6],
           [151.4, -27.8], [151.9, -25.8]
         ],
-        // Adelaide regio
         [
           [137.8, -34.0], [139.6, -34.2], [139.6, -36.0], [138.0, -35.9], [137.8, -34.0]
         ],
-        // Perth kustzone
         [
           [114.8, -31.1], [116.8, -31.4], [116.7, -33.9], [114.8, -33.8], [114.8, -31.1]
         ],
-        // Cairns / Townsville kleine kuststrook
         [
           [145.3, -16.4], [146.4, -16.8], [147.2, -19.3], [146.2, -19.5],
           [145.4, -17.8], [145.3, -16.4]
         ],
-        // Hobart & Launceston (Tasmanië)
         [
           [146.6, -41.0], [147.9, -41.2], [147.9, -43.3], [146.8, -43.3], [146.6, -41.0]
         ]
       ]
     },
-    // > 50 inw./km² (dichtbevolkte stedelijke kernen)
+    // 50 of meer inw./km² (grootstedelijke agglomeraties)
     {
       level: 'p4',
       color: '#6E144D',
       polygons: [
-        // Greater Sydney – Newcastle – Wollongong
-        [
-          [150.4, -32.7], [152.2, -32.7], [151.8, -34.8], [150.3, -34.7], [150.4, -32.7]
-        ],
-        // Greater Melbourne – Geelong
-        [
-          [144.0, -37.2], [146.0, -37.3], [145.9, -38.6], [143.9, -38.5], [144.0, -37.2]
-        ],
-        // Greater Brisbane – Gold Coast – Sunshine Coast
-        [
-          [152.3, -26.5], [153.8, -26.6], [153.8, -28.4], [152.3, -28.3], [152.3, -26.5]
-        ],
-        // Canberra
-        [
-          [148.6, -34.9], [149.7, -34.9], [149.7, -35.7], [148.6, -35.7], [148.6, -34.9]
-        ],
-        // Greater Perth
-        [
-          [115.2, -31.5], [116.4, -31.5], [116.4, -32.6], [115.2, -32.6], [115.2, -31.5]
-        ],
-        // Greater Adelaide
-        [
-          [138.1, -34.5], [139.1, -34.5], [139.1, -35.4], [138.1, -35.4], [138.1, -34.5]
-        ]
+        [[150.4, -32.7], [152.2, -32.7], [151.8, -34.8], [150.3, -34.7], [150.4, -32.7]],
+        [[144.0, -37.2], [146.0, -37.3], [145.9, -38.6], [143.9, -38.5], [144.0, -37.2]],
+        [[152.3, -26.5], [153.8, -26.6], [153.8, -28.4], [152.3, -28.3], [152.3, -26.5]],
+        [[148.6, -34.9], [149.7, -34.9], [149.7, -35.7], [148.6, -35.7], [148.6, -34.9]],
+        [[115.2, -31.5], [116.4, -31.5], [116.4, -32.6], [115.2, -32.6], [115.2, -31.5]],
+        [[138.1, -34.5], [139.1, -34.5], [139.1, -35.4], [138.1, -35.4], [138.1, -34.5]]
       ]
     }
   ];
 
-  // Steden voor de laag "Bevolkingsdichtheid & Steden" (proportionele cirkels)
+  // Steden voor de laag "Bevolkingsdichtheid & Steden" (alle 10 steden klikbaar!)
   const CITIES = [
     { id: 'sydney',        name: 'Sydney',        lon: 151.21, lat: -33.87, popM: 5.4,   popText: '5,4 mln', capital: false, r: 11.5, dx: 15,  dy: 4 },
     { id: 'melbourne',     name: 'Melbourne',     lon: 144.96, lat: -37.81, popM: 5.2,   popText: '5,2 mln', capital: false, r: 11.0, dx: -15, dy: 16, anchor: 'end' },
-    { id: 'brisbane',      name: 'Brisbane',      lon: 153.03, lat: -27.47, popM: 2.7,   popText: '2,7 mln', capital: false, r: 8.5,  dx: -13, dy: 4,  anchor: 'end' },
+    { id: 'brisbane',      name: 'Brisbane',      lon: 153.03, lat: -27.47, popM: 2.7,   popText: '2,7 mln', capital: false, r: 9.2,  dx: -13, dy: 4,  anchor: 'end' },
     { id: 'perth',         name: 'Perth',         lon: 115.86, lat: -31.95, popM: 2.3,   popText: '2,3 mln', capital: false, r: 8.0,  dx: -13, dy: 4,  anchor: 'end' },
-    { id: 'adelaide',      name: 'Adelaide',      lon: 138.60, lat: -34.93, popM: 1.4,   popText: '1,4 mln', capital: false, r: 6.5,  dx: -14, dy: 24, anchor: 'end' },
-    { id: 'canberra',      name: 'Canberra',      lon: 149.13, lat: -35.28, popM: 0.47,  popText: '470.000', capital: true,  r: 6.2,  dx: -12, dy: -8, anchor: 'end' },
+    { id: 'adelaide',      name: 'Adelaide',      lon: 138.60, lat: -34.93, popM: 1.4,   popText: '1,4 mln', capital: false, r: 6.8,  dx: -14, dy: 24, anchor: 'end' },
+    { id: 'canberra',      name: 'Canberra',      lon: 149.13, lat: -35.28, popM: 0.47,  popText: '470.000', capital: true,  r: 6.0,  dx: -12, dy: -8, anchor: 'end' },
     { id: 'hobart',        name: 'Hobart',        lon: 147.33, lat: -42.88, popM: 0.25,  popText: '250.000', capital: false, r: 4.6,  dx: 10,  dy: 4 },
+    { id: 'cairns',        name: 'Cairns',        lon: 145.77, lat: -16.92, popM: 0.16,  popText: '160.000', capital: false, r: 4.3,  dx: -10, dy: 4,  anchor: 'end' },
     { id: 'darwin',        name: 'Darwin',        lon: 130.84, lat: -12.46, popM: 0.15,  popText: '150.000', capital: false, r: 4.2,  dx: -9,  dy: -8, anchor: 'end' },
     { id: 'alice-springs', name: 'Alice Springs', lon: 133.88, lat: -23.70, popM: 0.026, popText: '26.000',  capital: false, r: 3.4,  dx: 10,  dy: 14 }
   ];
 
   // --------------------------------------------------------------------------
-  // 6. 6 KLIKBARE MARKERS MET UITGEBREIDE POP-UP (1 havo/vwo)
+  // 7. LAAG 5 (NIEUW): OORSPRONKELIJKE BEVOLKING (ABORIGINALS)
+  //    Beschermde gebieden & Native Title / Aboriginal Land Trusts (De Geo kaart 3)
+  // --------------------------------------------------------------------------
+  const ABORIGINAL_LANDS = [
+    {
+      id: 'arnhemland',
+      name: 'Arnhemland & Tiwi',
+      labelPos: [134.1, -13.2],
+      coords: [
+        [130.1, -11.3], [132.8, -10.9], [136.9, -11.1], [137.1, -14.5],
+        [135.4, -14.8], [133.6, -14.5], [131.8, -13.9], [130.2, -13.5],
+        [129.7, -12.2], [130.1, -11.3]
+      ]
+    },
+    {
+      id: 'central-apy',
+      name: 'Centraal-Australië & APY',
+      labelPos: [129.6, -26.1],
+      coords: [
+        [126.2, -21.2], [130.5, -19.8], [134.2, -20.4], [135.2, -22.2],
+        [133.4, -22.8], [132.4, -24.6], [134.8, -26.0], [134.2, -28.0],
+        [129.0, -28.4], [126.8, -27.2], [125.6, -24.4], [126.2, -21.2]
+      ]
+    },
+    {
+      id: 'kimberley',
+      name: 'Kimberley & Grote Zandwoestijn',
+      labelPos: [125.6, -17.0],
+      coords: [
+        [122.4, -16.8], [125.4, -13.8], [128.4, -14.4], [128.9, -17.8],
+        [127.6, -20.2], [123.6, -20.4], [122.2, -18.5], [122.4, -16.8]
+      ]
+    },
+    {
+      id: 'cape-york',
+      name: 'Kaap York',
+      labelPos: [142.4, -13.1],
+      coords: [
+        [141.3, -12.2], [142.4, -10.0], [143.6, -12.4], [143.4, -15.4],
+        [141.4, -15.8], [141.3, -12.2]
+      ]
+    },
+    {
+      id: 'maralinga-yalata',
+      name: 'Maralinga / Yalata',
+      labelPos: null,
+      coords: [
+        [129.0, -29.2], [132.6, -29.4], [132.8, -31.8], [129.0, -31.5], [129.0, -29.2]
+      ]
+    }
+  ];
+
+  // --------------------------------------------------------------------------
+  // 8. 11 KLIKBARE PLEKKEN & STEDEN MET LANDSCHAPSFOTO EN UITGEBREIDE POP-UP
   // --------------------------------------------------------------------------
   const PLACE_MARKERS = [
     {
       id: 'sydney',
+      isPrimary: true,
       name: 'Sydney',
       subtitle: 'Grootste stad van Australië (New South Wales)',
       badge: 'Miljoenenstad',
@@ -544,10 +764,14 @@ window.AUS_THEMATIC_DATA = (function () {
       landscapeLabel: 'Vooral ingericht landschap',
       landscapeExplain: 'Dichtbebouwde havenstad met wolkenkrabbers, de Sydney Harbour Bridge, het Opera House, snelwegen en grote woonwijken. De mens heeft het kustlandschap hier sterk ingericht.',
       rainfallNote: '± 1.200 mm neerslag per jaar (natte oostkust door vochtige zeewind uit de Grote Oceaan).',
-      extraFact: 'Ongeveer 1 op de 5 Australiërs woont in de regio Sydney!'
+      extraFact: 'Ongeveer 1 op de 5 Australiërs woont in de regio Sydney!',
+      photo: 'img/sydney.jpg',
+      photoAlt: 'Luchtfoto van Sydney Harbour met de Sydney Harbour Bridge, het Opera House, wolkenkrabbers en havens',
+      photoCaption: 'Sydney Harbour: brug, Opera House, hoogbouw en woonwijken langs de baai — duidelijk ingericht landschap.'
     },
     {
       id: 'canberra',
+      isPrimary: true,
       name: 'Canberra',
       subtitle: 'Hoofdstad van Australië (Australian Capital Territory)',
       badge: 'Hoofdstad',
@@ -561,10 +785,14 @@ window.AUS_THEMATIC_DATA = (function () {
       landscapeLabel: 'Vooral ingericht landschap',
       landscapeExplain: 'Speciaal op de tekentafel ontworpen regeringsstad met brede lanen, parken, overheidsgebouwen en het aangelegde Lake Burley Griffin.',
       rainfallNote: '± 630 mm neerslag per jaar (iets droger dan Sydney, omdat het achter de bergen ligt).',
-      extraFact: 'Canberra werd in 1913 gekozen als compromis omdat Sydney en Melbourne ruzie hadden over wie hoofdstad mocht zijn.'
+      extraFact: 'Canberra werd in 1913 gekozen als compromis omdat Sydney en Melbourne ruzie hadden over wie hoofdstad mocht zijn.',
+      photo: 'img/canberra.jpg',
+      photoAlt: 'Overzichtsfoto van de geplande hoofdstad Canberra met rechte lanen, Lake Burley Griffin en het parlementsgebouw',
+      photoCaption: 'Canberra vanuit de lucht: rechte lanen, het aangelegde Lake Burley Griffin en het parlementsgebouw — gepland ingericht landschap.'
     },
     {
       id: 'melbourne',
+      isPrimary: true,
       name: 'Melbourne',
       subtitle: 'Tweede grootste stad van Australië (Victoria)',
       badge: 'Miljoenenstad',
@@ -578,10 +806,14 @@ window.AUS_THEMATIC_DATA = (function () {
       landscapeLabel: 'Vooral ingericht landschap',
       landscapeExplain: 'Grote kustmetropool aan Port Phillip Bay met containerhavens, industrie, spoorwegen, uitgestrekte buitenwijken en omliggende landbouw.',
       rainfallNote: '± 650 mm neerslag per jaar, vrij gelijkmatig verdeeld over de seizoenen.',
-      extraFact: 'Samen met Sydney en Brisbane woont meer dan de helft van heel Australië in de zuidoost- en oosthoek.'
+      extraFact: 'Samen met Sydney en Brisbane woont meer dan de helft van heel Australië in de zuidoost- en oosthoek.',
+      photo: 'img/melbourne.jpg',
+      photoAlt: 'Skyline van Melbourne met moderne wolkenkrabbers, bruggen, trams en de Yarra-rivier richting Port Phillip Bay',
+      photoCaption: 'Melbourne langs de Yarra-rivier: hoogbouw, bruggen, trambanen en druk stadsverkeer — sterk ingericht landschap.'
     },
     {
       id: 'perth',
+      isPrimary: true,
       name: 'Perth',
       subtitle: 'Hoofdstad van West-Australië (Indische Oceaan)',
       badge: 'Zuidwestkust',
@@ -593,12 +825,16 @@ window.AUS_THEMATIC_DATA = (function () {
       density: '± 360 inw./km² (stedelijk gebied)',
       landscapeType: 'ingericht',
       landscapeLabel: 'Vooral ingericht landschap',
-      landscapeExplain: 'Moderne kuststad met havens, wegen en woonwijken, omringd door de vruchtbare Wheatbelt (grote graanakkers en veehouderij).',
+      landscapeExplain: 'Moderne kuststad met havens, wegen en woonwijken, omringd door mediterraan bosland en de vruchtbare Wheatbelt (grote graanakkers en veehouderij).',
       rainfallNote: '± 730 mm neerslag per jaar (vooral in de zachte wintermaanden juni–augustus; droge zomers).',
-      extraFact: 'Perth ligt bijna 3.300 km van Sydney — even ver als van Amsterdam naar Caïro!'
+      extraFact: 'Perth ligt bijna 3.300 km van Sydney — even ver als van Amsterdam naar Caïro!',
+      photo: 'img/perth.jpg',
+      photoAlt: 'Panoramisch uitzicht vanaf Kings Park over de skyline van Perth, snelwegen en de brede Swan River',
+      photoCaption: 'Perth aan de Swan River: moderne skyline, snelwegen, parken en buitenwijken op de vlakke kustvlakte — ingericht landschap.'
     },
     {
       id: 'alice-springs',
+      isPrimary: true,
       name: 'Alice Springs & Uluru',
       subtitle: 'Centraal-Australië · Hart van de Outback',
       badge: 'De Outback',
@@ -609,15 +845,19 @@ window.AUS_THEMATIC_DATA = (function () {
       coordText: '23,7° ZB · 133,9° OL (Uluru: 25,3° ZB · 131,0° OL)',
       tropicNote: 'Vlak onder de Steenbokskeerkring (23,5° ZB) · woestijnklimaat',
       population: 'ca. 26.000 inwoners (Alice Springs)',
-      density: 'omgeving < 0,1 inw./km² (extreem dunbevolkt)',
+      density: 'omgeving < 1 inw./km² (extreem dunbevolkt)',
       landscapeType: 'natuur',
       landscapeLabel: 'Vooral natuurlandschap',
-      landscapeExplain: 'Uitgestrekte rode zand- en rotswoestijn (de Outback) met de beroemde rode zandsteenrots Uluru (Ayers Rock). Op het kleine stadje en een paar verbindingswegen na overheerst de ruige natuur.',
+      landscapeExplain: 'Uitgestrekte rode zand- en rotswoestijn (de Outback) met de beroemde rode zandsteenrots Uluru (Ayers Rock), een heilige plek voor de oorspronkelijke bevolking (Anangu Aboriginals).',
       rainfallNote: 'Slechts ± 280 mm neerslag per jaar en extreme hitte overdag (vaak > 35 °C in de zomer).',
-      extraFact: 'De dichtstbijzijnde grote stad (Adelaide of Darwin) ligt ruim 1.300 km verderop!'
+      extraFact: 'De dichtstbijzijnde grote stad (Adelaide of Darwin) ligt ruim 1.300 km verderop!',
+      photo: 'img/alice-springs-uluru.jpg',
+      photoAlt: 'De grote rode zandsteenrots Uluru midden in de droge, vlakke rode woestijn van de Australische Outback',
+      photoCaption: 'Uluru in de Outback: rode woestijnbodem, spaarzame droge begroeiing en zandsteenrots — puur natuurlandschap.'
     },
     {
       id: 'great-barrier-reef',
+      isPrimary: true,
       name: 'Great Barrier Reef',
       subtitle: 'Koraalzee voor de noordoostkust van Queensland',
       badge: 'Werelderfgoed',
@@ -625,27 +865,132 @@ window.AUS_THEMATIC_DATA = (function () {
       lat: -18.28,
       coordText: '18,3° ZB · 147,7° OL (strekt zich uit van 10,5° tot 24° ZB)',
       tropicNote: 'Ten noorden van de Steenbokskeerkring (warm tropisch zeewater)',
-      population: '0 permanente inwoners op het rif (kustplaats Cairns: ± 160.000)',
+      population: '0 permanente inwoners op het rif (nabije stad Cairns: ± 160.000)',
       density: '0 inw./km² (beschermd zeenatuurgebied)',
       landscapeType: 'natuur',
       landscapeLabel: 'Vooral natuurlandschap',
       landscapeExplain: 'Met ca. 2.300 km het grootste levende koraalrif op aarde, opgebouwd door miljarden koraaldiertjes. Een uniek natuurlandschap dat vanuit de ruimte te zien is.',
       rainfallNote: 'Nabije kust (Cairns) krijgt > 2.000 mm tropische regen per jaar; zeewater is het hele jaar 23–29 °C.',
-      extraFact: 'Het rif is ongeveer 7 keer zo lang als Nederland van noord naar zuid (300 km)!'
+      extraFact: 'Het rif is ongeveer 7 keer zo lang als Nederland van noord naar zuid (300 km)!',
+      photo: 'img/great-barrier-reef.jpg',
+      photoAlt: 'Luchtfoto van het Great Barrier Reef met turkooizen lagunes, levende koraalriffen en zandbanken in de Koraalzee',
+      photoCaption: 'Great Barrier Reef vanuit de lucht: turkoois zeewater, zandbanken en levend koraal — beschermd natuurlandschap.'
+    },
+    {
+      id: 'brisbane',
+      isPrimary: false,
+      name: 'Brisbane',
+      subtitle: 'Hoofdstad van Queensland (subtropische oostkust)',
+      badge: 'Miljoenenstad',
+      lon: 153.03,
+      lat: -27.47,
+      coordText: '27,5° ZB · 153,0° OL',
+      tropicNote: 'Net ten zuiden van de Steenbokskeerkring (warm subtropisch klimaat)',
+      population: 'ca. 2,7 miljoen inwoners',
+      density: '± 410 inw./km² (stedelijk gebied)',
+      landscapeType: 'ingericht',
+      landscapeLabel: 'Vooral ingericht landschap',
+      landscapeExplain: 'Snelgroeiende rivier- en havenstad met wolkenkrabbers, bruggen (zoals de Story Bridge), veerboten, wegen en uitgestrekte woonwijken langs de Brisbane River.',
+      rainfallNote: '± 1.150 mm neerslag per jaar, vooral warme, natte zomers (december–maart).',
+      extraFact: 'Brisbane is de derde grootste stad van Australië en vormt samen met de Gold Coast een bijna aaneengesloten kustzone.',
+      photo: 'img/brisbane.jpg',
+      photoAlt: 'Panoramisch beeld van Brisbane met de kronkelende Brisbane River, de Story Bridge en de skyline',
+      photoCaption: 'Brisbane aan de Brisbane River: de Story Bridge, wolkenkrabbers en woonwijken langs de oevers — ingericht landschap.'
+    },
+    {
+      id: 'adelaide',
+      isPrimary: false,
+      name: 'Adelaide',
+      subtitle: 'Hoofdstad van Zuid-Australië (zuidkust)',
+      badge: 'Kuststad',
+      lon: 138.60,
+      lat: -34.93,
+      coordText: '34,9° ZB · 138,6° OL',
+      tropicNote: 'Ten zuiden van de Steenbokskeerkring (mediterraan klimaat)',
+      population: 'ca. 1,4 miljoen inwoners',
+      density: '± 430 inw./km² (stedelijk gebied)',
+      landscapeType: 'ingericht',
+      landscapeLabel: 'Vooral ingericht landschap',
+      landscapeExplain: 'Gepland, kaarsrecht stratenpatroon omringd door een groene parkgordel, woonwijken en vruchtbare wijngaarden en akkers tegen de Adelaide Hills.',
+      rainfallNote: '± 530 mm neerslag per jaar (droogste grote kuststad van Australië; warme zomers, milde natte winters).',
+      extraFact: 'Rond Adelaide liggen wereldberoemde wijnstreken; iets verder noordelijk begint meteen de droge Outback met het Eyremeer.',
+      photo: 'img/adelaide.jpg',
+      photoAlt: 'Luchtfoto van het rechte stratenplan van Adelaide omringd door parken, woonwijken, wijngaarden en de Adelaide Hills',
+      photoCaption: 'Adelaide vanuit de lucht: strak stratenraster, parkgordel, woonwijken en wijngaarden tegen de heuvels — ingericht landschap.'
+    },
+    {
+      id: 'cairns',
+      isPrimary: false,
+      name: 'Cairns',
+      subtitle: 'Tropisch Noord-Queensland (regenwoud & koraalkust)',
+      badge: 'Tropische kuststad',
+      lon: 145.77,
+      lat: -16.92,
+      coordText: '16,9° ZB · 145,8° OL',
+      tropicNote: 'Ten noorden van de Steenbokskeerkring (tropisch moessonklimaat)',
+      population: 'ca. 160.000 inwoners',
+      density: '± 95 inw./km² (stedelijk); bergen erachter vrijwel onbewoond',
+      landscapeType: 'natuur',
+      landscapeLabel: 'Kuststadje tussen twee natuurlandschappen',
+      landscapeExplain: 'Kleine haven- en toeristenstad ingeklemd tussen het steile tropisch regenwoud van het Groot Australisch Scheidingsgebergte (Daintree) en het Great Barrier Reef in zee.',
+      rainfallNote: 'Ruim 2.000 mm neerslag per jaar! Een van de natste plekken van heel Australië.',
+      extraFact: 'Cairns is de belangrijkste uitvalsbasis om zowel het tropisch regenwoud als het Great Barrier Reef te bezoeken.',
+      photo: 'img/cairns.jpg',
+      photoAlt: 'Uitzicht over Cairns tussen steile groene tropische regenwoudbergen en de turkooizen Koraalzee',
+      photoCaption: 'Cairns aan de Koraalzee: klein kuststadje ingeklemd tussen donkergroen tropisch regenwoud en de tropische kustzee.'
+    },
+    {
+      id: 'darwin',
+      isPrimary: false,
+      name: 'Darwin',
+      subtitle: 'Hoofdstad van het Noordelijk Territorium (Timorzee)',
+      badge: 'Tropische kuststad',
+      lon: 130.84,
+      lat: -12.46,
+      coordText: '12,5° ZB · 130,8° OL',
+      tropicNote: 'Ver ten noorden van de Steenbokskeerkring (tropisch savanneklimaat)',
+      population: 'ca. 150.000 inwoners',
+      density: '± 45 inw./km² (stad); omringend Arnhemland < 1 inw./km²',
+      landscapeType: 'ingericht',
+      landscapeLabel: 'Ingericht kuststadje aan tropische natuur',
+      landscapeExplain: 'Kleine, ruim opgezette tropische havenstad met jachthavens, laagbouw en wegen, direct omringd door uitgestrekte mangroven, kustbos en tropische savanne (natuurlandschap).',
+      rainfallNote: '± 1.730 mm neerslag per jaar — bijna alles valt in het natte moessonseizoen (november–april)!',
+      extraFact: 'Darwin ligt dichter bij Indonesië (Timor) dan bij de meeste grote Australische steden zoals Sydney of Melbourne.',
+      photo: 'img/darwin.jpg',
+      photoAlt: 'Uitzicht over de tropische havenstad Darwin met jachthaven, palmbomen, turkooizen Timorzee en groene savannekust',
+      photoCaption: 'Darwin aan de Timorzee: kleine havenstad met laagbouw te midden van palmbomen en uitgestrekte tropische kustnatuur.'
+    },
+    {
+      id: 'hobart',
+      isPrimary: false,
+      name: 'Hobart',
+      subtitle: 'Hoofdstad van het eiland Tasmanië',
+      badge: 'Tasmanië',
+      lon: 147.33,
+      lat: -42.88,
+      coordText: '42,9° ZB · 147,3° OL',
+      tropicNote: 'Ver ten zuiden van de Steenbokskeerkring (koel gematigd zeeklimaat)',
+      population: 'ca. 250.000 inwoners',
+      density: '± 145 inw./km² (stedelijk gebied)',
+      landscapeType: 'ingericht',
+      landscapeLabel: 'Ingericht kustlandschap bij ruige natuur',
+      landscapeExplain: 'Compacte havenstad met dokken, kades en woonwijken langs de Derwent-rivier, direct tegen de steile, beboste hellingen van Mount Wellington (1.271 m, natuurlandschap).',
+      rainfallNote: '± 610 mm neerslag per jaar (aan de beschutte oostkant van Tasmanië; de westkant krijgt > 1.500 mm!).',
+      extraFact: 'Hobart is de zuidelijkste hoofdstad van Australië en de uitvalsbasis voor onderzoeksschepen naar Antarctica.',
+      photo: 'img/hobart.jpg',
+      photoAlt: 'Panoramafoto van de haven van Hobart op Tasmanië met kades, boten en de steile beboste Mount Wellington erachter',
+      photoCaption: 'Hobart op Tasmanië: havenkades en woonwijken aan het water (ingericht) met de ruige, beboste Mount Wellington (natuur) direct erachter.'
     }
   ];
 
   // --------------------------------------------------------------------------
-  // 7. OPPERVLAKTEGETROUWE VERGELIJKING: NEDERLAND & WEST-EUROPA (WGS84)
-  //    Wordt via sinusoidale lokale km-omrekening exact op ware schaal over
-  //    Australië gelegd (geen kaartvervorming door breedtegraadverschil!).
+  // 9. OPPERVLAKTEGETROUWE VERGELIJKING: NEDERLAND & WEST-EUROPA (WGS84)
   // --------------------------------------------------------------------------
   const NL_OUTLINE = {
     refLon: 5.3,
     refLat: 52.15,
     areaText: '41.543 km²',
     ratioText: 'Australië (7,69 mln km²) is ruim 185× zo groot als Nederland! Zelfs het eiland Tasmanië (68.401 km²) is al groter dan heel Nederland.',
-    // Buitengrens Nederland
     polygon: [
       [3.36,51.37],[3.68,51.45],[3.85,51.72],[4.05,51.98],[4.32,52.12],[4.58,52.46],
       [4.72,52.96],[5.08,52.93],[5.38,53.18],[5.85,53.36],[6.35,53.40],[6.86,53.43],
@@ -654,7 +999,6 @@ window.AUS_THEMATIC_DATA = (function () {
       [5.64,51.14],[5.12,51.28],[4.96,51.46],[4.46,51.45],[4.24,51.36],[3.98,51.22],
       [3.38,51.26],[3.36,51.37]
     ],
-    // IJsselmeer-detail voor herkenbaarheid
     ijsselmeer: [
       [5.05,52.46],[5.38,52.52],[5.58,52.78],[5.40,53.06],[5.05,52.90],[5.05,52.46]
     ]
@@ -801,41 +1145,48 @@ window.AUS_THEMATIC_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 8. SLIMME LAAG-COMBINATIES (presets)
+  // 10. SLIMME LAAG-COMBINATIES (presets geïnspireerd op De Geo & Bosatlas)
   // --------------------------------------------------------------------------
   const LAYER_PRESETS = [
     {
       id: 'landschap',
       label: 'Landschap & reliëf',
-      layers: { landscape: true, rainfall: false, population: false, grid: true },
-      opacities: { landscape: 0.92, rainfall: 0.82, population: 0.85, grid: 0.85 },
+      layers: { landscape: true, vegetation: false, rainfall: false, population: false, aboriginal: false, grid: true },
+      opacities: { landscape: 0.92, vegetation: 0.92, rainfall: 0.85, population: 0.85, aboriginal: 0.88, grid: 0.85 },
+      compare: 'none'
+    },
+    {
+      id: 'vegetatie',
+      label: 'Vegetatie (Bosatlas)',
+      layers: { landscape: false, vegetation: true, rainfall: false, population: false, aboriginal: false, grid: true },
+      opacities: { landscape: 0.85, vegetation: 0.94, rainfall: 0.85, population: 0.85, aboriginal: 0.88, grid: 0.80 },
       compare: 'none'
     },
     {
       id: 'neerslag-bevolking',
       label: 'Neerslag + Bevolking',
-      layers: { landscape: false, rainfall: true, population: true, grid: true },
-      opacities: { landscape: 0.85, rainfall: 0.88, population: 0.82, grid: 0.7 },
+      layers: { landscape: false, vegetation: false, rainfall: true, population: true, aboriginal: false, grid: true },
+      opacities: { landscape: 0.85, vegetation: 0.85, rainfall: 0.90, population: 0.82, aboriginal: 0.88, grid: 0.70 },
       compare: 'none'
     },
     {
-      id: 'relief-neerslag',
-      label: 'Reliëf + Neerslag',
-      layers: { landscape: true, rainfall: true, population: false, grid: true },
-      opacities: { landscape: 0.62, rainfall: 0.82, population: 0.82, grid: 0.75 },
+      id: 'vegetatie-neerslag',
+      label: 'Vegetatie + Neerslag',
+      layers: { landscape: false, vegetation: true, rainfall: true, population: false, aboriginal: false, grid: true },
+      opacities: { landscape: 0.85, vegetation: 0.56, rainfall: 0.90, population: 0.85, aboriginal: 0.88, grid: 0.72 },
       compare: 'none'
     },
     {
-      id: 'schaal-nl',
-      label: 'Vergelijk met Nederland',
-      layers: { landscape: true, rainfall: false, population: true, grid: true },
-      opacities: { landscape: 0.72, rainfall: 0.8, population: 0.78, grid: 0.9 },
-      compare: 'nl'
+      id: 'bevolking-aboriginals',
+      label: 'Bevolking + Aboriginals',
+      layers: { landscape: false, vegetation: false, rainfall: false, population: true, aboriginal: true, grid: true },
+      opacities: { landscape: 0.85, vegetation: 0.85, rainfall: 0.85, population: 0.88, aboriginal: 0.92, grid: 0.70 },
+      compare: 'none'
     }
   ];
 
   // --------------------------------------------------------------------------
-  // 9. ZIJPANEEL "ONTDEK DE KAART" — 3 KORTE ANALYSEVRAGEN (1 havo/vwo)
+  // 11. ZIJPANEEL "ONTDEK DE KAART" — 4 KORTE ANALYSEVRAGEN (1 havo/vwo)
   // --------------------------------------------------------------------------
   const DISCOVERY_QUESTIONS = [
     {
@@ -843,22 +1194,22 @@ window.AUS_THEMATIC_DATA = (function () {
       nr: 1,
       badge: 'Neerslag + Bevolking',
       title: 'Waarom wonen bijna alle Australiërs aan de kust?',
-      prompt: 'Zet Neerslag en Bevolkingsdichtheid & Steden tegelijk aan. Welk verband zie je tussen waar de meeste regen valt en waar de grote steden liggen?',
+      prompt: 'Zet Neerslag en Bevolkingsdichtheid & Steden tegelijk aan. Welk verband zie je tussen waar de meeste regen valt en waar de grote agglomeraties liggen?',
       preset: {
-        layers: { landscape: false, rainfall: true, population: true, grid: true },
-        opacities: { landscape: 0.8, rainfall: 0.88, population: 0.84, grid: 0.65 },
+        layers: { landscape: false, vegetation: false, rainfall: true, population: true, aboriginal: false, grid: true },
+        opacities: { landscape: 0.8, vegetation: 0.85, rainfall: 0.90, population: 0.84, aboriginal: 0.88, grid: 0.65 },
         compare: 'none'
       },
-      hint: 'Vergelijk de donkerblauwe kustgebieden (veel neerslag) met de paarse dichtbevolkte gebieden rond Sydney, Melbourne, Brisbane en Perth. Kijk daarna naar het lichtgele binnenland.',
+      hint: 'Vergelijk de blauwe kustgebieden (500 tot >1.500 mm) met de paarse bevolkingsconcentraties rond Sydney, Melbourne, Brisbane, Adelaide en Perth. Kijk daarna naar de gele droge kern (< 250 mm).',
       options: [
         {
-          text: 'De meeste mensen wonen in de nattere kustgebieden (oost, zuidoost en zuidwest); het kurkdroge binnenland (< 250 mm) is vrijwel leeg.',
+          text: 'De meeste mensen wonen in de nattere kustgebieden (oost, zuidoost en zuidwest); de droge kern (< 250 mm) is vrijwel leeg (< 1 inw./km²).',
           correct: true
         },
         {
-          text: 'Mensen wonen juist het liefst midden in het droge binnenland, omdat het daar bijna nooit regent.',
+          text: 'Mensen wonen juist het liefst midden in de Grote Victoriawoestijn, omdat het daar bijna nooit regent.',
           correct: false,
-          feedback: 'Kijk nog eens goed naar de paarse vlekken en grote stadscirkels: die liggen juist aan de blauwe (nattere) randen van Australië, niet in het gele midden!'
+          feedback: 'Kijk nog eens goed naar de paarse vlekken en grote stadscirkels: die liggen juist in de blauwe (nattere) kuststroken, niet in de gele woestijn!'
         },
         {
           text: 'Er is geen enkel verband: de bevolking is overal in Australië precies gelijk verdeeld.',
@@ -866,17 +1217,47 @@ window.AUS_THEMATIC_DATA = (function () {
           feedback: 'De bevolkingsspreiding in Australië is juist heel ongelijk: bijna 90% woont in een smalle strook langs de nattere kusten.'
         }
       ],
-      explanation: 'Precies! Mensen hebben zoet water, vruchtbare grond en een leefbaar klimaat nodig. Daarom is de <strong>bevolkingsspreiding</strong> sterk geconcentreerd aan de nattere oost-, zuidoost- en zuidwestkust. <em>Extra inzicht:</em> het natte uiterste noorden (bij Darwin) is tropisch heet en afgelegen, dus daar wonen toch veel minder mensen dan in het gematigde zuidoosten.'
+      explanation: 'Precies! Mensen hebben zoet water, vruchtbare grond en een leefbaar klimaat nodig. Daarom is de <strong>bevolkingsspreiding</strong> sterk geconcentreerd aan de nattere oost-, zuidoost- en zuidwestkust. <em>Extra inzicht:</em> het natte noorden (bij Darwin en Cairns) is tropisch heet en afgelegen, dus daar wonen toch veel minder mensen dan in het gematigde zuidoosten.'
     },
     {
-      id: 'q2-relief-neerslag',
+      id: 'q2-vegetatie-neerslag',
       nr: 2,
+      badge: 'Vegetatie + Neerslag',
+      title: 'Hoe bepaalt neerslag welke planten er groeien?',
+      prompt: 'Combineer Vegetatie & Natuurzones (Bosatlas) met Neerslag. Volg een lijn van de noordoostkust bij Cairns naar het Eyremeer en de Grote Victoriawoestijn. Wat zie je veranderen?',
+      preset: {
+        layers: { landscape: false, vegetation: true, rainfall: true, population: false, aboriginal: false, grid: true },
+        opacities: { landscape: 0.8, vegetation: 0.58, rainfall: 0.90, population: 0.8, aboriginal: 0.88, grid: 0.72 },
+        compare: 'none'
+      },
+      hint: 'Kijk rond Cairns (donkergroen, > 1.500 mm), daarna landinwaarts over Queensland (goudgeel/lila) en tenslotte in de gele droge kern (< 250 mm) rond het Eyremeer en de Grote Victoriawoestijn.',
+      options: [
+        {
+          text: 'Waar meer dan 1.500 mm valt (bij Cairns) groeit tropisch regenwoud; hoe droger het landinwaarts wordt, hoe kariger de begroeiing: via savanne en droge struiken naar (half)woestijn.',
+          correct: true
+        },
+        {
+          text: 'In de droogste woestijn (< 250 mm) groeien de dichtste gematigde loofbossen van Australië.',
+          correct: false,
+          feedback: 'Gematigd loofbos heeft juist veel water nodig en groeit daarom aan de natte oost- en zuidoostkust (Sydney, Melbourne, Tasmanië), niet in de woestijn!'
+        },
+        {
+          text: 'Overal in Australië groeit hetzelfde tropische regenwoud, los van de hoeveelheid neerslag.',
+          correct: false,
+          feedback: 'Kijk goed naar de Bosatlas-vegetatiekaart: alleen de natste tropische kuststrook bij Cairns en Kaap York heeft regenwoud!'
+        }
+      ],
+      explanation: 'Uitstekend gezien! Plantengroei volgt de neerslag bijna één-op-één: <strong>tropisch regenwoud</strong> bij &gt; 1.500 mm (Cairns), <strong>gematigd bos</strong> aan de natte oostkust en Tasmanië, <strong>savanne &amp; grasland</strong> bij 500–1.000 mm, en <strong>droge struiken &amp; (half)woestijn</strong> waar minder dan 250–500 mm per jaar valt.'
+    },
+    {
+      id: 'q3-relief-neerslag',
+      nr: 3,
       badge: 'Landschap & Reliëf + Neerslag',
       title: 'Wat doet het Groot Australisch Scheidingsgebergte met de regen?',
-      prompt: 'Combineer Landschap & Reliëf met Neerslag (schuif eventueel met de transparantie). Waarom is de smalle strook langs de oostkust veel natter dan de Outback erachter?',
+      prompt: 'Combineer Landschap & Reliëf met Neerslag. Waarom is de smalle kuststrook ten oosten van het Scheidingsgebergte veel natter dan de Outback ten westen ervan?',
       preset: {
-        layers: { landscape: true, rainfall: true, population: false, grid: true },
-        opacities: { landscape: 0.60, rainfall: 0.85, population: 0.8, grid: 0.7 },
+        layers: { landscape: true, vegetation: false, rainfall: true, population: false, aboriginal: false, grid: true },
+        opacities: { landscape: 0.58, vegetation: 0.85, rainfall: 0.88, population: 0.8, aboriginal: 0.88, grid: 0.7 },
         compare: 'none'
       },
       hint: 'Volg de roodbruine bergketen (▲) langs de oostkust. Aan welke kant van de bergen zie je diepblauw (veel regen) en aan welke kant wordt het ineens lichtgeel (droog)?',
@@ -893,40 +1274,40 @@ window.AUS_THEMATIC_DATA = (function () {
         {
           text: 'De Outback ligt hoger dan het Scheidingsgebergte, waardoor wolken alleen over zee blijven hangen.',
           correct: false,
-          feedback: 'Het Groot Australisch Scheidingsgebergte (tot 2.228 m hoog) vormt juist de hoge barrière tussen de oostkust en de lagergelegen, droge Outback.'
+          feedback: 'Het Groot Australisch Scheidingsgebergte (tot 2.228 m hoog) vormt juist de hoge barrière tussen de oostkust en de droge Outback.'
         }
       ],
-      explanation: 'Goed gecombineerd! Vochtige lucht vanaf de Grote Oceaan stijgt op tegen het <strong>Groot Australisch Scheidingsgebergte</strong> en geeft veel neerslag aan de oostkust (stuwingsneerslag). Achter de bergen daalt de lucht weer droog naar beneden (regenschaduw) — daar begint het droge binnenland van de <strong>Outback</strong>.'
+      explanation: 'Goed gecombineerd! Vochtige lucht vanaf de Grote Oceaan stijgt op tegen het <strong>Groot Australisch Scheidingsgebergte</strong> en geeft veel neerslag aan de oostkust (stuwingsneerslag). Achter de bergen daalt de lucht droger naar beneden (regenschaduw) — daar begint de droge <strong>Outback</strong>.'
     },
     {
-      id: 'q3-schaal-coordinaten',
-      nr: 3,
-      badge: 'Coördinaten + Schaal (NL/Europa)',
-      title: 'Hoe groot is Australië eigenlijk en welke keerkring loopt erdoorheen?',
-      prompt: 'Zet Coördinatenraster en Landschap & Reliëf aan, en klik op "Nederland" bij Vergelijk grootte. Welke bijzondere lijn loopt vlak langs Alice Springs, en wat valt op aan de schaal?',
+      id: 'q4-aboriginals-schaal',
+      nr: 4,
+      badge: 'Aboriginals + Bevolking & Schaal',
+      title: 'Waar liggen de beschermde gebieden voor Aboriginals?',
+      prompt: 'Zet Bevolkingsdichtheid & Steden, Oorspronkelijke bevolking en Coördinatenraster aan (en klik eens op Nederland bij Vergelijk grootte). Waar liggen de grote beschermde gebieden van Aboriginals vooral?',
       preset: {
-        layers: { landscape: true, rainfall: false, population: false, grid: true },
-        opacities: { landscape: 0.88, rainfall: 0.8, population: 0.8, grid: 0.95 },
+        layers: { landscape: false, vegetation: false, rainfall: false, population: true, aboriginal: true, grid: true },
+        opacities: { landscape: 0.85, vegetation: 0.85, rainfall: 0.85, population: 0.86, aboriginal: 0.94, grid: 0.80 },
         compare: 'nl'
       },
-      hint: 'Zoek de amberkleurige stippellijn op 23,5° ZB en sleep het oranje Nederland eens over de Outback of naar Tasmanië onderaan!',
+      hint: 'Kijk waar de gestippelde gebieden liggen (Arnhemland, Centraal-Australië rond de Steenbokskeerkring 23,5° ZB, Kimberley, Kaap York) en vergelijk dat met de dichtbevolkte kuststeden.',
       options: [
         {
-          text: 'De Steenbokskeerkring (23,5° ZB) loopt dwars door de droge Outback, en Australië is enorm groot (± 185× Nederland) met uitgestrekte natuurlandschappen.',
+          text: 'Vooral in het dunbevolkte noorden (Arnhemland, Kimberley, Kaap York) en het droge binnenland rond de Steenbokskeerkring (23,5° ZB) — buiten de grote Europese kuststeden.',
           correct: true
         },
         {
-          text: 'De Evenaar (0°) loopt dwars door Alice Springs, en Australië is ongeveer 5 keer zo groot als Nederland.',
+          text: 'Vrijwel uitsluitend in het dichtbevolkte zuidoosten tussen Sydney, Canberra en Melbourne.',
           correct: false,
-          feedback: 'Kijk naar de getallen op de verticale rand: Australië ligt tussen 10° ZB en 44° ZB (ten zuiden van de evenaar). En sleep Nederland eens rond: het past er wel 185 keer in!'
+          feedback: 'Kijk goed naar de gestippelde vlakken: die liggen juist ver weg van het dichtbevolkte zuidoosten, in het noorden en midden van het continent!'
         },
         {
-          text: 'De Kreeftskeerkring (23,5° NB) loopt door Australië, en heel Australië bestaat uit ingericht landschap.',
+          text: 'Alleen op het kleine eiland Tasmanië, dat kleiner is dan Nederland.',
           correct: false,
-          feedback: 'Let op ZB vs. NB! Op het zuidelijk halfrond ligt op 23,5° ZB de Steenbokskeerkring. En het grootste deel van het binnenland is juist natuurlandschap.'
+          feedback: 'Sleep het oranje Nederland maar eens op Tasmanië: Tasmanië is zelfs groter dan Nederland! En de grote beschermde gebieden liggen op het vasteland in NT, WA, SA en Noord-QLD.'
         }
       ],
-      explanation: 'Helemaal goed! Op <strong>23,5° ZB</strong> loopt de <strong>Steenbokskeerkring</strong> dwars door het midden van Australië. Omdat Australië bijna <strong>185× zo groot is als Nederland</strong> (en ruim 3× heel West-Europa) én grotendeels uit droog <strong>natuurlandschap</strong> bestaat, is de gemiddelde <strong>bevolkingsdichtheid</strong> maar ± 3,5 inw./km² (tegenover ± 525 inw./km² in Nederland).'
+      explanation: 'Scherp opgemerkt! De grote <strong>beschermde gebieden voor de oorspronkelijke bevolking (Aboriginals)</strong> liggen vooral in het afgelegen noorden (Arnhemland, Kimberley, Kaap York) en de droge Outback rond de <strong>Steenbokskeerkring (23,5° ZB)</strong>, terwijl de dichtbevolkte steden langs de vruchtbare zuidoost- en zuidwestkust ontstonden. En door het enorme oppervlak (± 185× Nederland) zijn sommige reservaten alleen al groter dan heel Nederland!'
     }
   ];
 
@@ -936,12 +1317,17 @@ window.AUS_THEMATIC_DATA = (function () {
     AUS_NEIGHBORS,
     AUS_STATE_BORDERS,
     AUS_STATE_LABELS,
+    AUS_WATERWAYS,
     LANDSCAPE_ZONES,
+    VEGETATION_CLASSES,
+    VEGETATION_ZONES,
+    VEGETATION_LABELS,
     RAINFALL_CLASSES,
     RAINFALL_POLYGONS,
     POPULATION_CLASSES,
     POPULATION_POLYGONS,
     CITIES,
+    ABORIGINAL_LANDS,
     PLACE_MARKERS,
     NL_OUTLINE,
     WEST_EUROPE_OUTLINE,

@@ -26,17 +26,22 @@
   const state = {
     layers: {
       landscape: true,
+      vegetation: false,
       rainfall: false,
       population: false,
+      aboriginal: false,
       grid: true
     },
     opacities: {
       landscape: 0.92,
-      rainfall: 0.85,
+      vegetation: 0.92,
+      rainfall: 0.88,
       population: 0.85,
+      aboriginal: 0.90,
       grid: 0.85
     },
     showMarkers: true,
+    showWaterways: true,
     showStates: true,
     compareMode: 'none', // 'none' | 'nl' | 'eu'
     comparePos: {
@@ -74,6 +79,9 @@
     layerOceanLabels: document.getElementById('layerOceanLabels'),
     layerBaseLand: document.getElementById('layerBaseLand'),
     layerRainfall: document.getElementById('layerRainfall'),
+    layerVegetation: document.getElementById('layerVegetation'),
+    layerVegetationLand: document.getElementById('layerVegetationLand'),
+    layerVegetationLabels: document.getElementById('layerVegetationLabels'),
     layerLandscape: document.getElementById('layerLandscape'),
     layerLandscapeLand: document.getElementById('layerLandscapeLand'),
     layerLandscapeOffshore: document.getElementById('layerLandscapeOffshore'),
@@ -81,6 +89,11 @@
     layerPopulation: document.getElementById('layerPopulation'),
     layerPopulationZones: document.getElementById('layerPopulationZones'),
     layerPopulationCities: document.getElementById('layerPopulationCities'),
+    layerAboriginal: document.getElementById('layerAboriginal'),
+    layerAboriginalZones: document.getElementById('layerAboriginalZones'),
+    layerAboriginalLabels: document.getElementById('layerAboriginalLabels'),
+    layerWaterways: document.getElementById('layerWaterways'),
+    layerWaterwayLabels: document.getElementById('layerWaterwayLabels'),
     layerCoastAndBorders: document.getElementById('layerCoastAndBorders'),
     layerGrid: document.getElementById('layerGrid'),
     layerCompare: document.getElementById('layerCompare'),
@@ -128,6 +141,9 @@
     popupBadge: document.getElementById('popupBadge'),
     popupTitle: document.getElementById('popupTitle'),
     popupSubtitle: document.getElementById('popupSubtitle'),
+    popupPhotoBtn: document.getElementById('popupPhotoBtn'),
+    popupPhotoImg: document.getElementById('popupPhotoImg'),
+    popupPhotoCaption: document.getElementById('popupPhotoCaption'),
     popupCoords: document.getElementById('popupCoords'),
     popupTropic: document.getElementById('popupTropic'),
     popupPop: document.getElementById('popupPop'),
@@ -142,20 +158,36 @@
     popupNextBtn: document.getElementById('popupNextBtn'),
     popupCounter: document.getElementById('popupCounter'),
 
+    // Foto Lightbox
+    photoLightbox: document.getElementById('photoLightbox'),
+    lightboxBadge: document.getElementById('lightboxBadge'),
+    lightboxTitle: document.getElementById('lightboxTitle'),
+    lightboxMeta: document.getElementById('lightboxMeta'),
+    lightboxImg: document.getElementById('lightboxImg'),
+    lightboxCaption: document.getElementById('lightboxCaption'),
+    lightboxCloseBtn: document.getElementById('lightboxCloseBtn'),
+
     // Zijpaneel lagen & legenda
     chkLandscape: document.getElementById('chkLandscape'),
+    chkVegetation: document.getElementById('chkVegetation'),
     chkRainfall: document.getElementById('chkRainfall'),
     chkPopulation: document.getElementById('chkPopulation'),
+    chkAboriginal: document.getElementById('chkAboriginal'),
     chkGrid: document.getElementById('chkGrid'),
     chkMarkers: document.getElementById('chkMarkers'),
+    chkWaterways: document.getElementById('chkWaterways'),
     chkStates: document.getElementById('chkStates'),
     opLandscape: document.getElementById('opLandscape'),
+    opVegetation: document.getElementById('opVegetation'),
     opRainfall: document.getElementById('opRainfall'),
     opPopulation: document.getElementById('opPopulation'),
+    opAboriginal: document.getElementById('opAboriginal'),
     opGrid: document.getElementById('opGrid'),
     opValLandscape: document.getElementById('opValLandscape'),
+    opValVegetation: document.getElementById('opValVegetation'),
     opValRainfall: document.getElementById('opValRainfall'),
     opValPopulation: document.getElementById('opValPopulation'),
+    opValAboriginal: document.getElementById('opValAboriginal'),
     opValGrid: document.getElementById('opValGrid'),
     dynamicLegend: document.getElementById('dynamicLegend'),
 
@@ -313,16 +345,20 @@
       );
     });
 
-    // 2C. Oceaannamen
+    // 2C. Oceaannamen & zeeën (zoals op de Bosatlas-kaart)
     const oceans = [
       { text: 'INDISCHE',  lon: 114.2, lat: -16.8 },
       { text: 'OCEAAN',    lon: 114.2, lat: -18.1 },
       { text: 'TIMORZEE',  lon: 125.0, lat: -11.5 },
+      { text: 'ARAFURAZEE', lon: 135.4, lat: -10.7 },
+      { text: 'GOLF VAN',  lon: 139.2, lat: -13.3 },
+      { text: 'CARPENTARIA', lon: 139.2, lat: -14.4 },
       { text: 'KORAALZEE', lon: 152.2, lat: -15.3 },
       { text: 'GROTE',     lon: 155.1, lat: -24.5 },
       { text: 'OCEAAN',    lon: 155.1, lat: -25.8 },
       { text: 'TASMANZEE', lon: 153.2, lat: -38.8 },
-      { text: 'ZUIDELIJKE OCEAAN', lon: 126.5, lat: -39.5 }
+      { text: 'STRAAT BASS', lon: 146.5, lat: -39.7 },
+      { text: 'GROTE AUSTRALISCHE GOLF', lon: 129.6, lat: -35.8 }
     ];
     oceans.forEach((o) => {
       els.layerOceanLabels.appendChild(
@@ -364,24 +400,27 @@
     els.layerCoastAndBorders.appendChild(bordersGroup);
 
     buildRainfallLayer();
+    buildVegetationLayer();
     buildLandscapeLayer();
     buildPopulationLayer();
+    buildAboriginalLayer();
+    buildWaterwaysLayer();
     buildGridLayer();
     buildMarkersLayer();
   }
 
   // --------------------------------------------------------------------------
-  // LAAG: NEERSLAG (geel -> blauw, kleurenblindveilig)
+  // LAAG: NEERSLAG (exacte De Geo klassen: <250 mm kern in geel -> 3 blauwtinten)
   // --------------------------------------------------------------------------
   function buildRainfallLayer() {
-    // Basislaag: < 250 mm/jaar (zeer droog binnenland)
+    // Basislaag: 250 – 500 mm (roomgeel, zoals op de De Geo-neerslagkaart)
     els.layerRainfall.appendChild(
       svgEl('rect', {
         x: '0',
         y: '0',
         width: String(B.svgWidth),
         height: String(B.svgHeight),
-        fill: DATA.RAINFALL_CLASSES[0].color
+        fill: DATA.RAINFALL_CLASSES[1].color
       })
     );
 
@@ -408,7 +447,7 @@
           svgEl('path', {
             d: ringToPath(ring),
             fill: 'none',
-            stroke: '#0B3D5E',
+            stroke: '#1B5E86',
             'stroke-width': '0.9',
             'stroke-dasharray': '3 3'
           })
@@ -416,6 +455,139 @@
       });
     });
     els.layerRainfall.appendChild(isoGroup);
+  }
+
+  // --------------------------------------------------------------------------
+  // LAAG (NIEUW): VEGETATIE & NATUURZONES (geïnspireerd op De Bosatlas)
+  // --------------------------------------------------------------------------
+  function buildVegetationLayer() {
+    // Basis = (Half)woestijn (#FDF5D9)
+    els.layerVegetationLand.appendChild(
+      svgEl('rect', {
+        x: '0',
+        y: '0',
+        width: String(B.svgWidth),
+        height: String(B.svgHeight),
+        fill: '#FDF5D9'
+      })
+    );
+
+    DATA.VEGETATION_ZONES.forEach((zone) => {
+      zone.polygons.forEach((ring) => {
+        const d = ringToPath(ring);
+        els.layerVegetationLand.appendChild(
+          svgEl('path', {
+            d,
+            fill: zone.fill,
+            stroke: 'rgba(60, 50, 35, 0.16)',
+            'stroke-width': '0.8'
+          })
+        );
+        if (zone.pattern) {
+          els.layerVegetationLand.appendChild(
+            svgEl('path', {
+              d,
+              fill: zone.pattern,
+              stroke: 'none'
+            })
+          );
+        }
+      });
+    });
+
+    // Bosatlas-namen voor woestijnen & regio's
+    DATA.VEGETATION_LABELS.forEach((lbl) => {
+      els.layerVegetationLabels.appendChild(
+        svgEl('text', {
+          x: lonToX(lbl.lon).toFixed(1),
+          y: latToY(lbl.lat).toFixed(1),
+          'text-anchor': 'middle',
+          class: 'svg-label svg-label-veg'
+        }, lbl.text)
+      );
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // LAAG (NIEUW): OORSPRONKELIJKE BEVOLKING (BESCHERMDE GEBIEDEN — DE GEO)
+  // --------------------------------------------------------------------------
+  function buildAboriginalLayer() {
+    DATA.ABORIGINAL_LANDS.forEach((area) => {
+      const d = ringToPath(area.coords);
+      els.layerAboriginalZones.appendChild(
+        svgEl('path', {
+          d,
+          fill: 'url(#aboriginalPattern)',
+          stroke: '#3A312A',
+          'stroke-width': '1.3',
+          'stroke-dasharray': '4 2.5',
+          'stroke-linejoin': 'round'
+        })
+      );
+      if (area.labelPos) {
+        els.layerAboriginalLabels.appendChild(
+          svgEl('text', {
+            x: lonToX(area.labelPos[0]).toFixed(1),
+            y: latToY(area.labelPos[1]).toFixed(1),
+            'text-anchor': 'middle',
+            class: 'svg-label-aboriginal'
+          }, area.name)
+        );
+      }
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // RIVIEREN (MURRAY, DARLING, FITZROY) & ZOUTMEREN (EYREMEER)
+  // --------------------------------------------------------------------------
+  function buildWaterwaysLayer() {
+    DATA.AUS_WATERWAYS.lakes.forEach((lake) => {
+      els.layerWaterways.appendChild(
+        svgEl('path', {
+          d: ringToPath(lake.coords),
+          fill: '#C4E4F7',
+          'fill-opacity': '0.88',
+          stroke: '#2A82B5',
+          'stroke-width': '1.1',
+          'stroke-dasharray': '3 2'
+        })
+      );
+      if (lake.shortLabel && lake.labelPos) {
+        els.layerWaterwayLabels.appendChild(
+          svgEl('text', {
+            x: lonToX(lake.labelPos[0]).toFixed(1),
+            y: latToY(lake.labelPos[1]).toFixed(1),
+            'text-anchor': 'middle',
+            class: 'svg-label-water'
+          }, lake.shortLabel)
+        );
+      }
+    });
+
+    DATA.AUS_WATERWAYS.rivers.forEach((riv) => {
+      els.layerWaterways.appendChild(
+        svgEl('path', {
+          d: lineToPath(riv.coords),
+          fill: 'none',
+          stroke: '#1F7DB4',
+          'stroke-width': '1.6',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          opacity: '0.82',
+          'vector-effect': 'non-scaling-stroke'
+        })
+      );
+      if (riv.name && riv.labelPos) {
+        els.layerWaterwayLabels.appendChild(
+          svgEl('text', {
+            x: lonToX(riv.labelPos[0]).toFixed(1),
+            y: latToY(riv.labelPos[1]).toFixed(1),
+            'text-anchor': 'middle',
+            class: 'svg-label-water'
+          }, riv.name)
+        );
+      }
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -598,11 +770,17 @@
       });
     });
 
-    // Proportionele stadscirkels + labels
+    // Proportionele stadscirkels + labels (ALLEMAAL klikbaar voor pop-up & landschapsfoto!)
     DATA.CITIES.forEach((city) => {
       const cx = lonToX(city.lon);
       const cy = latToY(city.lat);
-      const g = svgEl('g', { class: 'pop-city' });
+      const g = svgEl('g', {
+        class: 'pop-city pop-city-clickable',
+        'data-city-id': city.id,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `Bekijk landschapsfoto en gegevens van ${city.name}`
+      });
 
       // Zachte halo
       g.appendChild(
@@ -623,7 +801,8 @@
           r: city.r.toFixed(1),
           fill: city.capital ? '#B45309' : '#6E144D',
           stroke: '#FFFFFF',
-          'stroke-width': '1.6'
+          'stroke-width': '1.6',
+          class: 'pop-city-dot'
         })
       );
 
@@ -660,6 +839,18 @@
           class: 'svg-label svg-label-city-pop'
         }, city.popText)
       );
+
+      g.addEventListener('click', (ev) => {
+        if (state.measureMode) return;
+        ev.stopPropagation();
+        openMarkerPopup(city.id);
+      });
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          openMarkerPopup(city.id);
+        }
+      });
 
       els.layerPopulationCities.appendChild(g);
     });
@@ -774,19 +965,24 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6 KLIKBARE LOCATIEMARKERS
+  // KLIKBARE LOCATIEMARKERS (6 hoofdplekken als pin + 4 extra steden als stip)
   // --------------------------------------------------------------------------
   function buildMarkersLayer() {
     els.layerMarkers.innerHTML = '';
 
-    // Label-offset per marker om overlap rond Sydney/Canberra/Melbourne te voorkomen
+    // Label-offset per marker om overlap te voorkomen
     const labelOffsets = {
       sydney:               { dx: 14,  dy: -6,  anchor: 'start' },
       canberra:             { dx: -14, dy: 4,   anchor: 'end' },
       melbourne:            { dx: -14, dy: 14,  anchor: 'end' },
       perth:                { dx: 14,  dy: 4,   anchor: 'start' },
       'alice-springs':      { dx: 14,  dy: 4,   anchor: 'start' },
-      'great-barrier-reef': { dx: 14,  dy: -4,  anchor: 'start' }
+      'great-barrier-reef': { dx: 14,  dy: -4,  anchor: 'start' },
+      brisbane:             { dx: -10, dy: 18,  anchor: 'end' },
+      adelaide:             { dx: -10, dy: 28,  anchor: 'end' },
+      cairns:               { dx: -10, dy: 16,  anchor: 'end' },
+      darwin:               { dx: -10, dy: 6,   anchor: 'end' },
+      hobart:               { dx: 10,  dy: 18,  anchor: 'start' }
     };
 
     DATA.PLACE_MARKERS.forEach((m) => {
@@ -797,57 +993,83 @@
       const off = labelOffsets[m.id] || { dx: 13, dy: 4, anchor: 'start' };
 
       const g = svgEl('g', {
-        class: 'place-marker',
+        class: m.isPrimary ? 'place-marker' : 'place-marker place-marker-minor',
         'data-marker-id': m.id,
         transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`,
         tabindex: '0',
         role: 'button',
-        'aria-label': `Bekijk informatie over ${m.name} (${m.coordText})`
+        'aria-label': `Bekijk landschapsfoto en informatie over ${m.name} (${m.coordText})`
       });
 
-      // Zachte interactieve ring
-      g.appendChild(
-        svgEl('circle', {
-          cx: '0',
-          cy: '0',
-          r: '15',
-          fill: pinColor,
-          opacity: '0.14',
-          class: 'marker-ring'
-        })
-      );
-
-      // Pin-vorm (strakke kaartmarker met punt op exacte coördinaat)
-      g.appendChild(
-        svgEl('path', {
-          d: 'M 0 0 C -7 -9 -9 -14 -9 -18.5 A 9 9 0 1 1 9 -18.5 C 9 -14 7 -9 0 0 Z',
-          fill: pinColor,
-          stroke: '#FFFFFF',
-          'stroke-width': '2',
-          'stroke-linejoin': 'round'
-        })
-      );
-
-      // Binnenicoon (ster voor hoofdstad Canberra, witte stip voor overige)
-      if (m.id === 'canberra') {
-        g.appendChild(
-          svgEl('text', {
-            x: '0',
-            y: '-15',
-            'text-anchor': 'middle',
-            fill: '#FFFFFF',
-            'font-size': '10px',
-            'font-weight': '700',
-            'pointer-events': 'none'
-          }, '★')
-        );
-      } else {
+      if (m.isPrimary) {
+        // Zachte interactieve ring
         g.appendChild(
           svgEl('circle', {
             cx: '0',
-            cy: '-18.5',
-            r: '3.2',
-            fill: '#FFFFFF'
+            cy: '0',
+            r: '15',
+            fill: pinColor,
+            opacity: '0.14',
+            class: 'marker-ring'
+          })
+        );
+
+        // Pin-vorm (strakke kaartmarker met punt op exacte coördinaat)
+        g.appendChild(
+          svgEl('path', {
+            d: 'M 0 0 C -7 -9 -9 -14 -9 -18.5 A 9 9 0 1 1 9 -18.5 C 9 -14 7 -9 0 0 Z',
+            fill: pinColor,
+            stroke: '#FFFFFF',
+            'stroke-width': '2',
+            'stroke-linejoin': 'round'
+          })
+        );
+
+        // Binnenicoon (ster voor hoofdstad Canberra, witte stip voor overige)
+        if (m.id === 'canberra') {
+          g.appendChild(
+            svgEl('text', {
+              x: '0',
+              y: '-15',
+              'text-anchor': 'middle',
+              fill: '#FFFFFF',
+              'font-size': '10px',
+              'font-weight': '700',
+              'pointer-events': 'none'
+            }, '★')
+          );
+        } else {
+          g.appendChild(
+            svgEl('circle', {
+              cx: '0',
+              cy: '-18.5',
+              r: '3.2',
+              fill: '#FFFFFF'
+            })
+          );
+        }
+      } else {
+        // Subtiele klikbare stadsstip voor Brisbane, Adelaide, Darwin & Hobart
+        // (verdwijnt netjes achter de proportionele cirkel als de laag Bevolking aan staat)
+        g.setAttribute('data-minor-city-marker', 'true');
+        g.appendChild(
+          svgEl('circle', {
+            cx: '0',
+            cy: '0',
+            r: '11',
+            fill: pinColor,
+            opacity: '0.14',
+            class: 'marker-ring'
+          })
+        );
+        g.appendChild(
+          svgEl('circle', {
+            cx: '0',
+            cy: '0',
+            r: '5.2',
+            fill: pinColor,
+            stroke: '#FFFFFF',
+            'stroke-width': '2'
           })
         );
       }
@@ -1218,17 +1440,23 @@
     els.layerLandscape.style.display = state.layers.landscape ? '' : 'none';
     els.layerLandscape.style.opacity = String(state.opacities.landscape);
 
+    els.layerVegetation.style.display = state.layers.vegetation ? '' : 'none';
+    els.layerVegetation.style.opacity = String(state.opacities.vegetation);
+
     els.layerRainfall.style.display = state.layers.rainfall ? '' : 'none';
     els.layerRainfall.style.opacity = String(state.opacities.rainfall);
 
     els.layerPopulation.style.display = state.layers.population ? '' : 'none';
     els.layerPopulation.style.opacity = String(state.opacities.population);
 
-    // Slimme combinatie: wanneer Neerslag of Landschap ook aan staat onder Bevolking,
-    // maak het lege <0,1-basisvlak van Bevolking transparant zodat de lagen vloeiend combineren!
+    els.layerAboriginal.style.display = state.layers.aboriginal ? '' : 'none';
+    els.layerAboriginal.style.opacity = String(state.opacities.aboriginal);
+
+    // Slimme combinatie: wanneer Neerslag, Vegetatie of Landschap ook aan staat onder Bevolking,
+    // maak het lege <1-basisvlak van Bevolking transparant zodat de lagen vloeiend combineren!
     const popBase = document.getElementById('popBaseFill');
     if (popBase) {
-      const hasUnderlay = state.layers.rainfall || state.layers.landscape;
+      const hasUnderlay = state.layers.rainfall || state.layers.landscape || state.layers.vegetation;
       popBase.setAttribute('fill-opacity', hasUnderlay ? '0' : '1');
     }
 
@@ -1236,11 +1464,16 @@
     els.layerGrid.style.opacity = String(state.opacities.grid);
 
     els.layerMarkers.style.display = state.showMarkers ? '' : 'none';
+    els.layerWaterways.style.display = state.showWaterways ? '' : 'none';
+    els.layerWaterwayLabels.style.display = state.showWaterways ? '' : 'none';
     const sb = document.getElementById('stateBordersGroup');
     if (sb) sb.style.display = state.showStates ? '' : 'none';
 
-    // Voorkom dubbele labels als zowel Bevolkingsdichtheid & Steden als Klikbare plekken aan staan
+    // Voorkom dubbele labels & stippen als zowel Bevolkingsdichtheid & Steden als Klikbare plekken aan staan
     document.querySelectorAll('[data-hide-with-pop="true"]').forEach((el) => {
+      el.style.display = state.layers.population ? 'none' : '';
+    });
+    document.querySelectorAll('[data-minor-city-marker="true"]').forEach((el) => {
       el.style.display = state.layers.population ? 'none' : '';
     });
     document.querySelectorAll('[data-hide-with-markers="true"]').forEach((el) => {
@@ -1250,8 +1483,10 @@
     // 2. Checkboxes, actieve kaartjes & transparantie-schuifregelaars synchroniseren
     const mapping = [
       { key: 'landscape',  chk: els.chkLandscape,  op: els.opLandscape,  val: els.opValLandscape },
+      { key: 'vegetation', chk: els.chkVegetation, op: els.opVegetation, val: els.opValVegetation },
       { key: 'rainfall',   chk: els.chkRainfall,   op: els.opRainfall,   val: els.opValRainfall },
       { key: 'population', chk: els.chkPopulation, op: els.opPopulation, val: els.opValPopulation },
+      { key: 'aboriginal', chk: els.chkAboriginal, op: els.opAboriginal, val: els.opValAboriginal },
       { key: 'grid',       chk: els.chkGrid,       op: els.opGrid,       val: els.opValGrid }
     ];
 
@@ -1269,6 +1504,7 @@
     });
 
     els.chkMarkers.checked = state.showMarkers;
+    els.chkWaterways.checked = state.showWaterways;
     els.chkStates.checked = state.showStates;
 
     // 3. Preset-pill status
@@ -1316,6 +1552,22 @@
       `);
     }
 
+    if (state.layers.vegetation) {
+      const rows = DATA.VEGETATION_CLASSES.map(
+        (c) => `
+          <div class="legend-row">
+            <span class="legend-box ${c.swatchClass}" style="background-color:${c.color};"></span>
+            <span><strong>${c.label}</strong> — ${c.desc}</span>
+          </div>`
+      ).join('');
+      parts.push(`
+        <div class="legend-section">
+          <h3 class="legend-group-title">Legenda · Vegetatie &amp; Natuurzones (Bosatlas)</h3>
+          <div class="legend-ramp">${rows}</div>
+        </div>
+      `);
+    }
+
     if (state.layers.rainfall) {
       const rows = DATA.RAINFALL_CLASSES.map(
         (c) => `
@@ -1326,9 +1578,9 @@
       ).join('');
       parts.push(`
         <div class="legend-section">
-          <h3 class="legend-group-title">Legenda · Gemiddelde neerslag per jaar</h3>
+          <h3 class="legend-group-title">Legenda · Gemiddelde jaarlijkse neerslag (mm)</h3>
           <div class="legend-ramp">${rows}</div>
-          <p class="legend-note">Kleurenblindveilig verloop van lichtgeel (zeer droog) naar diepblauw (zeer nat).</p>
+          <p class="legend-note">Opbouw volgens De Geo: droge kern (&lt; 250 mm, geel) naar natte noord-, oost- &amp; zuidwestkust (blauw).</p>
         </div>
       `);
     }
@@ -1343,15 +1595,30 @@
       ).join('');
       parts.push(`
         <div class="legend-section">
-          <h3 class="legend-group-title">Legenda · Bevolkingsdichtheid &amp; Steden</h3>
+          <h3 class="legend-group-title">Legenda · Bevolkingsdichtheid &amp; Agglomeraties</h3>
           <div class="legend-ramp">${rows}</div>
           <div class="legend-cities-row">
-            <span class="legend-city-item"><span class="city-dot-lg"></span> &gt; 2 mln</span>
-            <span class="legend-city-item"><span class="city-dot-md"></span> 0,4 – 2 mln</span>
-            <span class="legend-city-item"><span class="city-dot-sm"></span> &lt; 0,4 mln</span>
+            <span class="legend-city-item"><span class="city-dot-lg"></span> 2,5 – 5+ mln</span>
+            <span class="legend-city-item"><span class="city-dot-md"></span> 1 – 2,5 mln</span>
+            <span class="legend-city-item"><span class="city-dot-sm"></span> &lt; 1 mln</span>
             <span class="legend-city-item">★ Hoofdstad</span>
           </div>
           <p class="legend-note">Gemiddeld telt Australië ± 3,5 inw./km² (Nederland: ± 525 inw./km²), maar de bevolkingsspreiding is zeer ongelijk.</p>
+        </div>
+      `);
+    }
+
+    if (state.layers.aboriginal) {
+      parts.push(`
+        <div class="legend-section">
+          <h3 class="legend-group-title">Legenda · Oorspronkelijke bevolking</h3>
+          <div class="legend-grid">
+            <div class="legend-row">
+              <span class="legend-box legend-box-aboriginal"></span>
+              <span><strong>Beschermd gebied voor de oorspronkelijke bevolking</strong> (Aboriginals)</span>
+            </div>
+          </div>
+          <p class="legend-note">Grote beschermde gebieden en landrechten (o.a. Arnhemland, Centraal-Australië/APY Lands, Kimberley en Kaap York) liggen vooral in het noorden en droge binnenland.</p>
         </div>
       `);
     }
@@ -1409,9 +1676,9 @@
       els.presetPills.appendChild(btn);
     });
 
-    // Snelle plaatsknoppen onder de kaart
+    // Snelle plaatsknoppen onder de kaart (de 6 hoofdplekken; alle 10 steden/plekken zijn direct op de kaart klikbaar)
     els.quickPlaces.innerHTML = '';
-    DATA.PLACE_MARKERS.forEach((m) => {
+    DATA.PLACE_MARKERS.filter((m) => m.isPrimary).forEach((m) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'place-chip';
@@ -1437,6 +1704,17 @@
     els.popupBadge.textContent = m.badge;
     els.popupTitle.textContent = m.name;
     els.popupSubtitle.textContent = m.subtitle;
+
+    // Landschapsfoto instellen
+    if (m.photo) {
+      els.popupPhotoBtn.hidden = false;
+      els.popupPhotoImg.src = m.photo;
+      els.popupPhotoImg.alt = m.photoAlt || `Landschapsfoto van ${m.name}`;
+      els.popupPhotoCaption.textContent = m.photoCaption || '';
+    } else {
+      els.popupPhotoBtn.hidden = true;
+    }
+
     els.popupCoords.textContent = m.coordText;
     els.popupTropic.textContent = m.tropicNote;
     els.popupPop.textContent = m.population;
@@ -1450,6 +1728,7 @@
     els.popupCounter.textContent = `${idx + 1} / ${DATA.PLACE_MARKERS.length}`;
 
     els.markerPopup.hidden = false;
+    els.markerPopup.scrollTop = 0;
 
     // Markeer geselecteerde pin & knop
     document.querySelectorAll('.place-marker').forEach((g) => {
@@ -1458,6 +1737,24 @@
     document.querySelectorAll('.place-chip').forEach((b) => {
       b.classList.toggle('active', b.dataset.placeId === m.id);
     });
+  }
+
+  function openPhotoLightbox() {
+    const m = DATA.PLACE_MARKERS.find((p) => p.id === state.selectedMarkerId);
+    if (!m || !m.photo) return;
+    els.lightboxBadge.textContent = m.landscapeLabel;
+    els.lightboxBadge.classList.toggle('is-natuur', m.landscapeType === 'natuur');
+    els.lightboxBadge.classList.toggle('is-ingericht', m.landscapeType === 'ingericht');
+    els.lightboxTitle.textContent = m.name;
+    els.lightboxMeta.textContent = `${m.coordText} · ${m.population}`;
+    els.lightboxImg.src = m.photo;
+    els.lightboxImg.alt = m.photoAlt || m.name;
+    els.lightboxCaption.textContent = m.photoCaption || m.landscapeExplain;
+    els.photoLightbox.hidden = false;
+  }
+
+  function closePhotoLightbox() {
+    els.photoLightbox.hidden = true;
   }
 
   function closeMarkerPopup() {
@@ -1606,12 +1903,24 @@
   }
 
   function setupInteractions() {
-    // Laag-checkboxes (met slimme automatische transparantie bij combineren van Landschap + Neerslag)
+    // Laag-checkboxes (met slimme automatische transparantie bij combineren van dekkende lagen)
     els.chkLandscape.addEventListener('change', () => {
       state.layers.landscape = els.chkLandscape.checked;
       state.activePresetId = null;
-      if (state.layers.landscape && state.layers.rainfall && state.opacities.landscape > 0.72) {
-        state.opacities.landscape = 0.62;
+      if (state.layers.landscape && (state.layers.rainfall || state.layers.vegetation) && state.opacities.landscape > 0.72) {
+        state.opacities.landscape = 0.60;
+      }
+      syncLayersToView();
+    });
+
+    els.chkVegetation.addEventListener('change', () => {
+      state.layers.vegetation = els.chkVegetation.checked;
+      state.activePresetId = null;
+      if (state.layers.vegetation && state.layers.rainfall && state.opacities.vegetation > 0.72) {
+        state.opacities.vegetation = 0.58;
+      }
+      if (state.layers.vegetation && state.layers.landscape && state.opacities.landscape > 0.72) {
+        state.opacities.landscape = 0.58;
       }
       syncLayersToView();
     });
@@ -1620,13 +1929,22 @@
       state.layers.rainfall = els.chkRainfall.checked;
       state.activePresetId = null;
       if (state.layers.landscape && state.layers.rainfall && state.opacities.landscape > 0.72) {
-        state.opacities.landscape = 0.62;
+        state.opacities.landscape = 0.60;
+      }
+      if (state.layers.vegetation && state.layers.rainfall && state.opacities.vegetation > 0.72) {
+        state.opacities.vegetation = 0.58;
       }
       syncLayersToView();
     });
 
     els.chkPopulation.addEventListener('change', () => {
       state.layers.population = els.chkPopulation.checked;
+      state.activePresetId = null;
+      syncLayersToView();
+    });
+
+    els.chkAboriginal.addEventListener('change', () => {
+      state.layers.aboriginal = els.chkAboriginal.checked;
       state.activePresetId = null;
       syncLayersToView();
     });
@@ -1643,6 +1961,11 @@
       syncLayersToView();
     });
 
+    els.chkWaterways.addEventListener('change', () => {
+      state.showWaterways = els.chkWaterways.checked;
+      syncLayersToView();
+    });
+
     els.chkStates.addEventListener('change', () => {
       state.showStates = els.chkStates.checked;
       syncLayersToView();
@@ -1650,10 +1973,12 @@
 
     // Transparantie-schuifregelaars
     [
-      ['landscape', els.opLandscape],
-      ['rainfall', els.opRainfall],
+      ['landscape',  els.opLandscape],
+      ['vegetation', els.opVegetation],
+      ['rainfall',   els.opRainfall],
       ['population', els.opPopulation],
-      ['grid', els.opGrid]
+      ['aboriginal', els.opAboriginal],
+      ['grid',       els.opGrid]
     ].forEach(([key, input]) => {
       input.addEventListener('input', () => {
         state.opacities[key] = Number(input.value) / 100;
@@ -1701,10 +2026,15 @@
     els.zoomOutBtn.addEventListener('click', () => zoomBy(1 / 1.32));
     els.zoomResetBtn.addEventListener('click', resetZoom);
 
-    // Pop-up navigatie
+    // Pop-up navigatie & foto-vergroter (lightbox)
     els.popupCloseBtn.addEventListener('click', closeMarkerPopup);
     els.popupPrevBtn.addEventListener('click', () => stepMarkerPopup(-1));
     els.popupNextBtn.addEventListener('click', () => stepMarkerPopup(1));
+    els.popupPhotoBtn.addEventListener('click', openPhotoLightbox);
+    els.lightboxCloseBtn.addEventListener('click', closePhotoLightbox);
+    els.photoLightbox.addEventListener('click', (ev) => {
+      if (ev.target === els.photoLightbox) closePhotoLightbox();
+    });
 
     // Digibord-modus
     els.digibordBtn.addEventListener('click', () => {
@@ -1714,10 +2044,11 @@
       setTimeout(updateScaleBar, 40);
     });
 
-    // Escape sluit pop-up of stopt meten
+    // Escape sluit eerst lightbox, dan pop-up of stopt meten
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
-        if (!els.markerPopup.hidden) closeMarkerPopup();
+        if (!els.photoLightbox.hidden) closePhotoLightbox();
+        else if (!els.markerPopup.hidden) closeMarkerPopup();
         else if (state.measureMode) setMeasureMode(false);
       }
     });
@@ -1765,8 +2096,8 @@
         return;
       }
 
-      // 3. Pannen van de ingezoomde kaart (niet starten op een marker)
-      if (!ev.target.closest('.place-marker') && state.zoom > 1.01) {
+      // 3. Pannen van de ingezoomde kaart (niet starten op een marker of klikbare stad)
+      if (!ev.target.closest('.place-marker, .pop-city-clickable') && state.zoom > 1.01) {
         dragMode = 'pan';
         dragStart = { clientX: ev.clientX, clientY: ev.clientY, origPanX: state.panX, origPanY: state.panY };
         els.svg.classList.add('panning');
@@ -1846,7 +2177,7 @@
     // Klik op lege oceaan sluit open pop-up
     els.svg.addEventListener('click', (ev) => {
       if (movedDuringDrag || state.measureMode) return;
-      if (!ev.target.closest('.place-marker') && !els.markerPopup.hidden) {
+      if (!ev.target.closest('.place-marker, .pop-city-clickable') && !els.markerPopup.hidden) {
         closeMarkerPopup();
       }
     });
