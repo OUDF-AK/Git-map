@@ -262,67 +262,57 @@
       background: rgba(120, 53, 15, 0.86);
     }
 
-    /* Bundel-labels (Invalshoek & Atmosfeer) */
+    /* ---------------- Linker HUD-kolom (Infopaneel + Bundel-/Instralingkaarten) ---------------- */
+    #left-hud-stack {
+      position: fixed;
+      top: 66px;
+      left: 14px;
+      width: 296px;
+      max-height: calc(100vh - 118px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(19, 33, 42, 0.22) transparent;
+    }
+
+    #left-hud-stack::-webkit-scrollbar,
+    #control-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+    #left-hud-stack::-webkit-scrollbar-thumb,
+    #control-panel::-webkit-scrollbar-thumb {
+      background: rgba(19, 33, 42, 0.22);
+      border-radius: 999px;
+    }
+
+    /* Bundel- & Instralingkaarten onder het infopaneel (geen overlap met aardbol/stralen) */
     .beam-card {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      min-width: 205px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: rgba(13, 24, 34, 0.90);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      border: 1.5px solid rgba(248, 246, 241, 0.22);
-      color: #f8fafc;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      border-left-width: 4px;
+      color: var(--fg);
+      flex-shrink: 0;
     }
 
     .beam-card.beam-a {
-      border-color: rgba(253, 224, 71, 0.85);
-      box-shadow: 0 0 22px rgba(253, 224, 71, 0.20), 0 10px 28px rgba(0, 0, 0, 0.55);
+      border-left-color: #eab308;
     }
 
     .beam-card.beam-b {
-      border-color: rgba(255, 90, 38, 0.88);
-      box-shadow: 0 0 22px rgba(255, 90, 38, 0.24), 0 10px 28px rgba(0, 0, 0, 0.55);
+      border-left-color: #ff5a26;
     }
 
     .beam-card.beam-insolation {
-      min-width: 228px;
-      border-color: rgba(245, 158, 11, 0.90);
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.22), 0 10px 28px rgba(0, 0, 0, 0.55);
-    }
-
-    .beam-insolation .beam-dot {
-      background: #f59e0b;
-      box-shadow: 0 0 8px #f59e0b;
-    }
-
-    .beam-insolation .v.highlight { color: #fde68a; }
-
-    .ins-meter {
-      margin-top: 7px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .ins-meter-fill {
-      display: block;
-      height: 100%;
-      width: 88%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f59e0b, #fde047);
-      transition: width 0.12s ease;
-    }
-
-    .ins-note {
-      margin-top: 5px;
-      font-size: 10.5px;
-      color: #cbd5e1;
-      line-height: 1.3;
+      border-left-color: #f59e0b;
     }
 
     .beam-card-title {
@@ -332,56 +322,72 @@
       font-family: var(--font-display);
       font-size: 13px;
       font-weight: 700;
-      color: #f8f6f1;
-      margin-bottom: 6px;
+      color: var(--fg);
+      margin-bottom: 7px;
     }
 
     .beam-dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
+      border: 1px solid rgba(19, 33, 42, 0.24);
       flex-shrink: 0;
     }
 
-    .beam-a .beam-dot {
-      background: var(--accent-beam-a);
-      box-shadow: 0 0 8px var(--accent-beam-a);
-    }
-
-    .beam-b .beam-dot {
-      background: var(--accent-beam-b);
-      box-shadow: 0 0 8px var(--accent-beam-b);
-    }
+    .beam-a .beam-dot { background: var(--accent-beam-a); }
+    .beam-b .beam-dot { background: var(--accent-beam-b); }
+    .beam-insolation .beam-dot { background: #f59e0b; }
 
     .beam-metrics {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 3px 10px;
+      gap: 4px 10px;
       font-size: 11.5px;
       line-height: 1.38;
     }
 
     .beam-metrics .k {
-      color: #cbd5e1;
+      color: var(--muted);
     }
 
     .beam-metrics .v {
       text-align: right;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
     }
 
-    .beam-a .v.highlight { color: #fef08a; }
-    .beam-b .v.highlight { color: #fdba74; }
+    .beam-a .v.highlight { color: #854d0e; }
+    .beam-b .v.highlight { color: #c2410c; }
+    .beam-insolation .v.highlight { color: #b45309; }
+
+    .ins-meter {
+      margin-top: 8px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(19, 33, 42, 0.10);
+      overflow: hidden;
+    }
+
+    .ins-meter-fill {
+      display: block;
+      height: 100%;
+      width: 88%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      transition: width 0.12s ease;
+    }
+
+    .ins-note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
 
     /* ---------------- Didactisch Infopaneel linksboven ---------------- */
     #info-panel {
-      position: fixed;
-      top: 66px;
-      left: 14px;
-      width: 296px;
-      max-height: calc(100vh - 122px);
-      overflow-y: auto;
+      width: 100%;
       padding: 13px 15px;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -390,18 +396,7 @@
       -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
       color: var(--fg);
-      z-index: 20;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    }
-
-    #info-panel::-webkit-scrollbar,
-    #control-panel::-webkit-scrollbar {
-      width: 6px;
-    }
-    #info-panel::-webkit-scrollbar-thumb,
-    #control-panel::-webkit-scrollbar-thumb {
-      background: rgba(19, 33, 42, 0.22);
-      border-radius: 999px;
+      flex-shrink: 0;
     }
 
     .app-header {
@@ -977,25 +972,6 @@
       color: var(--accent-hover);
     }
 
-    /* Footer rechtsonder */
-    #app-footer {
-      position: fixed;
-      bottom: 12px;
-      right: 14px;
-      z-index: 18;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 6px 4px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(10px);
-      font-size: 11px;
-      color: var(--muted);
-      box-shadow: 0 4px 14px rgba(15, 28, 36, 0.14);
-    }
-
     /* Inklapbaar Colofon / Over deze module venster */
     #colofon-backdrop {
       position: fixed;
@@ -1098,11 +1074,13 @@
         width: 100%;
         justify-content: flex-start;
       }
-      #info-panel {
+      #left-hud-stack {
         top: 102px;
         width: 248px;
-        padding: 11px 12px;
         max-height: calc(100vh - 156px);
+      }
+      #info-panel {
+        padding: 11px 12px;
       }
       #control-panel {
         top: 102px;
@@ -1116,11 +1094,10 @@
       #beam-legend,
       #insolation-legend { font-size: 10.5px; gap: 10px; padding: 7px 12px; bottom: 52px; }
       #sun-hint { display: none; }
-      #app-footer { font-size: 10px; right: 10px; left: 10px; justify-content: space-between; }
     }
 
     @media (max-width: 640px) {
-      #info-panel { display: none; }
+      #left-hud-stack { display: none; }
       #control-panel { width: calc(100vw - 24px); right: 12px; }
       #beam-legend,
       #insolation-legend { white-space: normal; max-width: calc(100vw - 24px); text-align: left; }
@@ -1148,47 +1125,6 @@
     <div id="lbl-tropic-s" class="scene-label">Steenbokskeerkring (23,5° ZB)</div>
     <div id="lbl-arctic" class="scene-label">Noordpoolcirkel (66,5° NB)</div>
     <div id="lbl-nl" class="scene-label nl-label">Nederland (52° NB)</div>
-
-    <!-- Invalshoek bundelkaarten -->
-    <div id="card-beam-a" class="beam-card beam-a" style="display:none;">
-      <div class="beam-card-title">
-        <span class="beam-dot"></span>
-        <span>Bundel A — Lage breedte</span>
-      </div>
-      <div class="beam-metrics">
-        <span class="k">Breedteligging:</span><span class="v" id="ba-lat">0,0°</span>
-        <span class="k">Invalshoek:</span><span class="v highlight" id="ba-angle">90° (loodrecht)</span>
-        <span class="k">Weg door dampkring:</span><span class="v highlight" id="ba-atm">1,0× atmosfeerdikte</span>
-        <span class="k">Verlicht oppervlak:</span><span class="v" id="ba-area">1,0× (hoge energie/m²)</span>
-      </div>
-    </div>
-
-    <div id="card-beam-b" class="beam-card beam-b" style="display:none;">
-      <div class="beam-card-title">
-        <span class="beam-dot"></span>
-        <span>Bundel B — Hoge breedte (60° NB)</span>
-      </div>
-      <div class="beam-metrics">
-        <span class="k">Invalshoek:</span><span class="v highlight" id="bb-angle">28° (schuin)</span>
-        <span class="k">Weg door dampkring:</span><span class="v highlight" id="bb-atm">2,0× atmosfeerdikte</span>
-        <span class="k">Verlicht oppervlak:</span><span class="v" id="bb-area">2,1× groter (lagere energie/m²)</span>
-      </div>
-    </div>
-
-    <!-- Instraling van zonnestralen kaart (vast grondvlak + breedtegraad-slider) -->
-    <div id="card-insolation" class="beam-card beam-insolation" style="display:none;">
-      <div class="beam-card-title">
-        <span class="beam-dot"></span>
-        <span>Instraling op vast grondvlak</span>
-      </div>
-      <div class="beam-metrics">
-        <span class="k">Breedteligging:</span><span class="v" id="ins-lat">52° NB</span>
-        <span class="k">Invalshoek:</span><span class="v highlight" id="ins-angle">61,5°</span>
-        <span class="k">Instraling:</span><span class="v highlight" id="ins-pct">87,9% van max.</span>
-      </div>
-      <div class="ins-meter" aria-hidden="true"><span id="ins-bar-fill" class="ins-meter-fill"></span></div>
-      <div class="ins-note" id="ins-note">100% = loodrechte zonnestralen op dit grondvlak</div>
-    </div>
   </div>
 
   <!-- Vaste bovenbalk (GeoAtlas-stijl) -->
@@ -1228,61 +1164,104 @@
     </div>
   </header>
 
-  <!-- Didactisch Infopaneel linksboven -->
-  <aside id="info-panel">
-    <div class="app-header">
-      <div>
-        <div class="app-title">Actuele zonnestand</div>
-        <div class="app-subtitle">Aardas &amp; breedteligging</div>
+  <!-- Linker HUD-kolom: Didactisch infopaneel + bundel-/instralingkaarten -->
+  <div id="left-hud-stack">
+    <aside id="info-panel">
+      <div class="app-header">
+        <div>
+          <div class="app-title">Actuele zonnestand</div>
+          <div class="app-subtitle">Aardas &amp; breedteligging</div>
+        </div>
+        <div class="date-badge">
+          <div class="date-main" id="info-date">21 juni</div>
+          <div class="date-utc" id="info-utc">12:00 UTC</div>
+        </div>
       </div>
-      <div class="date-badge">
-        <div class="date-main" id="info-date">21 juni</div>
-        <div class="date-utc" id="info-utc">12:00 UTC</div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Loodrechte zonnestand:</span>
+          <span class="info-val" id="info-subsolar">23,5° NB</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Aardas-helling:</span>
+          <span class="info-val">23,5°</span>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-head">
+            <span>Nederland (52° NB)</span>
+            <span class="season-pill" id="info-nl-season">Zomer</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Daglengte:</span>
+            <span class="info-val" id="info-nl-daylen">16u 30m</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Max. zonshoogte (middag):</span>
+            <span class="info-val" id="info-nl-alt">61,5°</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-head">
+            <span>Noordpool (90° NB)</span>
+            <span class="season-pill" id="info-np-state">Middernachtzon</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Daglengte:</span>
+            <span class="info-val" id="info-np-daylen">24u 00m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-credits">
+        <span>Gemaakt door Rens van der Lubben • Code: MIT • Lesmateriaal: CC BY-SA 4.0</span>
+        <button class="about-trigger" data-open-colofon type="button" title="Over deze module &amp; licentie" aria-label="Over deze module">ⓘ</button>
+      </div>
+    </aside>
+
+    <!-- Invalshoek bundelkaarten -->
+    <div id="card-beam-a" class="beam-card beam-a" style="display:none;">
+      <div class="beam-card-title">
+        <span class="beam-dot"></span>
+        <span>Bundel A — Lage breedte</span>
+      </div>
+      <div class="beam-metrics">
+        <span class="k">Breedteligging:</span><span class="v" id="ba-lat">0,0°</span>
+        <span class="k">Invalshoek:</span><span class="v highlight" id="ba-angle">90° (loodrecht)</span>
+        <span class="k">Weg door dampkring:</span><span class="v highlight" id="ba-atm">1,0× atmosfeerdikte</span>
+        <span class="k">Verlicht oppervlak:</span><span class="v" id="ba-area">1,0× (hoge energie/m²)</span>
       </div>
     </div>
 
-    <div class="info-grid">
-      <div class="info-row">
-        <span class="info-label">Loodrechte zonnestand:</span>
-        <span class="info-val" id="info-subsolar">23,5° NB</span>
+    <div id="card-beam-b" class="beam-card beam-b" style="display:none;">
+      <div class="beam-card-title">
+        <span class="beam-dot"></span>
+        <span>Bundel B — Hoge breedte (60° NB)</span>
       </div>
-      <div class="info-row">
-        <span class="info-label">Aardas-helling:</span>
-        <span class="info-val">23,5°</span>
-      </div>
-
-      <div class="info-box">
-        <div class="info-box-head">
-          <span>Nederland (52° NB)</span>
-          <span class="season-pill" id="info-nl-season">Zomer</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Daglengte:</span>
-          <span class="info-val" id="info-nl-daylen">16u 30m</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Max. zonshoogte (middag):</span>
-          <span class="info-val" id="info-nl-alt">61,5°</span>
-        </div>
-      </div>
-
-      <div class="info-box">
-        <div class="info-box-head">
-          <span>Noordpool (90° NB)</span>
-          <span class="season-pill" id="info-np-state">Middernachtzon</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Daglengte:</span>
-          <span class="info-val" id="info-np-daylen">24u 00m</span>
-        </div>
+      <div class="beam-metrics">
+        <span class="k">Invalshoek:</span><span class="v highlight" id="bb-angle">28° (schuin)</span>
+        <span class="k">Weg door dampkring:</span><span class="v highlight" id="bb-atm">2,0× atmosfeerdikte</span>
+        <span class="k">Verlicht oppervlak:</span><span class="v" id="bb-area">2,1× groter (lagere energie/m²)</span>
       </div>
     </div>
 
-    <div class="info-credits">
-      <span>Gemaakt door Rens van der Lubben • Code: MIT • Lesmateriaal: CC BY-SA 4.0</span>
-      <button class="about-trigger" data-open-colofon type="button" title="Over deze module &amp; licentie" aria-label="Over deze module">ⓘ</button>
+    <!-- Instraling van zonnestralen kaart -->
+    <div id="card-insolation" class="beam-card beam-insolation" style="display:none;">
+      <div class="beam-card-title">
+        <span class="beam-dot"></span>
+        <span>Instraling op vast grondvlak</span>
+      </div>
+      <div class="beam-metrics">
+        <span class="k">Breedteligging:</span><span class="v" id="ins-lat">52° NB</span>
+        <span class="k">Invalshoek:</span><span class="v highlight" id="ins-angle">61,5°</span>
+        <span class="k">Instraling:</span><span class="v highlight" id="ins-pct">87,9% van max.</span>
+      </div>
+      <div class="ins-meter" aria-hidden="true"><span id="ins-bar-fill" class="ins-meter-fill"></span></div>
+      <div class="ins-note" id="ins-note">100% = loodrechte zonnestralen op dit grondvlak</div>
     </div>
-  </aside>
+  </div>
 
   <!-- Zwevend Bedieningspaneel rechts -->
   <aside id="control-panel">
@@ -1427,12 +1406,6 @@
   </div>
 
   <div id="sun-hint">☀ Zonlicht vanaf rechts • Sleep = draaien • Houd <strong>A</strong> ingedrukt + sleep = verplaatsen • Scroll = zoomen</div>
-
-  <!-- Footer met licentie & credits -->
-  <footer id="app-footer">
-    <span>Gemaakt door Rens van der Lubben • Code: MIT-licentie • Lesmateriaal: CC BY-SA 4.0</span>
-    <button class="about-trigger" data-open-colofon type="button">ⓘ Over deze module</button>
-  </footer>
 
   <!-- Inklapbaar Colofon / Info-venster -->
   <div id="colofon-backdrop" role="dialog" aria-modal="true" aria-labelledby="colofon-heading">
@@ -2886,22 +2859,10 @@
       const nlOffset = _worldPt.clone().multiplyScalar(1.09);
       projectToScreen(nlOffset, labelElems.nl, guidesOn && !state.showInsolation, true);
 
-      // Bundelkaarten (Invalshoek & Atmosfeer) en Instraling-kaart
-      projectToScreen(beamALabelPos3D, ui.cardBeamA, state.showBeams);
-      projectToScreen(beamBLabelPos3D, ui.cardBeamB, state.showBeams);
-      projectToScreen(insolationLabelPos3D, ui.cardInsolation, state.showInsolation);
-      if (state.showInsolation && ui.cardInsolation.style.display === 'block') {
-        const curX = parseFloat(ui.cardInsolation.style.left);
-        const curY = parseFloat(ui.cardInsolation.style.top);
-        const halfW = (ui.cardInsolation.offsetWidth || 240) * 0.5;
-        const halfH = (ui.cardInsolation.offsetHeight || 120) * 0.5;
-        const minX = (window.innerWidth > 920 ? 320 : 16) + halfW;
-        const maxX = (window.innerWidth > 920 && !state.digibordMode ? window.innerWidth - 348 : window.innerWidth - 16) - halfW;
-        const clampedX = Math.min(Math.max(curX, minX), Math.max(minX, maxX));
-        const clampedY = Math.min(Math.max(curY, 72 + halfH), window.innerHeight - 92 - halfH);
-        ui.cardInsolation.style.left = `${clampedX}px`;
-        ui.cardInsolation.style.top = `${clampedY}px`;
-      }
+      // Bundel- en instralingskaarten tonen/verbergen in de linker HUD-kolom (zonder overlap op de aarde)
+      ui.cardBeamA.style.display = state.showBeams ? 'block' : 'none';
+      ui.cardBeamB.style.display = state.showBeams ? 'block' : 'none';
+      ui.cardInsolation.style.display = state.showInsolation ? 'block' : 'none';
     }
 
     // =========================================================================
@@ -2923,8 +2884,8 @@
     }
 
     function setCameraBeamView() {
-      // Zoom iets uit en schuif doel naar rechts (+X) zodat Aarde + bundels + kaarten tussen de zijpanelen passen
-      animateCameraTo(new THREE.Vector3(1.30, 0.34, 5.05), new THREE.Vector3(0.50, 0.02, 0));
+      // Zoom iets uit en schuif doel licht naar rechts (+X) zodat Aarde + zonnestralen vrij in beeld liggen
+      animateCameraTo(new THREE.Vector3(1.05, 0.34, 4.95), new THREE.Vector3(0.36, 0.02, 0));
     }
 
     function setCameraNorthPole() {
