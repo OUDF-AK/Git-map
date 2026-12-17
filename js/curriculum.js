@@ -46,6 +46,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Interactieve thematische kaart van Australië',
+            url: 'australie-kaart/index.html',
+            type: 'Interactieve kaart',
+            note: 'Kaartlagen (landschap & reliëf, neerslag, bevolkingsdichtheid, coördinatenraster), schaalvergelijking met Nederland/Europa, klikbare plekken & 3 analysevragen'
+          },
+          {
             title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
             url: 'australie-h1/index.html',
             type: 'Opdracht',
