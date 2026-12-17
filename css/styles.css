@@ -1069,7 +1069,9 @@ body {
 
   .header-nav {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 6px 14px;
     padding-top: 6px;
     border-top: 1px solid var(--border-light);
   }

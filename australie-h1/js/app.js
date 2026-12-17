@@ -1634,7 +1634,7 @@
       if (task.answerMode === 'input') {
         inputArea = `
           <form id="r2RulerInputForm" class="text-answer-row">
-            <input type="number" id="r2KmInput" class="text-input" inputmode="numeric" placeholder="Typ afstand (bijv. 2000)" value="${escapeHtml(draftKm)}" ${res ? 'disabled' : ''} required />
+            <input type="number" id="r2KmInput" class="text-input" min="0" inputmode="numeric" placeholder="Typ afstand in km" value="${escapeHtml(draftKm)}" ${res ? 'disabled' : ''} required />
             <span class="input-unit-suffix">km</span>
             <button type="submit" class="btn btn-primary" ${res ? 'disabled' : ''}>Controleer</button>
           </form>

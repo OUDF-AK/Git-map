@@ -117,10 +117,10 @@ window.AUSTRALIE_H1_DATA = (function () {
       prompt: 'Welke plaats ligt er op de coördinaten 13° N.B. 100° O.L.?',
       subprompt: 'Volg de lijnen op de kaart en klik op de juiste plaats of kies het antwoord hieronder.',
       candidates: [
-        { name: 'Bangkok',  country: 'Thailand',    lat: 13.75,  lon: 100.50, correct: true,  labelDx: 10,  labelDy: 16 },
-        { name: 'Yangong',  country: 'Myanmar',     lat: 16.87,  lon: 96.20,  correct: false, labelDx: -10, labelDy: -10, why: 'Yangong (Yangon) ligt iets noordwestelijker op ongeveer 17° N.B. 96° O.L.' },
-        { name: 'Luanda',   country: 'Angola',      lat: -8.84,  lon: 13.23,  correct: false, labelDx: -10, labelDy: 16,  why: 'Let op: Luanda ligt ten zuiden van de evenaar (9° Z.B.) in Afrika, niet op 13° N.B. 100° O.L.!' },
-        { name: 'Kaapstad', country: 'Zuid-Afrika', lat: -33.92, lon: 18.42,  correct: false, labelDx: 10,  labelDy: 16,  why: 'Let op: Kaapstad ligt ver op het zuidelijk halfrond (34° Z.B. 18° O.L.) in Zuid-Afrika.' }
+        { name: 'Bangkok',  country: 'Thailand',    lat: 13.75,  lon: 100.50, correct: true,  labelDx: 12,  labelDy: 6 },
+        { name: 'Mumbai',   country: 'India',       lat: 19.08,  lon: 72.88,  correct: false, labelDx: -12, labelDy: -8, why: 'Mumbai ligt wel op het noordelijk halfrond in Azië, maar veel westelijker in India (19° N.B. 73° O.L.).' },
+        { name: 'Luanda',   country: 'Angola',      lat: -8.84,  lon: 13.23,  correct: false, labelDx: -10, labelDy: 16, why: 'Let op: Luanda ligt ten zuiden van de evenaar (9° Z.B.) in Afrika, niet op 13° N.B. 100° O.L.!' },
+        { name: 'Kaapstad', country: 'Zuid-Afrika', lat: -33.92, lon: 18.42,  correct: false, labelDx: 10,  labelDy: 16, why: 'Let op: Kaapstad ligt ver op het zuidelijk halfrond (34° Z.B. 18° O.L.) in Zuid-Afrika.' }
       ],
       hint: '13° N.B. ligt net boven de evenaar, en 100° O.L. ligt ver naar rechts in Zuidoost-Azië (Thailand).'
     },
@@ -268,10 +268,10 @@ window.AUSTRALIE_H1_DATA = (function () {
       prompt: 'Welke plaats ligt er op de coördinaten 30° N.B. 30° O.L.?',
       subprompt: 'Een makkelijk te onthouden kruispunt op het gradennet!',
       candidates: [
-        { name: 'Cairo',    country: 'Egypte',   lat: 30.04, lon: 31.24, correct: true,  labelDx: 10,  labelDy: 14 },
-        { name: 'Kampala',  country: 'Oeganda',  lat: 0.35,  lon: 32.58, correct: false, labelDx: 10,  labelDy: 14,  why: 'Kampala ligt wel rond 30° O.L., maar precies op de evenaar (0°), niet op 30° N.B.!' },
-        { name: 'Madrid',   country: 'Spanje',   lat: 40.42, lon: -3.70, correct: false, labelDx: -10, labelDy: -10, why: 'Madrid ligt noordelijker (40° N.B.) en ten westen van de nulmeridiaan (4° W.L.).' },
-        { name: 'Jordanië', country: 'Land',     lat: 31.95, lon: 36.50, correct: false, labelDx: 12,  labelDy: -10, why: 'Jordanië is bovendien een land (geen plaats) en ligt verder naar het oosten (36° O.L.).' }
+        { name: 'Cairo',        country: 'Egypte',      lat: 30.04,  lon: 31.24, correct: true,  labelDx: 10,  labelDy: 6 },
+        { name: 'Kampala',      country: 'Oeganda',     lat: 0.35,   lon: 32.58, correct: false, labelDx: 10,  labelDy: 14,  why: 'Kampala ligt wel rond 30° O.L., maar precies op de evenaar (0°), niet op 30° N.B.!' },
+        { name: 'Madrid',       country: 'Spanje',      lat: 40.42,  lon: -3.70, correct: false, labelDx: -10, labelDy: -10, why: 'Madrid ligt noordelijker (40° N.B.) en ten westen van de nulmeridiaan (4° W.L.).' },
+        { name: 'Johannesburg', country: 'Zuid-Afrika', lat: -26.20, lon: 28.05, correct: false, labelDx: 10,  labelDy: 14,  why: 'Let op: Johannesburg ligt wel rond 30° O.L., maar ten zuiden van de evenaar (26° Z.B.) in plaats van 30° N.B.!' }
       ],
       hint: 'Volg de lijn van 30° N.B. naar rechts tot je 30° O.L. kruist in het noordoosten van Afrika (Egypte).'
     },
@@ -332,8 +332,8 @@ window.AUSTRALIE_H1_DATA = (function () {
       prompt: 'Welke plaats ligt er op de coördinaten 49° N.B. 2° O.L.?',
       subprompt: 'Let op: 2° O.L. ligt heel dicht bij de nulmeridiaan!',
       candidates: [
-        { name: 'Parijs',   country: 'Frankrijk', lat: 48.86, lon: 2.35,   correct: true,  labelDx: 10,  labelDy: 14 },
-        { name: 'Madrid',   country: 'Spanje',    lat: 40.42, lon: -3.70,  correct: false, labelDx: -10, labelDy: 16,  why: 'Madrid ligt zuidelijker (40° N.B.) en net ten westen van de nulmeridiaan (4° W.L.).' },
+        { name: 'Parijs',   country: 'Frankrijk', lat: 48.86, lon: 2.35,   correct: true,  labelDx: 10,  labelDy: -8 },
+        { name: 'Madrid',   country: 'Spanje',    lat: 40.42, lon: -3.70,  correct: false, labelDx: -10, labelDy: 18,  why: 'Madrid ligt zuidelijker (40° N.B.) en net ten westen van de nulmeridiaan (4° W.L.).' },
         { name: 'New York', country: 'VS',        lat: 40.71, lon: -74.01, correct: false, labelDx: -10, labelDy: 16,  why: 'New York ligt ver aan de overkant van de Atlantische Oceaan op 74° W.L.!' },
         { name: 'Murmansk', country: 'Rusland',   lat: 68.97, lon: 33.08,  correct: false, labelDx: 10,  labelDy: -8,  why: 'Murmansk ligt helemaal in het noorden van Rusland (69° N.B. 33° O.L.).' }
       ],

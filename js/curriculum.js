@@ -216,6 +216,26 @@ window.CURRICULUM_DATA = [
     ]
   },
   {
+    klas: 'kaarten',
+    label: 'Kaarten',
+    emptyText: 'Binnenkort nieuwe interactieve kaarten',
+    chapters: [
+      {
+        id: 'kaarten-wereldkaart',
+        title: 'Wereldkaart',
+        description: '',
+        links: [
+          {
+            title: 'Verken de wereldkaart',
+            url: 'wereldkaart/index.html',
+            type: 'Interactieve kaart',
+            note: 'Interactieve Bosatlas-wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
+          }
+        ]
+      }
+    ]
+  },
+  {
     klas: 'algemeen',
     label: 'Algemeen',
     emptyText: 'Binnenkort nieuwe links en modellen',

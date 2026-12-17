@@ -873,10 +873,11 @@ select {
 
 .coord-target-value {
   font-family: var(--font-mono);
-  font-size: 1.25rem;
+  font-size: 1.14rem;
   font-weight: 700;
   color: var(--accent-dark);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .coord-target-label {
@@ -1009,6 +1010,16 @@ select {
   outline: none;
   border-color: var(--accent-mid);
   box-shadow: 0 0 0 3px rgba(26, 122, 98, 0.14);
+}
+
+.text-input[type="number"]::-webkit-inner-spin-button,
+.text-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.text-input[type="number"] {
+  -moz-appearance: textfield;
 }
 
 .input-unit-suffix {

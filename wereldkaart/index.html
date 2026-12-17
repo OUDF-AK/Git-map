@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verken de wereldkaart · Meneer vd Oudenaller</title>
+  <meta name="description" content="Interactieve Bosatlas-wereldkaart met OSM/DEM-reliëf, tektonische plaatgrenzen, Köppen-Geiger klimaatzones, interactief hoogteprofiel (A → B) en continent-informatie voor aardrijkskunde HAVO/VWO." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       1. RUSTIGE BOVENBALK (AANSLUITEND OP DE HOOFDWEBSITE)
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="header-left">
+        <a href="../index.html?klas=kaarten" class="back-link" aria-label="Terug naar overzicht Kaarten">
+          <span aria-hidden="true">&larr;</span> Overzicht
+        </a>
+        <div class="brand-wrap">
+          <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
+          <div>
+            <h1 class="brand-title">Verken de wereldkaart</h1>
+            <span class="brand-sub">Interactieve wereldatlas · Reliëf, plaatgrenzen, klimaatzones &amp; hoogteprofiel</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="hdr-btn" id="digibordBtn" aria-pressed="false" title="Grotere letters en contrast voor klassikale uitleg">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Digibord</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. HOOFDWERKRUIMTE: INTERACTIEVE WERELDKAART LINKS + CONTINENT-INFO RECHTS
+       ===================================================================== -->
+  <main class="workspace-main">
+    <div class="shell workspace-grid">
+
+      <!-- LINKERKOLOM: INTERACTIEVE WERELDKAART, HOOGTEPROFIEL & LEGENDA'S -->
+      <section class="map-column" aria-label="Interactieve wereldkaart">
+        <div class="card map-card">
+
+          <!-- Bovenste werkbalk: Kaartlagen + resetknop -->
+          <div class="map-toolbar">
+            <div class="toolbar-group map-layer-controls" role="group" aria-label="Kaartlagen">
+              <span class="toolbar-label">Kaartlagen</span>
+              <button type="button" class="layer-chip is-active" data-map-layer="relief" aria-pressed="true">Reliëf</button>
+              <button type="button" class="layer-chip is-active" data-map-layer="plates" aria-pressed="true">Plaatgrenzen</button>
+              <button type="button" class="layer-chip" data-map-layer="climate" aria-pressed="false">Klimaatzones</button>
+              <button type="button" class="layer-chip layer-chip-profile" id="btn-toggle-profile" aria-pressed="false">Hoogteprofiel</button>
+            </div>
+
+            <div class="toolbar-right">
+              <button type="button" class="map-reset-btn" id="btn-map-reset" title="Terug naar volledig wereldbeeld">
+                Hele wereld
+              </button>
+            </div>
+          </div>
+
+          <!-- Continent-navigatiebalk -->
+          <div class="continent-bar">
+            <div class="continent-tabs" id="continent-tabs" role="tablist" aria-label="Selecteer continent"></div>
+            <span class="continent-hint" id="map-mode-hint">Klik op een continent op de kaart om in te zoomen</span>
+          </div>
+
+          <!-- Interactieve SVG-wereldkaart (opgebouwd door js/world-map.js) -->
+          <div class="map-canvas-wrap" id="world-map-container"></div>
+
+          <!-- Onderbalk: Live hoogte/klimaat-aflezing + compacte kaartlegenda -->
+          <div class="map-footer-bar">
+            <div class="coord-readout">
+              <span class="coord-dot" aria-hidden="true"></span>
+              <span class="mono-note" id="map-projection-note">Hoogtedata: OpenStreetMap / Terrarium DEM · Beweeg over de kaart voor hoogte in meters</span>
+            </div>
+            <div class="map-legend">
+              <span class="legend-entry"><span class="legend-swatch swatch-plate"></span>Plaatgrens</span>
+              <span class="legend-entry"><span class="legend-swatch swatch-river"></span>Rivier / meer</span>
+              <span class="legend-entry"><span class="legend-swatch swatch-peak" aria-hidden="true"></span>Bergtop</span>
+            </div>
+          </div>
+
+          <!-- Interactief Hoogteprofiel (doorsnede A -> B op basis van OSM/DEM-hoogtedata) -->
+          <div class="legend-panel elevation-profile-panel is-hidden" id="elevation-profile-panel" aria-live="polite">
+            <div class="profile-panel-head">
+              <div>
+                <h2 class="legend-panel-title">Interactief hoogteprofiel (OSM / DEM-hoogtedata)</h2>
+                <span class="mono-note profile-sub-hint" id="profile-instruction">Klik op 2 punten op de kaart voor een eigen doorsnede, of kies een voorbeeldtraject.</span>
+              </div>
+              <div class="profile-presets" id="profile-presets" role="group" aria-label="Voorbeelddoorsneden">
+                <button type="button" class="level-chip is-active" data-profile-preset="alpen">NL &rarr; Alpen</button>
+                <button type="button" class="level-chip" data-profile-preset="andes">Trog &rarr; Andes</button>
+                <button type="button" class="level-chip" data-profile-preset="himalaya">India &rarr; Himalaya</button>
+                <button type="button" class="level-chip" data-profile-preset="atlantic">Atlantische Rug</button>
+              </div>
+            </div>
+            <div class="profile-chart-wrap" id="profile-chart-wrap"></div>
+            <div class="profile-readout-strip">
+              <span class="mono-note" id="profile-hover-info">Beweeg over het hoogteprofiel om de hoogte in meters en positie op de kaart te zien.</span>
+              <span class="mono-note" id="profile-stats-info"></span>
+            </div>
+          </div>
+
+          <!-- Dynamische legenda voor reliëf / hoogteligging (actief bij kaartlaag 'Reliëf') -->
+          <div class="legend-panel" id="relief-legend-panel" aria-live="polite">
+            <div class="legend-panel-header">
+              <h2 class="legend-panel-title">Legenda reliëf &amp; hoogteligging</h2>
+              <button type="button" class="legend-reset-btn is-hidden" id="btn-relief-reset">Toon alle hoogtes</button>
+            </div>
+            <div class="legend-grid relief-legend-grid" id="relief-legend-grid"></div>
+            <div class="legend-detail-box" id="relief-legend-detail">
+              <span class="legend-detail-swatch" id="relief-detail-swatch"></span>
+              <p class="legend-detail-info" id="relief-legend-info">Klik op een hoogteklasse om alleen die gebergten of laagvlakten op de wereldkaart uit te lichten.</p>
+            </div>
+          </div>
+
+          <!-- Dynamische legenda voor klimaatzones (actief bij kaartlaag 'Klimaatzones') -->
+          <div class="legend-panel is-hidden" id="climate-legend-panel" aria-live="polite">
+            <div class="legend-panel-header">
+              <h2 class="legend-panel-title">Legenda klimaatzones (Köppen-Geiger · GloH2O – Beck et al., 2023)</h2>
+              <button type="button" class="legend-reset-btn is-hidden" id="btn-climate-reset">Toon alle zones</button>
+            </div>
+            <div class="legend-grid" id="climate-legend-grid"></div>
+            <div class="legend-detail-box" id="climate-legend-detail">
+              <span class="legend-detail-swatch" id="climate-detail-swatch"></span>
+              <p class="legend-detail-info" id="climate-legend-info">Klik op een klimaatzone om alleen die zone op de wereldkaart uit te lichten.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RECHTERKOLOM: CONTINENT-INFORMATIE & KAARTVERKENNING -->
+      <aside class="side-column" aria-label="Continent-informatie">
+        <div class="card side-card continent-drawer" id="map-side-drawer" aria-live="polite">
+          <!-- Gevuld door js/world-map.js -->
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde · Interactieve Wereldatlas</span>
+      <span>Kaartdata: OpenStreetMap / Terrarium DEM · Natural Earth · PB2002 · GloH2O (Beck et al., 2023)</span>
+    </div>
+  </footer>
+
+  <script src="js/world-geo.js"></script>
+  <script src="js/world-map.js"></script>
+</body>
+</html>

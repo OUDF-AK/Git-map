@@ -15,6 +15,7 @@
       '1',
       '2',
       '3',
+      'kaarten',
       'algemeen',
       ...curriculum.map((g) => String(g && g.klas ? g.klas : '').trim().toLowerCase()).filter(Boolean)
     ])
@@ -184,8 +185,11 @@
               bodyContent = `<ul class="resource-list">${itemsHtml}</ul>`;
             }
 
+            const openAttr =
+              state.selectedKlas !== 'alles' && group.chapters.length === 1 ? ' open' : '';
+
             return `
-              <details class="chapter-card" data-klas="${escapeHtml(group.klas)}" data-chapter-id="${escapeHtml(chapter.id)}">
+              <details class="chapter-card" data-klas="${escapeHtml(group.klas)}" data-chapter-id="${escapeHtml(chapter.id)}"${openAttr}>
                 <summary class="chapter-summary">
                   <span class="chapter-summary-left">
                     <span class="chapter-title">${escapeHtml(chapter.title)}</span>
