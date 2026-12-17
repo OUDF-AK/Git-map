@@ -385,6 +385,104 @@
       line-height: 1.35;
     }
 
+    /* ---------------- Baan om de zon (Jaarlijkse omloop, links onder) ---------------- */
+    #orbit-card {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      color: var(--fg);
+      flex-shrink: 0;
+    }
+
+    .orbit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .orbit-title {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .orbit-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    #orbit-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 9px;
+      border: 1px solid rgba(19, 33, 42, 0.16);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #orbit-svg.dragging {
+      cursor: grabbing;
+    }
+
+    .orbit-anchor {
+      cursor: pointer;
+    }
+
+    .orbit-anchor text {
+      font-family: var(--font-body);
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: #cbd5e1;
+      transition: fill 0.15s ease;
+    }
+
+    .orbit-anchor:hover text,
+    .orbit-anchor.active text {
+      fill: #fde047;
+    }
+
+    .orbit-anchor circle {
+      fill: #38bdf8;
+      transition: r 0.15s ease, fill 0.15s ease;
+    }
+
+    .orbit-anchor.active circle {
+      fill: #fde047;
+    }
+
+    .orbit-caption {
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .orbit-caption strong {
+      color: var(--accent);
+    }
+
     /* ---------------- Didactisch Infopaneel linksboven ---------------- */
     #info-panel {
       width: 100%;
@@ -1261,6 +1359,100 @@
       <div class="ins-meter" aria-hidden="true"><span id="ins-bar-fill" class="ins-meter-fill"></span></div>
       <div class="ins-note" id="ins-note">100% = loodrechte zonnestralen op dit grondvlak</div>
     </div>
+
+    <!-- Interactief Baan-om-de-zon overzicht (1 jaar rondgang, versleepbare aarde) -->
+    <section id="orbit-card" aria-label="Baan van de aarde om de zon">
+      <div class="orbit-head">
+        <div class="orbit-title">Baan om de zon (1 jaar)</div>
+        <span class="orbit-pill">Sleep aarde</span>
+      </div>
+
+      <svg id="orbit-svg" viewBox="0 0 272 126" role="img" aria-label="Jaarlijkse baan van de aarde om de zon met constante aardashelling">
+        <defs>
+          <radialGradient id="orbit-sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+            <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="orbit-earth-clip">
+            <circle cx="0" cy="0" r="8.6"/>
+          </clipPath>
+        </defs>
+
+        <rect x="0" y="0" width="272" height="126" rx="9" fill="#07111f"/>
+
+        <!-- Subtiele sterren -->
+        <g fill="#e2e8f0" opacity="0.45">
+          <circle cx="20" cy="18" r="0.8"/>
+          <circle cx="52" cy="108" r="0.7"/>
+          <circle cx="242" cy="22" r="0.9"/>
+          <circle cx="252" cy="105" r="0.7"/>
+          <circle cx="24" cy="90" r="0.6"/>
+          <circle cx="196" cy="112" r="0.8"/>
+          <circle cx="76" cy="17" r="0.6"/>
+        </g>
+
+        <!-- Elliptische aardbaan -->
+        <ellipse cx="136" cy="63" rx="78" ry="35" fill="none" stroke="rgba(56, 189, 248, 0.22)" stroke-width="4"/>
+        <ellipse cx="136" cy="63" rx="78" ry="35" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2.5"/>
+
+        <!-- Richtingspijlen tegen de klok in -->
+        <g fill="#38bdf8">
+          <polygon points="5,0 -3.5,-2.8 -3.5,2.8" transform="translate(191.2, 87.7) rotate(-24.2)"/>
+          <polygon points="5,0 -3.5,-2.8 -3.5,2.8" transform="translate(191.2, 38.3) rotate(-155.8)"/>
+          <polygon points="5,0 -3.5,-2.8 -3.5,2.8" transform="translate(80.8, 38.3) rotate(155.8)"/>
+          <polygon points="5,0 -3.5,-2.8 -3.5,2.8" transform="translate(80.8, 87.7) rotate(24.2)"/>
+        </g>
+
+        <!-- Zon in het midden -->
+        <circle cx="136" cy="63" r="22" fill="url(#orbit-sun-glow)"/>
+        <circle cx="136" cy="63" r="9.5" fill="#fde047" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="136" y="65.7" text-anchor="middle" font-size="7.5" font-weight="700" fill="#7c2d12">Zon</text>
+
+        <!-- Live verbindingsstraal Zon -> Aarde -->
+        <line id="orbit-sunray" x1="149" y1="63" x2="202" y2="63" stroke="#fde047" stroke-width="1.6" stroke-opacity="0.85" stroke-dasharray="3 2"/>
+        <polygon id="orbit-sunray-head" points="4.5,0 -3.5,-2.8 -3.5,2.8" fill="#fde047" transform="translate(202, 63)"/>
+
+        <!-- 4 klikbare seizoensposities -->
+        <g class="orbit-anchor" data-day="80">
+          <circle cx="136" cy="98" r="2.8"/>
+          <text x="136" y="117" text-anchor="middle">21 mrt</text>
+        </g>
+        <g class="orbit-anchor active" data-day="172">
+          <circle cx="214" cy="63" r="2.8"/>
+          <text x="225" y="66" text-anchor="start">21 jun</text>
+        </g>
+        <g class="orbit-anchor" data-day="266">
+          <circle cx="136" cy="28" r="2.8"/>
+          <text x="136" y="16" text-anchor="middle">23 sep</text>
+        </g>
+        <g class="orbit-anchor" data-day="355">
+          <circle cx="58" cy="63" r="2.8"/>
+          <text x="47" y="66" text-anchor="end">21 dec</text>
+        </g>
+
+        <!-- Bewegende en versleepbare Aarde met vaste 23,5°-as -->
+        <g id="orbit-earth-g" transform="translate(214, 63)">
+          <circle cx="0" cy="0" r="15" fill="transparent"/>
+          <g id="orbit-earth-lit" clip-path="url(#orbit-earth-clip)">
+            <rect x="-10" y="-10" width="10" height="20" fill="#0f172a"/>
+            <rect x="0" y="-10" width="10" height="20" fill="#38bdf8"/>
+            <path d="M 1.5 -5 Q 5 -2 3 3 Q 1 6 5 7" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+          </g>
+          <circle cx="0" cy="0" r="8.6" fill="none" stroke="rgba(248, 250, 252, 0.55)" stroke-width="0.9"/>
+          <!-- Aardas blijft altijd evenwijdig onder 23,5° in de ruimte staan -->
+          <g transform="rotate(-23.5)">
+            <line x1="0" y1="12.5" x2="0" y2="-13" stroke="#f87171" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="0" cy="-13" r="2" fill="#fde047" stroke="#ef4444" stroke-width="0.8"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="orbit-caption">
+        <span id="orbit-status-text"><strong>Noordelijk halfrond</strong> naar de zon gekeerd</span>
+        <span style="font-size:10px; opacity:0.85;">As = 23,5°</span>
+      </div>
+    </section>
   </div>
 
   <!-- Zwevend Bedieningspaneel rechts -->
@@ -2492,7 +2684,79 @@
       insNote: document.getElementById('ins-note'),
       insLatLabel: document.getElementById('insolation-lat-label'),
       insLatSlider: document.getElementById('insolation-lat-slider'),
+      orbitSvg: document.getElementById('orbit-svg'),
+      orbitEarthG: document.getElementById('orbit-earth-g'),
+      orbitEarthLit: document.getElementById('orbit-earth-lit'),
+      orbitSunray: document.getElementById('orbit-sunray'),
+      orbitSunrayHead: document.getElementById('orbit-sunray-head'),
+      orbitStatusText: document.getElementById('orbit-status-text'),
     };
+    const orbitAnchorEls = Array.from(document.querySelectorAll('.orbit-anchor'));
+
+    function eclipticLonToDayOfYear(lamRaw) {
+      const lam = ((lamRaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const anchors = [
+        { d: 80, lam: 0 },
+        { d: 172, lam: Math.PI * 0.5 },
+        { d: 266, lam: Math.PI },
+        { d: 355, lam: Math.PI * 1.5 },
+        { d: 80 + 365, lam: Math.PI * 2 },
+      ];
+      for (let i = 0; i < anchors.length - 1; i++) {
+        if (lam >= anchors[i].lam && lam <= anchors[i + 1].lam) {
+          const t = (lam - anchors[i].lam) / (anchors[i + 1].lam - anchors[i].lam);
+          const day = anchors[i].d + t * (anchors[i + 1].d - anchors[i].d);
+          return ((day - 1) % 365) + 1;
+        }
+      }
+      return 80;
+    }
+
+    function updateOrbitVisual(lam, declDeg) {
+      const cx = 136;
+      const cy = 63;
+      const rx = 78;
+      const ry = 35;
+      const ex = cx + rx * Math.sin(lam);
+      const ey = cy + ry * Math.cos(lam);
+
+      ui.orbitEarthG.setAttribute('transform', `translate(${ex.toFixed(2)}, ${ey.toFixed(2)})`);
+
+      const dx = ex - cx;
+      const dy = ey - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      // Dagzijde van het miniatuur-aardbolletje wijst altijd exact naar de Zon
+      const toSunDeg = (Math.atan2(-uy, -ux) * 180) / Math.PI;
+      ui.orbitEarthLit.setAttribute('transform', `rotate(${toSunDeg.toFixed(1)})`);
+
+      // Live zonnestraal tussen Zon en Aarde
+      const rx1 = cx + ux * 12;
+      const ry1 = cy + uy * 12;
+      const rx2 = ex - ux * 12;
+      const ry2 = ey - uy * 12;
+      ui.orbitSunray.setAttribute('x1', rx1.toFixed(1));
+      ui.orbitSunray.setAttribute('y1', ry1.toFixed(1));
+      ui.orbitSunray.setAttribute('x2', rx2.toFixed(1));
+      ui.orbitSunray.setAttribute('y2', ry2.toFixed(1));
+      const rayDeg = (Math.atan2(uy, ux) * 180) / Math.PI;
+      ui.orbitSunrayHead.setAttribute('transform', `translate(${rx2.toFixed(1)}, ${ry2.toFixed(1)}) rotate(${rayDeg.toFixed(1)})`);
+
+      if (declDeg > 4) {
+        ui.orbitStatusText.innerHTML = '<strong>Noordelijk halfrond</strong> naar de zon gekeerd';
+      } else if (declDeg < -4) {
+        ui.orbitStatusText.innerHTML = '<strong>Zuidelijk halfrond</strong> naar de zon gekeerd';
+      } else {
+        ui.orbitStatusText.innerHTML = '<strong>Evenaar</strong> loodrecht beschenen (dag = nacht)';
+      }
+
+      orbitAnchorEls.forEach((el) => {
+        const d = Number(el.dataset.day);
+        el.classList.toggle('active', Math.abs(d - state.dayOfYear) < 4);
+      });
+    }
 
     const _axisWorld = new THREE.Vector3();
     const _eqSunDir = new THREE.Vector3();
@@ -2779,6 +3043,7 @@
 
       insolationGroup.visible = state.showInsolation;
       atmoUniforms.uHighlight.value = state.showBeams ? 1.0 : (state.showInsolation ? 0.55 : 0.0);
+      updateOrbitVisual(lam, declDeg);
     }
 
     // =========================================================================
@@ -2932,6 +3197,51 @@
         updateSimulation();
       });
     });
+
+    // Baan om de zon: klikken op datumanker of direct slepen van de aarde rond de zon
+    orbitAnchorEls.forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.dayOfYear = Number(anchor.dataset.day);
+        ui.seasonSlider.value = state.dayOfYear;
+        highlightSeasonBtn(state.dayOfYear);
+        updateSimulation();
+      });
+    });
+
+    let isDraggingOrbit = false;
+    function setDayFromOrbitPointer(clientX, clientY) {
+      const rect = ui.orbitSvg.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * 272;
+      const py = ((clientY - rect.top) / rect.height) * 126;
+      const theta = Math.atan2((px - 136) / 78, (py - 63) / 35);
+      state.dayOfYear = eclipticLonToDayOfYear(theta);
+      ui.seasonSlider.value = state.dayOfYear.toFixed(2);
+      highlightSeasonBtn(state.dayOfYear);
+      updateSimulation();
+    }
+
+    ui.orbitSvg.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.orbit-anchor')) return;
+      isDraggingOrbit = true;
+      ui.orbitSvg.classList.add('dragging');
+      ui.orbitSvg.setPointerCapture(e.pointerId);
+      setDayFromOrbitPointer(e.clientX, e.clientY);
+    });
+    ui.orbitSvg.addEventListener('pointermove', (e) => {
+      if (!isDraggingOrbit) return;
+      setDayFromOrbitPointer(e.clientX, e.clientY);
+    });
+    const endOrbitDrag = (e) => {
+      if (!isDraggingOrbit) return;
+      isDraggingOrbit = false;
+      ui.orbitSvg.classList.remove('dragging');
+      if (ui.orbitSvg.hasPointerCapture(e.pointerId)) {
+        ui.orbitSvg.releasePointerCapture(e.pointerId);
+      }
+    };
+    ui.orbitSvg.addEventListener('pointerup', endOrbitDrag);
+    ui.orbitSvg.addEventListener('pointercancel', endOrbitDrag);
 
     ui.timeSlider.addEventListener('input', (e) => {
       state.utcHours = parseFloat(e.target.value);
