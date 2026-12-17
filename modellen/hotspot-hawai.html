@@ -311,7 +311,7 @@
     /* Dunne rode naald zoals op Interactive Explainers */
     .pin-stem {
       width: 2px;
-      height: 22px;
+      height: 16px;
       background: linear-gradient(180deg, #dc2626 0%, #ef4444 100%);
       border-radius: 1px;
       box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
@@ -400,6 +400,17 @@
       background: rgba(14, 76, 122, 0.8);
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .layer-tag.tag-dir {
+      background: rgba(16, 32, 41, 0.86);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.7);
+      font-size: clamp(12px, 1vw, 14px);
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      cursor: default;
+      pointer-events: none;
     }
 
     .layer-tag.selected {
@@ -1133,12 +1144,12 @@
         <button type="button" class="cam-pill active" data-cam="iso">3D-blok</button>
         <button type="button" class="cam-pill" data-cam="cross">Dwarsdoorsnede (NW→ZO)</button>
         <button type="button" class="cam-pill" data-cam="bathy">Bathymetrie (van boven)</button>
-        <button type="button" class="cam-pill active" id="btnXray" title="Maak de voorkant van de korst halfdoorzichtig om alle magmakanalen te zien">Magmakanalen zichtbaar</button>
+        <button type="button" class="cam-pill" id="btnAutoRotate" aria-pressed="false" title="Laat het blok langzaam ronddraaien (sneltoets R)">Automatisch draaien</button>
       </div>
 
       <!-- Hint -->
       <div class="click-hint" id="clickHint">
-        <span>Sleep om 3D te draaien · Scroll om te zoomen · Klik op eiland of laag</span>
+        <span>Sleep om te draaien · Scroll om te zoomen · Klik op een eiland of laag</span>
       </div>
 
       <!-- Floating Info Card -->

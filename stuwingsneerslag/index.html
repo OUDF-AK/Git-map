@@ -2,151 +2,262 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hoe ontstaat stuwingsneerslag?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4539'/%3E%3Cpath d='M8 50 L26 20 L38 36 L47 23 L56 50 Z' fill='%239c7b63'/%3E%3Cpath d='M26 20 L31 28 L25 30 L21 26 Z' fill='%23f5f9fc'/%3E%3Cpath d='M16 18 A8 8 0 0 1 30 14 A7 7 0 0 1 38 22 H16 Z' fill='%23ffffff'/%3E%3Cpath d='M19 28 L17 35 M25 28 L23 35 M31 28 L29 35' stroke='%237dd3fc' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
 <!--
   Hoe ontstaat stuwingsneerslag?  –  interactieve uitleg voor aardrijkskunde klas 3 havo/vwo
-  Eén bestand, geen build-stap, geen externe bibliotheken: dubbelklik op dit bestand om het te openen.
-
-  Opbouw van dit bestand
-    1. CSS            – kleuren, lay-out, animaties
-    2. HTML           – kop, tabbladen (Doorsnede / Kaart), begrippenlijst, controlevragen
-    3. JavaScript     – (a) doorsnede  (b) kaart  (c) tabbladen en begrippen  (d) controlevragen
+  Eén bestand, geen build-stap: dubbelklik op dit bestand om het te openen.
+  Vormgeving afgestemd op GeoAtlas / Gletsjer Animatie (#f8f6f1, #1f4539, Bricolage Grotesque & Atkinson Hyperlegible).
 
   Bronnen: PowerPoint van de docent + leerboek De Geo (tekst over stuwingsregen, loefzijde,
   lijzijde en regenschaduw). Termen en volgorde van de stappen volgen die bronnen.
 
   Handige instellingen voor de docent staan bovenaan het script (const INSTELLINGEN).
-  Deep links (voor het digibord):  #stap=4   #wind=west   #hoogte=100   #kaart
-  (te combineren, bijvoorbeeld  index.html#stap=6&wind=west )
+  Deep links (voor het digibord):  #stap=4   #wind=west   #hoogte=100   #stijl=realistisch   #kaart
 -->
 <style>
-/* ===================== 1. CSS ===================== */
+/* ===================== 1. CSS (GeoAtlas / Gletsjer-stijl) ===================== */
 :root{
-  --groen:#00793a;        /* groen van de PowerPoint (kop- en voetbalk) */
-  --groen-licht:#e3f3ea;
-  --inkt:#14283a;         /* hoofdtekst: hoog contrast */
-  --grijs:#4a5b6b;
-  --bg:#f2f7fb;
-  --kaart:#ffffff;
-  --rand:#cfdbe6;
-  --blauw:#0f5f9e;        /* loefzijde / nat */
-  --blauw-licht:#e2f0fb;
-  --zand:#a8480f;         /* lijzijde / droog */
-  --zand-licht:#fdeedd;
-  --warm:#ef5b3c;         /* warme lucht (rood/oranje pijl) */
-  --koud:#2f7fd1;         /* koude lucht (blauwe pijl) */
-  --focus:#ffb400;
+  --surface: rgba(248, 246, 241, 0.95);
+  --surface-solid: #f8f6f1;
+  --card: #ffffff;
+  --fg: #13212a;
+  --inkt: #13212a;
+  --muted: #4b5f6b;
+  --line: rgba(19, 33, 42, 0.14);
+  --accent: #1f4539;
+  --accent-hover: #16332a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f0ec;
+  --ice: #0e6f9e;
+  --ice-soft: #e6f3fa;
+  --warm-ink: #b45309;
+  --warm-soft: #fdf2e6;
+  --chip: rgba(19, 33, 42, 0.055);
+  --chip-hover: rgba(19, 33, 42, 0.10);
+  --shadow: 0 8px 28px rgba(15, 28, 36, 0.11);
+  --warm: #ef5b3c;
+  --koud: #2f7fd1;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(17px,0.9vw + 11px,22px)}
-body{margin:0;font-family:"Segoe UI",Verdana,Arial,sans-serif;color:var(--inkt);background:var(--bg);line-height:1.5}
-h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+html{font-size:clamp(15px,0.3vw + 13.5px,18px);scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;
+  background:linear-gradient(180deg,#cfe1ef 0%,#e6eff6 34%,#f2f0ea 100%);
+  color:var(--fg);font:1rem/1.52 var(--font-body);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;margin:0 0 .45em;color:var(--fg)}
 button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:4px solid var(--focus);outline-offset:2px;border-radius:6px}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--ice);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:.5em 1em;z-index:100}
-.skip:focus{left:0}
+.skip:focus{left:8px;top:8px}
 
-/* Kop */
-header.top{background:var(--groen);color:#fff;padding:1rem clamp(1rem,4vw,3rem) 0}
-.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;flex-wrap:wrap;margin-bottom:.75rem}
-.top-row p{margin:0!important}
-.terug-site{color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;background:rgba(0,0,0,.22);padding:.45rem .95rem;border-radius:10px;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
-.terug-site:hover{background:rgba(0,0,0,.36)}
-header.top h1{font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:.15em}
-header.top p{margin:0 0 1rem;max-width:60rem;font-size:1.05rem}
-.tabs{display:flex;gap:.4rem}
-.tab{border:0;background:rgba(0,0,0,.22);color:#fff;font-weight:700;padding:.65rem 1.4rem;border-radius:12px 12px 0 0;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--bg);color:var(--groen)}
-.tab:hover{background:rgba(0,0,0,.36)}
-.tab[aria-selected="true"]:hover{background:var(--bg)}
+/* ---------- Top Navigation Bar (gletsjer-3d stijl) ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;min-height:52px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:5px 12px;gap:5px 8px;
+}
+.brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.brand-icon{
+  width:28px;height:28px;border-radius:7px;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center;flex-shrink:0;
+}
+.brand-copy{display:flex;flex-direction:column}
+.brand-title{margin:0;font:800 .92rem/1.05 var(--font-display);letter-spacing:-.01em;color:var(--fg)}
+.brand-sub{font-size:.69rem;color:var(--muted);line-height:1.15;margin-top:2px}
 
-main{padding:1.2rem clamp(1rem,4vw,3rem) 2rem;max-width:1700px;margin:0 auto}
-section.blok{margin-top:2.2rem}
-section.blok>h2{font-size:1.6rem;color:var(--groen);border-bottom:3px solid var(--groen);padding-bottom:.2em}
+.steps-nav{display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none;padding:2px 0;list-style:none;margin:0}
+.steps-nav::-webkit-scrollbar{display:none}
+.step-tab{
+  border:0;background:transparent;border-radius:6px;padding:5px 6px;
+  font:700 .74rem/1 var(--font-display);color:var(--muted);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;transition:background .14s,color .14s;
+}
+.step-tab .snum{opacity:.72;font-variant-numeric:tabular-nums}
+.step-tab:hover{background:var(--chip-hover);color:var(--fg)}
+.step-tab[aria-current="step"]{background:var(--accent);color:var(--accent-ink)}
+.step-tab[aria-current="step"] .snum{opacity:.95}
+.step-tab.gedaan{color:var(--fg)}
 
-/* Knoppen */
-.knop{border:2px solid var(--groen);background:#fff;color:var(--groen);font-weight:700;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer;transition:background .15s,transform .1s}
-.knop:hover:not(:disabled){background:var(--groen-licht)}
-.knop:active:not(:disabled){transform:scale(.97)}
-.knop.vol{background:var(--groen);color:#fff}
-.knop.vol:hover:not(:disabled){background:#005f2d}
-.knop:disabled{opacity:.45;cursor:not-allowed}
+.top-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tool-btn{
+  height:30px;padding:0 7px;border-radius:7px;border:1px solid var(--line);
+  background:var(--card);font:700 .74rem/1 var(--font-display);color:var(--fg);
+  display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap;
+  transition:all .14s ease;
+}
+.tool-btn:hover{border-color:var(--accent);background:#fff}
+.tool-btn[aria-pressed="true"]{background:#17262d;color:#fff;border-color:#17262d}
+.tool-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* Tijdlijn */
-.tijdlijn{list-style:none;margin:0 0 1rem;padding:0;display:flex;gap:.4rem;flex-wrap:wrap}
-.tijdlijn li{flex:1 1 7rem}
-.tijdlijn button{width:100%;display:flex;align-items:center;gap:.5rem;text-align:left;border:2px solid var(--rand);background:#fff;border-radius:12px;padding:.45rem .7rem;cursor:pointer;font-weight:600;transition:all .2s}
-.tijdlijn .nr{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--rand);color:var(--inkt);display:grid;place-items:center;font-weight:800;transition:all .2s}
-.tijdlijn button:hover{border-color:var(--groen)}
-.tijdlijn button[aria-current="step"]{border-color:var(--groen);background:var(--groen-licht)}
-.tijdlijn button[aria-current="step"] .nr{background:var(--groen);color:#fff}
-.tijdlijn button.gedaan .nr{background:#9bd3b3}
+.view-pills{
+  display:inline-flex;gap:2px;padding:2px;border-radius:7px;
+  background:var(--chip);border:1px solid var(--line);
+}
+.view-tab{
+  border:0;background:transparent;border-radius:5px;padding:4px 8px;
+  font:700 .74rem/1 var(--font-display);color:var(--muted);transition:all .14s ease;
+}
+.view-tab:hover{background:var(--chip-hover);color:var(--fg)}
+.view-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 
-/* Hoofdraster doorsnede */
-.raster{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:1.2rem;align-items:start}
-@media (max-width:980px){.raster{grid-template-columns:1fr}}
-.kaartje{background:var(--kaart);border:2px solid var(--rand);border-radius:16px;padding:1rem;box-shadow:0 2px 8px rgba(20,40,58,.06)}
-.kaartje.nopad{padding:0;overflow:hidden}
-.kaartje h2,.kaartje h3{color:var(--groen)}
-svg.scene{display:block;width:100%;height:auto;max-height:68vh}
+/* ---------- Main Workspace ---------- */
+main{max-width:1540px;margin:0 auto;padding:14px 16px 36px}
+.workspace{display:grid;grid-template-columns:minmax(310px,375px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1020px){.workspace{grid-template-columns:1fr}}
 
-/* Bediening */
-.bediening{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:flex-end;margin-top:1rem}
-.bediening fieldset{border:0;margin:0;padding:0;min-width:0}
-.bediening legend,.bediening label.kop{font-weight:700;display:block;margin-bottom:.3rem;padding:0}
-input[type=range]{width:min(260px,70vw);height:2rem;accent-color:var(--groen)}
-.waarde{font-weight:700;color:var(--groen);margin-left:.4rem}
-.seg{display:inline-flex;border:2px solid var(--groen);border-radius:10px;overflow:hidden}
-.seg label{padding:.45rem .9rem;cursor:pointer;font-weight:700;color:var(--groen);background:#fff;display:flex;align-items:center}
-.seg input{position:absolute;opacity:0;width:0;height:0}
-.seg label:has(input:checked){background:var(--groen);color:#fff}
-.seg label:has(input:focus-visible){outline:4px solid var(--focus);outline-offset:-4px}
-.hint{font-size:.85rem;color:var(--grijs);margin:.25rem 0 0}
-.schakel{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
-.schakel input{width:1.3rem;height:1.3rem;accent-color:var(--groen)}
+/* Left Sidebar Card (gletsjer-3d stijl) */
+.sidebar-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  backdrop-filter:blur(12px);box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.sb-head{padding:11px 14px 9px;border-bottom:1px solid var(--line)}
+.sb-kicker{
+  font:700 .7rem/1 var(--font-display);text-transform:uppercase;
+  color:var(--muted);letter-spacing:.07em;margin-bottom:4px;display:block;
+}
+.sb-title{margin:0;font:800 1.18rem/1.16 var(--font-display);color:var(--fg)}
+.sb-body{padding:11px 14px;display:flex;flex-direction:column;gap:9px}
+.sb-desc p{margin:0 0 .55em;font-size:.96rem;line-height:1.52;color:#24343c}
+.sb-desc p:last-child{margin-bottom:0}
+.sb-desc .voorbeeld{
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:8px 11px;border-radius:0 8px 8px 0;font-size:.9rem;color:#17322a;
+}
+.sb-desc .extra{
+  background:#fff7e0;border-left:3px solid #d97706;
+  padding:8px 11px;border-radius:0 8px 8px 0;font-size:.88rem;color:#4a3306;
+}
+.sb-foot{
+  padding:10px 14px;border-top:1px solid var(--line);background:var(--surface-solid);
+  display:flex;gap:7px;align-items:center;
+}
 
-/* Uitlegpaneel */
-.paneel .stapnr{display:inline-block;background:var(--groen);color:#fff;font-weight:800;border-radius:999px;padding:.1rem .8rem;font-size:.9rem}
-.paneel h2{margin-top:.4rem;font-size:1.45rem}
-.paneel p{margin:.4em 0;font-size:1.05rem}
-.paneel .voorbeeld{background:var(--groen-licht);border-left:5px solid var(--groen);padding:.5rem .8rem;border-radius:0 10px 10px 0}
-.paneel .extra{background:#fff6d6;border-left:5px solid #d9a400;padding:.5rem .8rem;border-radius:0 10px 10px 0;font-size:.95rem}
-.navknoppen{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-.tipregel{font-size:.85rem;color:var(--grijs);margin-top:.6rem}
+.nav-btn{
+  flex:1;height:38px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);font:700 .85rem/1 var(--font-display);color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:all .14s ease;padding:0 10px;
+}
+.nav-btn:hover:not(:disabled){border-color:var(--accent);background:#fff}
+.nav-btn:disabled{opacity:.42;cursor:not-allowed}
+.nav-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nav-btn.primary:hover:not(:disabled){background:var(--accent-hover)}
+.nav-btn.auto{flex:0 0 auto;padding:0 11px}
+.nav-btn.auto[aria-pressed="true"]{background:#17262d;color:#fff;border-color:#17262d}
 
-/* Neerslagmeter */
-.meter{margin-top:1rem;border-top:2px dashed var(--rand);padding-top:.8rem}
-.meter h3{font-size:1rem;margin-bottom:.4rem;color:var(--inkt)}
-.meterrij{display:grid;grid-template-columns:6.2rem 1fr;align-items:center;gap:.6rem;margin:.35rem 0;font-size:.95rem;font-weight:600}
-.spoor{height:1.1rem;background:#e8eef4;border-radius:999px;overflow:hidden}
-.vulling{height:100%;width:0;border-radius:999px;transition:width .8s cubic-bezier(.3,.7,.3,1)}
-.vulling.loef{background:linear-gradient(90deg,#5aa7e0,var(--blauw))}
-.vulling.lij{background:linear-gradient(90deg,#f1c98c,var(--zand))}
+/* KPI Grid (Neerslag schema) */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kpi-lbl{display:block;font-size:.74rem;color:var(--muted);margin-bottom:3px;line-height:1.2}
+.kpi-val{font:800 .95rem/1.15 var(--font-display);color:var(--ice);display:block;margin-bottom:6px}
+.kpi-val.warm{color:var(--warm-ink)}
+.spoor{height:8px;background:#e8eef2;border-radius:999px;overflow:hidden}
+.vulling{height:100%;width:0;border-radius:999px;transition:width .75s cubic-bezier(.3,.7,.3,1)}
+.vulling.loef{background:linear-gradient(90deg,#5aa7e0,var(--ice))}
+.vulling.lij{background:linear-gradient(90deg,#f1c98c,var(--warm-ink))}
 .vulling.puls{animation:puls .9s ease 2}
-@keyframes puls{50%{filter:brightness(1.35);box-shadow:0 0 0 6px rgba(255,180,0,.5)}}
-.uitkomst{margin-top:.8rem;min-height:3.2rem;background:#fff;border:2px solid var(--rand);border-radius:12px;padding:.6rem .8rem;font-size:1rem}
-.uitkomst.vol{border-color:var(--groen);background:var(--groen-licht)}
-.uitkomst .let{display:block;margin-top:.4rem;font-size:.85rem;color:#6a5200}
+@keyframes puls{50%{filter:brightness(1.3);box-shadow:0 0 0 5px rgba(255,180,0,.45)}}
 
-/* Begrippen in de tekst (hover/klik) */
-button.term{border:0;background:none;padding:0 .1em;font-weight:700;color:var(--blauw);border-bottom:2px dotted var(--blauw);cursor:help;border-radius:2px}
-button.term:hover{background:var(--blauw-licht)}
-#tip{position:fixed;z-index:50;max-width:min(22rem,90vw);background:#14283a;color:#fff;border-radius:10px;padding:.6rem .8rem;font-size:.95rem;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none;left:0;top:0}
-#tip b{color:#ffd45e}
-#tip small{display:block;margin-top:.3rem;opacity:.8}
+/* Controls Box inside Sidebar */
+.ctrl-box{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:8px;
+}
+.ctrl-group{display:flex;flex-direction:column;gap:5px}
+.ctrl-group fieldset{border:0;margin:0;padding:0;min-width:0}
+.ctrl-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font:700 .83rem/1.2 var(--font-display);color:var(--fg);padding:0;
+}
+.ctrl-head .waarde{font-weight:700;font-size:.82rem;color:var(--ice)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0;cursor:pointer;height:24px}
+.ctrl-ticks{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.hint{font-size:.76rem;color:var(--muted);margin:2px 0 0;line-height:1.35}
 
-/* SVG-onderdelen van de doorsnede */
-.lab{opacity:0;transition:opacity .6s}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
+.seg label{
+  padding:7px 8px;border-radius:7px;border:1px solid var(--line);
+  background:var(--chip);font:700 .8rem/1.1 var(--font-display);
+  color:var(--fg);text-align:center;cursor:pointer;transition:all .14s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+.seg label:hover{background:var(--chip-hover)}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg label:has(input:focus-visible){outline:2.5px solid var(--ice);outline-offset:2px}
+
+.ctrl-btn{
+  width:100%;min-height:36px;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);font:700 .84rem/1.1 var(--font-display);
+  transition:background .14s ease;
+}
+.ctrl-btn:hover{background:var(--accent-hover)}
+.uitkomst{
+  background:var(--surface-solid);border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;font-size:.84rem;line-height:1.42;color:#24343c;
+}
+.uitkomst.vol{background:var(--accent-soft);border-color:#9fc4b6;color:#142821}
+.uitkomst .let{display:block;margin-top:4px;font-size:.76rem;color:#744b07}
+
+.check-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.82rem;color:var(--fg);cursor:pointer;padding-top:2px;
+}
+.check-row input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex:none}
+
+.legend-box{
+  background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:5px;
+}
+.legend-title{font:700 .7rem/1 var(--font-display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#2a3a42}
+.legend-box .balk{display:inline-block;width:54px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--warm),#8f6d86,var(--koud));flex:none}
+
+/* Right Visual Stage Card */
+.stage-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+}
+svg.scene{display:block;width:100%;height:auto;max-height:76vh}
+.stage-foot{
+  padding:8px 14px;background:var(--surface);border-top:1px solid var(--line);
+  font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+}
+
+/* ---------- Begrippen in tekst + Tooltip ---------- */
+button.term{border:0;background:none;padding:0 .12em;font-weight:700;color:var(--ice);border-bottom:2px dotted var(--ice);cursor:help;border-radius:3px}
+button.term:hover{background:var(--ice-soft)}
+#tip{
+  position:fixed;z-index:50;max-width:min(22rem,90vw);
+  background:#13212a;color:#f8f6f1;border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:10px 13px;font-size:.88rem;line-height:1.45;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);pointer-events:none;left:0;top:0;
+}
+#tip b{color:#fde68a;font-family:var(--font-display)}
+#tip small{display:block;margin-top:4px;opacity:.75;font-size:.75rem}
+
+/* ---------- SVG-onderdelen van de doorsnede ---------- */
+.lab{opacity:0;transition:opacity .55s}
 .lab.aan{opacity:1}
-.pill{fill:#fff;stroke:#14283a;stroke-width:1.5}
-.pilltxt{font-size:16.5px;font-weight:600;fill:#14283a}
-.leader{stroke:#14283a;stroke-width:1.6;stroke-dasharray:4 4}
-.dot{fill:#fff;stroke:#14283a;stroke-width:2}
-.chip rect{stroke-width:2.5}
-.chip text{font-size:20px;font-weight:800;letter-spacing:.08em}
-.zonelijn{stroke:#14283a;stroke-width:3;stroke-dasharray:1 8;stroke-linecap:round}
+.pill{fill:#fff;stroke:#13212a;stroke-width:1.4}
+.pilltxt{font-size:16.5px;font-weight:600;fill:#13212a;font-family:var(--font-body)}
+.leader{stroke:#13212a;stroke-width:1.6;stroke-dasharray:4 4}
+.dot{fill:#fff;stroke:#13212a;stroke-width:2}
+.chip rect{stroke-width:2.2}
+.chip text{font-size:19px;font-weight:800;letter-spacing:.08em;font-family:var(--font-display)}
+.zonelijn{stroke:#13212a;stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
 .golf1{animation:golf 5s linear infinite}
 .golf2{animation:golf 8s linear infinite reverse}
 @keyframes golf{to{transform:translateX(-100px)}}
@@ -165,15 +276,9 @@ button.term:hover{background:var(--blauw-licht)}
 .realistisch .chip text{fill:#261d17!important}
 .realistisch .pill{stroke:#8c7a6b;stroke-dasharray:4 3}
 
-/* Legenda onder de doorsnede */
-.legenda{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem;margin-top:.9rem;align-items:center}
-.legenda .balk{display:inline-block;width:4.5rem;height:.7rem;border-radius:99px;background:linear-gradient(90deg,var(--warm),#8f6d86,var(--koud));vertical-align:middle;margin:0 .3rem}
-
-/* Kaart */
-.kaartraster{display:grid;grid-template-columns:minmax(260px,480px) minmax(0,1fr);gap:1.2rem;align-items:start}
-@media (max-width:900px){.kaartraster{grid-template-columns:1fr}}
-svg.kaartsvg{width:100%;height:auto;max-height:78vh;display:block;background:#bfe0f5}
-.kaartlabel{font-size:14px;fill:#14283a;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font-weight:600}
+/* ---------- Kaartweergave ---------- */
+svg.kaartsvg{width:100%;height:auto;max-height:76vh;display:block;background:#bfe0f5}
+.kaartlabel{font-size:14px;fill:#13212a;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font-weight:600}
 .kaartlabel.oceaan{fill:#1d5f8f;font-style:italic;font-size:15px}
 .kaartlabel.windtekst{fill:#c4151c}
 .natdroog{font-size:24px;font-weight:800;fill:#c00000;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;opacity:0;transition:opacity .6s}
@@ -181,74 +286,138 @@ svg.kaartsvg{width:100%;height:auto;max-height:78vh;display:block;background:#bf
 .windpijl{fill:none;stroke:#c4151c;stroke-width:7;stroke-linecap:round;stroke-dasharray:16 12;animation:stroom 1.2s linear infinite}
 @keyframes stroom{to{stroke-dashoffset:-28}}
 .hotspot{cursor:pointer}
-.hotspot circle.ring{fill:none;stroke:#14283a;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
+.hotspot circle.ring{fill:none;stroke:#13212a;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
 @keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
-.hotspot circle.kern{fill:#ffd45e;stroke:#14283a;stroke-width:3}
+.hotspot circle.kern{fill:#ffd45e;stroke:#13212a;stroke-width:3}
 .hotspot.gekozen circle.kern{fill:#fff;stroke-width:5}
 .hotspot:focus-visible{outline:none}
 .hotspot:focus-visible circle.kern{stroke:#ff8a00;stroke-width:6}
-.kleurbalk{height:1rem;border-radius:99px;background:linear-gradient(90deg,#1565a8,#5aa7e0 45%,#ecd9ad);border:1px solid var(--rand)}
-.kleurbalk-tekst{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
-.locatie img{width:100%;max-width:340px;border-radius:10px;border:2px solid var(--rand);display:block;margin:.6rem 0}
-.etiket{display:inline-block;font-weight:800;border-radius:999px;padding:.1rem .8rem;font-size:.9rem;margin-right:.4rem}
-.etiket.nat{background:var(--blauw-licht);color:var(--blauw);border:2px solid var(--blauw)}
-.etiket.droog{background:var(--zand-licht);color:var(--zand);border:2px solid var(--zand)}
-.etiket.bron{background:#eef1f4;color:var(--grijs);border:1px solid var(--rand);font-weight:600;font-size:.78rem}
-.opval{margin-top:1rem;border-top:2px dashed var(--rand);padding-top:.8rem}
-.antwoord{background:var(--groen-licht);border-left:5px solid var(--groen);padding:.5rem .8rem;border-radius:0 10px 10px 0}
+.kleurbalk{height:10px;border-radius:99px;background:linear-gradient(90deg,#1565a8,#5aa7e0 45%,#ecd9ad);border:1px solid var(--line)}
+.kleurbalk-tekst{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:var(--muted)}
+.locatie-foto{width:100%;max-width:340px;border-radius:9px;border:1px solid var(--line);display:block;margin:8px 0}
+.etiket{display:inline-block;font-weight:700;border-radius:999px;padding:2px 10px;font-size:.78rem;margin-right:5px}
+.etiket.nat{background:var(--ice-soft);color:var(--ice);border:1px solid #9bcbe3}
+.etiket.droog{background:var(--warm-soft);color:var(--warm-ink);border:1px solid #ebbf8d}
+.etiket.bron{background:var(--chip);color:var(--muted);border:1px solid var(--line);font-size:.73rem}
+.opval{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.antwoord{background:var(--accent-soft);border-left:3px solid var(--accent);padding:8px 11px;border-radius:0 8px 8px 0;margin-top:6px}
 
-/* Begrippenlijst */
-.begrippen{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem;align-items:start}
-.begrip{background:#fff;border:2px solid var(--rand);border-radius:14px;overflow:hidden}
-.begrip>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:none;border:0;padding:.7rem 1rem;font-weight:800;font-size:1.1rem;color:var(--blauw);cursor:pointer;text-align:left}
-.begrip>button::after{content:"+";font-size:1.5rem}
+/* ---------- Onderste secties (Begrippenlijst & Controlevragen) ---------- */
+.section-panel{
+  margin-top:18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);overflow:hidden;
+}
+.section-head{
+  padding:14px 20px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+}
+.section-head h2{margin:0;font:800 1.25rem/1.15 var(--font-display)}
+.section-sub{margin:0;font-size:.86rem;color:var(--muted)}
+.section-body{padding:16px 20px 20px}
+
+.begrippen{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start}
+.begrip{background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden;transition:border-color .14s}
+.begrip:hover{border-color:rgba(31,69,57,.38)}
+.begrip>button{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:none;border:0;padding:11px 13px;font:800 .98rem/1.25 var(--font-display);
+  color:var(--accent);text-align:left;
+}
+.begrip>button::after{content:"+";font-size:1.25rem;color:var(--muted);line-height:1}
 .begrip>button[aria-expanded="true"]::after{content:"–"}
-.begrip>button:hover{background:var(--blauw-licht)}
-.begrip .uitleg{padding:0 1rem .8rem}
-.begrip .uitleg p{margin:.2em 0}
+.begrip>button:hover{background:var(--accent-soft)}
+.begrip .uitleg{padding:2px 13px 12px;border-top:1px solid var(--line)}
+.begrip .uitleg p{margin:6px 0;font-size:.88rem;line-height:1.45;color:#24343c}
 
 /* Controlevragen */
-.vraag{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
-.vraag legend{font-weight:800;font-size:1.1rem;padding:0 .4rem;color:var(--groen)}
-.vraag .vt{margin:.2em 0;font-size:1.1rem;font-weight:600}
-.vraag.goed{border-color:#1d9a55;background:#f2fbf6}
-.opties{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;margin:.6rem 0}
-.optie{border:2px solid var(--rand);background:#fff;border-radius:10px;padding:.6rem .9rem;text-align:left;cursor:pointer;font-weight:600;transition:all .15s}
-.optie:hover:not([disabled]){border-color:var(--groen);background:var(--groen-licht)}
-.optie.goed{border-color:#1d9a55;background:#d6f2e2}
-.optie.fout{border-color:#c0392b;background:#fbe3df}
-.optie[disabled]{cursor:default;color:var(--inkt)}
-.feedback{min-height:1.6em;font-weight:600}
-.feedback.goed{color:#0d6b37}
-.feedback.fout{color:#a52a1d}
-.score{font-size:1.2rem;font-weight:800;margin:.6rem 0}
-.minikaart{max-width:640px;width:100%;height:auto;border-radius:12px;border:2px solid var(--rand);display:block;margin:.4rem 0}
-.klikzone{cursor:pointer}
-.klikzone circle{fill:#fff;stroke:#14283a;stroke-width:3}
-.klikzone text{font-size:26px;font-weight:800;text-anchor:middle;fill:#14283a}
-.klikzone:hover circle{fill:var(--groen-licht)}
-.klikzone:focus-visible{outline:none}
-.klikzone:focus-visible circle{stroke:#ff8a00;stroke-width:6}
-.klikzone.goed circle{fill:#d6f2e2;stroke:#1d9a55}
-.klikzone.fout circle{fill:#fbe3df;stroke:#c0392b}
+.vragen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.vraag{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;margin:0;transition:border-color .15s,background .15s;
+}
+.vraag legend{font:700 .74rem/1 var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);padding:0 6px}
+.vraag .vt{margin:4px 0 10px;font:700 1rem/1.38 var(--font-display);color:var(--fg)}
+.vraag.goed{border-color:#15803d;background:#f4fbf6}
+.opties{display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:8px}
+.optie{
+  border:1px solid var(--line);background:var(--surface-solid);border-radius:8px;
+  padding:9px 12px;text-align:left;font-weight:600;font-size:.9rem;transition:all .14s;
+}
+.optie:hover:not([disabled]){border-color:var(--accent);background:var(--accent-soft)}
+.optie.goed{border-color:#15803d;background:#dcfce7;color:#14532d}
+.optie.fout{border-color:#b91c1c;background:#fee2e2;color:#7f1d1d}
+.optie[disabled]{cursor:default}
+.feedback{min-height:1.4em;font-weight:700;font-size:.88rem}
+.feedback.goed{color:#15803d}
+.feedback.fout{color:#b91c1c}
+.score-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px}
+.score{font:800 1.05rem/1.2 var(--font-display);margin:0;color:var(--accent)}
 
-footer{background:#fff;border-top:3px solid var(--groen);padding:1rem clamp(1rem,4vw,3rem);font-size:.9rem;color:var(--grijs)}
+.minikaart{max-width:540px;width:100%;height:auto;border-radius:9px;border:1px solid var(--line);display:block;margin:4px 0 8px}
+.klikzone{cursor:pointer}
+.klikzone circle{fill:#fff;stroke:#13212a;stroke-width:3}
+.klikzone text{font-size:26px;font-weight:800;text-anchor:middle;fill:#13212a;font-family:var(--font-display)}
+.klikzone:hover circle{fill:var(--accent-soft)}
+.klikzone:focus-visible{outline:none}
+.klikzone:focus-visible circle{stroke:var(--ice);stroke-width:5}
+.klikzone.goed circle{fill:#dcfce7;stroke:#15803d}
+.klikzone.fout circle{fill:#fee2e2;stroke:#b91c1c}
+
+footer{
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:14px 20px;font-size:.8rem;color:var(--muted);text-align:center;
+}
+
+@media (max-width:1360px){.brand-sub{display:none}}
+@media (max-width:1160px){
+  .topbar{padding:7px 12px}
+  .steps-nav{order:3;width:100%;padding-top:4px;border-top:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Ga naar de inhoud</a>
 
-<header class="top">
-  <div class="top-row">
-    <div>
-      <h1>Hoe ontstaat stuwingsneerslag?</h1>
-      <p>Wind waait tegen een gebergte. Wat gebeurt er dan met de lucht en met de neerslag? Ontdek het stap voor stap.</p>
+<!-- Top Navigation Bar (gletsjer-3d stijl) -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M2 20L9 7L14 14L17.5 9L22 20H2Z" fill="#7c5d49"/>
+        <path d="M9 7L11.3 11L9 11.7L7.1 10L9 7Z" fill="#ffffff"/>
+        <path d="M4.5 7.5A3.2 3.2 0 0 1 10.5 6A2.6 2.6 0 0 1 14 9H4.5Z" fill="#46b5e0"/>
+      </svg>
     </div>
-    <a class="terug-site" href="../index.html?klas=3">← Terug naar overzicht</a>
+    <div class="brand-copy">
+      <h1 class="brand-title">Hoe ontstaat stuwingsneerslag?</h1>
+      <span class="brand-sub">Klas 3 HAVO/VWO · Methode De Geo</span>
+    </div>
   </div>
-  <div class="tabs" role="tablist" aria-label="Kies een weergave">
-    <button class="tab" role="tab" id="tab-doorsnede" aria-controls="view-doorsnede" aria-selected="true">Doorsnede</button>
-    <button class="tab" role="tab" id="tab-kaart" aria-controls="view-kaart" aria-selected="false" tabindex="-1">Kaart</button>
+
+  <ol class="steps-nav" id="tijdlijn" aria-label="Stappen van de uitleg"></ol>
+
+  <div class="top-tools">
+    <div class="view-pills" role="tablist" aria-label="Kies een weergave">
+      <button class="view-tab" role="tab" id="tab-doorsnede" aria-controls="view-doorsnede" aria-selected="true">Doorsnede</button>
+      <button class="view-tab" role="tab" id="tab-kaart" aria-controls="view-kaart" aria-selected="false" tabindex="-1">Kaart</button>
+    </div>
+    <button type="button" class="tool-btn" id="bBegrippen">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Begrippen</span>
+    </button>
+    <button type="button" class="tool-btn" id="bVragen">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Vragen</span>
+    </button>
+    <button type="button" class="tool-btn" id="bPauze" aria-pressed="false" title="Animatie pauzeren">
+      <svg viewBox="0 0 24 24" id="icoPause"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      <svg viewBox="0 0 24 24" id="icoPlay" style="display:none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span id="lblPause">Pauze</span>
+    </button>
+    <a class="tool-btn" href="../index.html?klas=3" title="Terug naar overzicht">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>Overzicht</span>
+    </a>
   </div>
 </header>
 
@@ -256,96 +425,147 @@ footer{background:#fff;border-top:3px solid var(--groen);padding:1rem clamp(1rem
 
 <!-- ============ WEERGAVE 1: DOORSNEDE ============ -->
 <section id="view-doorsnede" role="tabpanel" aria-labelledby="tab-doorsnede">
-  <ol class="tijdlijn" id="tijdlijn" aria-label="Stappen van de uitleg"></ol>
+  <div class="workspace">
+    <!-- Linker paneel: uitleg, indicatoren en bediening (gletsjer-3d stijl) -->
+    <aside class="sidebar-card" aria-label="Uitleg en bediening">
+      <div class="sb-head" aria-live="polite" id="stapPaneel">
+        <span class="sb-kicker" id="stapNr">Stap 1 van 6</span>
+        <h2 class="sb-title" id="stapTitel"></h2>
+      </div>
 
-  <div class="raster">
-    <div class="kaartje nopad">
-      <!-- De doorsnede wordt door JavaScript getekend in dit SVG-element -->
-      <svg id="scene" class="scene" viewBox="0 0 1000 560" role="img" aria-label="Doorsnede van een gebergte"></svg>
-      <div style="padding:0 1rem 1rem">
-        <div class="bediening">
-          <div>
-            <label class="kop" for="hoogte">Hoogte van het gebergte <span class="waarde" id="hoogteTekst">hoog</span></label>
+      <div class="sb-body">
+        <div class="sb-desc" id="stapTekst"></div>
+
+        <div class="kpi-grid" aria-label="Neerslagverdeling (schema)">
+          <div class="kpi">
+            <span class="kpi-lbl">Loefzijde (neerslag)</span>
+            <span class="kpi-val" id="kLoefTekst">Nog geen</span>
+            <div class="spoor"><div class="vulling loef" id="mLoef"></div></div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-lbl">Lijzijde (regenschaduw)</span>
+            <span class="kpi-val warm" id="kLijTekst">Nog geen</span>
+            <div class="spoor"><div class="vulling lij" id="mLij"></div></div>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-group">
+            <label class="ctrl-head" for="hoogte">
+              <span>Hoogte van het gebergte</span>
+              <output class="waarde" id="hoogteTekst">hoog</output>
+            </label>
             <input type="range" id="hoogte" min="35" max="100" step="5" value="80" aria-describedby="hoogteHint">
+            <div class="ctrl-ticks"><span>laag</span><span>gemiddeld</span><span>hoog</span></div>
             <p class="hint" id="hoogteHint">Schuif om de berg hoger of lager te maken.</p>
           </div>
-          <fieldset>
-            <legend>Waar komt de wind vandaan?</legend>
-            <div class="seg">
-              <label><input type="radio" name="wind" value="oost" checked><span>Uit het oosten</span></label>
-              <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
-            </div>
-            <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
-          </fieldset>
-          <fieldset>
-            <legend>Vormgeving</legend>
-            <div class="seg">
-              <label><input type="radio" name="stijl" value="schematisch" checked><span>Schematisch</span></label>
-              <label><input type="radio" name="stijl" value="realistisch"><span>Realistisch</span></label>
-            </div>
-            <p class="hint">PowerPoint-stijl of leerboekstijl.</p>
-          </fieldset>
-          <button class="knop vol" id="watVerandert" type="button">Wat verandert er?</button>
+
+          <div class="ctrl-group">
+            <fieldset>
+              <legend class="ctrl-head">Waar komt de wind vandaan?</legend>
+              <div class="seg">
+                <label><input type="radio" name="wind" value="oost" checked><span>Uit het oosten</span></label>
+                <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
+              </div>
+              <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
+            </fieldset>
+          </div>
+
+          <div class="ctrl-group">
+            <fieldset>
+              <legend class="ctrl-head">Vormgeving</legend>
+              <div class="seg">
+                <label><input type="radio" name="stijl" value="schematisch" checked><span>Schematisch</span></label>
+                <label><input type="radio" name="stijl" value="realistisch"><span>Realistisch</span></label>
+              </div>
+              <p class="hint">PowerPoint-stijl of leerboekstijl.</p>
+            </fieldset>
+          </div>
+
+          <button class="ctrl-btn" id="watVerandert" type="button">Wat verandert er?</button>
+          <div class="uitkomst" id="uitkomst" aria-live="polite">Verander de hoogte of de windrichting. Klik daarna op <b>Wat verandert er?</b></div>
+
+          <label class="check-row" for="extra">
+            <span>Extra uitleg tonen (niet in leerboek)</span>
+            <input type="checkbox" id="extra">
+          </label>
+          <label class="check-row" for="pauze">
+            <span>Animatie pauzeren</span>
+            <input type="checkbox" id="pauze">
+          </label>
         </div>
-        <div class="legenda">
-          <span><span class="balk" aria-hidden="true"></span>warmere lucht → koudere lucht</span>
-          <span class="schakel"><input type="checkbox" id="pauze"><label for="pauze">Animatie pauzeren</label></span>
-          <span class="schakel"><input type="checkbox" id="extra"><label for="extra">Extra uitleg tonen (niet in het leerboek)</label></span>
+
+        <div class="legend-box">
+          <span class="legend-title">Legenda</span>
+          <div class="legend-row"><span class="balk" aria-hidden="true"></span><span>warmere lucht → koudere lucht</span></div>
         </div>
+      </div>
+
+      <div class="sb-foot">
+        <button class="nav-btn" id="terug" type="button" aria-label="Vorige stap">← Vorige</button>
+        <button class="nav-btn primary" id="volgende" type="button" aria-label="Volgende stap">Volgende →</button>
+        <button class="nav-btn auto" id="afspelen" type="button" aria-pressed="false" title="Automatisch afspelen">▶</button>
+      </div>
+    </aside>
+
+    <!-- Rechter hoofdpodium: de interactieve doorsnede -->
+    <div class="stage-card">
+      <svg id="scene" class="scene" viewBox="0 0 1000 560" role="img" aria-label="Doorsnede van een gebergte"></svg>
+      <div class="stage-foot">
+        <span>Tip: gebruik de pijltjestoetsen ← en → om door de stappen te gaan.</span>
+        <span>Wijs gestippelde woorden in de uitleg aan (of klik erop) voor de definitie.</span>
       </div>
     </div>
-
-    <aside class="kaartje paneel" aria-label="Uitleg bij de stap">
-      <div aria-live="polite" id="stapPaneel">
-        <span class="stapnr" id="stapNr">Stap 1 van 6</span>
-        <h2 id="stapTitel"></h2>
-        <div id="stapTekst"></div>
-      </div>
-      <div class="navknoppen">
-        <button class="knop" id="terug" type="button" aria-label="Vorige stap">← Terug</button>
-        <button class="knop vol" id="volgende" type="button" aria-label="Volgende stap">Volgende →</button>
-        <button class="knop" id="afspelen" type="button" aria-pressed="false">▶ Automatisch afspelen</button>
-      </div>
-      <p class="tipregel">Tip: gebruik de pijltjestoetsen ← en → om door de stappen te gaan.</p>
-
-      <div class="meter">
-        <h3>Neerslag (schema, geen echte cijfers)</h3>
-        <div class="meterrij"><span>Loefzijde</span><div class="spoor"><div class="vulling loef" id="mLoef"></div></div></div>
-        <div class="meterrij"><span>Lijzijde</span><div class="spoor"><div class="vulling lij" id="mLij"></div></div></div>
-      </div>
-      <div class="uitkomst" id="uitkomst" aria-live="polite">Verander de hoogte of de windrichting. Klik daarna op <b>Wat verandert er?</b></div>
-    </aside>
   </div>
 </section>
 
 <!-- ============ WEERGAVE 2: KAART ============ -->
 <section id="view-kaart" role="tabpanel" aria-labelledby="tab-kaart" hidden>
-  <div class="kaartraster">
-    <div class="kaartje nopad">
+  <div class="workspace">
+    <aside class="sidebar-card" aria-label="Uitleg bij de kaart">
+      <div id="locatie" aria-live="polite"></div>
+      <div class="sb-body" style="padding-top:0">
+        <div class="legend-box">
+          <span class="legend-title">Neerslag op de kaart (schematisch)</span>
+          <div class="kleurbalk" aria-hidden="true"></div>
+          <div class="kleurbalk-tekst"><span>veel neerslag</span><span>weinig neerslag</span></div>
+          <p class="hint" style="margin:0">De kleuren laten alleen zien waar het nat of droog is; het zijn geen echte neerslagcijfers.</p>
+        </div>
+      </div>
+    </aside>
+    <div class="stage-card">
       <svg id="kaart" class="kaartsvg" viewBox="0 0 520 710" role="img" aria-label="Kaart van Zuid-Amerika met de Andes, windpijlen en natte en droge gebieden"></svg>
-      <div style="padding:.8rem 1rem 1rem">
-        <div class="kleurbalk" aria-hidden="true"></div>
-        <div class="kleurbalk-tekst"><span>veel neerslag</span><span>weinig neerslag</span></div>
-        <p class="hint">Schematische kaart. De kleuren laten alleen zien waar het nat of droog is; het zijn geen echte neerslagcijfers.</p>
+      <div class="stage-foot">
+        <span>Klik op een gele stip op de kaart (of gebruik Tab) voor een voorbeeld uit het boek of de PowerPoint.</span>
       </div>
     </div>
-    <div class="kaartje locatie" id="locatie" aria-live="polite"></div>
   </div>
 </section>
 
 <!-- ============ BEGRIPPENLIJST ============ -->
-<section class="blok" id="begrippenblok" aria-labelledby="h-begrippen">
-  <h2 id="h-begrippen">Begrippenlijst</h2>
-  <p>Klik op een begrip voor de uitleg. De gestippelde woorden in de uitleg kun je ook aanwijzen of aanklikken.</p>
-  <div class="begrippen" id="begrippen"></div>
+<section class="section-panel" id="begrippenblok" aria-labelledby="h-begrippen">
+  <div class="section-head">
+    <h2 id="h-begrippen">Begrippenlijst</h2>
+    <p class="section-sub">Klik op een begrip voor de uitleg uit het leerboek.</p>
+  </div>
+  <div class="section-body">
+    <div class="begrippen" id="begrippen"></div>
+  </div>
 </section>
 
 <!-- ============ CONTROLEVRAGEN ============ -->
-<section class="blok" id="vragenblok" aria-labelledby="h-vragen">
-  <h2 id="h-vragen">Controleer jezelf</h2>
-  <div id="vragen"></div>
-  <p class="score" id="score" aria-live="polite"></p>
-  <button class="knop" id="opnieuw" type="button" hidden>Alle vragen opnieuw</button>
+<section class="section-panel" id="vragenblok" aria-labelledby="h-vragen">
+  <div class="section-head">
+    <h2 id="h-vragen">Controleer jezelf</h2>
+    <p class="section-sub">Test of je de begrippen en voorbeelden goed begrijpt.</p>
+  </div>
+  <div class="section-body">
+    <div class="vragen-grid" id="vragen"></div>
+    <div class="score-bar">
+      <p class="score" id="score" aria-live="polite"></p>
+      <button class="nav-btn" style="flex:0 0 auto" id="opnieuw" type="button" hidden>Alle vragen opnieuw</button>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -963,6 +1183,8 @@ function stapScene(direct) {
   const stuw = s >= 4;     // schema van de neerslag: aan de loefzijde meer, bij een hogere berg meer; lijzijde weinig
   $('#mLoef').style.width = ((stuw ? 0.22 + 0.7 * (state.h - 0.35) / 0.65 : 0) * 100) + '%';
   $('#mLij').style.width = ((stuw ? 0.06 : 0) * 100) + '%';
+  $('#kLoefTekst').textContent = !stuw ? 'Nog geen' : (state.h < 0.5 ? 'Weinig' : state.h < 0.75 ? 'Gemiddeld' : 'Veel');
+  $('#kLijTekst').textContent = s >= 5 ? 'Droog' : 'Nog geen';
 }
 
 /* ----- Animatie-lus ----- */
@@ -1090,11 +1312,11 @@ function renderStap() {
 function gaNaarStap(n) { state.step = clamp(n, 1, STAPPEN.length); renderStap(); }
 const hoogteTekst = h => h < 0.5 ? 'laag' : h < 0.75 ? 'gemiddeld' : 'hoog';
 
-/* ----- Tijdlijn en knoppen ----- */
+/* ----- Tijdlijn (in de bovenbalk) en knoppen ----- */
 STAPPEN.forEach((st, i) => {
   const li = document.createElement('li');
-  li.innerHTML = `<button type="button" aria-label="Stap ${i + 1}: ${st.kort}"><span class="nr">${i + 1}</span><span>${st.kort}</span></button>`;
-  li.firstChild.addEventListener('click', () => { stopAuto(); gaNaarStap(i + 1); });
+  li.innerHTML = `<button type="button" class="step-tab" aria-label="Stap ${i + 1}: ${st.kort}"><span class="snum">${i + 1}</span><span>${st.kort}</span></button>`;
+  li.firstChild.addEventListener('click', () => { stopAuto(); if (state.view !== 'doorsnede') toonView('doorsnede'); gaNaarStap(i + 1); });
   $('#tijdlijn').appendChild(li);
 });
 $('#terug').addEventListener('click', () => { stopAuto(); gaNaarStap(state.step - 1); });
@@ -1104,16 +1326,25 @@ $('#volgende').addEventListener('click', () => { stopAuto(); gaNaarStap(state.st
 let autoTimer = null;
 function stopAuto() {
   if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-  const b = $('#afspelen'); b.textContent = '▶ Automatisch afspelen'; b.setAttribute('aria-pressed', 'false');
+  const b = $('#afspelen'); b.textContent = '▶'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Automatisch afspelen'); b.title = 'Automatisch afspelen';
 }
 $('#afspelen').addEventListener('click', () => {
   if (autoTimer) return stopAuto();
   if (state.step >= STAPPEN.length) gaNaarStap(1);
-  const b = $('#afspelen'); b.textContent = '❚❚ Stop afspelen'; b.setAttribute('aria-pressed', 'true');
+  const b = $('#afspelen'); b.textContent = '❚❚'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Stop automatisch afspelen'); b.title = 'Stop automatisch afspelen';
   autoTimer = setInterval(() => { if (state.step >= STAPPEN.length) stopAuto(); else gaNaarStap(state.step + 1); }, 6500);
 });
 
-/* ----- Bediening: hoogte, windrichting, pauze, extra uitleg ----- */
+/* ----- Bediening: hoogte, windrichting, vormgeving, pauze, extra uitleg ----- */
+function setPaused(p) {
+  state.paused = p;
+  document.body.classList.toggle('stil', p);
+  $('#pauze').checked = p;
+  $('#bPauze').setAttribute('aria-pressed', p ? 'true' : 'false');
+  $('#icoPause').style.display = p ? 'none' : '';
+  $('#icoPlay').style.display = p ? '' : 'none';
+  $('#lblPause').textContent = p ? 'Hervat' : 'Pauze';
+}
 $('#hoogte').addEventListener('input', e => {
   const nieuw = +e.target.value / 100, oud = state.h;
   state.h = nieuw;
@@ -1129,7 +1360,10 @@ $$('input[name="wind"]').forEach(r => r.addEventListener('change', e => {
 $$('input[name="stijl"]').forEach(r => r.addEventListener('change', e => {
   if (e.target.value !== state.style) { state.style = e.target.value; layout(); }
 }));
-$('#pauze').addEventListener('change', e => { state.paused = e.target.checked; document.body.classList.toggle('stil', state.paused); });
+$('#pauze').addEventListener('change', e => setPaused(e.target.checked));
+$('#bPauze').addEventListener('click', () => setPaused(!state.paused));
+$('#bBegrippen').addEventListener('click', () => $('#begrippenblok').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+$('#bVragen').addEventListener('click', () => $('#vragenblok').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
 $('#extra').addEventListener('change', e => { state.extra = e.target.checked; renderStap(); bouwBegrippen(); });
 
 function wisUitkomst() {
@@ -1158,7 +1392,7 @@ $('#watVerandert').addEventListener('click', () => {
 // Toetsenbord: pijltjes door de stappen (niet als je in een schuifregelaar of op een tabblad staat)
 document.addEventListener('keydown', e => {
   if (state.view !== 'doorsnede') return;
-  if (e.target.tagName === 'INPUT' || e.target.closest('.tab')) return;
+  if (e.target.tagName === 'INPUT' || e.target.closest('.view-tab')) return;
   if (e.key === 'ArrowRight') { stopAuto(); gaNaarStap(state.step + 1); }
   else if (e.key === 'ArrowLeft') { stopAuto(); gaNaarStap(state.step - 1); }
 });
@@ -1268,22 +1502,23 @@ function bouwKaart() {
 }
 function renderLocatie() {
   const l = LOCATIES.find(x => x.id === gekozenLocatie);
-  let html = '';
+  let html = '<div class="sb-head"><span class="sb-kicker">Kaart van Zuid-Amerika</span>';
   if (l) {
-    html += `<h2>${l.naam}</h2>
-      <p><span class="etiket ${l.soort}">${l.soort === 'nat' ? 'NAT' : 'DROOG'}</span><span class="etiket bron">${l.zijde}</span></p>
-      ${l.foto ? `<img src="${l.foto}" alt="${l.alt}">` : ''}<p>${fmt(l.tekst)}</p>`;
+    html += `<h2 class="sb-title">${l.naam}</h2></div><div class="sb-body">
+      <p style="margin:0"><span class="etiket ${l.soort}">${l.soort === 'nat' ? 'NAT' : 'DROOG'}</span><span class="etiket bron">${l.zijde}</span></p>
+      ${l.foto ? `<img class="locatie-foto" src="${l.foto}" alt="${l.alt}">` : ''}<div class="sb-desc"><p>${fmt(l.tekst)}</p></div>`;
   } else {
-    html += `<h2>Voorbeelden op de kaart</h2>
-      <p>Op de kaart zie je de <b>Andes</b> (bruine lijn met driehoekjes), rode <b>windpijlen</b> en blauwe vlakken waar veel neerslag valt.</p>
-      <p><b>Klik op een gele stip</b> voor een voorbeeld. Je kunt ook met de Tab-toets naar de stippen gaan.</p>`;
+    html += `<h2 class="sb-title">Voorbeelden op de kaart</h2></div><div class="sb-body">
+      <div class="sb-desc"><p>Op de kaart zie je de <b>Andes</b> (bruine lijn met driehoekjes), rode <b>windpijlen</b> en blauwe vlakken waar veel neerslag valt.</p>
+      <p><b>Klik op een gele stip</b> voor een voorbeeld. Je kunt ook met de Tab-toets naar de stippen gaan.</p></div>`;
   }
-  html += `<div class="opval"><button class="knop vol" id="opval" type="button" aria-expanded="${antwoordZichtbaar}">Wat valt je op?</button>
-    <div style="margin-top:.6rem">${antwoordZichtbaar
+  html += `<div class="ctrl-box opval" style="margin-top:0;border-top:0">
+    <button class="ctrl-btn" id="opval" type="button" aria-expanded="${antwoordZichtbaar}">Wat valt je op?</button>
+    <div class="sb-desc">${antwoordZichtbaar
       ? `<p><b>In het noorden</b> komt de wind uit het oosten. Aan de oostkant van de Andes is het <b>nat</b>. Chili ligt in de regenschaduw: <b>droog</b>.</p>
          <p><b>In het zuiden</b> (ten zuiden van 40° Z.B.) komt de wind uit het westen. Aan de westkant is het <b>nat</b>. Aan de oostkant is het <b>droog</b>.</p>
          <p class="antwoord">Waar de wind het gebergte raakt (loefzijde) is het nat. Achter het gebergte (lijzijde) is het droog.</p>`
-      : '<p>Kijk goed naar de pijlen en de kleuren. Waar is het nat? Waar is het droog? Klik op de knop als je het weet.</p>'}</div></div>`;
+      : '<p style="margin:0;color:var(--muted);font-size:.86rem">Kijk goed naar de pijlen en de kleuren. Waar is het nat? Waar is het droog? Klik op de knop als je het weet.</p>'}</div></div></div>`;
   $('#locatie').innerHTML = html;
   $('#opval').addEventListener('click', () => {
     antwoordZichtbaar = !antwoordZichtbaar; renderLocatie();
@@ -1302,12 +1537,13 @@ function toonView(v) {
   $('#view-kaart').hidden = v !== 'kaart';
   $('#tab-doorsnede').setAttribute('aria-selected', v === 'doorsnede'); $('#tab-doorsnede').tabIndex = v === 'doorsnede' ? 0 : -1;
   $('#tab-kaart').setAttribute('aria-selected', v === 'kaart');         $('#tab-kaart').tabIndex = v === 'kaart' ? 0 : -1;
+  $('#tijdlijn').style.opacity = v === 'doorsnede' ? '1' : '.5';
   if (v === 'kaart' && !kaartRoot.firstChild) { bouwKaart(); renderLocatie(); }
   if (v !== 'doorsnede') stopAuto();
 }
 $('#tab-doorsnede').addEventListener('click', () => toonView('doorsnede'));
 $('#tab-kaart').addEventListener('click', () => toonView('kaart'));
-$$('.tab').forEach(t => t.addEventListener('keydown', e => {
+$$('.view-tab').forEach(t => t.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const nieuw = state.view === 'doorsnede' ? 'kaart' : 'doorsnede';
     toonView(nieuw); $('#tab-' + nieuw).focus();
@@ -1457,7 +1693,7 @@ function start() {
   if (hash.get('hoogte')) { state.h = clamp((+hash.get('hoogte') || 80) / 100, 0.35, 1); $('#hoogte').value = Math.round(state.h * 100); }
   if (hash.get('stap')) state.step = clamp(+hash.get('stap') || 1, 1, 6);
   if (state.extra) $('#extra').checked = true;
-  if (state.paused) { $('#pauze').checked = true; document.body.classList.add('stil'); }
+  if (state.paused) setPaused(true);
   $('#hoogteTekst').textContent = hoogteTekst(state.h);
   $('#hoogte').setAttribute('aria-valuetext', hoogteTekst(state.h));
   afkoeling = state.step >= 3 ? 1 : 0;
