@@ -46,6 +46,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Indeling van de aarde (3D) & Schaalniveaus',
+            url: 'indeling-aarde-schaalniveaus/index.html',
+            type: '3D-model',
+            note: 'Draaibare 3D-wereldbol (evenaar, nulmeridiaan, halfronden, keerkringen & gradennet), vloeiende schaalniveaus-animatie (Wereldbol → Australië → Outback → Sydney), Nederlandse voorbeeldkaarten A t/m D & 10 gekoppelde onderzoeksvragen'
+          },
+          {
             title: 'Interactieve thematische kaart van Australië',
             url: 'australie-kaart/index.html',
             type: 'Interactieve kaart',

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indeling van de aarde (3D) &amp; Schaalniveaus · De Geo H1 Australië</title>
+  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animatie, Nederlandse voorbeeldkaarten A t/m D en gekoppelde onderzoeksvragen." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- =======================================================================
+       STICKY BOVENBALK (Rustige GeoAtlas-stijl)
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="../index.html?klas=1" class="back-home" aria-label="Terug naar overzicht Klas 1">
+          <span aria-hidden="true">&larr;</span> Overzicht
+        </a>
+        <div class="brand-wrap">
+          <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
+          <div>
+            <h1 class="brand-title">Indeling van de aarde &amp; Schaalniveaus</h1>
+            <span class="brand-sub">1 havo/vwo · Methode De Geo · H1 Australië</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-stats" aria-live="polite">
+        <div class="stat-pill stat-pill-score" title="Jouw punten">
+          <span>Score</span>
+          <strong id="headerScore">0</strong>
+        </div>
+        <div class="stat-pill" title="Beantwoorde vragen">
+          <span>Voortgang</span>
+          <strong id="headerProgress">0 / 10</strong>
+        </div>
+        <button type="button" class="btn-concepts-pill" id="openConceptsBtn" aria-haspopup="dialog">
+          <span class="concepts-dot" id="conceptsDot"></span>
+          <span>Begrippen</span>
+          <strong id="headerMastered">0/7</strong>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       TWEE HOOFDTABBLADEN BOVENAAN + VOORTGANGSBALK
+       ======================================================================= -->
+  <nav class="module-tabbar" aria-label="Kies een onderdeel">
+    <div class="container tabbar-inner">
+      <div class="main-tabs" role="tablist" aria-label="Onderdelen van de module">
+        <button
+          type="button"
+          class="main-tab active"
+          id="tabBtnGlobe"
+          data-tab="globe"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelGlobe"
+        >
+          <span class="tab-num">1</span>
+          <span class="tab-label">Indeling van de aarde (3D)</span>
+          <span class="tab-badge" id="badgeGlobe">0/5</span>
+        </button>
+        <button
+          type="button"
+          class="main-tab"
+          id="tabBtnScales"
+          data-tab="scales"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelScales"
+        >
+          <span class="tab-num">2</span>
+          <span class="tab-label">Schaalniveaus &amp; In-/uitzoomen</span>
+          <span class="tab-badge" id="badgeScales">0/5</span>
+        </button>
+      </div>
+
+      <div class="global-progress" aria-label="Voortgang in deze module">
+        <div class="progress-track">
+          <div class="progress-fill" id="globalProgressFill"></div>
+        </div>
+        <span class="progress-text" id="globalProgressText">0% klaar</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       HOOFDGEDEELTE: SPLIT-SCREEN BEGELEIDE ONTDEK-MODUS (65% LINKS / 35% RECHTS)
+       ======================================================================= -->
+  <main class="workspace-main">
+    <div class="container">
+      <div class="split-layout">
+
+        <!-- ===================================================================
+             LINKERPANEEL (~65%): 3D-WERELDBOL OF SCHAALNIVEAUS-ANIMATIE
+             =================================================================== -->
+        <section class="stage-column" aria-label="Interactief model en animatie">
+
+          <!-- -----------------------------------------------------------------
+               DEEL 1: 3D-WERELDBOL "INDELING VAN DE AARDE"
+               ----------------------------------------------------------------- -->
+          <div class="stage-card" id="panelGlobe" role="tabpanel" aria-labelledby="tabBtnGlobe">
+            <!-- Snelknoppen & instructie -->
+            <div class="stage-toolbar">
+              <div class="stage-toolbar-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btnFocusAustralia">
+                  <span class="dot dot-orange"></span> Focus op Australië
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnFocusNetherlands">
+                  <span class="dot dot-blue"></span> Focus op Nederland / Nulmeridiaan
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetGlobe">
+                  Reset
+                </button>
+              </div>
+              <div class="stage-hint-chip" aria-hidden="true">
+                Sleep = draaien · Scroll = zoomen · Klik op pins
+              </div>
+            </div>
+
+            <!-- 3D-Canvas viewport met hotspots & uitlegkaartje -->
+            <div class="globe-viewport" id="globeViewport">
+              <div id="globeCanvasHost" class="globe-canvas-host" aria-label="Interactieve 3D-wereldbol"></div>
+
+              <!-- 2D-geprojecteerde labels & klikbare hotspots -->
+              <div id="globeOverlayLayer" class="globe-overlay-layer"></div>
+
+              <!-- Live blikrichting / hintbanner -->
+              <div class="globe-status-bar">
+                <span class="globe-coord-pill" id="globeViewReadout">Wereldbol · Sleep om te draaien</span>
+                <span class="globe-hint-toast" id="globeHintToast" hidden></span>
+              </div>
+
+              <!-- Zwevend brugklas-uitlegkaartje bij aanklikken hotspot -->
+              <aside class="hotspot-card" id="hotspotCard" hidden aria-live="polite">
+                <div class="hotspot-card-head">
+                  <div>
+                    <span class="hotspot-badge" id="hotspotBadge">Hotspot</span>
+                    <h3 class="hotspot-title" id="hotspotTitle">Titel</h3>
+                  </div>
+                  <button type="button" class="hotspot-close" id="hotspotCloseBtn" aria-label="Sluit uitlegkaartje">&times;</button>
+                </div>
+                <p class="hotspot-coords" id="hotspotCoords"></p>
+                <p class="hotspot-desc" id="hotspotDesc"></p>
+                <div class="hotspot-meta" id="hotspotMeta"></div>
+              </aside>
+            </div>
+
+            <!-- Bedieningspaneel: Lagen-schakelaars (Toggles) -->
+            <div class="layers-dock" aria-label="Lagen op de 3D-wereldbol">
+              <div class="layers-dock-header">
+                <span class="layers-dock-title">Kaartlagen op de 3D-bol</span>
+                <span class="layers-dock-sub">Zet lijnen en vlakken aan om de aarde in te delen</span>
+              </div>
+
+              <div class="toggle-grid">
+                <!-- 1. Evenaar -->
+                <label class="layer-toggle" id="wrapToggleEquator">
+                  <input type="checkbox" id="toggleEquator" checked />
+                  <span class="toggle-switch"></span>
+                  <span class="toggle-swatch swatch-equator"></span>
+                  <span class="toggle-text">
+                    <strong>Evenaar</strong>
+                    <small>0° breedte</small>
+                  </span>
+                </label>
+
+                <!-- 2. Nulmeridiaan (+ 180°-meridiaan) -->
+                <div class="layer-toggle-compound">
+                  <label class="layer-toggle" id="wrapTogglePrime">
+                    <input type="checkbox" id="togglePrimeMeridian" />
+                    <span class="toggle-switch"></span>
+                    <span class="toggle-swatch swatch-prime"></span>
+                    <span class="toggle-text">
+                      <strong>Nulmeridiaan</strong>
+                      <small>0° lengte (Greenwich)</small>
+                    </span>
+                  </label>
+                  <label class="sub-chip-toggle" id="wrapToggleMeridian180" title="Toon ook de 180°-meridiaan aan de achterkant van de aarde">
+                    <input type="checkbox" id="toggleMeridian180" />
+                    <span>+ 180°-meridiaan</span>
+                  </label>
+                </div>
+
+                <!-- 3. Halfronden-overlay -->
+                <div class="layer-toggle-compound">
+                  <label class="layer-toggle" id="wrapToggleHemispheres">
+                    <input type="checkbox" id="toggleHemispheres" />
+                    <span class="toggle-switch"></span>
+                    <span class="toggle-swatch swatch-hemi"></span>
+                    <span class="toggle-text">
+                      <strong>Halfronden</strong>
+                      <small>Noord/Zuid &amp; Oost/West</small>
+                    </span>
+                  </label>
+                  <div class="hemi-mode-pills" id="hemiModePills" role="group" aria-label="Kies welke halfronden zichtbaar zijn">
+                    <button type="button" class="mini-pill active" data-hemi-mode="ns">N / Z</button>
+                    <button type="button" class="mini-pill" data-hemi-mode="ew">O / W</button>
+                    <button type="button" class="mini-pill" data-hemi-mode="quad">Alle 4</button>
+                  </div>
+                </div>
+
+                <!-- 4. Keerkringen & Poolcirkels -->
+                <div class="layer-toggle-compound">
+                  <label class="layer-toggle" id="wrapToggleTropics">
+                    <input type="checkbox" id="toggleTropics" />
+                    <span class="toggle-switch"></span>
+                    <span class="toggle-swatch swatch-tropics"></span>
+                    <span class="toggle-text">
+                      <strong>Keerkringen</strong>
+                      <small>23,5° NB &amp; 23,5° ZB</small>
+                    </span>
+                  </label>
+                  <label class="sub-chip-toggle" id="wrapTogglePolar" title="Toon ook de Noordpoolcirkel en Zuidpoolcirkel (66,5°)">
+                    <input type="checkbox" id="togglePolarCircles" />
+                    <span>+ Poolcirkels (66,5°)</span>
+                  </label>
+                </div>
+
+                <!-- 5. Gradennet -->
+                <label class="layer-toggle" id="wrapToggleGraticule">
+                  <input type="checkbox" id="toggleGraticule" />
+                  <span class="toggle-switch"></span>
+                  <span class="toggle-swatch swatch-grid"></span>
+                  <span class="toggle-text">
+                    <strong>Gradennet</strong>
+                    <small>NB, ZB, OL &amp; WL</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- -----------------------------------------------------------------
+               DEEL 2: ANIMATIE SCHAALNIVEAUS & VOORBEELDKAARTEN A T/M D
+               ----------------------------------------------------------------- -->
+          <div class="stage-card" id="panelScales" role="tabpanel" aria-labelledby="tabBtnScales" hidden>
+            <!-- Sub-schakelaar: Australië-reeks vs. Nederlandse voorbeeldkaarten A t/m D -->
+            <div class="stage-toolbar scales-toolbar">
+              <div class="subview-switch" role="tablist" aria-label="Kies kaartreeks">
+                <button type="button" class="subview-btn active" id="btnSubAus" data-subview="australia" role="tab" aria-selected="true">
+                  Australië-reeks (Wereldbol &rarr; Sydney)
+                </button>
+                <button type="button" class="subview-btn" id="btnSubNl" data-subview="netherlands" role="tab" aria-selected="false">
+                  Nederlandse voorbeeldkaarten (Kaart A t/m D)
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-outline btn-sm" id="btnShowBron11Modal" title="Bekijk originele Bron 11 afbeelding">
+                Originele Bron 11
+              </button>
+            </div>
+
+            <!-- Hoofdgebied Deel 2: Kaart/Animatie + Interactieve Bron 11 balk -->
+            <div class="scales-stage-grid">
+              <!-- Kaart- en animatiekolom -->
+              <div class="scales-visual-col">
+
+                <!-- SUB-MODUS A: AUSTRALIË-REEKS (5 NIVEAUS) -->
+                <div id="subviewAustralia" class="subview-pane">
+                  <div class="aus-stage-wrap" id="ausStageWrap">
+                    <canvas id="ausScaleCanvas" width="960" height="620" aria-label="Vloeiende in- en uitzoomanimatie van Wereldbol naar Sydney"></canvas>
+
+                    <!-- Klikbare kader-knop & niveau-badge op de animatie -->
+                    <div class="stage-floating-top">
+                      <span class="level-pill-live" id="ausLevelBadge">Mondiaal · Wereldbol</span>
+                      <span class="scale-pill-live" id="ausScaleBadge">ca. 1 : 120.000.000</span>
+                    </div>
+
+                    <!-- Fotokaartje voor Outback / Sydney -->
+                    <div class="photo-inset" id="ausPhotoInset" hidden>
+                      <img id="ausPhotoImg" src="" alt="" />
+                      <span id="ausPhotoCaption"></span>
+                    </div>
+
+                    <!-- Klik-tip voor kader-in-kader -->
+                    <button type="button" class="kader-jump-btn" id="ausKaderJumpBtn" hidden>
+                      <span id="ausKaderJumpText">Zoom in op kader &rarr;</span>
+                    </button>
+
+                    <!-- Hint-banner op animatie -->
+                    <div class="scale-hint-toast" id="ausHintToast" hidden></div>
+                  </div>
+
+                  <!-- Slider & Play/Pauze besturing -->
+                  <div class="zoom-controls-card">
+                    <div class="zoom-controls-top">
+                      <div class="zoom-play-group">
+                        <button type="button" class="btn btn-primary btn-sm" id="ausPlayPauseBtn">
+                          <span id="ausPlayIcon">&#9654;</span>
+                          <span id="ausPlayLabel">Speel animatie</span>
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" id="ausDirectionBtn" title="Wissel tussen inzoomen en uitzoomen">
+                          Richting: <strong id="ausDirectionLabel">Inzoomen &uarr;</strong>
+                        </button>
+                      </div>
+                      <span class="zoom-direction-tag" id="ausZoomStatusTag">Uitgezoomd · Groot overzicht</span>
+                    </div>
+
+                    <div class="slider-row">
+                      <span class="slider-end-label">Uitzoomen<br /><small>Mondiaal</small></span>
+                      <input
+                        type="range"
+                        id="ausZoomSlider"
+                        class="zoom-range"
+                        min="0"
+                        max="400"
+                        step="1"
+                        value="0"
+                        aria-label="Zoom-slider van mondiaal naar lokaal"
+                      />
+                      <span class="slider-end-label slider-end-right">Inzoomen<br /><small>Lokaal</small></span>
+                    </div>
+
+                    <div class="level-stops" id="ausLevelStops" role="group" aria-label="Spring direct naar schaalniveau">
+                      <button type="button" class="level-stop active" data-level="0">
+                        <span class="stop-name">Mondiaal</span>
+                        <small>Wereldbol</small>
+                      </button>
+                      <button type="button" class="level-stop" data-level="1">
+                        <span class="stop-name">Continentaal</span>
+                        <small>Oceanië</small>
+                      </button>
+                      <button type="button" class="level-stop" data-level="2">
+                        <span class="stop-name">Nationaal</span>
+                        <small>Australië</small>
+                      </button>
+                      <button type="button" class="level-stop" data-level="3">
+                        <span class="stop-name">Regionaal</span>
+                        <small>De Outback</small>
+                      </button>
+                      <button type="button" class="level-stop" data-level="4">
+                        <span class="stop-name">Lokaal</span>
+                        <small>Sydney Centrum</small>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Uitlegbalk per schaalniveau -->
+                  <div class="level-info-grid" id="ausLevelInfoGrid">
+                    <div class="info-cell">
+                      <span class="info-label">Schaalniveau (Bron 11)</span>
+                      <strong id="ausInfoLevel">Mondiaal (wereld)</strong>
+                    </div>
+                    <div class="info-cell">
+                      <span class="info-label">Indicatieve kaartschaal</span>
+                      <strong id="ausInfoScale">ca. 1 : 120.000.000</strong>
+                    </div>
+                    <div class="info-cell info-cell-wide">
+                      <span class="info-label">Wat zie je? (Generalisatie)</span>
+                      <p id="ausInfoDetail"></p>
+                    </div>
+                    <div class="info-cell info-cell-wide">
+                      <span class="info-label">Waarvoor geschikt?</span>
+                      <p id="ausInfoUse"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SUB-MODUS B: NEDERLANDSE VOORBEELDKAARTEN (KAART A T/M D) -->
+                <div id="subviewNetherlands" class="subview-pane" hidden>
+                  <div class="nl-top-bar">
+                    <div class="nl-card-pills" id="nlCardPills" role="group" aria-label="Kies voorbeeldkaart">
+                      <button type="button" class="nl-pill active" data-nl-idx="0">
+                        <strong>D</strong> Nederland <small>1 : 3.000.000</small>
+                      </button>
+                      <button type="button" class="nl-pill" data-nl-idx="1">
+                        <strong>C</strong> Prov. Utrecht <small>1 : 500.000</small>
+                      </button>
+                      <button type="button" class="nl-pill" data-nl-idx="2">
+                        <strong>B</strong> Utrecht Overzicht <small>1 : 100.000</small>
+                      </button>
+                      <button type="button" class="nl-pill" data-nl-idx="3">
+                        <strong>A</strong> Utrecht Centrum <small>1 : 25.000</small>
+                      </button>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="nlCompareABBtn" aria-pressed="false">
+                      Vergelijk A &harr; B
+                    </button>
+                  </div>
+
+                  <!-- Enkelvoudige kaartweergave met vloeiende kader-in-kader animatie -->
+                  <div class="nl-viewport" id="nlSingleViewport">
+                    <div class="nl-map-stage" id="nlMapStage">
+                      <img id="nlImgBack" class="nl-map-img" src="assets/kaart-d-nederland.jpg" alt="Nederlandse voorbeeldkaart" />
+                      <img id="nlImgFront" class="nl-map-img nl-map-img-front" src="assets/kaart-c-provincie-utrecht.jpg" alt="" aria-hidden="true" />
+
+                      <!-- Klikbaar kader-in-kader overlay precies over 12 C / 12 B / 12 A -->
+                      <button type="button" class="nl-kader-box" id="nlKaderBox" title="Klik op dit kader om in te zoomen">
+                        <span class="nl-kader-tag" id="nlKaderTag">&rarr; 12 C · Klik om in te zoomen</span>
+                      </button>
+                    </div>
+
+                    <div class="scale-hint-toast" id="nlHintToast" hidden></div>
+                  </div>
+
+                  <!-- Zij-aan-zij Generalisatie-vergelijker (Kaart A vs. Kaart B) -->
+                  <div class="nl-compare-view" id="nlCompareView" hidden>
+                    <div class="compare-header-note">
+                      <strong>Generalisatie in beeld:</strong> vergelijk het vak <code>12 A</code> op <strong>Kaart B (1 : 100.000)</strong> met het ingezoomde detail van <strong>Kaart A (1 : 25.000)</strong>.
+                    </div>
+                    <div class="compare-grid">
+                      <figure class="compare-card">
+                        <div class="compare-img-wrap">
+                          <img src="assets/kaart-a-utrecht-centrum.jpg" alt="Kaart A Utrecht Centrum schaal 1 op 25.000" />
+                        </div>
+                        <figcaption>
+                          <span class="compare-badge badge-green">Kaart A · 1 : 25.000 (Lokaal)</span>
+                          <p>Afzonderlijke gebouwen, smalle straten en straatnamen zijn zichtbaar. Geschikt voor een <strong>wandelroute</strong>.</p>
+                        </figcaption>
+                      </figure>
+                      <figure class="compare-card">
+                        <div class="compare-img-wrap">
+                          <img src="assets/kaart-b-utrecht-overzicht.jpg" alt="Kaart B Utrecht Overzicht schaal 1 op 100.000" />
+                          <div class="compare-kader-highlight" style="left:42.4%;top:38.1%;width:24.5%;height:18.6%;">
+                            <span>Kader 12 A</span>
+                          </div>
+                        </div>
+                        <figcaption>
+                          <span class="compare-badge badge-orange">Kaart B · 1 : 100.000 (Lokaal/Stedelijk)</span>
+                          <p><strong>Gegeneraliseerd:</strong> losse gebouwen worden gekleurde wijkvlakken; smalle straten en straatnamen verdwijnen. Geschikt voor een <strong>fietsroute</strong>.</p>
+                        </figcaption>
+                      </figure>
+                    </div>
+                  </div>
+
+                  <!-- NL Zoom-slider & Play-knop -->
+                  <div class="zoom-controls-card nl-controls-card">
+                    <div class="zoom-controls-top">
+                      <div class="zoom-play-group">
+                        <button type="button" class="btn btn-primary btn-sm" id="nlPlayPauseBtn">
+                          <span id="nlPlayIcon">&#9654;</span>
+                          <span id="nlPlayLabel">Zoom D &rarr; A</span>
+                        </button>
+                      </div>
+                      <span class="zoom-direction-tag" id="nlZoomStatusTag">Klik op het kader op de kaart of schuif de slider</span>
+                    </div>
+                    <div class="slider-row">
+                      <span class="slider-end-label">Kaart D<br /><small>1 : 3.000.000</small></span>
+                      <input
+                        type="range"
+                        id="nlZoomSlider"
+                        class="zoom-range"
+                        min="0"
+                        max="300"
+                        step="1"
+                        value="0"
+                        aria-label="Schuif tussen Kaart D, C, B en A"
+                      />
+                      <span class="slider-end-label slider-end-right">Kaart A<br /><small>1 : 25.000</small></span>
+                    </div>
+                  </div>
+
+                  <!-- Kenmerken van de huidige NL kaart -->
+                  <div class="level-info-grid" id="nlInfoGrid">
+                    <div class="info-cell">
+                      <span class="info-label">Kaartschaal &amp; Schaalniveau</span>
+                      <strong id="nlInfoScale">1 : 3.000.000 · Nationaal</strong>
+                    </div>
+                    <div class="info-cell">
+                      <span class="info-label">Route / Gebruik &amp; Schaalstok</span>
+                      <strong id="nlInfoRoute">Overzicht groot gebied (km)</strong>
+                    </div>
+                    <div class="info-cell info-cell-wide">
+                      <span class="info-label">Generalisatie &amp; Kader-in-kader</span>
+                      <p id="nlInfoDesc"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTERACTIEVE BRON 11 SCHAALINDICATOR (Altijd gekoppeld!) -->
+              <aside class="bron11-panel" id="bron11Panel" aria-label="Bron 11 De geografische schaalniveaus">
+                <div class="bron11-head">
+                  <span class="bron11-tag">Bron 11</span>
+                  <span class="bron11-title">Schaalniveaus</span>
+                </div>
+
+                <div class="bron11-body">
+                  <!-- 5 Niveaus van boven (lokaal) naar beneden (mondiaal), exact zoals Bron 11 -->
+                  <div class="bron11-table" id="bron11List" role="list">
+                    <button type="button" class="bron11-row" data-scale-level="4" role="listitem">
+                      <span class="b11-name">lokaal</span>
+                      <span class="b11-desc">plaats</span>
+                    </button>
+                    <button type="button" class="bron11-row" data-scale-level="3" role="listitem">
+                      <span class="b11-name">regionaal</span>
+                      <span class="b11-desc">streek, provincie, landsdeel</span>
+                    </button>
+                    <button type="button" class="bron11-row" data-scale-level="2" role="listitem">
+                      <span class="b11-name">nationaal</span>
+                      <span class="b11-desc">land</span>
+                    </button>
+                    <button type="button" class="bron11-row" data-scale-level="1" role="listitem">
+                      <span class="b11-name">continentaal</span>
+                      <span class="b11-desc">landen, werelddeel</span>
+                    </button>
+                    <button type="button" class="bron11-row active" data-scale-level="0" role="listitem">
+                      <span class="b11-name">mondiaal</span>
+                      <span class="b11-desc">wereld</span>
+                    </button>
+                  </div>
+
+                  <!-- Verticale oranje dubbele pijl: inzoomen <-> uitzoomen -->
+                  <div class="bron11-arrow-col" id="bron11ArrowCol" aria-hidden="true">
+                    <span class="arrow-label arrow-label-top" id="arrowLabelIn">inzoomen</span>
+                    <div class="orange-double-arrow">
+                      <span class="arrow-head-up"></span>
+                      <span class="arrow-shaft"></span>
+                      <span class="arrow-head-down"></span>
+                    </div>
+                    <span class="arrow-label arrow-label-bottom" id="arrowLabelOut">uitzoomen</span>
+                  </div>
+                </div>
+
+                <p class="bron11-tip" id="bron11Tip">
+                  Klik op een schaalniveau om het model direct in of uit te zoomen.
+                </p>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             RECHTERPANEEL (~35%): ONDERZOEK & QUIZ (DIRECT GEKOPPELD AAN LINKS)
+             =================================================================== -->
+        <aside class="quiz-column" aria-label="Onderzoek en Quiz">
+          <div class="quiz-card" id="quizPanel">
+            <div class="quiz-card-header">
+              <div>
+                <span class="quiz-kicker" id="quizKicker">Deel 1 · 3D-wereldbol</span>
+                <h2 class="quiz-heading">Onderzoek &amp; Quiz</h2>
+              </div>
+              <span class="quiz-step-counter" id="quizStepCounter">Vraag 1 / 5</span>
+            </div>
+
+            <!-- Vraag-navigatiebolletjes voor dit tabblad -->
+            <div class="quiz-step-dots" id="quizStepDots" role="navigation" aria-label="Vragen in dit onderdeel"></div>
+
+            <!-- Dynamische vraag-inhoud (gevuld door js/quiz.js) -->
+            <div class="quiz-body" id="quizBody" aria-live="polite"></div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       MODAL 1: BEGRIPPENOVERZICHT & EINDSTAND
+       ======================================================================= -->
+  <div class="modal-backdrop" id="conceptsModal" hidden role="dialog" aria-modal="true" aria-labelledby="conceptsModalTitle">
+    <div class="modal-dialog modal-concepts">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Jouw voortgang · De Geo H1</span>
+          <h2 id="conceptsModalTitle">Beheerste begrippen &amp; eindoverzicht</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeConceptsModal" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="modal-body" id="conceptsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: ORIGINELE BRON 11 AFBEELDING
+       ======================================================================= -->
+  <div class="modal-backdrop" id="bron11Modal" hidden role="dialog" aria-modal="true" aria-labelledby="bron11ModalTitle">
+    <div class="modal-dialog modal-bron11">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Methode De Geo · Hoofdstuk 1</span>
+          <h2 id="bron11ModalTitle">Bron 11 — De geografische schaalniveaus</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeBron11Modal" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img src="assets/bron11-schaalniveaus.jpg" alt="Bron 11: De geografische schaalniveaus van lokaal tot mondiaal met pijl inzoomen en uitzoomen" class="bron11-original-img" />
+        <p class="bron11-modal-note">
+          Hoe verder je naar boven gaat (<strong>inzoomen</strong>), hoe kleiner het gebied op de kaart maar hoe <strong>meer details</strong> je ziet.
+          Ga je naar beneden (<strong>uitzoomen</strong>), dan zie je een <strong>groter gebied</strong> maar <strong>minder details</strong> (generalisatie).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde 1 havo/vwo · Methode De Geo H1 Australië</span>
+      <span>Geschikt voor Chromebook, laptop &amp; tablet</span>
+    </div>
+  </footer>
+
+  <!-- Lokale Three.js r147 UMD (werkt 100% offline, via file:// én GitHub Pages!) -->
+  <script src="js/three.min.js"></script>
+
+  <!-- Echte vectorkaartdata uit het project (geen externe API nodig, werkt ook offline!) -->
+  <script src="../wereldkaart/js/world-geo.js"></script>
+  <script src="../australie-kaart/js/geo-data.js"></script>
+
+  <!-- Modulaire scripts (klassieke scripts: werkt zonder lokale webserver én op GitHub Pages) -->
+  <script src="js/globe3d.js"></script>
+  <script src="js/scales.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
