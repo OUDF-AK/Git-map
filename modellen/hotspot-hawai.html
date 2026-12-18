@@ -1282,14 +1282,17 @@
 
   <script>
     window.initHawaii3D = function () {
-      if (window.__hawaii3DStarted) return;
-      if (!window.THREE) return;
+      if (window.__hawaii3DStarted || !window.THREE) return;
       window.__hawaii3DStarted = true;
 
       const THREE = window.THREE;
+      // Correct kleurbeheer: hex-kleuren worden als sRGB gelezen (voorkomt het fletse, "krijtachtige" uiterlijk)
+      if (THREE.ColorManagement && "legacyMode" in THREE.ColorManagement) {
+        THREE.ColorManagement.legacyMode = false;
+      }
 
       /* =====================================================================
-         1. INHOUDELIJKE GEOLOGISCHE DATA & EXACTE DEFINITIES
+         1. LESINHOUD: EXACTE BEGRIPPEN & EILANDEN
          ===================================================================== */
       const LAYER_INFO = {
         mantelpluim: {
@@ -1298,7 +1301,7 @@
           badgeClass: "badge-active",
           statusText: "Stationair & actief",
           body: "<strong>Mantelpluim:</strong> Opstijgend magma vanaf een vaste plek in de aardmantel (stationair). De pluim blijft op dezelfde positie terwijl de Pacifische plaat er langzaam overheen schuift.",
-          extra: "Heet, minder dicht mantelgesteente stijgt omhoog en smelt onder de lithosfeer. Zo ontstaat er voortdurend nieuw magma op één vaste plek."
+          extra: "Kijk naar de voorkant van het blok: de pluim waaiert onder de lithosfeer uit. Hoe sneller de plaat beweegt, hoe verder de kop naar het NW wordt meegesleept."
         },
         hotspot: {
           title: "Hotspot",
@@ -1306,7 +1309,7 @@
           badgeClass: "badge-active",
           statusText: "Actieve doorbraak",
           body: "<strong>Hotspot:</strong> De plaats aan het aardoppervlak waar een mantelpluim door de aardkorst is gebroken.",
-          extra: "Boven de hotspot groeit een actieve schildvulkaan vanaf de diepe zeebodem omhoog. Zodra de aardplaat het eiland meeneemt naar NW, raakt het los van de hotspot en dooft uit."
+          extra: "Boven de hotspot loopt een gloeiend magmakanaal van de mantelpluim naar de magmakamer en de krater. Zodra de plaat het eiland meeneemt naar NW, raakt het kanaal los en stolt het (grijs)."
         },
         lithosfeer: {
           title: "Lithosfeer (Pacifische plaat)",
@@ -1314,7 +1317,7 @@
           badgeClass: "badge-layer",
           statusText: "Beweegt naar NW",
           body: "<strong>Lithosfeer / Pacifische plaat:</strong> De oceanische aardplaat die langzaam richting het noordwesten (NW) beweegt over de asthenosfeer (standaard ca. 10 cm/jaar).",
-          extra: "10 cm/jaar betekent 100 kilometer verplaatsing per miljoen jaar! Draai het 3D-model om de zeebodem en alle onderzeese vulkanen (seamounts) te zien meeschuiven."
+          extra: "10 cm/jaar betekent 100 km verplaatsing per miljoen jaar. Speel de animatie af: de zeebodem, de onderzeese bergen en de eilanden schuiven mee, de mantelpluim blijft staan."
         },
         asthenosfeer: {
           title: "Asthenosfeer",
@@ -1322,15 +1325,15 @@
           badgeClass: "badge-layer",
           statusText: "Plastisch vervormbaar",
           body: "<strong>Asthenosfeer:</strong> De plastische laag onder de lithosfeer waar de mantelpluim doorheen omhoogkomt.",
-          extra: "Doordat het gesteente in de asthenosfeer taai-vloeibaar (plastisch) is, kan de stijve oceanische lithosfeer er langzaam overheen bewegen."
+          extra: "Het gesteente in de asthenosfeer is heet en taai-vloeibaar (plastisch). Daardoor kan de stijve lithosfeer er langzaam overheen schuiven."
         },
         oceaan: {
-          title: "Grote Oceaan (Bathymetrie)",
+          title: "Grote Oceaan",
           category: "Hydrosfeer · Zeebodem",
           badgeClass: "badge-layer",
-          statusText: "Gem. ~4.000 m diep",
-          body: "<strong>Grote Oceaan:</strong> De vulkanen van Hawaï steken niet alleen hoog boven zee uit, maar staan op een ruim 4 tot 5 km diepe oceaanbodem.",
-          extra: "Tip: klik bovenaan op 'Water: aan' om het oceaanwater uit te zetten en de 3D-bathymetrie (onderzeese bergketen) bloot te leggen!"
+          statusText: "Gem. 4 à 5 km diep",
+          body: "<strong>Grote Oceaan:</strong> De vulkanen van Hawaï beginnen als onderzeese vulkanen op een 4 tot 5 km diepe oceaanbodem en groeien pas later boven zeeniveau uit.",
+          extra: "De kleur van het water toont de diepte: turquoise is ondiep, donkerblauw is diep. Zet het water uit om de vulkanen tot op de zeebodem te zien."
         }
       };
 
@@ -1342,12 +1345,11 @@
           birthTime: -5.15,
           nihoaOffsetMln: 0.55,
           textbookAge: "5,6 – 4,9 mln. jaar",
-          baseHeight: 0.92,
-          baseRadius: 1.55,
-          zOff: -1.65,
+          aboveSea: 0.66,
+          radius: 1.55,
           isCompositePair: true,
           description: "De oudste eilanden in de afgebeelde keten. Ze zijn ver naar het noordwesten weggeschoven en al miljoenen jaren uitgedoofd.",
-          extra: "Door langdurige erosie (regen en golven) en het langzaam inzakken van de afkoelende oceaanbodem zijn Nihoa en Kauaʻi lager, sterk geërodeerd en groen begroeid."
+          extra: "Door erosie (regen en golven) en het langzaam inzakken van de afkoelende oceaanbodem zijn Nihoa en Kauaʻi lager, sterk geërodeerd en begroeid. Let op de rode verweerde bodem."
         },
         {
           id: "oahu",
@@ -1355,11 +1357,10 @@
           shortLabel: "Oʻahu",
           birthTime: -3.4,
           textbookAge: "3,4 mln. jaar",
-          baseHeight: 1.08,
-          baseRadius: 1.72,
-          zOff: -0.75,
-          description: "Uitgedoofd vulkanisch eiland ten zuidoosten van Kauaʻi. Het magmakanaal onder Oʻahu is volledig gestold tot hard gesteente.",
-          extra: "Oʻahu is begroeid en door erosie sterk versneden in scherpe bergkammen en dalen. Op dit eiland ligt de hoofdstad Honolulu."
+          aboveSea: 0.7,
+          radius: 1.7,
+          description: "Uitgedoofd vulkanisch eiland ten zuidoosten van Kauaʻi. In de doorsnede zie je dat het magmakanaal volledig gestold is tot grijs gesteente.",
+          extra: "Oʻahu is begroeid en door erosie versneden in bergkammen en dalen. Op dit eiland ligt de hoofdstad Honolulu."
         },
         {
           id: "molokai",
@@ -1367,9 +1368,8 @@
           shortLabel: "Molokaʻi",
           birthTime: -1.8,
           textbookAge: "1,8 mln. jaar",
-          baseHeight: 0.98,
-          baseRadius: 1.45,
-          zOff: 0.15,
+          aboveSea: 0.58,
+          radius: 1.35,
           description: "Uitgedoofd eiland in het middendeel van de keten. De Pacifische plaat heeft Molokaʻi al zo'n 180 km van de hotspot weggevoerd.",
           extra: "Zonder aanvoer van nieuw magma uit de mantelpluim verweert en erodeert de vulkaan steeds verder."
         },
@@ -1379,11 +1379,10 @@
           shortLabel: "Maui",
           birthTime: -1.3,
           textbookAge: "1,3 mln. jaar",
-          baseHeight: 1.24,
-          baseRadius: 1.65,
-          zOff: 0.65,
-          description: "Grotendeels uitgedoofd / slapend eiland met de machtige schildvulkaan Haleakalā. Maui is inmiddels voorbij de kern van de hotspot geschoven.",
-          extra: "Maui is minder ver geërodeerd dan Oʻahu en Kauaʻi, maar de aanvoer vanuit de mantelpluim neemt sterk af."
+          aboveSea: 0.8,
+          radius: 1.6,
+          description: "Grotendeels uitgedoofd / slapend eiland met de grote schildvulkaan Haleakalā. Maui is inmiddels voorbij de kern van de hotspot geschoven.",
+          extra: "Maui is minder ver geërodeerd dan Oʻahu en Kauaʻi, maar de aanvoer vanuit de mantelpluim is vrijwel gestopt."
         },
         {
           id: "hawaii",
@@ -1391,12 +1390,11 @@
           shortLabel: "Hawaiʻi",
           birthTime: -0.45,
           textbookAge: "0,7 – 0 mln. jaar (heden)",
-          baseHeight: 1.76,
-          baseRadius: 2.35,
-          zOff: 1.35,
+          aboveSea: 1.05,
+          radius: 2.55,
           isHawaiiComplex: true,
-          description: "Het jongste en grootste eiland, recht boven de actieve hotspot. Bestaat uit de grote schildvulkanen Mauna Kea, Mauna Loa en Kīlauea.",
-          extra: "Vanaf de oceaanbodem gemeten is Mauna Kea ruim 10 km hoog! Zet het oceaanwater uit om de enorme onderzeese voet van Hawaiʻi te zien."
+          description: "Het jongste en grootste eiland, recht boven de actieve hotspot. Bestaat uit de schildvulkanen Mauna Kea, Mauna Loa en Kīlauea.",
+          extra: "Vanaf de oceaanbodem gemeten is Mauna Kea ruim 10 km hoog. Zet het water uit om de enorme onderzeese voet van Hawaiʻi te zien."
         },
         {
           id: "loihi",
@@ -1405,53 +1403,52 @@
           birthTime: 0.52,
           emergeStart: -0.25,
           textbookAge: "0 mln. jaar (onderzees)",
-          baseHeight: 1.32,
-          baseRadius: 1.48,
-          zOff: 2.15,
+          aboveSea: 0.95,
+          radius: 1.45,
           isSubmarineFuture: true,
           description: "Beginnende actieve onderzeese vulkaan aan de zuidoostkant van Hawaiʻi. De top ligt nu nog bijna 1 km onder de zeespiegel.",
-          extra: "Schuif de tijdlijn naar +1,0 mln. jaar: terwijl Hawaiʻi naar NW wegschuift, breekt deze vulkaan boven zeeniveau uit als het nieuwste eiland!"
+          extra: "Schuif de tijdlijn naar +1,0 mln. jaar: terwijl Hawaiʻi naar NW wegschuift, groeit deze vulkaan boven zeeniveau uit tot het nieuwste eiland."
         }
       ];
 
-      // Realistische omliggende onderzeese bergen (seamounts) op de Pacifische oceaanbodem (zoals Interactive Explainers)
+      // Onderzeese bergen (seamounts) op de Pacifische plaat; ze schuiven mee met de plaat
       const SEAMOUNTS = [
-        { x0: -9.5, z: -4.2, r: 0.72, h: 0.55 },
-        { x0: -7.1, z: -4.8, r: 0.58, h: 0.44 },
-        { x0: -4.8, z: -4.1, r: 0.65, h: 0.50 },
-        { x0: -2.2, z: -4.9, r: 0.80, h: 0.58 },
-        { x0:  1.4, z: -4.4, r: 0.68, h: 0.48 },
-        { x0:  4.6, z: -4.7, r: 0.75, h: 0.52 },
-        { x0:  8.2, z: -3.6, r: 0.62, h: 0.45 },
-        { x0: -8.6, z:  2.4, r: 0.70, h: 0.52 },
-        { x0: -6.2, z:  3.1, r: 0.82, h: 0.62 },
-        { x0: -3.7, z:  2.7, r: 0.62, h: 0.46 },
-        { x0: -1.4, z:  3.3, r: 0.78, h: 0.58 },
-        { x0:  0.8, z:  2.9, r: 0.64, h: 0.48 },
-        { x0: -5.4, z: -2.6, r: 0.52, h: 0.36 },
-        { x0:  2.7, z: -2.8, r: 0.58, h: 0.42 },
-        { x0:  7.8, z: -1.2, r: 0.55, h: 0.38 },
-        { x0:  9.4, z:  2.6, r: 0.60, h: 0.44 },
-        { x0: -10.8, z: 0.6, r: 0.66, h: 0.46 },
-        { x0: 11.4, z: -2.4, r: 0.64, h: 0.48 }
+        { x0: -9.6, z: -4.3, r: 0.62, h: 0.5 },  { x0: -6.8, z: -3.0, r: 0.5, h: 0.38 },
+        { x0: -4.4, z: -4.6, r: 0.7, h: 0.55 },  { x0: -1.6, z: -3.3, r: 0.55, h: 0.42 },
+        { x0: 1.2, z: -4.8, r: 0.66, h: 0.5 },   { x0: 3.9, z: -2.9, r: 0.48, h: 0.36 },
+        { x0: 6.9, z: -4.4, r: 0.72, h: 0.58 },  { x0: 9.6, z: -2.5, r: 0.52, h: 0.4 },
+        { x0: -8.2, z: -0.7, r: 0.45, h: 0.3 },  { x0: -3.0, z: -1.1, r: 0.5, h: 0.34 },
+        { x0: 2.4, z: -0.5, r: 0.42, h: 0.3 },   { x0: 8.0, z: 0.3, r: 0.5, h: 0.35 },
+        { x0: -10.5, z: 2.0, r: 0.4, h: 0.26 },  { x0: -5.6, z: 2.5, r: 0.38, h: 0.24 },
+        { x0: 0.2, z: 2.1, r: 0.4, h: 0.26 },    { x0: 10.4, z: 2.8, r: 0.42, h: 0.28 }
       ];
 
       /* =====================================================================
-         2. STATE & CONSTANTS
+         2. AFMETINGEN & STATE
+         X-as: NW (-) -> ZO (+). De voorkant van het blok (z = +HALF_D) is een
+         dwarsdoorsnede die precies door de eilandenketen snijdt.
          ===================================================================== */
       const BLOCK_W = 22;
-      const BLOCK_D = 12.6;
+      const BLOCK_D = 12;
       const HALF_W = BLOCK_W / 2;
       const HALF_D = BLOCK_D / 2;
 
-      const Y_SEA_LEVEL = 0.0;
-      const Y_SEAFLOOR_BASE = -1.28;   // Gem. diepe zeebodem (~4.500 m diepte)
-      const Y_LITHO_BOT = -2.95;       // Grens lithosfeer / asthenosfeer (LAB)
-      const Y_ASTHENO_BOT = -5.75;     // Onderzijde blokdiagram
+      const Y_SEA = 0.0;
+      const Y_FLOOR = -1.3;     // diepe oceaanbodem (~4,5 km)
+      const Y_CRUST = -1.72;    // onderkant oceanische korst
+      const Y_LITHO = -3.0;     // grens lithosfeer / asthenosfeer
+      const Y_BOTTOM = -5.6;    // onderkant blok
 
-      const HOTSPOT_X = 5.25;          // Vaste positie mantelpluim (ZO)
-      const HOTSPOT_Z = 1.35;          // Z-as van actieve Hawaiʻi-hotspot
-      const UNITS_PER_MLN_AT_10 = 2.52;
+      const HOTSPOT_X = 5.4;
+      const CHAIN_Z = HALF_D;
+      const UNITS = 2.5;        // eenheden per miljoen jaar bij 10 cm/jaar
+
+      const SEG_X = 200;
+      const SEG_Z = 110;
+      const NX = SEG_X + 1;
+      const NZ = SEG_Z + 1;
+
+      const LITHO_LABEL_X = -5.3;
 
       const state = {
         time: 0.0,
@@ -1459,7 +1456,7 @@
         playing: false,
         showLabels: true,
         showWater: true,
-        showMagmaXray: true,
+        autoRotate: false,
         selectedId: null,
         animClock: 0,
         terrainDirty: true,
@@ -1467,45 +1464,46 @@
       };
 
       /* =====================================================================
-         3. DOM ELEMENTS
+         3. DOM
          ===================================================================== */
-      const mount = document.getElementById("webglMount");
-      const labelsLayer = document.getElementById("labelsLayer");
-      const loadingOverlay = document.getElementById("loadingOverlay");
-      const compassSvg = document.getElementById("compassSvg");
-      const compassDial = document.getElementById("compassDial");
+      const $ = (id) => document.getElementById(id);
+      const mount = $("webglMount");
+      const labelsLayer = $("labelsLayer");
+      const loadingOverlay = $("loadingOverlay");
+      const compassSvg = $("compassSvg");
+      const compassDial = $("compassDial");
 
-      const btnPlayPause = document.getElementById("btnPlayPause");
-      const iconPlay = document.getElementById("iconPlay");
-      const playText = document.getElementById("playText");
-      const btnReset = document.getElementById("btnReset");
-      const btnPresetHawaii = document.getElementById("btnPresetHawaii");
-      const btnToggleWater = document.getElementById("btnToggleWater");
-      const waterToggleText = document.getElementById("waterToggleText");
-      const btnToggleLabels = document.getElementById("btnToggleLabels");
-      const labelToggleText = document.getElementById("labelToggleText");
-      const iconLabels = document.getElementById("iconLabels");
-      const btnGlossary = document.getElementById("btnGlossary");
-      const glossaryPanel = document.getElementById("glossaryPanel");
-      const btnCloseGlossary = document.getElementById("btnCloseGlossary");
-      const btnXray = document.getElementById("btnXray");
+      const btnPlayPause = $("btnPlayPause");
+      const iconPlay = $("iconPlay");
+      const playText = $("playText");
+      const btnReset = $("btnReset");
+      const btnPresetHawaii = $("btnPresetHawaii");
+      const btnToggleWater = $("btnToggleWater");
+      const waterToggleText = $("waterToggleText");
+      const btnToggleLabels = $("btnToggleLabels");
+      const labelToggleText = $("labelToggleText");
+      const iconLabels = $("iconLabels");
+      const btnGlossary = $("btnGlossary");
+      const glossaryPanel = $("glossaryPanel");
+      const btnCloseGlossary = $("btnCloseGlossary");
+      const btnAutoRotate = $("btnAutoRotate");
 
-      const timeSlider = document.getElementById("timeSlider");
-      const timeReadout = document.getElementById("timeReadout");
-      const speedSlider = document.getElementById("speedSlider");
-      const speedReadout = document.getElementById("speedReadout");
+      const timeSlider = $("timeSlider");
+      const timeReadout = $("timeReadout");
+      const speedSlider = $("speedSlider");
+      const speedReadout = $("speedReadout");
 
-      const statusDot = document.getElementById("statusDot");
-      const statusTime = document.getElementById("statusTime");
-      const statusDesc = document.getElementById("statusDesc");
-      const clickHint = document.getElementById("clickHint");
+      const statusDot = $("statusDot");
+      const statusTime = $("statusTime");
+      const statusDesc = $("statusDesc");
+      const clickHint = $("clickHint");
 
-      const infoCard = document.getElementById("infoCard");
-      const infoTitle = document.getElementById("infoTitle");
-      const infoBadges = document.getElementById("infoBadges");
-      const infoBody = document.getElementById("infoBody");
-      const infoExtra = document.getElementById("infoExtra");
-      const btnCloseInfo = document.getElementById("btnCloseInfo");
+      const infoCard = $("infoCard");
+      const infoTitle = $("infoTitle");
+      const infoBadges = $("infoBadges");
+      const infoBody = $("infoBody");
+      const infoExtra = $("infoExtra");
+      const btnCloseInfo = $("btnCloseInfo");
 
       const camButtons = Array.from(document.querySelectorAll("[data-cam]"));
       const timeTickBtns = Array.from(document.querySelectorAll("[data-time]"));
@@ -1513,7 +1511,7 @@
       const glossaryItems = Array.from(document.querySelectorAll(".glossary-item"));
 
       /* =====================================================================
-         4. MATH & FORMATTING HELPERS
+         4. HULPFUNCTIES
          ===================================================================== */
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const lerp = (a, b, t) => a + (b - a) * t;
@@ -1521,664 +1519,678 @@
         const t = clamp((x - e0) / (e1 - e0), 0, 1);
         return t * t * (3 - 2 * t);
       };
+      const smax = (a, b, k) => {
+        const h = Math.max(k - Math.abs(a - b), 0) / k;
+        return Math.max(a, b) + h * h * k * 0.25;
+      };
 
-      function fmtNum(val, decimals = 1) {
-        return val.toFixed(decimals).replace(".", ",");
-      }
+      const fmtNum = (val, d = 1) => val.toFixed(d).replace(".", ",");
 
       function formatTimeLabel(t) {
         if (Math.abs(t) < 0.03) return "Heden (0,0 mln. jr)";
-        if (t < 0) return `${fmtNum(Math.abs(t), 1)} mln. jaar geleden`;
-        return `+${fmtNum(t, 1)} mln. jaar (toekomst)`;
+        if (t < 0) return `${fmtNum(Math.abs(t))} mln. jaar geleden`;
+        return `+${fmtNum(t)} mln. jaar (toekomst)`;
       }
 
       function formatTimeShort(t) {
         if (Math.abs(t) < 0.03) return "Heden (0,0 mln. jaar)";
-        if (t < 0) return `${fmtNum(Math.abs(t), 1)} mln. jaar geleden`;
-        return `+${fmtNum(t, 1)} mln. jaar in de toekomst`;
+        if (t < 0) return `${fmtNum(Math.abs(t))} mln. jaar geleden`;
+        return `+${fmtNum(t)} mln. jaar in de toekomst`;
       }
 
-      // Snelle deterministische 2D-ruis voor vulkanische bergkammen & abyssale zeebodem
       function hash2(ix, iz) {
         const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453;
         return n - Math.floor(n);
       }
 
-      function valueNoise(x, z) {
-        const ix = Math.floor(x);
-        const iz = Math.floor(z);
-        const fx = x - ix;
-        const fz = z - iz;
-        const ux = fx * fx * (3 - 2 * fx);
-        const uz = fz * fz * (3 - 2 * fz);
-        const a = hash2(ix, iz);
-        const b = hash2(ix + 1, iz);
-        const c = hash2(ix, iz + 1);
-        const d = hash2(ix + 1, iz + 1);
+      function vnoise(x, z) {
+        const ix = Math.floor(x), iz = Math.floor(z);
+        const fx = x - ix, fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+        const a = hash2(ix, iz), b = hash2(ix + 1, iz);
+        const c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
         return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
       }
 
       function fbm(x, z) {
-        return valueNoise(x, z) * 0.62 + valueNoise(x * 2.13 + 7.1, z * 2.13 - 3.4) * 0.38;
+        return vnoise(x, z) * 0.55 + vnoise(x * 2.07 + 5.3, z * 2.07 - 1.9) * 0.3 + vnoise(x * 4.3 - 2.1, z * 4.3 + 7.7) * 0.15;
       }
 
       /* =====================================================================
-         5. THREE.JS SCENE, LIGHTS & CUSTOM ORBIT CAMERA
+         5. RENDERER, OMGEVINGSLICHT & CAMERA
          ===================================================================== */
-      const scene = new THREE.Scene();
-
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.NoToneMapping;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
       mount.appendChild(renderer.domElement);
 
-      const camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.2, 160);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.5, 220);
 
-      // Lichtopstelling (helder, contrastrijk digibord-licht met duidelijke 3D-reliëfschaduw)
-      const hemiLight = new THREE.HemisphereLight(0xf2f8ff, 0x3b4d5c, 0.72);
+      // Zachte hemel-omgeving voor natuurlijke reflecties op water en reliëf
+      (function buildEnvironment() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        const skyMat = new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+          fragmentShader: "varying vec3 vP; void main(){ float t = vP.y * 0.5 + 0.5; vec3 c = mix(vec3(0.32,0.30,0.28), vec3(0.62,0.74,0.88), smoothstep(0.38, 0.62, t)); c = mix(c, vec3(0.95,0.97,1.0), smoothstep(0.8, 1.0, t)); gl_FragColor = vec4(c, 1.0); }"
+        });
+        envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), skyMat));
+        scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+        pmrem.dispose();
+      })();
+
+      const hemiLight = new THREE.HemisphereLight(0xeaf3ff, 0x6b5b4d, 0.42);
       scene.add(hemiLight);
 
-      const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.18);
-      sunLight.position.set(-14, 24, 16);
+      const sunLight = new THREE.DirectionalLight(0xfff0d8, 1.3);
+      sunLight.position.set(-9, 17, 11);
+      sunLight.target.position.set(0, -1, 0);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(2048, 2048);
-      sunLight.shadow.camera.left = -16;
-      sunLight.shadow.camera.right = 16;
-      sunLight.shadow.camera.top = 12;
-      sunLight.shadow.camera.bottom = -12;
-      sunLight.shadow.camera.near = 4;
-      sunLight.shadow.camera.far = 55;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.camera.left = -14;
+      sunLight.shadow.camera.right = 14;
+      sunLight.shadow.camera.top = 10;
+      sunLight.shadow.camera.bottom = -10;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 50;
+      sunLight.shadow.bias = -0.0004;
+      sunLight.shadow.normalBias = 0.035;
       scene.add(sunLight);
+      scene.add(sunLight.target);
 
-      const rimLight = new THREE.DirectionalLight(0xc2e2ff, 0.42);
-      rimLight.position.set(18, 11, -14);
-      scene.add(rimLight);
+      const fillLight = new THREE.DirectionalLight(0xbfd9ff, 0.28);
+      fillLight.position.set(14, 7, -10);
+      scene.add(fillLight);
 
-      // Warm gloeilicht vanuit de mantelpluim
-      const plumeLight = new THREE.PointLight(0xff6a1a, 2.2, 15, 1.5);
-      plumeLight.position.set(HOTSPOT_X, -3.5, HOTSPOT_Z + 1.4);
-      scene.add(plumeLight);
+      const lavaLight = new THREE.PointLight(0xff6a1f, 0, 6, 2);
+      scene.add(lavaLight);
 
-      // Soepele eigen 3D Orbit + Zoom + Touch controller
+      // Eigen orbit-camera (muis, touch, pinch, scroll)
       const camCtrl = {
-        target: new THREE.Vector3(0.4, -1.7, 0.2),
-        targetGoal: new THREE.Vector3(0.4, -1.7, 0.2),
-        theta: 0.34,          // horizontale hoek (rad), 0 = recht van voren (ZW->NO), + = beetje van rechts
-        phi: 1.06,            // verticale hoek vanaf +Y (0.18 = top, 1.48 = bijna horizontaal)
-        radius: 25.5,
-        thetaGoal: 0.34,
-        phiGoal: 1.06,
-        radiusGoal: 25.5,
-        dragging: false,
-        movedPx: 0,
-        lastX: 0,
-        lastY: 0,
-        pointers: new Map(),
-        lastPinchDist: 0
+        target: new THREE.Vector3(0, -2.2, 0.5),
+        targetGoal: new THREE.Vector3(0, -2.2, 0.5),
+        theta: 0.5, phi: 1.02, radius: 30,
+        thetaGoal: 0.5, phiGoal: 1.02, radiusGoal: 30,
+        dragging: false, movedPx: 0, lastX: 0, lastY: 0,
+        pointers: new Map(), lastPinchDist: 0
       };
 
       const CAM_PRESETS = {
-        iso:   { theta: 0.28, phi: 1.04, radius: 26.5, target: [0.0, -1.75, 0.1] },
-        cross: { theta: 0.0,  phi: 1.44, radius: 25.5, target: [0.0, -2.05, 0.3] },
-        bathy: { theta: 0.38, phi: 0.56, radius: 24.5, target: [0.0, -0.85, 0.0] }
+        iso:   { theta: 0.52, phi: 1.03, spanW: 26.2, spanH: 13.0, near: 5.5, target: [0.2, -1.92, 0.45] },
+        cross: { theta: 0.0,  phi: 1.47, spanW: 24.4, spanH: 9.8,  near: HALF_D, target: [0.0, -2.18, 0.0] },
+        bathy: { theta: 0.3,  phi: 0.52, spanW: 25.0, spanH: 15.8, near: 3.0, target: [0.0, -1.35, 0.15] }
       };
 
-      function getAspectRadiusScale() {
-        const aspect = camera.aspect || 1.6;
-        return aspect < 1.55 ? clamp(1.55 / aspect, 1.0, 1.45) : 1.0;
+      function fitRadius(p) {
+        const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const rW = (p.spanW / 2) / (vt * camera.aspect);
+        const rH = (p.spanH / 2) / vt;
+        return clamp(Math.max(rW, rH) * 1.04 + p.near, 12, 60);
       }
 
-      function applyCamPreset(name) {
+      function applyCamPreset(name, instant) {
         const p = CAM_PRESETS[name] || CAM_PRESETS.iso;
         camCtrl.thetaGoal = p.theta;
         camCtrl.phiGoal = p.phi;
-        camCtrl.radiusGoal = p.radius * getAspectRadiusScale();
+        camCtrl.radiusGoal = fitRadius(p);
         camCtrl.targetGoal.set(p.target[0], p.target[1], p.target[2]);
+        if (instant) {
+          camCtrl.theta = camCtrl.thetaGoal;
+          camCtrl.phi = camCtrl.phiGoal;
+          camCtrl.radius = camCtrl.radiusGoal;
+          camCtrl.target.copy(camCtrl.targetGoal);
+        }
         state.activeCamPreset = name;
-        camButtons.forEach(b => b.classList.toggle("active", b.dataset.cam === name));
+        camButtons.forEach((b) => b.classList.toggle("active", b.dataset.cam === name));
 
-        // Bij Bathymetrie-stand automatisch water uitzetten zodat de 10 km hoge vulkanen droog zichtbaar zijn
         if (name === "bathy" && state.showWater) {
           state.showWater = false;
           syncWaterVisibility();
-          updateUI();
         } else if (name === "iso" && !state.showWater) {
           state.showWater = true;
           syncWaterVisibility();
-          updateUI();
         }
       }
 
       function updateCamera(dt) {
+        if (state.autoRotate && !camCtrl.dragging) camCtrl.thetaGoal += dt * 0.12;
         const damp = 1 - Math.exp(-dt * 8.5);
         camCtrl.theta = lerp(camCtrl.theta, camCtrl.thetaGoal, damp);
         camCtrl.phi = lerp(camCtrl.phi, camCtrl.phiGoal, damp);
         camCtrl.radius = lerp(camCtrl.radius, camCtrl.radiusGoal, damp);
         camCtrl.target.lerp(camCtrl.targetGoal, damp);
 
-        const sinPhi = Math.sin(camCtrl.phi);
+        const sp = Math.sin(camCtrl.phi);
         camera.position.set(
-          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.x + camCtrl.radius * sp * Math.sin(camCtrl.theta),
           camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
-          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+          camCtrl.target.z + camCtrl.radius * sp * Math.cos(camCtrl.theta)
         );
         camera.lookAt(camCtrl.target);
         camera.updateMatrixWorld();
 
-        // Draai het kompas exact 360° mee (NW = -X, ZO = +X, NO = -Z)
-        const headingDeg = (camCtrl.theta * 180) / Math.PI - 45;
-        compassSvg.style.transform = `rotate(${headingDeg.toFixed(1)}deg)`;
+        // Kompas: wereld +X = ZO, wereld -Z = NO. Bereken kijkrichting als kompaskoers.
+        const dx = -Math.sin(camCtrl.theta);
+        const dz = -Math.cos(camCtrl.theta);
+        const east = (dx - dz) / Math.SQRT2;
+        const north = (-dx - dz) / Math.SQRT2;
+        const bearing = (Math.atan2(east, north) * 180) / Math.PI;
+        compassSvg.style.transform = `rotate(${(-bearing).toFixed(1)}deg)`;
       }
 
       /* =====================================================================
-         6. PROCEDURAL CANVAS TEXTURES (LITHOSFEER, ASTHENOSFEER, PIJLEN)
+         6. TEXTUREN (PIJLEN, ROOK, SCHADUW)
          ===================================================================== */
-      function createLithosphereTexture() {
+      function makeArrowTexture() {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 128;
+        c.width = 256; c.height = 96;
         const g = c.getContext("2d");
-
-        const grad = g.createLinearGradient(0, 0, 0, 128);
-        grad.addColorStop(0, "#67615c");
-        grad.addColorStop(0.28, "#8c8279");
-        grad.addColorStop(0.7, "#b4a699");
-        grad.addColorStop(1, "#a79180");
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 512, 128);
-
-        // Gelaagde basalt- en gesteentetextuur
-        for (let i = 0; i < 240; i++) {
-          const x = (i * 73) % 512;
-          const y = (i * 41) % 120;
-          const w = 14 + (i % 28);
-          g.fillStyle = i % 2 === 0 ? "rgba(42,35,31,0.14)" : "rgba(255,244,232,0.10)";
-          g.fillRect(x, y, w, 3);
-        }
-        // Duidelijke stippelgrens onderaan (LAB)
-        g.strokeStyle = "rgba(62, 28, 14, 0.55)";
-        g.lineWidth = 4;
-        g.setLineDash([12, 8]);
         g.beginPath();
-        g.moveTo(0, 124);
-        g.lineTo(512, 124);
-        g.stroke();
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.repeat.set(3, 1);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
+        g.moveTo(16, 48); g.lineTo(84, 12); g.lineTo(84, 32); g.lineTo(240, 32);
+        g.lineTo(240, 64); g.lineTo(84, 64); g.lineTo(84, 84); g.closePath();
+        g.fillStyle = "#dc2626"; g.fill();
+        g.lineJoin = "round"; g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.stroke();
+        const t = new THREE.CanvasTexture(c);
+        t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = 4;
+        return t;
       }
 
-      function createAsthenosphereTexture() {
+      function makeSmokeTexture() {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 256;
+        c.width = 128; c.height = 128;
         const g = c.getContext("2d");
-
-        const grad = g.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0, "#df8e5a");
-        grad.addColorStop(0.5, "#cc6e3b");
-        grad.addColorStop(1, "#a84c23");
+        const grad = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+        grad.addColorStop(0, "rgba(255,255,255,0.9)");
+        grad.addColorStop(0.45, "rgba(255,255,255,0.45)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = grad;
-        g.fillRect(0, 0, 512, 256);
-
-        // Plastische mantelstroming
-        g.strokeStyle = "rgba(115, 38, 12, 0.16)";
-        g.lineWidth = 4;
-        for (let row = 0; row < 7; row++) {
-          const baseY = 22 + row * 34;
-          g.beginPath();
-          for (let x = 0; x <= 512; x += 16) {
-            const wy = baseY + Math.sin(x * 0.03 + row * 1.3) * 6;
-            if (x === 0) g.moveTo(x, wy);
-            else g.lineTo(x, wy);
-          }
-          g.stroke();
-        }
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
+        g.fillRect(0, 0, 128, 128);
+        const t = new THREE.CanvasTexture(c);
+        t.encoding = THREE.sRGBEncoding;
+        return t;
       }
 
-      function createFrontPlumeCutawayTexture() {
+      function makeContactShadowTexture() {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         const g = c.getContext("2d");
-        g.clearRect(0, 0, 512, 256);
-
-        // Zachte gloeiende mantelpluim-projectie op de open voorwand
-        const cx = 256;
-        const rad = g.createRadialGradient(cx, 72, 18, cx - 26, 95, 220);
-        rad.addColorStop(0, "rgba(255, 245, 165, 0.96)");
-        rad.addColorStop(0.32, "rgba(255, 148, 28, 0.85)");
-        rad.addColorStop(0.65, "rgba(235, 62, 14, 0.42)");
-        rad.addColorStop(1, "rgba(235, 62, 14, 0)");
-        g.fillStyle = rad;
-        g.fillRect(0, 0, 512, 256);
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function createRedArrowTexture() {
-        const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 96;
-        const g = c.getContext("2d");
-        g.clearRect(0, 0, 256, 96);
-
-        g.beginPath();
-        g.moveTo(18, 48);
-        g.lineTo(84, 14);
-        g.lineTo(84, 32);
-        g.lineTo(238, 32);
-        g.lineTo(238, 64);
-        g.lineTo(84, 64);
-        g.lineTo(84, 82);
-        g.closePath();
-
-        g.fillStyle = "#e02424";
-        g.fill();
-        g.strokeStyle = "#ffffff";
-        g.lineWidth = 7;
-        g.stroke();
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function createSmokeSpriteTexture() {
-        const c = document.createElement("canvas");
-        c.width = 64;
-        c.height = 64;
-        const g = c.getContext("2d");
-        const grad = g.createRadialGradient(32, 32, 4, 32, 32, 30);
-        grad.addColorStop(0, "rgba(95, 102, 112, 0.72)");
-        grad.addColorStop(0.55, "rgba(120, 128, 138, 0.35)");
-        grad.addColorStop(1, "rgba(120, 128, 138, 0)");
+        const grad = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+        grad.addColorStop(0, "rgba(16,32,41,0.42)");
+        grad.addColorStop(0.55, "rgba(16,32,41,0.2)");
+        grad.addColorStop(1, "rgba(16,32,41,0)");
         g.fillStyle = grad;
-        g.fillRect(0, 0, 64, 64);
+        g.fillRect(0, 0, 256, 256);
         return new THREE.CanvasTexture(c);
       }
 
       /* =====================================================================
-         7. GEOLOGICAL 3D BLOCK CONSTRUCTION
+         7. SHADER VOOR DE DOORSNEDEVLAKKEN (LAGEN, MANTELPLUIM, MAGMAKANALEN)
          ===================================================================== */
-      const pickables = []; // lijst van { mesh, id } voor 3D-raycasting
+      const MAX_COND = 12;
+      const shared = {
+        uTime: { value: 0 },
+        uPlateShift: { value: 0 },
+        uSpeed: { value: 1 },
+        uCond: { value: Array.from({ length: MAX_COND }, () => new THREE.Vector4()) },
+        uCondCount: { value: 0 }
+      };
 
-      // --- A. ASTHENOSFEER BLOK (met subtiele transparantie voor de 3D-mantelpluim) ---
-      const asthenoH = Y_LITHO_BOT - Y_ASTHENO_BOT;
-      const asthenoTex = createAsthenosphereTexture();
-      const asthenoMatSolid = new THREE.MeshStandardMaterial({
-        map: asthenoTex,
-        roughness: 0.86,
-        metalness: 0.04
-      });
-      const asthenoMatFront = new THREE.MeshStandardMaterial({
-        map: asthenoTex,
-        roughness: 0.82,
-        metalness: 0.04,
-        transparent: true,
-        opacity: 0.52,
-        depthWrite: false
-      });
+      const SECTION_VS = `
+        attribute float aTop;
+        varying vec3 vWorld;
+        varying float vTop;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorld = wp.xyz;
+          vTop = aTop;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `;
 
-      const asthenoMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_W, asthenoH, BLOCK_D),
-        [
-          asthenoMatSolid, // +X (ZO)
-          asthenoMatSolid, // -X (NW)
-          asthenoMatSolid, // +Y (top)
-          asthenoMatSolid, // -Y (bottom)
-          asthenoMatFront, // +Z (front cutaway: laat de 3D mantelpluim prachtig doorheen schijnen!)
-          asthenoMatSolid  // -Z (back)
-        ]
-      );
-      asthenoMesh.position.set(0, (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2, 0);
-      asthenoMesh.receiveShadow = true;
-      asthenoMesh.userData.pickId = "asthenosfeer";
-      scene.add(asthenoMesh);
-      pickables.push(asthenoMesh);
+      const SECTION_FS = `
+        uniform float uTime;
+        uniform float uPlateShift;
+        uniform float uSpeed;
+        uniform float uHotX;
+        uniform float uShade;
+        uniform float uFront;
+        uniform float uAxis;
+        uniform float uYFloor;
+        uniform float uYCrust;
+        uniform float uYLitho;
+        uniform float uYBot;
+        uniform vec4 uCond[${MAX_COND}];
+        uniform int uCondCount;
+        varying vec3 vWorld;
+        varying float vTop;
 
-      // Dunne strakke zwarte grondkader-lijn onderaan het 3D-blok (à la Interactive Explainers!)
-      const baseEdges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(BLOCK_W + 0.04, asthenoH, BLOCK_D + 0.04)),
-        new THREE.LineBasicMaterial({ color: 0x2a1c14, transparent: true, opacity: 0.55 })
-      );
-      baseEdges.position.copy(asthenoMesh.position);
-      scene.add(baseEdges);
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p = p * 2.03 + vec2(1.7, 9.2);
+            a *= 0.5;
+          }
+          return v;
+        }
 
-      // --- B. STATIONAIRE 3D-MANTELPLUIM (kolom + paddenstoelkop + geanimeerde convectiepijlen) ---
-      const plumeGroup = new THREE.Group();
-      scene.add(plumeGroup);
+        void main() {
+          float y = vWorld.y;
+          float hc = uAxis < 0.5 ? vWorld.x : vWorld.z;
+          // co\u00f6rdinaat die met de plaat meeschuift (textuur beweegt mee, mantelpluim niet)
+          float q = uAxis < 0.5 ? (vWorld.x + uPlateShift) : (vWorld.z + 0.37 * (vWorld.x + uPlateShift));
+          float thick = vTop - uYFloor;
+          vec3 col;
 
-      // Profiel van de opstijgende mantelpluim (LatheGeometry = echte ronde 3D-magmakolom + brede kop!)
-      const plumePts = [
-        new THREE.Vector2(1.45, Y_ASTHENO_BOT + 0.05),
-        new THREE.Vector2(1.05, Y_ASTHENO_BOT + 0.85),
-        new THREE.Vector2(0.88, Y_ASTHENO_BOT + 1.55),
-        new THREE.Vector2(1.45, Y_LITHO_BOT - 0.62),
-        new THREE.Vector2(2.65, Y_LITHO_BOT - 0.24),
-        new THREE.Vector2(2.45, Y_LITHO_BOT - 0.03),
-        new THREE.Vector2(0.0,  Y_LITHO_BOT - 0.02)
-      ];
-      const plumeGeo = new THREE.LatheGeometry(plumePts, 36);
-      const plumeMat = new THREE.MeshStandardMaterial({
-        color: 0xff620f,
-        emissive: 0xff4d00,
-        emissiveIntensity: 0.92,
-        roughness: 0.35,
-        metalness: 0.05
-      });
-      const plumeMesh = new THREE.Mesh(plumeGeo, plumeMat);
-      plumeMesh.position.set(HOTSPOT_X, 0, HOTSPOT_Z);
-      plumeMesh.userData.pickId = "mantelpluim";
-      plumeGroup.add(plumeMesh);
-      pickables.push(plumeMesh);
+          if (y > uYFloor) {
+            // Vulkaangebouw: gestapelde lavastromen (basalt) of dun sediment op de zeebodem
+            float n = fbm(vec2(q * 1.6, y * 9.0));
+            float flows = fract(y * 7.5 + fbm(vec2(q * 0.9, y * 2.0)) * 1.8);
+            vec3 basalt = mix(vec3(0.30, 0.28, 0.27), vec3(0.46, 0.42, 0.39), n);
+            basalt *= 0.9 + 0.14 * smoothstep(0.78, 0.96, flows);
+            vec3 sed = mix(vec3(0.62, 0.57, 0.48), vec3(0.73, 0.68, 0.58), n);
+            col = mix(sed, basalt, smoothstep(0.12, 0.3, thick));
+          } else if (y > uYCrust) {
+            // Oceanische korst (kussenlava / basalt)
+            float n = fbm(vec2(q * 4.0, y * 8.0));
+            col = mix(vec3(0.24, 0.23, 0.24), vec3(0.37, 0.35, 0.35), n);
+          } else if (y > uYLitho) {
+            // Lithosferische mantel (stijf gesteente)
+            float t = (y - uYLitho) / (uYCrust - uYLitho);
+            float tex = fbm(vec2(q * 1.2, y * 5.0));
+            col = mix(vec3(0.60, 0.48, 0.38), vec3(0.52, 0.49, 0.46), t);
+            col *= 0.9 + 0.18 * tex;
+            float streak = smoothstep(0.62, 0.76, noise(vec2(q * 0.8, y * 26.0)));
+            col *= 1.0 - 0.07 * streak;
+          } else {
+            // Asthenosfeer (heet, plastisch)
+            float t = (y - uYBot) / (uYLitho - uYBot);
+            col = mix(vec3(0.71, 0.32, 0.14), vec3(0.88, 0.55, 0.32), t);
+            float flow = fbm(vec2(hc * 0.6 - uTime * 0.015, y * 2.5 + sin(hc * 0.4) * 0.6));
+            col *= 0.9 + 0.18 * flow;
+          }
 
-      // Binnenste wit-gele hete kern van de mantelpluim
-      const corePts = [
-        new THREE.Vector2(0.65, Y_ASTHENO_BOT + 0.08),
-        new THREE.Vector2(0.48, Y_ASTHENO_BOT + 1.45),
-        new THREE.Vector2(1.35, Y_LITHO_BOT - 0.22),
-        new THREE.Vector2(0.0,  Y_LITHO_BOT - 0.05)
-      ];
-      const plumeCore = new THREE.Mesh(
-        new THREE.LatheGeometry(corePts, 24),
-        new THREE.MeshBasicMaterial({ color: 0xffe885, transparent: true, opacity: 0.86 })
-      );
-      plumeCore.position.set(HOTSPOT_X, 0, HOTSPOT_Z);
-      plumeGroup.add(plumeCore);
+          // Grens korst/mantel (dun) en grens lithosfeer/asthenosfeer (gestreept)
+          col = mix(col, vec3(0.18, 0.17, 0.17), (1.0 - smoothstep(0.006, 0.014, abs(y - uYCrust))) * 0.45);
+          float dash = step(0.45, fract(hc * 1.4));
+          col = mix(col, vec3(0.32, 0.14, 0.06), (1.0 - smoothstep(0.012, 0.024, abs(y - uYLitho))) * dash * 0.85);
 
-      // Warme uitwaaierende NW-sleepkop onder de bewegende Pacifische plaat
-      const plumeTailMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(1.55, 24, 16),
-        new THREE.MeshStandardMaterial({
-          color: 0xff7b1c,
-          emissive: 0xff5a0a,
-          emissiveIntensity: 0.72,
-          roughness: 0.4,
-          transparent: true,
-          opacity: 0.85
-        })
-      );
-      plumeTailMesh.scale.set(2.1, 0.34, 1.08);
-      plumeTailMesh.position.set(HOTSPOT_X - 2.1, Y_LITHO_BOT - 0.32, HOTSPOT_Z);
-      plumeTailMesh.userData.pickId = "mantelpluim";
-      plumeGroup.add(plumeTailMesh);
-      pickables.push(plumeTailMesh);
+          if (uFront > 0.5) {
+            // ---------- Stationaire mantelpluim (paddenstoel / trompet) ----------
+            float dx = hc - uHotX;
+            float s = clamp((y - uYBot) / (uYLitho - uYBot), 0.0, 1.0);
+            float headK = smoothstep(0.42, 0.97, s);
+            float stem = 0.42 + 0.18 * s;
+            float tail = 1.0 + 0.8 * uSpeed;
+            float w = stem + (dx < 0.0 ? 1.75 * tail : 1.75) * headK * headK;
+            float d = abs(dx) / w;
+            float below = 1.0 - step(uYLitho, y);
+            float inside = (1.0 - smoothstep(0.9, 1.0, d)) * below;
+            float glow = (1.0 - smoothstep(1.0, 1.7, d)) * below;
+            float n = fbm(vec2(dx * 1.8, y * 2.2 - uTime * 0.5));
+            float n2 = noise(vec2(dx * 4.0, y * 5.0 - uTime * 1.1));
+            vec3 pc = mix(vec3(1.0, 0.94, 0.62), vec3(1.0, 0.64, 0.17), smoothstep(0.0, 0.5, d + (n - 0.5) * 0.35));
+            pc = mix(pc, vec3(0.88, 0.24, 0.06), smoothstep(0.55, 0.98, d + (n - 0.5) * 0.2));
+            pc *= 0.9 + 0.22 * n2;
+            col = mix(col, vec3(0.95, 0.42, 0.14), glow * 0.35);
+            col = mix(col, pc, inside);
 
-      // Warme gloed op de voorwand recht voor de mantelpluim
-      const frontGlowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(7.2, asthenoH * 0.98),
-        new THREE.MeshBasicMaterial({
-          map: createFrontPlumeCutawayTexture(),
-          transparent: true,
-          opacity: 0.65,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        })
-      );
-      frontGlowPlane.position.set(HOTSPOT_X - 0.5, (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2, HALF_D + 0.02);
-      plumeGroup.add(frontGlowPlane);
+            float above = y - uYLitho;
+            if (above > 0.0) {
+              float wTop = 0.6 + (dx < 0.0 ? 1.75 * tail : 1.75);
+              float g = (1.0 - smoothstep(0.0, 0.45, above)) * (1.0 - smoothstep(0.5, 1.05, abs(dx) / wTop));
+              col = mix(col, vec3(0.93, 0.45, 0.17), g * 0.5);
+            }
 
-      // Geanimeerde opstijgende magmadeeltjes/convectiebolletjes in de mantelpluim
-      const plumeParticles = [];
-      const pSphereGeo = new THREE.SphereGeometry(0.14, 10, 10);
-      const pSphereMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
-      for (let i = 0; i < 16; i++) {
-        const m = new THREE.Mesh(pSphereGeo, pSphereMat);
-        m.userData = {
-          phase: i / 16,
-          angle: (i * 2.399) % (Math.PI * 2),
-          radScale: 0.25 + (i % 4) * 0.14
-        };
-        plumeGroup.add(m);
-        plumeParticles.push(m);
+            // ---------- Magmakanalen & magmakamers (actief = gloeiend, uitgedoofd = grijs gestold) ----------
+            float chamberY = uYFloor - 0.24;
+            for (int i = 0; i < ${MAX_COND}; i++) {
+              if (i >= uCondCount) break;
+              vec4 c = uCond[i];
+              float act = c.z;
+              float sc = c.w;
+              float yStart = act > 0.12 ? uYLitho : chamberY - 0.5 * sc;
+              float xc = c.x;
+              if (act > 0.12 && y < chamberY) {
+                float t = clamp((y - uYLitho) / (chamberY - uYLitho), 0.0, 1.0);
+                xc = mix(uHotX + (c.x - uHotX) * 0.15, c.x, smoothstep(0.0, 1.0, t)) + sin(y * 10.0 + c.x * 3.0) * 0.025;
+              }
+              float wDike = (0.05 + 0.03 * act) * sc;
+              float inY = step(yStart, y) * step(y, c.y);
+              float dd = abs(hc - xc);
+              float dike = (1.0 - smoothstep(wDike * 0.55, wDike, dd)) * inY;
+              vec2 eq = vec2((hc - c.x) / (0.34 * sc), (y - chamberY) / (0.19 * sc));
+              float el = length(eq);
+              float chamber = 1.0 - smoothstep(0.88, 1.0, el);
+              float m = max(dike, chamber);
+              float coreK = max((1.0 - smoothstep(0.0, wDike * 0.5, dd)) * inY, 1.0 - smoothstep(0.0, 0.75, el));
+              float pulse = 0.9 + 0.1 * sin(uTime * 3.0 + y * 7.0);
+              vec3 hot = mix(vec3(0.98, 0.33, 0.07), vec3(1.0, 0.88, 0.45), coreK) * pulse;
+              vec3 cold = mix(vec3(0.46, 0.48, 0.5), vec3(0.64, 0.66, 0.68), coreK);
+              vec3 cc = mix(cold, hot, smoothstep(0.1, 0.6, act));
+
+              float halo = act * (1.0 - smoothstep(wDike, wDike * 4.0, dd)) * inY;
+              halo = max(halo, act * (1.0 - smoothstep(1.0, 1.8, el)));
+              col = mix(col, vec3(1.0, 0.5, 0.18), halo * 0.35);
+
+              float rim = (1.0 - act) * max((1.0 - smoothstep(wDike, wDike * 1.7, dd)) * inY, 1.0 - smoothstep(1.0, 1.16, el));
+              col = mix(col, vec3(0.15, 0.16, 0.17), rim * 0.7);
+              col = mix(col, cc, m);
+            }
+          }
+
+          // Strakke afwerking: donkere rand langs het reli\u00ebf en lichte schaduw naar onderen
+          col *= mix(0.72, 1.0, smoothstep(0.0, 0.035, vTop - y));
+          col *= 0.9 + 0.1 * smoothstep(uYBot, uYBot + 1.2, y);
+          col *= uShade;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function makeSectionMaterial(isFront, axisZ, shade) {
+        return new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: shared.uTime,
+            uPlateShift: shared.uPlateShift,
+            uSpeed: shared.uSpeed,
+            uCond: shared.uCond,
+            uCondCount: shared.uCondCount,
+            uHotX: { value: HOTSPOT_X },
+            uShade: { value: shade },
+            uFront: { value: isFront ? 1 : 0 },
+            uAxis: { value: axisZ ? 1 : 0 },
+            uYFloor: { value: Y_FLOOR },
+            uYCrust: { value: Y_CRUST },
+            uYLitho: { value: Y_LITHO },
+            uYBot: { value: Y_BOTTOM }
+          },
+          vertexShader: SECTION_VS,
+          fragmentShader: SECTION_FS,
+          side: THREE.DoubleSide,
+          toneMapped: false
+        });
       }
 
-      // 3D convectiepijlen (omhoog en uitwaaierend onder de lithosfeer)
-      function addConvectionArrow3D(dirX) {
-        const curve = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(HOTSPOT_X + dirX * 0.28, Y_ASTHENO_BOT + 0.35, HOTSPOT_Z + 1.05),
-          new THREE.Vector3(HOTSPOT_X + dirX * 0.65, Y_LITHO_BOT - 0.85, HOTSPOT_Z + 1.15),
-          new THREE.Vector3(HOTSPOT_X + dirX * 2.35, Y_LITHO_BOT - 0.36, HOTSPOT_Z + 1.05)
-        );
-        const tube = new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 20, 0.065, 8, false),
-          new THREE.MeshBasicMaterial({ color: 0x991b1b })
-        );
-        plumeGroup.add(tube);
+      /* =====================================================================
+         8. GEOMETRIE: RELIËF, DOORSNEDES, WATER
+         ===================================================================== */
+      const pickables = [];
+      const gx = new Float32Array(NX);
+      const gz = new Float32Array(NZ);
+      for (let i = 0; i < NX; i++) gx[i] = -HALF_W + (i / SEG_X) * BLOCK_W;
+      for (let j = 0; j < NZ; j++) gz[j] = -HALF_D + (j / SEG_Z) * BLOCK_D;
+      const HGT = new Float32Array(NX * NZ);
 
-        const tipPos = curve.getPoint(1);
-        const tipTan = curve.getTangent(1);
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.18, 0.42, 10),
-          new THREE.MeshBasicMaterial({ color: 0x991b1b })
-        );
-        cone.position.copy(tipPos);
-        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tipTan.normalize());
-        plumeGroup.add(cone);
+      // --- Reliëf (zeebodem + eilanden) ---
+      const terrainGeo = new THREE.BufferGeometry();
+      const tPos = new Float32Array(NX * NZ * 3);
+      const tCol = new Float32Array(NX * NZ * 3);
+      const tGlow = new Float32Array(NX * NZ);
+      for (let j = 0; j < NZ; j++) {
+        for (let i = 0; i < NX; i++) {
+          const k = j * NX + i;
+          tPos[k * 3] = gx[i];
+          tPos[k * 3 + 1] = Y_FLOOR;
+          tPos[k * 3 + 2] = gz[j];
+        }
       }
-      addConvectionArrow3D(-1);
-      addConvectionArrow3D(1);
+      const tIdx = new Uint32Array(SEG_X * SEG_Z * 6);
+      let ti = 0;
+      for (let j = 0; j < SEG_Z; j++) {
+        for (let i = 0; i < SEG_X; i++) {
+          const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1;
+          tIdx[ti++] = a; tIdx[ti++] = c; tIdx[ti++] = b;
+          tIdx[ti++] = b; tIdx[ti++] = c; tIdx[ti++] = d;
+        }
+      }
+      terrainGeo.setAttribute("position", new THREE.BufferAttribute(tPos, 3));
+      terrainGeo.setAttribute("color", new THREE.BufferAttribute(tCol, 3));
+      terrainGeo.setAttribute("aGlow", new THREE.BufferAttribute(tGlow, 1));
+      terrainGeo.setIndex(new THREE.BufferAttribute(tIdx, 1));
 
-      // --- C. LITHOSFEER (PACIFISCHE PLAAT): ZIJWANDEN + 3D RODE PIJLEN ---
-      const lithoTex = createLithosphereTexture();
-      const lithoWallSolid = new THREE.MeshStandardMaterial({
-        map: lithoTex,
-        roughness: 0.88,
-        metalness: 0.05
-      });
-      const lithoWallFront = new THREE.MeshStandardMaterial({
-        map: lithoTex,
-        roughness: 0.84,
-        metalness: 0.05,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false
-      });
-
-      const lithoBaseH = (Y_SEAFLOOR_BASE - 0.01) - Y_LITHO_BOT;
-      const lithoBox = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_W, lithoBaseH, BLOCK_D),
-        [
-          lithoWallSolid,
-          lithoWallSolid,
-          new THREE.MeshStandardMaterial({ color: 0x4b4844, roughness: 0.95 }), // basaltische ondergrond
-          lithoWallSolid,
-          lithoWallFront, // voorkant halfdoorzichtig zodat alle 3D magmakanalen zichtbaar zijn!
-          lithoWallSolid
-        ]
-      );
-      lithoBox.position.set(0, ((Y_SEAFLOOR_BASE - 0.01) + Y_LITHO_BOT) / 2, 0);
-      lithoBox.userData.pickId = "lithosfeer";
-      scene.add(lithoBox);
-      pickables.push(lithoBox);
-
-      // 3D Rode bewegingspijlen op de voorkant van de Pacifische plaat (richting NW = -X)
-      const arrowsGroup = new THREE.Group();
-      scene.add(arrowsGroup);
-      const arrowTex = createRedArrowTexture();
-      const arrowMat = new THREE.MeshBasicMaterial({
-        map: arrowTex,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      const plateArrows = [];
-      [-7.4, -2.5, 2.2].forEach((ax) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 0.92), arrowMat);
-        m.position.set(ax, (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2, HALF_D + 0.05);
-        m.userData.baseX = ax;
-        arrowsGroup.add(m);
-        plateArrows.push(m);
-      });
-
-      // --- D. HOOG-RESOLUTIE 3D-BATHYMETRIE & EILANDENKETEN (DYNAMISCHE TERRAIN MESH) ---
-      const SEG_X = 132;
-      const SEG_Z = 76;
-      const terrainGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_D, SEG_X, SEG_Z);
-      terrainGeo.rotateX(-Math.PI / 2);
-
-      const vCount = terrainGeo.attributes.position.count;
-      const colorsArr = new Float32Array(vCount * 3);
-      terrainGeo.setAttribute("color", new THREE.BufferAttribute(colorsArr, 3));
-
+      const terrainTime = { value: 0 };
       const terrainMat = new THREE.MeshStandardMaterial({
         vertexColors: true,
-        roughness: 0.84,
-        metalness: 0.04,
-        flatShading: false
+        roughness: 0.93,
+        metalness: 0.0,
+        envMapIntensity: 0.55
       });
+      terrainMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = terrainTime;
+        shader.vertexShader = "attribute float aGlow;\nvarying float vGlow;\n" +
+          shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vGlow = aGlow;");
+        shader.fragmentShader = "uniform float uTime;\nvarying float vGlow;\n" +
+          shader.fragmentShader.replace(
+            "#include <emissivemap_fragment>",
+            "#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(1.0, 0.3, 0.05) * vGlow * (0.8 + 0.2 * sin(uTime * 3.0));"
+          );
+      };
+      terrainMat.customProgramCacheKey = () => "hawaiiTerrainGlow";
 
       const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
       terrainMesh.castShadow = true;
       terrainMesh.receiveShadow = true;
-      terrainMesh.userData.pickId = "lithosfeer";
+      terrainMesh.frustumCulled = false;
+      terrainMesh.userData.kind = "terrain";
       scene.add(terrainMesh);
       pickables.push(terrainMesh);
 
-      // --- E. HALFTRANSPARANTE 3D GROTE OCEAAN (MET AAN/UIT-SCHAKELAAR VOOR BATHYMETRIE) ---
+      // --- Doorsnedevlakken die exact het reliëf volgen ---
+      function makeSectionGeo(count) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 6), 3));
+        g.setAttribute("aTop", new THREE.BufferAttribute(new Float32Array(count * 2), 1));
+        g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(count * 6), 3));
+        const ind = [];
+        for (let i = 0; i < count - 1; i++) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          ind.push(a, b, c, c, b, d);
+        }
+        g.setIndex(ind);
+        return g;
+      }
+
+      // Elke zijde: welke rasterpunten, op welke vaste coördinaat
+      const FACES = [
+        { name: "front", count: NX, axisZ: false, shade: 1.0,  pick: (n) => (SEG_Z * NX + n), fixed: HALF_D },
+        { name: "back",  count: NX, axisZ: false, shade: 0.74, pick: (n) => n, fixed: -HALF_D },
+        { name: "left",  count: NZ, axisZ: true,  shade: 0.8,  pick: (n) => n * NX, fixed: -HALF_W },
+        { name: "right", count: NZ, axisZ: true,  shade: 0.88, pick: (n) => n * NX + SEG_X, fixed: HALF_W }
+      ];
+
+      const waterSectionMat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+
       const oceanGroup = new THREE.Group();
       scene.add(oceanGroup);
 
-      const waterTopGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_D, 48, 28);
-      waterTopGeo.rotateX(-Math.PI / 2);
+      for (const f of FACES) {
+        f.geo = makeSectionGeo(f.count);
+        f.mesh = new THREE.Mesh(f.geo, makeSectionMaterial(f.name === "front", f.axisZ, f.shade));
+        f.mesh.frustumCulled = false;
+        f.mesh.userData.kind = "section";
+        f.mesh.userData.face = f.name;
+        scene.add(f.mesh);
+        pickables.push(f.mesh);
 
-      const waterTopMat = new THREE.MeshPhysicalMaterial({
-        color: 0x1e8ec9,
-        roughness: 0.18,
-        metalness: 0.06,
-        transmission: 0.0,
-        transparent: true,
-        opacity: 0.56,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      const waterTopMesh = new THREE.Mesh(waterTopGeo, waterTopMat);
-      waterTopMesh.position.y = Y_SEA_LEVEL;
-      waterTopMesh.userData.pickId = "oceaan";
-      oceanGroup.add(waterTopMesh);
-      pickables.push(waterTopMesh);
+        f.wGeo = makeSectionGeo(f.count);
+        f.wMesh = new THREE.Mesh(f.wGeo, waterSectionMat);
+        f.wMesh.frustumCulled = false;
+        f.wMesh.renderOrder = 2;
+        f.wMesh.userData.kind = "water";
+        oceanGroup.add(f.wMesh);
+        pickables.push(f.wMesh);
 
-      // Doorzichtige waterwanden rondom het watervolume (zodat het blokdiagram strak sluit)
-      const waterDepth = Y_SEA_LEVEL - Y_SEAFLOOR_BASE;
-      const waterSideMat = new THREE.MeshStandardMaterial({
-        color: 0x1d82b8,
-        transparent: true,
-        opacity: 0.24,
-        roughness: 0.25,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-
-      function addWaterWall(w, h, px, py, pz, ry) {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), waterSideMat);
-        m.position.set(px, py, pz);
-        m.rotation.y = ry;
-        oceanGroup.add(m);
+        const lg = new THREE.BufferGeometry();
+        lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(f.count * 3), 3));
+        f.edgeLine = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x1b262c, transparent: true, opacity: 0.5 }));
+        f.edgeLine.frustumCulled = false;
+        scene.add(f.edgeLine);
       }
-      const wMidY = (Y_SEA_LEVEL + Y_SEAFLOOR_BASE) / 2;
-      addWaterWall(BLOCK_W, waterDepth, 0, wMidY, HALF_D, 0);
-      addWaterWall(BLOCK_W, waterDepth, 0, wMidY, -HALF_D, Math.PI);
-      addWaterWall(BLOCK_D, waterDepth, HALF_W, wMidY, 0, Math.PI / 2);
-      addWaterWall(BLOCK_D, waterDepth, -HALF_W, wMidY, 0, -Math.PI / 2);
 
-      // Heldere waterlijn-rand bovenaan het blok
-      const waterRim = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(BLOCK_W, 0.02, BLOCK_D)),
-        new THREE.LineBasicMaterial({ color: 0xe0f7ff, transparent: true, opacity: 0.85 })
+      // Verticale hoekranden + onderrand van het blok
+      const cornerGeo = new THREE.BufferGeometry();
+      cornerGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(16 * 3), 3));
+      const cornerLines = new THREE.LineSegments(cornerGeo, new THREE.LineBasicMaterial({ color: 0x1b262c, transparent: true, opacity: 0.42 }));
+      cornerLines.frustumCulled = false;
+      scene.add(cornerLines);
+
+      // Contactschaduw onder het blok
+      const contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(BLOCK_W + 12, BLOCK_D + 10),
+        new THREE.MeshBasicMaterial({ map: makeContactShadowTexture(), transparent: true, depthWrite: false, toneMapped: false })
       );
-      waterRim.position.y = Y_SEA_LEVEL + 0.01;
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.set(0.6, Y_BOTTOM - 0.06, -0.4);
+      scene.add(contactShadow);
+
+      // --- Wateroppervlak ---
+      const WSX = 88, WSZ = 48;
+      const waterGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_D, WSX, WSZ);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x7cc9ec,
+        transparent: true,
+        opacity: 0.3,
+        roughness: 0.12,
+        metalness: 0.05,
+        envMapIntensity: 1.1,
+        depthWrite: false
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.renderOrder = 3;
+      waterMesh.userData.kind = "water";
+      oceanGroup.add(waterMesh);
+      pickables.push(waterMesh);
+
+      const waterRim = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.PlaneGeometry(BLOCK_W, BLOCK_D).rotateX(-Math.PI / 2)),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })
+      );
+      waterRim.position.y = Y_SEA + 0.005;
       oceanGroup.add(waterRim);
 
-      // --- F. DYNAMISCHE 3D MAGMAKANALEN, MAGMAKAMERS, HITBOXES & ROOKPLUIM ---
-      const conduitsGroup = new THREE.Group();
-      scene.add(conduitsGroup);
+      // --- Rode bewegingspijlen (NW) op voor- en achterkant van de lithosfeer ---
+      const arrowTex = makeArrowTexture();
+      const arrowMat = new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      const arrowY = lerp(Y_CRUST, Y_LITHO, 0.52);
+      const frontArrows = [];
+      for (let i = 0; i < 3; i++) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), arrowMat);
+        m.position.set(0, arrowY, HALF_D + 0.012);
+        m.renderOrder = 4;
+        m.userData.baseX = 0;
+        scene.add(m);
+        frontArrows.push(m);
+      }
+      const backArrows = [];
+      [-6.5, 0, 6.5].forEach((x) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), arrowMat);
+        m.position.set(x, arrowY, -HALF_D - 0.012);
+        m.rotation.y = Math.PI;
+        m.scale.x = -1;
+        m.userData.baseX = x;
+        m.renderOrder = 4;
+        scene.add(m);
+        backArrows.push(m);
+      });
 
-      const islandHitGroup = new THREE.Group();
-      scene.add(islandHitGroup);
+      // --- Convectiepijlen in de mantelpluim (op het voorvlak) ---
+      const plumeArrowGroup = new THREE.Group();
+      scene.add(plumeArrowGroup);
+      const plumeArrowMat = new THREE.MeshBasicMaterial({ color: 0x8f1d0b, toneMapped: false });
+      let plumeArrowSpeed = -1;
 
-      // Hotspot-markeerring op de aardkorst (klikbaar + licht op bij selectie)
-      const hotspotRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.95, 0.08, 12, 32),
-        new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.78 })
-      );
-      hotspotRing.rotation.x = Math.PI / 2;
-      hotspotRing.position.set(HOTSPOT_X, Y_LITHO_BOT + 0.06, HOTSPOT_Z);
-      hotspotRing.userData.pickId = "hotspot";
-      scene.add(hotspotRing);
-      pickables.push(hotspotRing);
-
-      // Rookpluim-sprites boven actieve vulkaan
-      const smokeGroup = new THREE.Group();
-      scene.add(smokeGroup);
-      const smokeTex = createSmokeSpriteTexture();
-      const smokeSprites = [];
-      for (let i = 0; i < 22; i++) {
-        const mat = new THREE.SpriteMaterial({
-          map: smokeTex,
-          transparent: true,
-          opacity: 0.0,
-          depthWrite: false
+      function buildPlumeArrows() {
+        if (plumeArrowSpeed === state.speed) return;
+        plumeArrowSpeed = state.speed;
+        while (plumeArrowGroup.children.length) {
+          const o = plumeArrowGroup.children.pop();
+          o.geometry.dispose();
+        }
+        const tail = 1 + 0.8 * (state.speed / 10);
+        const z = HALF_D + 0.03;
+        [-1, 1].forEach((side) => {
+          const reach = side < 0 ? 1.45 * tail : 1.45;
+          const curve = new THREE.QuadraticBezierCurve3(
+            new THREE.Vector3(HOTSPOT_X + side * 0.12, Y_BOTTOM + 0.35, z),
+            new THREE.Vector3(HOTSPOT_X + side * 0.22, Y_LITHO - 0.5, z),
+            new THREE.Vector3(HOTSPOT_X + side * reach, Y_LITHO - 0.3, z)
+          );
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.04, 6, false), plumeArrowMat);
+          plumeArrowGroup.add(tube);
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 10), plumeArrowMat);
+          cone.position.copy(curve.getPoint(1));
+          cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangent(1).normalize());
+          plumeArrowGroup.add(cone);
         });
-        const sp = new THREE.Sprite(mat);
-        sp.userData = {
-          phase: i / 22,
-          seedA: Math.sin(i * 11.3) * 0.5 + 0.5,
-          seedB: Math.cos(i * 7.1) * 0.5 + 0.5
-        };
-        smokeGroup.add(sp);
+      }
+
+      // --- Rookpluim ---
+      const smokeTex = makeSmokeTexture();
+      const smokeSprites = [];
+      for (let i = 0; i < 26; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0x8b9097, transparent: true, opacity: 0, depthWrite: false }));
+        sp.userData = { phase: i / 26, a: Math.sin(i * 11.3) * 0.5 + 0.5, b: Math.cos(i * 7.1) * 0.5 + 0.5 };
+        sp.renderOrder = 5;
+        scene.add(sp);
         smokeSprites.push(sp);
       }
 
       /* =====================================================================
-         8. SIMULATIEMODEL: BEREKEN VULKANEN & DYNAMISCHE 3D-BATHYMETRIE
+         9. SIMULATIEMODEL
          ===================================================================== */
       let currentVolcanoes = [];
 
       function computeVolcanoes() {
         const t = state.time;
         const v = state.speed;
-        const speedRatio = v / 10;
+        const sr = v / 10;
 
-        // 0 cm/jaar -> Één reusachtige schildvulkaan (Olympus Mons) recht boven de hotspot!
         if (v < 0.5) {
-          const totalDur = clamp(t - (-6.0), 0.2, 7.0);
-          const g = smoothstep(0, 6.2, totalDur);
+          const dur = clamp(t + 6, 0.2, 7);
+          const g = smoothstep(0, 6.2, dur);
           return [{
             id: "megavulkaan",
             name: "Één enorme schildvulkaan",
-            shortLabel: "Enorme vulkaan (0 cm/jr)",
-            x: HOTSPOT_X,
-            z: HOTSPOT_Z,
-            age: totalDur,
-            activeLevel: 1.0,
-            erosion: 0.0,
-            vegetation: 0.04,
-            height: 2.35 + g * 1.95, // vanaf zeebodem -> steekt enorm boven zee uit
-            radius: 2.75 + g * 1.65,
+            shortLabel: "Enorme vulkaan",
+            x: HOTSPOT_X, z: CHAIN_Z,
+            age: dur, activeLevel: 1, erosion: 0, vegetation: 0.03,
+            H: 2.2 + g * 1.6,
+            R: 2.6 + g * 2.0,
             isMegavolcano: true,
             status: "Continu actief",
             statusClass: "badge-active",
-            ageDisplay: `${fmtNum(totalDur, 1)} mln. jaar actief`,
+            ageDisplay: `${fmtNum(dur)} mln. jaar actief`,
             description: "Omdat de Pacifische plaat stilstaat (0 cm/jaar), blijft dezelfde plek van de lithosfeer miljoenen jaren boven de stationaire mantelpluim liggen.",
-            extra: "Er ontstaat geen eilandenketen, maar één reusachtige schildvulkaan (vergelijkbaar met Olympus Mons op Mars, waar platentektoniek ontbreekt)."
+            extra: "Er ontstaat geen eilandenketen, maar één reusachtige schildvulkaan (vergelijkbaar met Olympus Mons op Mars, waar geen platentektoniek is)."
           }];
         }
 
@@ -2186,557 +2198,486 @@
         const list = [];
 
         for (const isl of ISLANDS) {
-          const startT = isl.isSubmarineFuture ? isl.emergeStart : (isl.birthTime - 0.55);
+          const startT = isl.isSubmarineFuture ? isl.emergeStart : isl.birthTime - 0.55;
           if (t < startT) continue;
 
           const age = t - isl.birthTime;
-          const driftAge = Math.max(0, t - (isl.isHawaiiComplex ? 0.0 : isl.birthTime));
-
           let x;
           if (isl.isSubmarineFuture) {
-            x = HOTSPOT_X - (t - 0.56) * speedRatio * UNITS_PER_MLN_AT_10;
+            x = HOTSPOT_X - (t - 0.56) * sr * UNITS;
           } else if (isl.isHawaiiComplex) {
-            const hDrift = (t < 0 ? t * 0.22 : t) * speedRatio * UNITS_PER_MLN_AT_10;
-            x = HOTSPOT_X - hDrift;
+            x = HOTSPOT_X - (t < 0 ? t * 0.22 : t) * sr * UNITS;
           } else {
-            x = HOTSPOT_X - driftAge * speedRatio * UNITS_PER_MLN_AT_10;
+            x = HOTSPOT_X - Math.max(0, age) * sr * UNITS;
           }
+          if (x < -HALF_W - 3.2 || x > HALF_W + 3.2) continue;
 
-          // Z-positie volgt de natuurlijke diagonale NW-ZO lijn van de Hawaï-archipel
-          const nwProgress = clamp((HOTSPOT_X - x) / (5.2 * UNITS_PER_MLN_AT_10), -0.25, 1.35);
-          const z = lerp(HOTSPOT_Z, -1.75, nwProgress);
-
-          if (x < -HALF_W - 1.4 || x > HALF_W + 1.4) continue;
-
-          const distFromHotspot = Math.hypot(x - HOTSPOT_X, z - HOTSPOT_Z);
-          let activeLevel = 1 - smoothstep(0.85, 2.55, distFromHotspot);
-
-          if (isl.id === "maui" && Math.abs(t) < 0.15 && v === 10) {
-            activeLevel = 0.08;
-          }
-          if (isl.isSubmarineFuture && distFromHotspot < 2.65) {
-            activeLevel = Math.max(activeLevel, 0.9);
-          }
+          const dist = Math.abs(x - HOTSPOT_X);
+          let activeLevel = 1 - smoothstep(0.9, 2.6, dist);
+          if (isl.id === "maui" && Math.abs(t) < 0.15 && v === 10) activeLevel = 0.08;
+          if (isl.isSubmarineFuture && dist < 2.65) activeLevel = Math.max(activeLevel, 0.9);
 
           let growth;
+          if (isl.isSubmarineFuture) growth = smoothstep(-0.25, 0.72, t);
+          else if (isl.isHawaiiComplex) growth = smoothstep(-0.85, -0.05, t);
+          else growth = smoothstep(isl.birthTime - 0.55, isl.birthTime + 0.15, t);
+
+          const postActive = Math.max(0, age - 0.35);
+          const erosion = smoothstep(0.3, 5.5, postActive);
+          const vegetation = smoothstep(0.35, 2.2, postActive) * (1 - erosion * 0.12);
+
+          let H;
           if (isl.isSubmarineFuture) {
-            growth = smoothstep(-0.25, 0.72, t);
-          } else if (isl.isHawaiiComplex) {
-            growth = smoothstep(-0.85, -0.05, t);
+            H = 0.62 + smoothstep(-0.25, 0.18, t) * 0.42 + smoothstep(0.14, 0.88, t) * (0.95 * sizeFactor + 0.05);
           } else {
-            growth = smoothstep(isl.birthTime - 0.55, isl.birthTime + 0.15, t);
+            H = (1.3 + isl.aboveSea * sizeFactor * (1 - 0.55 * erosion)) * (0.3 + 0.7 * growth) - 0.12 * erosion - 0.16;
           }
-
-          const postActiveAge = Math.max(0, age - 0.35);
-          const erosion = smoothstep(0.3, 5.5, postActiveAge);
-          const vegetation = smoothstep(0.35, 2.2, postActiveAge) * (1 - erosion * 0.12);
-
-          // Hoogte vanaf zeebodem (Y_SEAFLOOR_BASE = -1.28 -> waterdiepte is 1.28)
-          let height;
-          if (isl.isSubmarineFuture) {
-            // Onder water bij t=0 (~0.95 -> top op -0.33 onder zee), breekt boven zee uit bij t > 0.18!
-            const subH = 0.55 + smoothstep(-0.25, 0.18, t) * 0.65;
-            const emergeH = smoothstep(0.14, 0.88, t) * (1.18 * sizeFactor);
-            height = subH + emergeH;
-          } else {
-            const fullH = 1.28 + (isl.baseHeight * 0.92 * sizeFactor);
-            const erodedMult = 1 - erosion * 0.36;
-            height = fullH * (0.34 + 0.66 * growth) * erodedMult;
-          }
-
-          const radius = isl.baseRadius * sizeFactor * (0.72 + 0.28 * growth) * (1 - erosion * 0.12);
+          const R = isl.radius * sizeFactor * (0.7 + 0.3 * growth) * (1 - 0.1 * erosion);
 
           const isTextbookNow = Math.abs(t) < 0.04 && v === 10;
           let status, statusClass;
-          if (isl.isSubmarineFuture && t < 0.18) {
-            status = "Actief (onderzees)";
-            statusClass = "badge-active";
-          } else if (activeLevel > 0.45) {
-            status = "Actief boven hotspot";
-            statusClass = "badge-active";
-          } else if (isl.id === "maui" && postActiveAge < 1.5) {
-            status = "Grotendeels uitgedoofd / slapend";
-            statusClass = "badge-dormant";
-          } else if (postActiveAge > 3.6) {
-            status = "Uitgedoofd & sterk geërodeerd";
-            statusClass = "badge-extinct";
-          } else {
-            status = "Uitgedoofd";
-            statusClass = "badge-extinct";
-          }
+          if (isl.isSubmarineFuture && t < 0.18) { status = "Actief (onderzees)"; statusClass = "badge-active"; }
+          else if (activeLevel > 0.45) { status = "Actief boven hotspot"; statusClass = "badge-active"; }
+          else if (isl.id === "maui" && postActive < 1.5) { status = "Grotendeels uitgedoofd / slapend"; statusClass = "badge-dormant"; }
+          else if (postActive > 3.6) { status = "Uitgedoofd & sterk geërodeerd"; statusClass = "badge-extinct"; }
+          else { status = "Uitgedoofd"; statusClass = "badge-extinct"; }
 
           let ageDisplay;
-          if (isTextbookNow) {
-            ageDisplay = isl.textbookAge;
-          } else if (isl.isSubmarineFuture) {
-            ageDisplay = t < 0.18
-              ? "Beginnende onderzeese vulkaan"
-              : `${fmtNum(Math.max(0.1, t - 0.15), 1)} mln. jaar (nieuw eiland)`;
-          } else if (age <= 0.12) {
-            ageDisplay = "Nu in opbouw";
-          } else {
-            ageDisplay = `${fmtNum(age, 1)} mln. jaar oud`;
-          }
+          if (isTextbookNow) ageDisplay = isl.textbookAge;
+          else if (isl.isSubmarineFuture) ageDisplay = t < 0.18 ? "Beginnende onderzeese vulkaan" : `${fmtNum(Math.max(0.1, t - 0.15))} mln. jaar (nieuw eiland)`;
+          else if (age <= 0.12) ageDisplay = "Nu in opbouw";
+          else ageDisplay = `${fmtNum(age)} mln. jaar oud`;
 
-          list.push({
-            ...isl,
-            x, z,
-            age,
-            activeLevel,
-            growth,
-            erosion,
-            vegetation,
-            height,
-            radius,
-            status,
-            statusClass,
-            ageDisplay,
-            isTextbookNow
-          });
+          list.push({ ...isl, x, z: CHAIN_Z, age, activeLevel, growth, erosion, vegetation, H, R, status, statusClass, ageDisplay, isTextbookNow });
         }
-
         return list;
       }
 
-      /**
-       * Natuurlijke gesteentekleuren voor oceaanbodem & vulkaanhellingen
-       * (zodat bij 'Water: uit' de onderkant van elke vulkaan echt vulkanisch gesteente/basalt is
-       * en NIET blauw blijft; met 'Water: aan' geeft het halftransparante oceaanwater de blauwe kleur!)
-       */
-      const cAbyssRock   = new THREE.Color(0x4a4d50); // diepe oceanische basaltkorst
-      const cSubSlope    = new THREE.Color(0x6b645c); // onderste onderzeese vulkaanflank (basalt/sediment)
-      const cUpperSlope  = new THREE.Color(0x8d8274); // hogere onderzeese vulkaanhelling
-      const cShallowReef = new THREE.Color(0xc4b998); // ondiepe kustbank / koraalzand net onder zeeniveau
-      const cCoastSand   = new THREE.Color(0xdfd2a2); // strand / kustlijn (0 m)
-      const cGreenLush   = new THREE.Color(0x4f9144); // begroeide flanken op oudere eilanden
-      const cOchreRidge  = new THREE.Color(0xb6955e); // geërodeerde bergkammen
-      const cDarkBasalt  = new THREE.Color(0x3f3834); // jong donker lavagesteente
-      const cLavaGlow    = new THREE.Color(0xff5b14); // gloeiende lavastromen
-      const tmpCol       = new THREE.Color();
-
-      function rebuildTerrainAndConduits() {
-        currentVolcanoes = computeVolcanoes();
-        const pos = terrainGeo.attributes.position;
-        const col = terrainGeo.attributes.color;
-
-        const plateShift = (state.time + 6.0) * (state.speed / 10) * UNITS_PER_MLN_AT_10;
-
-        // Precompute vulkanische toppen (inclusief sub-toppen van Hawaiʻi & Nihoa) voor snelle evaluatie
+      function buildPeaks(vols) {
         const peaks = [];
-        for (const v of currentVolcanoes) {
+        for (const v of vols) {
+          const base = { veg: v.vegetation, active: v.activeLevel, erosion: v.erosion, parent: v };
           if (v.isHawaiiComplex) {
-            // Mauna Kea (NW), Mauna Loa (midden), Kīlauea (ZO)
-            const r = v.radius;
-            const h = v.height;
-            peaks.push({
-              x: v.x - r * 0.42, z: v.z - r * 0.24, r: r * 0.68, h: h * 0.94,
-              veg: clamp(v.vegetation + 0.22, 0, 1), active: v.activeLevel * 0.28, erosion: v.erosion,
-              parent: v, subName: "Mauna Kea"
-            });
-            peaks.push({
-              x: v.x + r * 0.02, z: v.z + r * 0.04, r: r * 0.88, h: h * 1.02,
-              veg: v.vegetation * 0.7, active: v.activeLevel, erosion: v.erosion,
-              parent: v, subName: "Mauna Loa"
-            });
-            peaks.push({
-              x: v.x + r * 0.48, z: v.z + r * 0.26, r: r * 0.56, h: h * 0.78,
-              veg: v.vegetation * 0.4, active: v.activeLevel * 0.96, erosion: v.erosion,
-              parent: v, subName: "Kīlauea"
-            });
-          } else if (v.isCompositePair) {
-            const nihoaDist = Math.max(1.05, v.nihoaOffsetMln * (state.speed / 10) * UNITS_PER_MLN_AT_10);
-            peaks.push({
-              x: v.x, z: v.z, r: v.radius, h: v.height,
-              veg: v.vegetation, active: v.activeLevel, erosion: v.erosion, parent: v
-            });
-            peaks.push({
-              x: v.x - nihoaDist, z: v.z - 0.35, r: v.radius * 0.64, h: v.height * 0.78,
-              veg: v.vegetation * 0.85, active: 0, erosion: clamp(v.erosion + 0.15, 0, 1), parent: v
-            });
-          } else {
-            peaks.push({
-              x: v.x, z: v.z, r: v.radius, h: v.height,
-              veg: v.vegetation, active: v.activeLevel, erosion: v.erosion, parent: v
-            });
-          }
-        }
-
-        // Evalueer elk hoogtepunt van het 3D-bathymetrierooster
-        for (let i = 0; i < vCount; i++) {
-          const x = pos.getX(i);
-          const z = pos.getZ(i);
-
-          // 1. Abyssale zeebodem met subtiele Pacifische breuklijnen die meeschuiven met de plaat!
-          // Rand-dempingsfactor zodat de buitenranden strak en waterdicht op het lithosfeerblok aansluiten
-          const distEdgeX = HALF_W - Math.abs(x);
-          const distEdgeZ = HALF_D - Math.abs(z);
-          const edgeFade = smoothstep(0.0, 0.75, Math.min(distEdgeX, distEdgeZ));
-
-          const sx = x + plateShift * 0.45;
-          const fracture = (Math.sin(z * 2.9 + sx * 0.45) * 0.032 + (fbm(sx * 0.55, z * 0.55) - 0.5) * 0.14) * edgeFade;
-          let y = Y_SEAFLOOR_BASE + fracture;
-
-          // 2. Omliggende seamounts (conische onderzeese vulkanen die meeschuiven met de plaat)
-          for (let s = 0; s < SEAMOUNTS.length; s++) {
-            const sm = SEAMOUNTS[s];
-            // Wrap modulo over de plaatbreedte zodat er altijd seamounts in beeld zijn
-            let smx = ((sm.x0 - plateShift * 0.45 + HALF_W + 2) % (BLOCK_W + 4) + (BLOCK_W + 4)) % (BLOCK_W + 4) - HALF_W - 2;
-            const dx = x - smx;
-            const dz = z - sm.z;
-            const d2 = dx * dx + dz * dz;
-            const r2 = sm.r * sm.r;
-            if (d2 < r2 * 2.8) {
-              const bump = sm.h * Math.exp(-d2 / (r2 * 0.55)) * edgeFade;
-              y += bump;
-            }
-          }
-
-          // 3. Hawaïaanse eilandenketen + brede onderzeese vulkanische rug (bathymetrische zwelling)
-          let localVeg = 0;
-          let localActive = 0;
-          let localLavaStreak = 0;
-          let ridgeBoost = 0;
-
-          for (let k = 0; k < peaks.length; k++) {
-            const p = peaks[k];
-            const dx = x - p.x;
-            const dz = z - p.z;
-            const d2 = dx * dx + dz * dz;
-            const r2 = p.r * p.r;
-
-            if (d2 < r2 * 4.4) {
-              const dist = Math.sqrt(d2);
-              // Brede onderzeese vulkaanrug / sokkel (geeft die schitterende turquoise bathymetrie!)
-              const apron = p.h * 0.42 * Math.exp(-d2 / (r2 * 1.45));
-              // Schildvulkaankegel met subtiele radiale erosiegeulen
-              const ang = Math.atan2(dz, dx);
-              const gullies = (Math.sin(ang * 7 + p.x) * 0.5 + 0.5) * 0.09 * (0.35 + p.erosion * 0.9) * smoothstep(0.15, 0.9, dist / p.r);
-              const cone = p.h * 0.72 * Math.exp(-Math.pow(dist / (p.r * 0.62), 1.55)) * (1 - gullies);
-
-              // Subtiele top-caldera bij actieve schildvulkanen
-              const caldera = p.active > 0.35 ? 0.08 * Math.exp(-d2 / (r2 * 0.025)) : 0;
-
-              const contrib = Math.max(0, apron + cone - caldera);
-              if (contrib > ridgeBoost) {
-                ridgeBoost = contrib;
-                localVeg = p.veg;
-                localActive = p.active;
-              } else {
-                // Zachte overlap tussen naburige vulkanen (bijv. Mauna Kea + Mauna Loa + Kīlauea)
-                ridgeBoost += contrib * 0.38;
-                localVeg = Math.max(localVeg, p.veg * (contrib / (ridgeBoost + 0.01)));
-                localActive = Math.max(localActive, p.active * smoothstep(p.r * 1.2, 0.1, dist));
-              }
-
-              // Gloeiende lavastromen op actieve vulkaanhellingen
-              if (p.active > 0.45 && dist < p.r * 0.65) {
-                const stream = Math.pow(Math.max(0, Math.sin(ang * 5.0 + 0.9)), 6.0);
-                const craterHot = Math.exp(-d2 / (r2 * 0.04));
-                localLavaStreak = Math.max(localLavaStreak, p.active * Math.max(craterHot, stream * 0.75 * (1 - dist / (p.r * 0.65))));
-              }
-            }
-          }
-
-          y += ridgeBoost;
-          pos.setY(i, y);
-
-          // 4. Natuurlijke vulkanische gesteentekleuren (oceaanbodem -> onderzeese vulkaanvoet -> eiland)
-          if (y < -0.82) {
-            const k = smoothstep(-1.42, -0.82, y);
-            tmpCol.copy(cAbyssRock).lerp(cSubSlope, k);
-          } else if (y < -0.22) {
-            const k = smoothstep(-0.82, -0.22, y);
-            tmpCol.copy(cSubSlope).lerp(cUpperSlope, k);
-            // Actieve jonge vulkaanvoet is iets donkerder basalt
-            if (localActive > 0.35) {
-              tmpCol.lerp(cDarkBasalt, localActive * 0.38);
-            }
-          } else if (y < 0.0) {
-            const k = smoothstep(-0.22, 0.0, y);
-            tmpCol.copy(cUpperSlope).lerp(cShallowReef, k);
-            if (localActive > 0.45) {
-              tmpCol.lerp(cDarkBasalt, localActive * 0.42);
-            }
-          } else if (y < 0.09) {
-            const k = smoothstep(0.0, 0.09, y);
-            tmpCol.copy(cCoastSand).lerp(localActive > 0.45 ? cDarkBasalt : cGreenLush, k);
-          } else {
-            // Boven zeeniveau: actieve vulkaan = donker basalt + lavagloed; ouder eiland = groen + oker bergkammen
-            const elevK = smoothstep(0.09, 1.15, y);
-            const extinctCol = tmpCol.copy(cGreenLush).lerp(cOchreRidge, elevK * 0.78);
-            const activeMix = clamp(localActive * (1 - localVeg * 0.55), 0, 1);
-            extinctCol.lerp(cDarkBasalt, activeMix * 0.85);
-            if (localLavaStreak > 0.08) {
-              extinctCol.lerp(cLavaGlow, clamp(localLavaStreak * 1.15, 0, 1));
-            }
-          }
-
-          col.setXYZ(i, tmpCol.r, tmpCol.g, tmpCol.b);
-        }
-
-        pos.needsUpdate = true;
-        col.needsUpdate = true;
-        terrainGeo.computeVertexNormals();
-
-        // Bewaar nauwkeurige tophoogtes door de werkelijke hoogte van de terrain-mesh te samplen
-        for (const v of currentVolcanoes) {
-          v.peakY = sampleTerrainHeight(v.x, v.z);
-          if (v.isHawaiiComplex) {
-            const r = v.radius;
-            const mkX = v.x - r * 0.42, mkZ = v.z - r * 0.24;
-            const mlX = v.x + r * 0.02, mlZ = v.z + r * 0.04;
-            const kilX = v.x + r * 0.48, kilZ = v.z + r * 0.26;
-            v.subPeaks = [
-              { name: "Mauna Kea", x: mkX,  z: mkZ,  y: sampleTerrainHeight(mkX, mkZ),   active: v.activeLevel * 0.28 },
-              { name: "Mauna Loa", x: mlX,  z: mlZ,  y: sampleTerrainHeight(mlX, mlZ),   active: v.activeLevel },
-              { name: "Kīlauea",   x: kilX, z: kilZ, y: sampleTerrainHeight(kilX, kilZ), active: v.activeLevel * 0.96 }
+            const r = v.R, h = v.H;
+            v.subDefs = [
+              { name: "Mauna Kea", x: v.x - 0.46 * r, z: CHAIN_Z - 0.42 * r, h: h * 0.97, r: r * 0.6, active: v.activeLevel * 0.25, veg: clamp(v.vegetation + 0.3, 0, 1) },
+              { name: "Mauna Loa", x: v.x + 0.03 * r, z: CHAIN_Z - 0.04, h: h, r: r * 0.78, active: v.activeLevel, veg: v.vegetation * 0.5 },
+              { name: "Kīlauea", x: v.x + 0.52 * r, z: CHAIN_Z - 0.3 * r, h: h * 0.72, r: r * 0.48, active: v.activeLevel * 0.96, veg: v.vegetation * 0.3 }
             ];
-            v.peakY = Math.max(v.subPeaks[0].y, v.subPeaks[1].y, v.subPeaks[2].y);
+            peaks.push({ ...base, x: v.x, z: CHAIN_Z, h: h * 0.6, r: r * 1.05, active: v.activeLevel * 0.5 });
+            for (const s of v.subDefs) peaks.push({ ...base, x: s.x, z: s.z, h: s.h, r: s.r, active: s.active, veg: s.veg });
+          } else if (v.isCompositePair) {
+            v.nihoaX = v.x - Math.max(1.1, v.nihoaOffsetMln * (state.speed / 10) * UNITS);
+            peaks.push({ ...base, x: v.x, z: CHAIN_Z, h: v.H, r: v.R });
+            peaks.push({ ...base, x: v.nihoaX, z: CHAIN_Z - 0.15, h: v.H * 0.8, r: v.R * 0.62, active: 0, erosion: clamp(v.erosion + 0.15, 0, 1), veg: v.vegetation * 0.8 });
+          } else {
+            peaks.push({ ...base, x: v.x, z: CHAIN_Z, h: v.H, r: v.R });
+          }
+        }
+        return peaks;
+      }
+
+      // Kleurenpalet (sRGB; wordt automatisch correct omgezet)
+      const C = {
+        sand: new THREE.Color(0xd8c690), blackSand: new THREE.Color(0x4a4440),
+        lavaFresh: new THREE.Color(0x2a2624), lavaOld: new THREE.Color(0x4b423c),
+        greenLow: new THREE.Color(0x3b7a33), greenHigh: new THREE.Color(0x6b8f40), summit: new THREE.Color(0x8b7b5d),
+        redSoil: new THREE.Color(0x9a4e2d), lava: new THREE.Color(0xff6a1a),
+        shallow: new THREE.Color(0x66d6c8), reefRing: new THREE.Color(0xa9e9d6), mid: new THREE.Color(0x2f9cc7),
+        deep: new THREE.Color(0x1f609c), abyss: new THREE.Color(0x173d6e),
+        reef: new THREE.Color(0xbcae88), slopeHi: new THREE.Color(0x6f655b), slopeLo: new THREE.Color(0x544c47),
+        sediment: new THREE.Color(0x8d8475), sedDark: new THREE.Color(0x706759)
+      };
+      const tmpA = new THREE.Color();
+      const tmpB = new THREE.Color();
+
+      const condList = [];
+      let plateShift = 0;
+
+      function rebuildWorld() {
+        currentVolcanoes = computeVolcanoes();
+        const peaks = buildPeaks(currentVolcanoes);
+        const sr = state.speed / 10;
+        plateShift = (state.time + 6) * sr * UNITS;
+
+        const wrapW = BLOCK_W + 6;
+        const sms = SEAMOUNTS.map((s) => ({
+          x: ((((s.x0 - plateShift + HALF_W + 3) % wrapW) + wrapW) % wrapW) - HALF_W - 3,
+          z: s.z, r: s.r, h: s.h
+        }));
+
+        const water = state.showWater;
+
+        for (let j = 0; j < NZ; j++) {
+          const z = gz[j];
+          const swellZ = Math.exp(-Math.pow((z - CHAIN_Z) / 3.4, 2));
+          for (let i = 0; i < NX; i++) {
+            const x = gx[i];
+            const k = j * NX + i;
+            const px = x + plateShift;
+
+            // Diepzeevlakte met heuveltjes en breukzones die met de plaat meeschuiven
+            let y = Y_FLOOR + (fbm(px * 0.45, z * 0.45) - 0.5) * 0.13 + Math.sin(z * 2.2 + px * 0.25) * 0.012;
+            // Hawaïaanse zwelling: de zeebodem is rond de hotspot iets opgebold
+            y += 0.2 * swellZ * (0.4 + 0.6 * Math.exp(-Math.pow((x - HOTSPOT_X) / 6.5, 2)));
+
+            // Seamounts
+            let smc = 0;
+            for (let s = 0; s < sms.length; s++) {
+              const sm = sms[s];
+              const dx = x - sm.x, dz = z - sm.z;
+              const lim = sm.r * 2.4;
+              if (dx > lim || dx < -lim || dz > lim || dz < -lim) continue;
+              const d2 = dx * dx + dz * dz;
+              smc += sm.h * Math.exp(-d2 / (sm.r * sm.r * 0.6));
+            }
+            y += smc;
+
+            // Vulkanen (schildvulkanen met brede onderzeese voet)
+            let vh = 0, dom = null, domC = 0, domU = 9, domAng = 0;
+            for (let p = 0; p < peaks.length; p++) {
+              const pk = peaks[p];
+              const dx = x - pk.x, dz = z - pk.z;
+              const lim = pk.r * 2.6;
+              if (dx > lim || dx < -lim || dz > lim || dz < -lim) continue;
+              const d = Math.sqrt(dx * dx + dz * dz);
+              const u = d / pk.r;
+              if (u > 2.6) continue;
+              const core = u < 1 ? Math.pow(1 - u * u, 1.2) : 0;
+              const apron = Math.exp(-(u * u) / 2.2);
+              let c = pk.h * (0.8 * core + 0.2 * apron);
+              const ang = Math.atan2(dz, dx);
+              if (pk.erosion > 0.02 && u < 1.05) {
+                const gullies = Math.pow(Math.abs(Math.sin(ang * 6 + pk.x * 1.7 + vnoise(x * 1.5, z * 1.5) * 2.2)), 0.6);
+                c -= pk.h * 0.17 * pk.erosion * (1 - gullies) * smoothstep(0.08, 0.6, u) * (1 - smoothstep(0.85, 1.05, u));
+              }
+              if (pk.active > 0.4) c -= pk.h * 0.035 * Math.exp(-(u * u) / 0.006);
+              if (u < 1.4) c += (vnoise(x * 3.1, z * 3.1) - 0.5) * 0.05 * pk.h * smoothstep(0.05, 0.5, u);
+              if (c <= 0) continue;
+              vh = vh === 0 ? c : smax(vh, c, 0.22);
+              if (c > domC) { domC = c; dom = pk; domU = u; domAng = ang; }
+            }
+            y += vh;
+            HGT[k] = y;
+            tPos[k * 3 + 1] = y;
+
+            // ---------- Kleur ----------
+            let glow = 0;
+            const col = tmpA;
+            if (y >= Y_SEA) {
+              const veg = dom ? dom.veg : 0;
+              const act = dom ? dom.active : 0;
+              const ero = dom ? dom.erosion : 0;
+              if (y < 0.025) {
+                col.copy(C.sand).lerp(C.blackSand, clamp(act * 1.2, 0, 1));
+              } else {
+                tmpB.copy(C.greenLow).lerp(C.greenHigh, smoothstep(0.05, 0.6, y));
+                tmpB.lerp(C.summit, smoothstep(0.6, 1.15, y) * 0.65);
+                tmpB.lerp(C.redSoil, smoothstep(0.52, 0.72, fbm(x * 1.3 + 4.0, z * 1.3)) * ero * 0.75);
+                col.copy(C.lavaOld).lerp(C.lavaFresh, vnoise(x * 2.4, z * 2.4) * act);
+                const vegAmt = clamp(veg * 1.3, 0, 1) * (1 - act * 0.9);
+                col.lerp(tmpB, vegAmt);
+                if (act > 0.45 && dom) {
+                  const stream = Math.pow(Math.max(0, Math.sin(domAng * 4 + dom.x * 2 + fbm(x * 1.4, z * 1.4) * 3)), 10) * (1 - smoothstep(0.15, 0.9, domU));
+                  const crater = Math.exp(-(domU * domU) / 0.012);
+                  glow = act * Math.max(crater, stream * 0.85);
+                  col.lerp(C.lava, clamp(glow, 0, 1) * 0.85);
+                }
+              }
+            } else if (water) {
+              const depth = -y;
+              if (depth < 0.15) col.copy(C.reefRing).lerp(C.shallow, smoothstep(0.0, 0.05, depth)).lerp(C.mid, smoothstep(0.05, 0.15, depth));
+              else if (depth < 0.75) col.copy(C.mid).lerp(C.deep, (depth - 0.15) / 0.6);
+              else col.copy(C.deep).lerp(C.abyss, clamp((depth - 0.75) / 0.6, 0, 1));
+              col.multiplyScalar(0.92 + 0.16 * vnoise(x * 2.0, z * 2.0));
+            } else {
+              const relief = domC + smc;
+              if (y > -0.18) {
+                col.copy(C.slopeHi).lerp(C.reef, smoothstep(-0.18, -0.02, y));
+              } else {
+                col.copy(C.sediment).lerp(C.sedDark, vnoise(px * 0.8, z * 0.8) * 0.6);
+                tmpB.copy(C.slopeLo).lerp(C.slopeHi, smoothstep(-1.0, -0.2, y));
+                col.lerp(tmpB, smoothstep(0.1, 0.35, relief));
+              }
+            }
+            tCol[k * 3] = col.r;
+            tCol[k * 3 + 1] = col.g;
+            tCol[k * 3 + 2] = col.b;
+            tGlow[k] = glow;
           }
         }
 
-        // Herbouw 3D-magmakanalen, magmakamers & klikbare eiland-hitboxes
-        rebuildConduitsAndHitboxes();
-        rebuildLabelsDOM();
+        terrainGeo.attributes.position.needsUpdate = true;
+        terrainGeo.attributes.color.needsUpdate = true;
+        terrainGeo.attributes.aGlow.needsUpdate = true;
+        terrainGeo.computeVertexNormals();
+        terrainGeo.computeBoundingSphere();
+        terrainGeo.computeBoundingBox();
+
+        updateSections();
+        measureVolcanoPeaks();
+        updateConduits();
+        placeFrontArrows();
+        buildPlumeArrows();
+        shared.uPlateShift.value = plateShift;
+        shared.uSpeed.value = sr;
+        syncLabels();
         state.terrainDirty = false;
+        if (state.selectedId) refreshInfoCard();
       }
 
-      function sampleTerrainHeight(wx, wz) {
-        const u = clamp((wx + HALF_W) / BLOCK_W, 0, 1);
-        const v = clamp((wz + HALF_D) / BLOCK_D, 0, 1);
-        const ix = Math.round(u * SEG_X);
-        const iz = Math.round(v * SEG_Z);
-        const idx = iz * (SEG_X + 1) + ix;
-        return terrainGeo.attributes.position.getY(idx);
+      const wTop = new THREE.Color(0x63bde3);
+      const wDeep = new THREE.Color(0x14507f);
+
+      function updateSections() {
+        for (const f of FACES) {
+          const pos = f.geo.attributes.position.array;
+          const top = f.geo.attributes.aTop.array;
+          const wPos = f.wGeo.attributes.position.array;
+          const wCol = f.wGeo.attributes.color.array;
+          const lPos = f.edgeLine.geometry.attributes.position.array;
+          for (let n = 0; n < f.count; n++) {
+            const k = f.pick(n);
+            const h = HGT[k];
+            const x = f.axisZ ? f.fixed : gx[n];
+            const z = f.axisZ ? gz[n] : f.fixed;
+            const a = n * 2;
+            pos[a * 3] = x; pos[a * 3 + 1] = h; pos[a * 3 + 2] = z;
+            pos[a * 3 + 3] = x; pos[a * 3 + 4] = Y_BOTTOM; pos[a * 3 + 5] = z;
+            top[a] = h; top[a + 1] = h;
+
+            const wt = h < 0 ? 0 : h;
+            wPos[a * 3] = x; wPos[a * 3 + 1] = wt; wPos[a * 3 + 2] = z;
+            wPos[a * 3 + 3] = x; wPos[a * 3 + 4] = h; wPos[a * 3 + 5] = z;
+            tmpA.copy(wTop);
+            wCol[a * 3] = tmpA.r; wCol[a * 3 + 1] = tmpA.g; wCol[a * 3 + 2] = tmpA.b;
+            tmpB.copy(wTop).lerp(wDeep, clamp(-h / 1.4, 0, 1));
+            wCol[a * 3 + 3] = tmpB.r; wCol[a * 3 + 4] = tmpB.g; wCol[a * 3 + 5] = tmpB.b;
+
+            const off = f.name === "front" ? 0.004 : f.name === "back" ? -0.004 : 0;
+            const offX = f.name === "right" ? 0.004 : f.name === "left" ? -0.004 : 0;
+            lPos[n * 3] = x + offX; lPos[n * 3 + 1] = h + 0.004; lPos[n * 3 + 2] = z + off;
+          }
+          f.geo.attributes.position.needsUpdate = true;
+          f.geo.attributes.aTop.needsUpdate = true;
+          f.geo.computeBoundingSphere();
+          f.wGeo.attributes.position.needsUpdate = true;
+          f.wGeo.attributes.color.needsUpdate = true;
+          f.wGeo.computeBoundingSphere();
+          f.edgeLine.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // Hoeklijnen
+        const cp = cornerGeo.attributes.position.array;
+        const corners = [[0, 0], [SEG_X, 0], [0, SEG_Z], [SEG_X, SEG_Z]];
+        let c = 0;
+        for (const [i, j] of corners) {
+          const h = HGT[j * NX + i];
+          const topY = state.showWater ? Math.max(h, Y_SEA) : h;
+          cp[c++] = gx[i]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j];
+          cp[c++] = gx[i]; cp[c++] = topY; cp[c++] = gz[j];
+        }
+        const bottom = [[0, 0, SEG_X, 0], [SEG_X, 0, SEG_X, SEG_Z], [SEG_X, SEG_Z, 0, SEG_Z], [0, SEG_Z, 0, 0]];
+        for (const [i1, j1, i2, j2] of bottom) {
+          cp[c++] = gx[i1]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j1];
+          cp[c++] = gx[i2]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j2];
+        }
+        cornerGeo.attributes.position.needsUpdate = true;
       }
 
-      function clearGroup(group) {
-        while (group.children.length > 0) {
-          const obj = group.children.pop();
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material && !obj.material._shared) obj.material.dispose();
+      function terrainAt(x, z) {
+        const i = clamp(Math.round(((x + HALF_W) / BLOCK_W) * SEG_X), 0, SEG_X);
+        const j = clamp(Math.round(((z + HALF_D) / BLOCK_D) * SEG_Z), 0, SEG_Z);
+        return HGT[j * NX + i];
+      }
+
+      function frontHeight(x) {
+        return terrainAt(x, HALF_D);
+      }
+
+      function maxNear(x, z, rad) {
+        let m = -99;
+        for (let dx = -rad; dx <= rad; dx += 0.06) {
+          for (let dz = -rad; dz <= 0.001; dz += 0.06) {
+            const zz = z + dz;
+            if (zz > HALF_D) continue;
+            const h = terrainAt(x + dx, zz);
+            if (h > m) { m = h; }
+          }
+        }
+        return m;
+      }
+
+      function measureVolcanoPeaks() {
+        for (const v of currentVolcanoes) {
+          if (v.isHawaiiComplex && v.subDefs) {
+            v.subPeaks = v.subDefs.map((s) => ({ name: s.name, x: s.x, z: s.z, y: maxNear(s.x, s.z, 0.12), active: s.active }));
+            const ml = v.subPeaks[1];
+            v.peakX = ml.x; v.peakZ = ml.z; v.peakY = Math.max(v.subPeaks[0].y, ml.y, v.subPeaks[2].y);
+          } else {
+            v.peakX = v.x; v.peakZ = CHAIN_Z - 0.08; v.peakY = maxNear(v.x, CHAIN_Z, 0.18);
+          }
         }
       }
 
-      const invisibleHitMat = new THREE.MeshBasicMaterial({ visible: false });
-      invisibleHitMat._shared = true;
-
-      function addConduit3D(x, z, topY, activeLevel, scale = 1.0) {
-        const chamberY = lerp(Y_SEAFLOOR_BASE, Y_LITHO_BOT, 0.34);
-        const colMain = new THREE.Color(0x5d656c).lerp(new THREE.Color(0xff5a14), activeLevel);
-        const colEmissive = new THREE.Color(0x000000).lerp(new THREE.Color(0xff4800), activeLevel);
-
-        const mat = new THREE.MeshStandardMaterial({
-          color: colMain,
-          emissive: colEmissive,
-          emissiveIntensity: activeLevel > 0.12 ? 0.95 * activeLevel : 0,
-          roughness: 0.48
-        });
-
-        // Hoofdkanaal van magmakamer naar kratertop
-        const shaftH = Math.max(0.4, topY - chamberY);
-        const shaft = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.08 * scale, 0.14 * scale, shaftH, 12),
-          mat
-        );
-        shaft.position.set(x, chamberY + shaftH / 2, z);
-        conduitsGroup.add(shaft);
-
-        // Magmakamer (druppelvormige 3D-bol in de lithosfeer)
-        const chamber = new THREE.Mesh(
-          new THREE.SphereGeometry(0.32 * scale * (0.78 + 0.32 * activeLevel), 16, 12),
-          mat
-        );
-        chamber.scale.set(0.95, 1.35, 0.95);
-        chamber.position.set(x, chamberY, z);
-        conduitsGroup.add(chamber);
-
-        // Voedingskanaal vanuit de stationaire mantelpluim (verdwijnt / stolt zodra eiland wegschuift!)
-        if (activeLevel > 0.12) {
-          const feederCurve = new THREE.QuadraticBezierCurve3(
-            new THREE.Vector3(HOTSPOT_X, Y_LITHO_BOT - 0.12, HOTSPOT_Z),
-            new THREE.Vector3(lerp(HOTSPOT_X, x, 0.55), lerp(Y_LITHO_BOT, chamberY, 0.45), lerp(HOTSPOT_Z, z, 0.55)),
-            new THREE.Vector3(x, chamberY - 0.18, z)
-          );
-          const feeder = new THREE.Mesh(
-            new THREE.TubeGeometry(feederCurve, 14, 0.11 * scale * (0.5 + 0.5 * activeLevel), 10, false),
-            mat
-          );
-          conduitsGroup.add(feeder);
-        } else {
-          // Uitgedoofd gestold restant onderin korst (los van de mantelpluim!)
-          const stubH = (chamberY - Y_LITHO_BOT) * 0.65;
-          const stub = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.09 * scale, 0.05 * scale, stubH, 10),
-            mat
-          );
-          stub.position.set(x, chamberY - stubH / 2, z);
-          conduitsGroup.add(stub);
-        }
-      }
-
-      function rebuildConduitsAndHitboxes() {
-        clearGroup(conduitsGroup);
-        clearGroup(islandHitGroup);
-
-        // Verwijder oude eiland-hitboxes uit pickables
-        for (let i = pickables.length - 1; i >= 0; i--) {
-          if (pickables[i].userData.isIslandHit) pickables.splice(i, 1);
-        }
-
+      function updateConduits() {
+        condList.length = 0;
+        const add = (x, act, sc) => {
+          if (condList.length >= MAX_COND || x < -HALF_W - 0.5 || x > HALF_W + 0.5) return;
+          condList.push({ x, top: frontHeight(x) - 0.03, act, sc });
+        };
         for (const v of currentVolcanoes) {
           if (v.isHawaiiComplex && v.subPeaks) {
-            for (const sp of v.subPeaks) {
-              addConduit3D(sp.x, sp.z, sp.y - 0.08, sp.active, sp.name === "Mauna Loa" ? 1.15 : 0.85);
-            }
+            add(v.subPeaks[0].x, v.subPeaks[0].active, 0.8);
+            add(v.subPeaks[1].x, v.subPeaks[1].active, 1.15);
+            add(v.subPeaks[2].x, v.subPeaks[2].active, 0.85);
           } else if (v.isCompositePair) {
-            addConduit3D(v.x, v.z, v.peakY - 0.08, v.activeLevel, 0.85);
-            const nihoaDist = Math.max(1.05, v.nihoaOffsetMln * (state.speed / 10) * UNITS_PER_MLN_AT_10);
-            addConduit3D(v.x - nihoaDist, v.z - 0.35, Y_SEAFLOOR_BASE + v.height * 0.72, 0, 0.62);
+            add(v.x, v.activeLevel, 0.9);
+            add(v.nihoaX, 0, 0.7);
           } else if (v.isMegavolcano) {
-            addConduit3D(v.x, v.z, v.peakY - 0.08, 1.0, 1.55);
+            add(v.x, 1, 1.5);
           } else {
-            addConduit3D(v.x, v.z, v.peakY - 0.08, v.activeLevel, v.isSubmarineFuture ? 0.76 : 0.9);
+            add(v.x, v.activeLevel, v.isSubmarineFuture ? 0.75 : 0.95);
           }
-
-          // Onzichtbare ruime 3D-klikcilinder rond het eiland voor soepele selectie op digibord/tablet
-          const hitH = Math.max(1.4, v.height + 0.5);
-          const hitMesh = new THREE.Mesh(
-            new THREE.CylinderGeometry(v.radius * 0.72, v.radius * 0.92, hitH, 12),
-            invisibleHitMat
-          );
-          hitMesh.position.set(v.x, Y_SEAFLOOR_BASE + hitH / 2, v.z);
-          hitMesh.userData.pickId = v.id;
-          hitMesh.userData.isIslandHit = true;
-          islandHitGroup.add(hitMesh);
-          pickables.push(hitMesh);
         }
+        const arr = shared.uCond.value;
+        for (let i = 0; i < MAX_COND; i++) {
+          const c = condList[i];
+          if (c) arr[i].set(c.x, c.top, c.act, c.sc);
+          else arr[i].set(0, 0, 0, 0);
+        }
+        shared.uCondCount.value = condList.length;
+      }
 
-        // Pas de uitwaaierende NW-sleepkop van de mantelpluim aan de plaatsnelheid aan
-        const tailScale = 0.75 + (state.speed / 10) * 1.35;
-        plumeTailMesh.scale.set(tailScale, 0.34, 1.08);
-        plumeTailMesh.position.x = HOTSPOT_X - (state.speed / 10) * 1.9;
+      function placeFrontArrows() {
+        const avoid = condList.map((c) => c.x).concat([LITHO_LABEL_X, HOTSPOT_X + 1.5]);
+        const chosen = [];
+        for (let n = 0; n < 3; n++) {
+          let best = null, bestScore = -1;
+          for (let x = -HALF_W + 1.1; x <= HALF_W - 1.1; x += 0.2) {
+            if (chosen.some((c) => Math.abs(c - x) < 3.0)) continue;
+            const dmin = avoid.reduce((m, a) => Math.min(m, Math.abs(a - x)), 99);
+            if (dmin < 1.05) continue;
+            const spread = chosen.length ? chosen.reduce((m, c) => Math.min(m, Math.abs(c - x)), 99) : 0;
+            const score = Math.min(dmin, 1.6) * 10 + Math.min(spread, 7) - Math.abs(x) * 0.02;
+            if (score > bestScore) { bestScore = score; best = x; }
+          }
+          if (best !== null) chosen.push(best);
+        }
+        frontArrows.forEach((m, i) => {
+          if (chosen[i] !== undefined && state.speed > 0) {
+            m.visible = true;
+            m.userData.baseX = chosen[i];
+          } else {
+            m.visible = false;
+          }
+        });
+        backArrows.forEach((m) => { m.visible = state.speed > 0; });
       }
 
       /* =====================================================================
-         9. 3D-GEPROJECTEERDE LABELS (RODE PINNETJES À LA INTERACTIVE EXPLAINERS)
+         10. LABELS (3D-GEPROJECTEERD, MET BOTSINGSPREVENTIE)
          ===================================================================== */
-      let domLabels = [];
+      let labelItems = [];
+      let labelSig = "";
 
-      function rebuildLabelsDOM() {
-        labelsLayer.innerHTML = "";
-        domLabels = [];
+      function pinTitle(v) {
+        if (v.isMegavolcano) return "Enorme schildvulkaan";
+        if (v.isSubmarineFuture && state.time >= 0.18) return "Nieuw eiland (Lōʻihi)";
+        return v.shortLabel;
+      }
 
-        // 1. Eiland-labels met dunne rode naald
+      function pinAge(v) {
+        if (v.isTextbookNow) {
+          if (v.id === "nihoa_kauai") return "5,6 – 4,9 mln. jr";
+          if (v.id === "hawaii") return "0,7 – 0 mln. jr";
+          return v.textbookAge.replace("jaar", "jr");
+        }
+        return v.ageDisplay.replace("jaar", "jr");
+      }
+
+      function describeLabels() {
+        const out = [];
         for (const v of currentVolcanoes) {
-          const el = document.createElement("div");
-          el.className = "pin-label" + (state.selectedId === v.id ? " selected" : "");
-          const ageShort = v.isTextbookNow
-            ? (v.id === "nihoa_kauai" ? "5,6 – 4,9 mln. jr"
-              : v.id === "hawaii" ? "0,7 – 0 mln. jr"
-              : v.textbookAge.replace("jaar", "jr"))
-            : v.ageDisplay.replace("jaar", "jr");
-
-          const titleTxt = v.isSubmarineFuture && state.time >= 0.18 ? "Nieuw eiland (Lōʻihi)" : v.shortLabel;
-          el.innerHTML = `
-            <div class="pin-card">
-              <span class="pin-name">${titleTxt}</span>
-              <span class="pin-age ${v.activeLevel > 0.45 ? "active-age" : ""}">${ageShort}</span>
-            </div>
-            <div class="pin-stem"></div>
-            <div class="pin-dot"></div>
-          `;
-          el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openInfoCard(v.id);
+          if (v.peakX < -HALF_W + 0.2 || v.peakX > HALF_W - 0.2) continue;
+          out.push({
+            kind: "pin", id: v.id,
+            html: `<div class="pin-card"><span class="pin-name">${pinTitle(v)}</span><span class="pin-age ${v.activeLevel > 0.45 ? "active-age" : ""}">${pinAge(v)}</span></div><div class="pin-stem"></div><div class="pin-dot"></div>`,
+            world: new THREE.Vector3(v.peakX, v.peakY + 0.02, v.peakZ)
           });
-          labelsLayer.appendChild(el);
-          domLabels.push({
-            el,
-            id: v.id,
-            worldPos: new THREE.Vector3(v.x, v.peakY + 0.04, v.z)
-          });
-
-          // Sub-labels voor Mauna Kea, Mauna Loa & Kīlauea op Hawaiʻi
           if (v.isHawaiiComplex && v.subPeaks) {
-            for (const sp of v.subPeaks) {
-              const sub = document.createElement("div");
-              sub.className = "sub-pin";
-              sub.innerHTML = `<span>${sp.name}</span><i></i>`;
-              labelsLayer.appendChild(sub);
-              domLabels.push({
-                el: sub,
-                isSub: true,
-                worldPos: new THREE.Vector3(sp.x, sp.y + 0.03, sp.z)
-              });
+            for (const s of v.subPeaks) {
+              out.push({ kind: "sub", html: `<span>${s.name}</span><i></i>`, world: new THREE.Vector3(s.x, s.y + 0.02, s.z) });
             }
           }
         }
-
-        // 2. Geologische laag-labels: exact verankerd in de 3D-onderdelen zelf (zodat ze bij 360° draaien altijd kloppen!)
-        const layerTags = [
-          {
-            id: "mantelpluim",
-            text: "Stationaire mantelpluim",
-            cls: "tag-plume",
-            pos: new THREE.Vector3(HOTSPOT_X, Y_ASTHENO_BOT + 1.15, HOTSPOT_Z)
-          },
-          {
-            id: "hotspot",
-            text: "Hotspot",
-            cls: "tag-hotspot",
-            pos: new THREE.Vector3(HOTSPOT_X, Y_LITHO_BOT + 0.45, HOTSPOT_Z)
-          },
-          {
-            id: "lithosfeer",
-            text: `Lithosfeer · Pacifische plaat (${state.speed} cm/jr)`,
-            cls: "tag-litho",
-            dynamicEdge: true,
-            baseX: -4.2,
-            baseY: (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2,
-            pos: new THREE.Vector3(-4.2, (Y_SEAFLOOR_BASE + Y_LITHO_BOT) / 2, HALF_D)
-          },
-          {
-            id: "asthenosfeer",
-            text: "Asthenosfeer",
-            cls: "tag-astheno",
-            dynamicEdge: true,
-            baseX: -4.8,
-            baseY: (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2,
-            pos: new THREE.Vector3(-4.8, (Y_LITHO_BOT + Y_ASTHENO_BOT) / 2, HALF_D)
-          },
-          {
-            id: "oceaan",
-            text: "Grote Oceaan",
-            cls: "tag-ocean",
-            hideWhenNoWater: true,
-            pos: new THREE.Vector3(-5.8, Y_SEA_LEVEL + 0.08, -3.8)
-          }
-        ];
-
-        for (const lt of layerTags) {
-          const el = document.createElement("button");
-          el.type = "button";
-          el.className = `layer-tag ${lt.cls}` + (state.selectedId === lt.id ? " selected" : "");
-          el.textContent = lt.text;
-          el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openInfoCard(lt.id);
-          });
-          labelsLayer.appendChild(el);
-          domLabels.push({
-            el,
-            id: lt.id,
-            worldPos: lt.pos,
-            dynamicEdge: lt.dynamicEdge,
-            baseX: lt.baseX,
-            baseY: lt.baseY,
-            hideWhenNoWater: lt.hideWhenNoWater
-          });
+        const litY = lerp(Y_CRUST, Y_LITHO, 0.52);
+        const astY = lerp(Y_LITHO, Y_BOTTOM, 0.5);
+        out.push({ kind: "tag", id: "mantelpluim", cls: "tag-plume", text: "Stationaire mantelpluim", world: new THREE.Vector3(HOTSPOT_X, Y_BOTTOM + 0.62, HALF_D), normal: new THREE.Vector3(0, 0, 1) });
+        out.push({ kind: "tag", id: "hotspot", cls: "tag-hotspot", text: "Hotspot", world: new THREE.Vector3(HOTSPOT_X + 1.55, lerp(Y_CRUST, Y_LITHO, 0.35), HALF_D), normal: new THREE.Vector3(0, 0, 1) });
+        out.push({ kind: "tag", id: "lithosfeer", cls: "tag-litho", text: `Lithosfeer · Pacifische plaat (← NW, ${state.speed} cm/jr)`, world: new THREE.Vector3(LITHO_LABEL_X, litY, HALF_D), normal: new THREE.Vector3(0, 0, 1), flip: true });
+        out.push({ kind: "tag", id: "asthenosfeer", cls: "tag-astheno", text: "Asthenosfeer", world: new THREE.Vector3(-6.2, astY, HALF_D), normal: new THREE.Vector3(0, 0, 1), flip: true });
+        if (state.showWater) {
+          out.push({ kind: "tag", id: "oceaan", cls: "tag-ocean", text: "Grote Oceaan", world: new THREE.Vector3(1.2, Y_SEA + 0.02, -4.1), normal: new THREE.Vector3(0, 1, 0) });
         }
+        out.push({ kind: "dir", cls: "tag-dir", text: "NW", world: new THREE.Vector3(-HALF_W - 0.55, Y_SEA + 0.15, HALF_D) });
+        out.push({ kind: "dir", cls: "tag-dir", text: "ZO", world: new THREE.Vector3(HALF_W + 0.55, Y_SEA + 0.15, HALF_D) });
+        return out;
       }
 
-      const projVec = new THREE.Vector3();
+      function syncLabels() {
+        const desc = describeLabels();
+        const sig = desc.map((d) => d.kind + (d.id || "") + (d.html || d.text)).join("|") + "#" + state.selectedId;
+        if (sig === labelSig && labelItems.length === desc.length) {
+          desc.forEach((d, i) => { labelItems[i].world.copy(d.world); });
+          return;
+        }
+        labelSig = sig;
+        labelsLayer.innerHTML = "";
+        labelItems = desc.map((d) => {
+          let el;
+          if (d.kind === "pin") {
+            el = document.createElement("div");
+            el.className = "pin-label" + (state.selectedId === d.id ? " selected" : "");
+            el.innerHTML = d.html;
+          } else if (d.kind === "sub") {
+            el = document.createElement("div");
+            el.className = "sub-pin";
+            el.innerHTML = d.html;
+          } else {
+            el = document.createElement(d.kind === "dir" ? "div" : "button");
+            if (d.kind !== "dir") el.type = "button";
+            el.className = `layer-tag ${d.cls}` + (state.selectedId === d.id ? " selected" : "");
+            el.textContent = d.text;
+          }
+          if (d.id) {
+            el.addEventListener("click", (e) => { e.stopPropagation(); openInfoCard(d.id); });
+          }
+          labelsLayer.appendChild(el);
+          return { ...d, el, stem: el.querySelector(".pin-stem"), w: 0, h: 0, cardH: 0 };
+        });
+      }
+
+      const projV = new THREE.Vector3();
+      const toCam = new THREE.Vector3();
+
+      function project(world) {
+        projV.copy(world).project(camera);
+        return {
+          x: (projV.x * 0.5 + 0.5) * mount.clientWidth,
+          y: (-projV.y * 0.5 + 0.5) * mount.clientHeight,
+          ok: projV.z > -1 && projV.z < 1,
+          depth: projV.z
+        };
+      }
+
+      function overlaps(a, list) {
+        for (const b of list) {
+          if (a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y) return true;
+        }
+        return false;
+      }
+
       function updateProjectedLabels() {
         if (!state.showLabels) {
           labelsLayer.style.display = "none";
@@ -2745,70 +2686,157 @@
         labelsLayer.style.display = "block";
         const W = mount.clientWidth;
         const H = mount.clientHeight;
-        const closeEnoughForSub = camCtrl.radius < 22.5;
-        const camOnBack = camera.position.z < 0;
+        const showSubs = camCtrl.radius < fitRadius(CAM_PRESETS.iso) * 0.78;
+        const camBack = camera.position.z < -HALF_D * 0.2;
+        const placed = [];
 
-        for (const item of domLabels) {
-          if (item.hideWhenNoWater && !state.showWater) {
-            item.el.style.opacity = "0";
-            item.el.style.pointerEvents = "none";
-            continue;
-          }
-          if (item.isSub && !closeEnoughForSub) {
-            item.el.style.opacity = "0";
-            continue;
-          }
+        const hide = (it) => { it.el.style.opacity = "0"; it.el.style.pointerEvents = "none"; };
 
-          // Plaats laaglabels op de zijde van het blok die naar de camera gericht is
-          if (item.dynamicEdge) {
-            item.worldPos.set(item.baseX, item.baseY, camOnBack ? -HALF_D : HALF_D);
+        // 1) Laaglabels (verankerd op het blok; voorkom overlap bij steil bovenaanzicht)
+        for (const it of labelItems) {
+          if (it.kind !== "tag" && it.kind !== "dir") continue;
+          const world = it.world.clone();
+          let normal = it.normal;
+          if (it.flip && camBack) {
+            world.z = -HALF_D;
+            normal = new THREE.Vector3(0, 0, -1);
           }
+          if (normal) {
+            toCam.copy(camera.position).sub(world);
+            if (toCam.dot(normal) <= 0.05) { hide(it); continue; }
+          }
+          const p = project(world);
+          if (!p.ok || p.x < -30 || p.x > W + 30 || p.y < 10 || p.y > H + 20) { hide(it); continue; }
+          if (!it.w) { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
+          const rect = { x: p.x - it.w / 2, y: p.y - it.h / 2, w: it.w, h: it.h };
+          if (it.kind === "tag" && overlaps(rect, placed)) { hide(it); continue; }
+          it.el.style.left = `${p.x.toFixed(1)}px`;
+          it.el.style.top = `${p.y.toFixed(1)}px`;
+          it.el.style.opacity = "1";
+          it.el.style.pointerEvents = it.kind === "dir" ? "none" : "auto";
+          it.el.style.zIndex = "5";
+          placed.push(rect);
+        }
 
-          projVec.copy(item.worldPos).project(camera);
-          if (projVec.z > 1 || projVec.z < -1) {
-            item.el.style.opacity = "0";
-            item.el.style.pointerEvents = "none";
-            continue;
-          }
+        // 2) Subtoppen van Hawaiʻi (alleen ingezoomd)
+        for (const it of labelItems) {
+          if (it.kind !== "sub") continue;
+          if (!showSubs) { hide(it); continue; }
+          const p = project(it.world);
+          if (!p.ok) { hide(it); continue; }
+          if (!it.w) { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
+          const rect = { x: p.x - it.w / 2, y: p.y - it.h, w: it.w, h: it.h };
+          if (overlaps(rect, placed)) { hide(it); continue; }
+          it.el.style.left = `${p.x.toFixed(1)}px`;
+          it.el.style.top = `${p.y.toFixed(1)}px`;
+          it.el.style.opacity = "1";
+          it.el.style.zIndex = "6";
+          placed.push(rect);
+        }
 
-          const sx = (projVec.x * 0.5 + 0.5) * W;
-          const sy = (-projVec.y * 0.5 + 0.5) * H;
-          const visible = sx >= -20 && sx <= W + 20 && sy >= 14 && sy <= H + 24;
-          item.el.style.left = `${sx.toFixed(1)}px`;
-          item.el.style.top = `${sy.toFixed(1)}px`;
-          item.el.style.opacity = visible ? "1" : "0";
-          if (!item.isSub) {
-            item.el.style.pointerEvents = visible ? "auto" : "none";
+        // 3) Eilandlabels: van links naar rechts plaatsen en bij overlap hoger 'stapelen'
+        const pins = [];
+        for (const it of labelItems) {
+          if (it.kind !== "pin") continue;
+          const p = project(it.world);
+          if (!p.ok || p.x < -40 || p.x > W + 40) { hide(it); continue; }
+          pins.push({ it, p });
+        }
+        pins.sort((a, b) => a.p.x - b.p.x);
+        for (const { it, p } of pins) {
+          if (!it.w) {
+            const card = it.el.querySelector(".pin-card");
+            it.w = card ? card.offsetWidth : it.el.offsetWidth;
+            it.cardH = card ? card.offsetHeight : 34;
           }
-          // Dichtstbijzijnde labels altijd voorop in z-index (voorkomt verkeerde overlap bij 360° draaien)
-          item.el.style.zIndex = String(Math.round((1 - projVec.z) * 1000));
+          let stem = 16, rect = null;
+          for (let level = 0; level < 5; level++) {
+            stem = 16 + level * (it.cardH + 6);
+            rect = { x: p.x - it.w / 2, y: p.y - 6 - stem - it.cardH, w: it.w, h: it.cardH };
+            if (!overlaps(rect, placed) && rect.y > 8) break;
+          }
+          if (it.stem) it.stem.style.height = `${stem}px`;
+          it.el.style.left = `${p.x.toFixed(1)}px`;
+          it.el.style.top = `${p.y.toFixed(1)}px`;
+          it.el.style.opacity = rect.y < -10 ? "0" : "1";
+          it.el.style.pointerEvents = "auto";
+          it.el.style.zIndex = String(20 + Math.round((1 - p.depth) * 100));
+          placed.push(rect);
         }
       }
 
       /* =====================================================================
-         10. RAYCASTING, POINTER ORBIT & UI SYNC
+         11. AANKLIKKEN (RAYCASTING)
          ===================================================================== */
       const raycaster = new THREE.Raycaster();
-      const pointerNDC = new THREE.Vector2();
+      const ndc = new THREE.Vector2();
+
+      function insidePlume(x, y) {
+        if (y > Y_LITHO || y < Y_BOTTOM) return false;
+        const s = (y - Y_BOTTOM) / (Y_LITHO - Y_BOTTOM);
+        const headK = smoothstep(0.42, 0.97, s);
+        const stem = 0.42 + 0.18 * s;
+        const tail = 1 + 0.8 * (state.speed / 10);
+        const dx = x - HOTSPOT_X;
+        const w = stem + (dx < 0 ? 1.75 * tail : 1.75) * headK * headK;
+        return Math.abs(dx) < w;
+      }
+
+      function islandAt(x, z) {
+        let best = null, bestD = 1e9;
+        for (const v of currentVolcanoes) {
+          const xs = [v.x];
+          if (v.isCompositePair && v.nihoaX !== undefined) xs.push(v.nihoaX);
+          for (const vx of xs) {
+            const d = Math.hypot(x - vx, z - CHAIN_Z);
+            const lim = v.R * (v.isHawaiiComplex ? 1.25 : 1.05);
+            if (d < lim && d < bestD) { bestD = d; best = v; }
+          }
+        }
+        return best;
+      }
+
+      function regionAtSection(p, face) {
+        const y = p.y;
+        if (face === "front") {
+          if (insidePlume(p.x, y)) return "mantelpluim";
+          if (Math.abs(p.x - HOTSPOT_X) < 0.45 && y > Y_LITHO && y < Y_FLOOR) return "hotspot";
+          if (y > Y_FLOOR - 0.5) {
+            const isl = islandAt(p.x, CHAIN_Z);
+            if (isl && y > Y_FLOOR - 0.5) return isl.id;
+          }
+        }
+        if (y > Y_FLOOR) {
+          const isl = islandAt(p.x, p.z);
+          return isl ? isl.id : "lithosfeer";
+        }
+        return y > Y_LITHO ? "lithosfeer" : "asthenosfeer";
+      }
 
       function pickAt(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
-        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointerNDC, camera);
+        ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ndc, camera);
         const hits = raycaster.intersectObjects(pickables, false);
+        let sawWater = false;
         for (const h of hits) {
-          const id = h.object.userData.pickId;
-          if (!id) continue;
-          if (id === "oceaan" && !state.showWater) continue;
-          return id;
+          const kind = h.object.userData.kind;
+          if (kind === "water") {
+            if (state.showWater) sawWater = true;
+            continue;
+          }
+          if (kind === "terrain") {
+            const isl = islandAt(h.point.x, h.point.z);
+            if (isl) return isl.id;
+            return state.showWater ? "oceaan" : "lithosfeer";
+          }
+          if (kind === "section") return regionAtSection(h.point, h.object.userData.face);
         }
-        return null;
+        return sawWater ? "oceaan" : null;
       }
 
-      // Pointer events voor 3D-orbit, 2-vinger pinch-zoom én klik-selectie
       const domEl = renderer.domElement;
-
       domEl.addEventListener("pointerdown", (e) => {
         domEl.setPointerCapture(e.pointerId);
         camCtrl.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2826,30 +2854,25 @@
       domEl.addEventListener("pointermove", (e) => {
         if (!camCtrl.pointers.has(e.pointerId)) return;
         camCtrl.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
         if (camCtrl.pointers.size === 2) {
           const pts = Array.from(camCtrl.pointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          if (camCtrl.lastPinchDist > 0) {
-            const delta = (camCtrl.lastPinchDist - dist) * 0.055;
-            camCtrl.radiusGoal = clamp(camCtrl.radiusGoal + delta, 11, 40);
-          }
+          if (camCtrl.lastPinchDist > 0) camCtrl.radiusGoal = clamp(camCtrl.radiusGoal + (camCtrl.lastPinchDist - dist) * 0.06, 10, 60);
           camCtrl.lastPinchDist = dist;
           camCtrl.movedPx += 10;
           return;
         }
-
         if (camCtrl.dragging) {
           const dx = e.clientX - camCtrl.lastX;
           const dy = e.clientY - camCtrl.lastY;
           camCtrl.lastX = e.clientX;
           camCtrl.lastY = e.clientY;
           camCtrl.movedPx += Math.hypot(dx, dy);
-
           camCtrl.thetaGoal -= dx * 0.0068;
-          camCtrl.phiGoal = clamp(camCtrl.phiGoal - dy * 0.0062, 0.24, 1.50);
+          camCtrl.phiGoal = clamp(camCtrl.phiGoal - dy * 0.0062, 0.25, 1.5);
           if (camCtrl.movedPx > 8) {
-            camButtons.forEach(b => b.classList.remove("active"));
+            state.activeCamPreset = null;
+            camButtons.forEach((b) => b.classList.remove("active"));
           }
         }
       });
@@ -2867,15 +2890,16 @@
           else closeInfoCard();
         }
       }
-
       domEl.addEventListener("pointerup", onPointerEnd);
       domEl.addEventListener("pointercancel", onPointerEnd);
-
       domEl.addEventListener("wheel", (e) => {
         e.preventDefault();
-        camCtrl.radiusGoal = clamp(camCtrl.radiusGoal + e.deltaY * 0.016, 11, 40);
+        camCtrl.radiusGoal = clamp(camCtrl.radiusGoal + e.deltaY * 0.018, 10, 60);
       }, { passive: false });
 
+      /* =====================================================================
+         12. UI
+         ===================================================================== */
       function syncWaterVisibility() {
         oceanGroup.visible = state.showWater;
         btnToggleWater.setAttribute("aria-pressed", String(state.showWater));
@@ -2884,15 +2908,15 @@
         state.terrainDirty = true;
       }
 
-      function syncXrayVisibility() {
-        lithoWallFront.opacity = state.showMagmaXray ? 0.36 : 0.96;
-        lithoWallFront.transparent = state.showMagmaXray;
-        lithoWallFront.depthWrite = !state.showMagmaXray;
-        asthenoMatFront.opacity = state.showMagmaXray ? 0.48 : 0.96;
-        asthenoMatFront.transparent = state.showMagmaXray;
-        asthenoMatFront.depthWrite = !state.showMagmaXray;
-        btnXray.classList.toggle("active", state.showMagmaXray);
-        btnXray.textContent = state.showMagmaXray ? "Magmakanalen zichtbaar" : "Massieve voorwand";
+      function syncAutoRotate() {
+        btnAutoRotate.classList.toggle("active", state.autoRotate);
+        btnAutoRotate.setAttribute("aria-pressed", String(state.autoRotate));
+      }
+
+      function setSelectedClass(id) {
+        for (const it of labelItems) {
+          if (it.id) it.el.classList.toggle("selected", it.id === id);
+        }
       }
 
       function openInfoCard(id) {
@@ -2901,48 +2925,34 @@
         btnGlossary.setAttribute("aria-expanded", "false");
         clickHint.classList.add("hidden");
         refreshInfoCard();
-        domLabels.forEach(d => {
-          if (d.id) d.el.classList.toggle("selected", d.id === id);
-        });
+        setSelectedClass(id);
+        labelSig = "";
       }
 
       function closeInfoCard() {
         state.selectedId = null;
         infoCard.classList.remove("open");
         clickHint.classList.remove("hidden");
-        domLabels.forEach(d => {
-          if (d.id) d.el.classList.remove("selected");
-        });
+        setSelectedClass(null);
+        labelSig = "";
       }
 
       function refreshInfoCard() {
         const id = state.selectedId;
         if (!id) return;
-
         if (LAYER_INFO[id]) {
-          const item = LAYER_INFO[id];
-          infoTitle.textContent = item.title;
-          infoBadges.innerHTML = `
-            <span class="badge ${item.badgeClass}">${item.statusText}</span>
-            <span class="badge badge-age">${item.category}</span>
-          `;
-          infoBody.innerHTML = item.body;
-          infoExtra.textContent = item.extra;
+          const it = LAYER_INFO[id];
+          infoTitle.textContent = it.title;
+          infoBadges.innerHTML = `<span class="badge ${it.badgeClass}">${it.statusText}</span><span class="badge badge-age">${it.category}</span>`;
+          infoBody.innerHTML = it.body;
+          infoExtra.textContent = it.extra;
           infoCard.classList.add("open");
           return;
         }
-
-        const v = currentVolcanoes.find(x => x.id === id);
-        if (!v) {
-          closeInfoCard();
-          return;
-        }
-
+        const v = currentVolcanoes.find((x) => x.id === id);
+        if (!v) { closeInfoCard(); return; }
         infoTitle.textContent = v.name;
-        infoBadges.innerHTML = `
-          <span class="badge ${v.statusClass}">${v.status}</span>
-          <span class="badge badge-age">${v.ageDisplay}</span>
-        `;
+        infoBadges.innerHTML = `<span class="badge ${v.statusClass}">${v.status}</span><span class="badge badge-age">${v.ageDisplay}</span>`;
         infoBody.textContent = v.description;
         infoExtra.textContent = v.extra;
         infoCard.classList.add("open");
@@ -2952,18 +2962,11 @@
         timeSlider.value = state.time.toFixed(2);
         timeReadout.textContent = formatTimeLabel(state.time);
         timeReadout.classList.toggle("future-val", state.time > 0.03);
-
         speedSlider.value = String(state.speed);
         speedReadout.textContent = `${state.speed} cm/jaar`;
 
-        timeTickBtns.forEach(btn => {
-          const val = parseFloat(btn.dataset.time);
-          btn.classList.toggle("active-chip", Math.abs(state.time - val) < 0.08);
-        });
-        speedTickBtns.forEach(btn => {
-          const val = parseFloat(btn.dataset.speed);
-          btn.classList.toggle("active-chip", state.speed === val);
-        });
+        timeTickBtns.forEach((b) => b.classList.toggle("active-chip", Math.abs(state.time - parseFloat(b.dataset.time)) < 0.08));
+        speedTickBtns.forEach((b) => b.classList.toggle("active-chip", state.speed === parseFloat(b.dataset.speed)));
 
         statusTime.textContent = formatTimeShort(state.time);
         statusDot.className = "status-dot";
@@ -2972,7 +2975,7 @@
           statusDesc.textContent = "Plaat staat stil (0 cm/jaar) → al het magma bouwt één enorme schildvulkaan op.";
         } else if (state.time > 0.05) {
           statusDot.classList.add("future");
-          statusDesc.textContent = "Toekomst: Hawaiʻi schuift naar NW weg en Lōʻihi groeit boven zeeniveau uit!";
+          statusDesc.textContent = "Toekomst: Hawaiʻi schuift naar NW weg en Lōʻihi groeit boven zeeniveau uit.";
         } else if (state.speed >= 15) {
           statusDesc.textContent = `Hoge plaatsnelheid (${state.speed} cm/jaar): kleinere eilanden, verder uit elkaar.`;
         } else if (state.speed <= 5) {
@@ -3004,11 +3007,9 @@
           ? '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
           : '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
 
-        arrowsGroup.visible = state.speed > 0;
         if (state.selectedId) refreshInfoCard();
       }
 
-      // Event listeners voor bediening
       function togglePlay() {
         if (!state.playing && state.time >= 0.98) {
           state.time = -6.0;
@@ -3019,7 +3020,6 @@
       }
 
       btnPlayPause.addEventListener("click", togglePlay);
-
       btnReset.addEventListener("click", () => {
         state.playing = false;
         state.time = -6.0;
@@ -3027,61 +3027,43 @@
         closeInfoCard();
         updateUI();
       });
-
       btnPresetHawaii.addEventListener("click", () => {
         state.playing = false;
         state.time = 0.0;
         state.speed = 10;
         state.showLabels = true;
         state.showWater = true;
-        state.terrainDirty = true;
         syncWaterVisibility();
         applyCamPreset("iso");
-        rebuildTerrainAndConduits();
+        rebuildWorld();
         openInfoCard("hawaii");
         updateUI();
       });
-
       btnToggleWater.addEventListener("click", () => {
         state.showWater = !state.showWater;
         syncWaterVisibility();
       });
-
       btnToggleLabels.addEventListener("click", () => {
         state.showLabels = !state.showLabels;
         updateUI();
       });
-
-      btnXray.addEventListener("click", () => {
-        state.showMagmaXray = !state.showMagmaXray;
-        syncXrayVisibility();
+      btnAutoRotate.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        syncAutoRotate();
       });
-
       btnGlossary.addEventListener("click", () => {
         const opening = !glossaryPanel.classList.contains("open");
         glossaryPanel.classList.toggle("open", opening);
         btnGlossary.setAttribute("aria-expanded", String(opening));
         if (opening) infoCard.classList.remove("open");
       });
-
       btnCloseGlossary.addEventListener("click", () => {
         glossaryPanel.classList.remove("open");
         btnGlossary.setAttribute("aria-expanded", "false");
       });
-
       btnCloseInfo.addEventListener("click", closeInfoCard);
-
-      glossaryItems.forEach(item => {
-        item.addEventListener("click", () => {
-          const target = item.dataset.focus;
-          if (target) openInfoCard(target);
-        });
-      });
-
-      camButtons.forEach(btn => {
-        btn.addEventListener("click", () => applyCamPreset(btn.dataset.cam));
-      });
-
+      glossaryItems.forEach((it) => it.addEventListener("click", () => { if (it.dataset.focus) openInfoCard(it.dataset.focus); }));
+      camButtons.forEach((b) => b.addEventListener("click", () => applyCamPreset(b.dataset.cam)));
       compassDial.addEventListener("click", () => applyCamPreset("iso"));
 
       timeSlider.addEventListener("input", () => {
@@ -3090,54 +3072,34 @@
         state.terrainDirty = true;
         updateUI();
       });
-
-      timeTickBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.playing = false;
-          state.time = parseFloat(btn.dataset.time);
-          state.terrainDirty = true;
-          updateUI();
-        });
-      });
-
-      speedSlider.addEventListener("input", () => {
-        state.speed = parseInt(speedSlider.value, 10);
+      timeTickBtns.forEach((b) => b.addEventListener("click", () => {
+        state.playing = false;
+        state.time = parseFloat(b.dataset.time);
         state.terrainDirty = true;
-        if (state.speed === 0 && state.selectedId && !LAYER_INFO[state.selectedId]) {
-          state.selectedId = "megavulkaan";
-        } else if (state.speed > 0 && state.selectedId === "megavulkaan") {
-          state.selectedId = "hawaii";
-        }
         updateUI();
-      });
+      }));
 
-      speedTickBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.speed = parseInt(btn.dataset.speed, 10);
-          state.terrainDirty = true;
-          if (state.speed === 0) {
-            rebuildTerrainAndConduits();
-            openInfoCard("megavulkaan");
-          } else if (state.selectedId === "megavulkaan") {
-            rebuildTerrainAndConduits();
-            openInfoCard("hawaii");
-          }
-          updateUI();
-        });
-      });
+      function setSpeed(val) {
+        state.speed = val;
+        state.terrainDirty = true;
+        if (state.speed === 0 && state.selectedId && !LAYER_INFO[state.selectedId]) state.selectedId = "megavulkaan";
+        else if (state.speed > 0 && state.selectedId === "megavulkaan") state.selectedId = "hawaii";
+        rebuildWorld();
+        updateUI();
+      }
+      speedSlider.addEventListener("input", () => setSpeed(parseInt(speedSlider.value, 10)));
+      speedTickBtns.forEach((b) => b.addEventListener("click", () => {
+        setSpeed(parseInt(b.dataset.speed, 10));
+        if (state.speed === 0) openInfoCard("megavulkaan");
+      }));
 
       window.addEventListener("keydown", (e) => {
         if (e.target.tagName === "INPUT") return;
-        if (e.code === "Space") {
-          e.preventDefault();
-          togglePlay();
-        } else if (e.key === "l" || e.key === "L") {
-          state.showLabels = !state.showLabels;
-          updateUI();
-        } else if (e.key === "w" || e.key === "W") {
-          state.showWater = !state.showWater;
-          syncWaterVisibility();
-        } else if (e.key === "Escape") {
+        if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+        else if (e.key === "l" || e.key === "L") { state.showLabels = !state.showLabels; updateUI(); }
+        else if (e.key === "w" || e.key === "W") { state.showWater = !state.showWater; syncWaterVisibility(); }
+        else if (e.key === "r" || e.key === "R") { state.autoRotate = !state.autoRotate; syncAutoRotate(); }
+        else if (e.key === "Escape") {
           closeInfoCard();
           glossaryPanel.classList.remove("open");
           btnGlossary.setAttribute("aria-expanded", "false");
@@ -3150,16 +3112,17 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, true);
+        if (state.activeCamPreset) camCtrl.radiusGoal = fitRadius(CAM_PRESETS[state.activeCamPreset]);
+        for (const it of labelItems) it.w = 0;
       }
       window.addEventListener("resize", onResize);
-      if (typeof ResizeObserver !== "undefined") {
-        new ResizeObserver(onResize).observe(mount);
-      }
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(mount);
 
       /* =====================================================================
-         11. ANIMATION LOOP (WATER, MANTELPLUIM, ROOK, PLAATBEWEGING)
+         13. ANIMATIELUS
          ===================================================================== */
       let lastTs = 0;
+      const waterPos = waterGeo.attributes.position;
 
       function animate(ts) {
         requestAnimationFrame(animate);
@@ -3167,93 +3130,62 @@
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
         state.animClock += dt;
+        shared.uTime.value = state.animClock;
+        terrainTime.value = state.animClock;
 
-        // Geologische tijdlijn afspelen
         if (state.playing) {
           state.time += dt * 0.42;
-          if (state.time >= 1.0) {
-            state.time = 1.0;
-            state.playing = false;
-          }
+          if (state.time >= 1.0) { state.time = 1.0; state.playing = false; }
           state.terrainDirty = true;
           updateUI();
         }
+        if (state.terrainDirty) rebuildWorld();
 
-        if (state.terrainDirty) {
-          rebuildTerrainAndConduits();
-        }
-
-        // Schuivende lithosfeertextuur & zacht bewegende rode NW-pijlen
-        const plateScroll = (state.time + 6.0) * (state.speed / 10) * 0.34;
-        lithoTex.offset.x = plateScroll;
-
+        // Rode pijlen schuiven zachtjes mee naar NW
         if (state.speed > 0) {
-          const pulse = ((state.animClock * (0.25 + state.speed * 0.035)) % 1) * 0.8;
-          for (const arr of plateArrows) {
-            arr.position.x = arr.userData.baseX - pulse;
-          }
+          const slide = ((state.animClock * (0.22 + state.speed * 0.03)) % 1) * 0.32;
+          for (const m of frontArrows) m.position.x = m.userData.baseX + 0.16 - slide;
+          for (const m of backArrows) m.position.x = m.userData.baseX + 0.16 - slide;
         }
 
-        // Subtiele pulsering & opstijgende magmadeeltjes in de stationaire mantelpluim
-        const pGlow = 0.86 + Math.sin(state.animClock * 2.6) * 0.14;
-        plumeMat.emissiveIntensity = pGlow;
-        plumeLight.intensity = 1.95 + Math.sin(state.animClock * 2.6) * 0.35;
-
-        for (const pm of plumeParticles) {
-          const u = (pm.userData.phase + state.animClock * 0.26) % 1;
-          const y = lerp(Y_ASTHENO_BOT + 0.15, Y_LITHO_BOT - 0.12, u);
-          const spread = (u > 0.72 ? (u - 0.72) * 5.2 : 0.45) * pm.userData.radScale;
-          const a = pm.userData.angle + state.animClock * 0.4;
-          pm.position.set(
-            HOTSPOT_X + Math.cos(a) * spread - (u > 0.72 ? (state.speed / 10) * (u - 0.72) * 3.5 : 0),
-            y,
-            HOTSPOT_Z + Math.sin(a) * spread
-          );
-          const s = Math.sin(u * Math.PI) * 1.15;
-          pm.scale.setScalar(Math.max(0.01, s));
-        }
-
-        // Subtiele 3D-golven op het oceaanoppervlak (indien water aan)
+        // Golfjes op het water
         if (state.showWater) {
-          const wp = waterTopGeo.attributes.position;
-          const tW = state.animClock * 1.4;
-          for (let i = 0; i < wp.count; i++) {
-            const wx = wp.getX(i);
-            const wz = wp.getZ(i);
-            const wy = Math.sin(wx * 0.65 + tW) * 0.028 + Math.cos(wz * 0.75 + tW * 0.8) * 0.022;
-            wp.setY(i, wy);
+          const tW = state.animClock * 1.3;
+          for (let i = 0; i < waterPos.count; i++) {
+            const x = waterPos.getX(i), z = waterPos.getZ(i);
+            const edge = Math.min(HALF_W - Math.abs(x), HALF_D - Math.abs(z));
+            const amp = smoothstep(0, 0.6, edge);
+            waterPos.setY(i, (Math.sin(x * 0.7 + tW) * 0.018 + Math.cos(z * 0.9 + tW * 0.8) * 0.014) * amp);
           }
-          wp.needsUpdate = true;
+          waterPos.needsUpdate = true;
+          waterGeo.computeVertexNormals();
         }
 
-        // Rookpluim boven de meest actieve bovenzeese vulkaan
-        let activeEmitter = null;
+        // Rookpluim + lavagloed boven de meest actieve vulkaan boven zeeniveau
+        let em = null;
         for (const v of currentVolcanoes) {
-          if (v.activeLevel > 0.45 && v.peakY > Y_SEA_LEVEL + 0.06) {
-            if (!activeEmitter || v.activeLevel > activeEmitter.activeLevel) {
-              activeEmitter = v;
-            }
-          }
+          if (v.activeLevel > 0.45 && v.peakY > Y_SEA + 0.05 && (!em || v.activeLevel > em.activeLevel)) em = v;
         }
-
-        if (activeEmitter) {
-          const ex = activeEmitter.isHawaiiComplex && activeEmitter.subPeaks ? activeEmitter.subPeaks[1].x : activeEmitter.x;
-          const ez = activeEmitter.isHawaiiComplex && activeEmitter.subPeaks ? activeEmitter.subPeaks[1].z : activeEmitter.z;
-          const ey = activeEmitter.isHawaiiComplex && activeEmitter.subPeaks ? activeEmitter.subPeaks[1].y : activeEmitter.peakY;
-          const strength = activeEmitter.isMegavolcano ? 1.35 : 1.0;
-
+        if (em) {
+          const ml = em.subPeaks ? em.subPeaks[1] : { x: em.peakX, z: em.peakZ, y: em.peakY };
+          const strength = em.isMegavolcano ? 1.35 : 1.0;
           for (const sp of smokeSprites) {
-            const life = (sp.userData.phase + state.animClock * 0.18) % 1;
-            const rise = life * 3.1 * strength;
-            const windX = -Math.pow(life, 1.3) * 1.85 * strength + (sp.userData.seedA - 0.5) * 0.55 * life;
-            const windZ = (sp.userData.seedB - 0.5) * 0.5 * life;
-            sp.position.set(ex + windX, ey + 0.08 + rise, ez + windZ);
-            const sz = (0.35 + life * 1.45) * strength;
-            sp.scale.set(sz, sz, 1);
-            sp.material.opacity = Math.sin(life * Math.PI) * 0.46 * activeEmitter.activeLevel;
+            const life = (sp.userData.phase + state.animClock * 0.16) % 1;
+            const rise = life * 3.0 * strength;
+            sp.position.set(
+              ml.x - Math.pow(life, 1.4) * 1.9 * strength + (sp.userData.a - 0.5) * 0.5 * life,
+              ml.y + 0.1 + rise,
+              ml.z - 0.2 + (sp.userData.b - 0.5) * 0.6 * life
+            );
+            const s = (0.3 + life * 1.5) * strength;
+            sp.scale.set(s, s, 1);
+            sp.material.opacity = Math.sin(life * Math.PI) * 0.55 * em.activeLevel;
           }
+          lavaLight.position.set(ml.x, ml.y + 0.45, ml.z - 0.1);
+          lavaLight.intensity = (1.1 + Math.sin(state.animClock * 4) * 0.25) * em.activeLevel;
         } else {
           for (const sp of smokeSprites) sp.material.opacity = 0;
+          lavaLight.intensity = 0;
         }
 
         updateCamera(dt);
@@ -3261,17 +3193,12 @@
         updateProjectedLabels();
       }
 
-      // Initialiseer alles
+      // Start
       onResize();
-      const initScale = getAspectRadiusScale();
-      camCtrl.radius = camCtrl.radiusGoal = CAM_PRESETS.iso.radius * initScale;
-      camCtrl.theta = camCtrl.thetaGoal = CAM_PRESETS.iso.theta;
-      camCtrl.phi = camCtrl.phiGoal = CAM_PRESETS.iso.phi;
-      camCtrl.target.set(...CAM_PRESETS.iso.target);
-      camCtrl.targetGoal.set(...CAM_PRESETS.iso.target);
+      applyCamPreset("iso", true);
       syncWaterVisibility();
-      syncXrayVisibility();
-      rebuildTerrainAndConduits();
+      syncAutoRotate();
+      rebuildWorld();
       updateUI();
       loadingOverlay.classList.add("hidden");
       requestAnimationFrame(animate);
