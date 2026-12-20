@@ -341,49 +341,48 @@ window.GEO_QUIZ = (function () {
     id: 'q8',
     tab: 'scales',
     type: 'match-select',
-    badge: 'Kaartschaal & routes (Kaart A t/m D)',
-    prompt: 'Bekijk links de 4 Nederlandse voorbeeldkaarten (A t/m D). Welke kaartschaal past bij elke route?',
-    sub: 'Klik links gerust door Kaart D, C, B en A (of klik op de oranje kaders!) om te zien wat er op elke kaart past.',
+    badge: 'Kaartschaal & routes (Nederland-reeks)',
+    prompt: 'Zoom links door de Nederland-reeks (van Nederland 1 : 3.000.000 tot Utrecht Centrum 1 : 25.000). Welke kaartschaal past bij elke route?',
+    sub: 'Gebruik de zoom-slider of klik op de kaders op de kaart om te zien wat er per schaal zichtbaar is.',
     onEnter: (ctrl) => {
-      ctrl.scales.setSubView('netherlands');
-      ctrl.scales.setNlCompare(false);
+      ctrl.scales.setNlIndexImmediate(2);
     },
     choices: [
-      { value: '25k', label: '1 : 25.000 (Kaart A · Utrecht Centrum)' },
-      { value: '100k', label: '1 : 100.000 (Kaart B · Utrecht Overzicht)' },
-      { value: '500k', label: '1 : 500.000 (Kaart C · Provincie Utrecht)' },
-      { value: '3m', label: '1 : 3.000.000 (Kaart D · Nederland)' }
+      { value: '25k', label: '1 : 25.000 (Utrecht Centrum · lokaal)' },
+      { value: '100k', label: '1 : 100.000 (Utrecht Overzicht · lokaal/stad)' },
+      { value: '500k', label: '1 : 500.000 (Provincie Utrecht · regionaal)' },
+      { value: '3m', label: '1 : 3.000.000 (Nederland · nationaal)' }
     ],
     rows: [
-      { id: 'walk', text: 'Een wandelroute door Utrecht Centrum uitstippelen', expected: '25k', nlIdx: 3 },
-      { id: 'bike', text: 'Een fietsroute door de hele stad Utrecht uitstippelen', expected: '100k', nlIdx: 2 },
-      { id: 'car', text: 'Een autoroute door de hele provincie Utrecht uitstippelen', expected: '500k', nlIdx: 1 },
-      { id: 'overview', text: 'Een overzicht krijgen van heel Nederland in één oogopslag', expected: '3m', nlIdx: 0 }
+      { id: 'walk', text: 'Een wandelroute door Utrecht Centrum uitstippelen', expected: '25k', nlIdx: 5 },
+      { id: 'bike', text: 'Een fietsroute door de hele stad Utrecht uitstippelen', expected: '100k', nlIdx: 4 },
+      { id: 'car', text: 'Een autoroute door de hele provincie Utrecht uitstippelen', expected: '500k', nlIdx: 3 },
+      { id: 'overview', text: 'Een overzicht krijgen van heel Nederland in één oogopslag', expected: '3m', nlIdx: 2 }
     ],
     hintText: 'Hoe kleiner het getal achter de dubbele punt (bijv. 1 : 25.000), hoe meer detail (wandelen!). Hoe groter het getal, hoe groter het gebied (auto / overzicht).',
     onHint: (ctrl) => {
-      ctrl.scales.setNlIndex(3);
-      ctrl.scales.pulseHint('nl-kader', 'Hint: Kijk onderaan de kaarten naar de wandel-, fiets- en autoroute-uitleg!');
+      ctrl.scales.setNlIndex(5);
+      ctrl.scales.pulseHint('kader', 'Hint: Kijk onder de kaart bij "Waarvoor geschikt?" op elk niveau!');
     },
     onFeedback: (ctrl) => {
-      ctrl.scales.setNlIndex(3);
+      ctrl.scales.setNlIndex(5);
     },
     explainGood: 'Knap gekoppeld! <strong>1 : 25.000</strong> = wandelroute (meeste detail), <strong>1 : 100.000</strong> = fietsroute, <strong>1 : 500.000</strong> = autoroute door de provincie, <strong>1 : 3.000.000</strong> = overzicht van heel Nederland.',
     explainBad: 'Bekijk de juiste koppelingen hierboven: hoe kleiner het schaalgetal (1 : 25.000), hoe meer detail voor wandelen; hoe groter het getal (1 : 500.000 en 1 : 3.000.000), hoe beter voor autoroutes en landelijk overzicht.',
-    modelNote: 'Links staat Kaart A (1 : 25.000) klaar — probeer ook de slider van D naar A!'
+    modelNote: 'Links zoomt het model in naar Utrecht Centrum (1 : 25.000) — probeer ook zelf uit te zoomen!'
   },
   {
     id: 'q9',
     tab: 'scales',
     type: 'single',
-    badge: 'Generalisatie (Kaart A → Kaart B)',
-    prompt: 'Vergelijk links Kaart A (1 : 25.000) met Kaart B (1 : 100.000). Wat gebeurt er met de huizen en smalle straten wanneer je uitzoomt?',
-    sub: 'Kijk goed naar het uitgelichte kader 12 A op Kaart B en vergelijk het met Kaart A!',
+    badge: 'Generalisatie (1 : 25.000 → 1 : 100.000)',
+    prompt: 'Vergelijk links Utrecht Centrum (1 : 25.000) met Utrecht Overzicht (1 : 100.000). Wat gebeurt er met de huizen en smalle straten wanneer je uitzoomt?',
+    sub: 'Kijk goed naar het verschil tussen de twee kaarten naast elkaar — of schuif zelf met de zoom-slider!',
     onEnter: (ctrl) => {
       ctrl.scales.setNlCompare(true);
     },
     actionBtn: {
-      label: '🔍 Open vergelijking Kaart A ↔ Kaart B',
+      label: '🔍 Vergelijk 1 : 25.000 ↔ 1 : 100.000',
       run: (ctrl) => ctrl.scales.setNlCompare(true)
     },
     options: [
@@ -405,17 +404,17 @@ window.GEO_QUIZ = (function () {
         label: 'De hele stad Utrecht verdwijnt meteen en wordt vervangen door één rode stip.'
       }
     ],
-    hintText: 'Kijk naar het roze bebouwde gebied op Kaart B (1 : 100.000): zie je nog losse gebouwen en straatnamen zoals "Biltstraat", of zijn het samengevoegde wijkvlakken geworden?',
+    hintText: 'Kijk naar het roze bebouwde gebied op 1 : 100.000 (rechts): zie je nog losse gebouwen en straatnamen zoals "Biltstraat", of zijn het egale wijkvlakken geworden?',
     onHint: (ctrl) => {
       ctrl.scales.setNlCompare(true);
-      ctrl.scales.pulseHint('nl-kader', 'Hint: Vergelijk de losse blokjes links (Kaart A) met de egale wijkvlakken rechts (Kaart B)!');
+      ctrl.scales.pulseHint('kader', 'Hint: Vergelijk de losse blokjes links (1 : 25.000) met de egale wijkvlakken rechts (1 : 100.000)!');
     },
     onFeedback: (ctrl) => {
       ctrl.scales.setNlCompare(true);
     },
     explainGood: 'Precies! Dat vereenvoudigen heet <strong>generalisatie</strong>: op 1 : 100.000 worden afzonderlijke gebouwen samengevoegd tot gekleurde wijkvlakken en verdwijnen smalle straten en straatnamen. (Pas op 1 : 3.000.000 wordt Utrecht één rode stip!)',
     explainBad: 'Wanneer je uitzoomt van 1 : 25.000 naar 1 : 100.000 vindt <strong>generalisatie</strong> plaats: losse gebouwen worden gekleurde wijkvlakken en smalle straten/straatnamen verdwijnen.',
-    modelNote: 'Links zie je het verschil tussen Kaart A (detail) en Kaart B (gegeneraliseerd) direct naast elkaar.'
+    modelNote: 'Links zie je het verschil tussen 1 : 25.000 (detail) en 1 : 100.000 (gegeneraliseerd) direct naast elkaar.'
   },
   {
     id: 'q10',
@@ -814,8 +813,8 @@ window.GEO_QUIZ = (function () {
       bodyEl.querySelectorAll('.match-select').forEach((sel) => {
         sel.addEventListener('change', () => {
           draft[sel.dataset.rowId] = sel.value;
-          // Laat de gekozen kaart direct even zien links!
-          const mapIdx = { '3m': 0, '500k': 1, '100k': 2, '25k': 3 }[sel.value];
+          // Laat het gekozen schaalniveau direct even zien links in de Nederland-reeks!
+          const mapIdx = { '3m': 2, '500k': 3, '100k': 4, '25k': 5 }[sel.value];
           if (mapIdx !== undefined) ctrl.scales.setNlIndex(mapIdx);
           const checkBtn = document.getElementById('btnCheckAnswer');
           if (checkBtn) checkBtn.disabled = !canCheckQuestion(q, draft);

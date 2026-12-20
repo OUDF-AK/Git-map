@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * HOOFDCONTROLLER — Indeling van de aarde (3D) & Schaalniveaus
- * Verbindt Tab 1 (3D-wereldbol), Tab 2 (Schaalniveaus & Kaart A-D) en Quizpaneel
+ * Verbindt Tab 1 (3D-wereldbol), Tab 2 (Schaalniveaus Australië & NL) en Quizpaneel
  * ============================================================================
  */
 (function () {
@@ -34,7 +34,7 @@
       }
     });
 
-    // 2. Initialiseer Deel 2: Schaalniveaus & Voorbeeldkaarten A t/m D
+    // 2. Initialiseer Deel 2: Schaalniveaus-animaties (Australië & Nederland)
     const scales = window.GEO_SCALES.initScalesModule({
       onStateChange: () => {
         if (quiz) quiz.onScalesStateChanged();
@@ -98,7 +98,8 @@
       switchTab('scales');
       const sub = params.get('sub');
       if (sub === 'nl') {
-        scales.setNlIndexImmediate(Number(params.get('idx') || 0));
+        const nlLv = params.has('level') ? Number(params.get('level')) : Number(params.get('idx') || 2);
+        scales.setNlIndexImmediate(nlLv);
       } else if (sub === 'compare') {
         scales.setNlCompare(true);
       } else if (params.has('level')) {

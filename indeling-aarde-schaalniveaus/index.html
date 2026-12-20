@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Indeling van de aarde (3D) &amp; Schaalniveaus · De Geo H1 Australië</title>
-  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animatie, Nederlandse voorbeeldkaarten A t/m D en gekoppelde onderzoeksvragen." />
+  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animaties voor Australië en Nederland, Bron 11 en gekoppelde onderzoeksvragen." />
   <link rel="icon" type="image/png" href="../images/wereldbol.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -241,76 +241,76 @@
           </div>
 
           <!-- -----------------------------------------------------------------
-               DEEL 2: ANIMATIE SCHAALNIVEAUS & VOORBEELDKAARTEN A T/M D
+               DEEL 2: ANIMATIE SCHAALNIVEAUS & IN-/UITZOOMEN (AUSTRALIË & NL)
                ----------------------------------------------------------------- -->
           <div class="stage-card" id="panelScales" role="tabpanel" aria-labelledby="tabBtnScales" hidden>
-            <!-- Sub-schakelaar: Australië-reeks vs. Nederlandse voorbeeldkaarten A t/m D -->
+            <!-- Sub-schakelaar: Australië-reeks vs. Nederland-reeks -->
             <div class="stage-toolbar scales-toolbar">
-              <div class="subview-switch" role="tablist" aria-label="Kies kaartreeks">
+              <div class="subview-switch" role="tablist" aria-label="Kies schaalniveaus-reeks">
                 <button type="button" class="subview-btn active" id="btnSubAus" data-subview="australia" role="tab" aria-selected="true">
                   Australië-reeks (Wereldbol &rarr; Sydney)
                 </button>
                 <button type="button" class="subview-btn" id="btnSubNl" data-subview="netherlands" role="tab" aria-selected="false">
-                  Nederlandse voorbeeldkaarten (Kaart A t/m D)
+                  Nederland-reeks (Wereldbol &rarr; Utrecht)
                 </button>
               </div>
 
-              <button type="button" class="btn btn-outline btn-sm" id="btnShowBron11Modal" title="Bekijk originele Bron 11 afbeelding">
-                Originele Bron 11
-              </button>
+              <div class="stage-toolbar-group">
+                <button type="button" class="btn btn-outline btn-sm" id="btnCompareGen" aria-pressed="false" hidden>
+                  Vergelijk 1:25.000 &harr; 1:100.000
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnShowBron11Modal" title="Bekijk originele Bron 11 afbeelding">
+                  Originele Bron 11
+                </button>
+              </div>
             </div>
 
-            <!-- Hoofdgebied Deel 2: Kaart/Animatie + Interactieve Bron 11 balk -->
+            <!-- Hoofdgebied Deel 2: Vloeiende zoom-animatie + Interactieve Bron 11 balk -->
             <div class="scales-stage-grid">
-              <!-- Kaart- en animatiekolom -->
               <div class="scales-visual-col">
 
-                <!-- SUB-MODUS A: AUSTRALIË-REEKS (5 NIVEAUS) -->
-                <div id="subviewAustralia" class="subview-pane">
-                  <div class="aus-stage-wrap" id="ausStageWrap">
-                    <canvas id="ausScaleCanvas" width="960" height="620" aria-label="Vloeiende in- en uitzoomanimatie van Wereldbol naar Sydney"></canvas>
+                <!-- UNIVERSELE VLOEIENDE ZOOM-ANIMATIE (VOOR ZOWEL AUSTRALIË ALS NEDERLAND) -->
+                <div id="scaleSinglePane" class="subview-pane">
+                  <div class="aus-stage-wrap" id="scaleStageWrap">
+                    <canvas id="scaleAnimCanvas" width="960" height="620" aria-label="Vloeiende in- en uitzoomanimatie door de geografische schaalniveaus"></canvas>
 
-                    <!-- Klikbare kader-knop & niveau-badge op de animatie -->
                     <div class="stage-floating-top">
-                      <span class="level-pill-live" id="ausLevelBadge">Mondiaal · Wereldbol</span>
-                      <span class="scale-pill-live" id="ausScaleBadge">ca. 1 : 120.000.000</span>
+                      <span class="level-pill-live" id="scaleLevelBadge">Mondiaal · Wereldbol</span>
+                      <span class="scale-pill-live" id="scaleScaleBadge">ca. 1 : 120.000.000</span>
                     </div>
 
-                    <!-- Fotokaartje voor Outback / Sydney -->
-                    <div class="photo-inset" id="ausPhotoInset" hidden>
-                      <img id="ausPhotoImg" src="" alt="" />
-                      <span id="ausPhotoCaption"></span>
+                    <div class="photo-inset" id="scalePhotoInset" hidden>
+                      <img id="scalePhotoImg" src="" alt="" />
+                      <span id="scalePhotoCaption"></span>
                     </div>
 
-                    <!-- Klik-tip voor kader-in-kader -->
-                    <button type="button" class="kader-jump-btn" id="ausKaderJumpBtn" hidden>
-                      <span id="ausKaderJumpText">Zoom in op kader &rarr;</span>
+                    <button type="button" class="kader-jump-btn" id="scaleKaderJumpBtn" hidden>
+                      <span id="scaleKaderJumpText">Zoom in op kader &rarr;</span>
                     </button>
 
-                    <!-- Hint-banner op animatie -->
-                    <div class="scale-hint-toast" id="ausHintToast" hidden></div>
+                    <div class="scale-hint-toast" id="scaleHintToast" hidden></div>
                   </div>
 
                   <!-- Slider & Play/Pauze besturing -->
                   <div class="zoom-controls-card">
                     <div class="zoom-controls-top">
                       <div class="zoom-play-group">
-                        <button type="button" class="btn btn-primary btn-sm" id="ausPlayPauseBtn">
-                          <span id="ausPlayIcon">&#9654;</span>
-                          <span id="ausPlayLabel">Speel animatie</span>
+                        <button type="button" class="btn btn-primary btn-sm" id="scalePlayPauseBtn">
+                          <span id="scalePlayIcon">&#9654;</span>
+                          <span id="scalePlayLabel">Speel animatie</span>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm" id="ausDirectionBtn" title="Wissel tussen inzoomen en uitzoomen">
-                          Richting: <strong id="ausDirectionLabel">Inzoomen &uarr;</strong>
+                        <button type="button" class="btn btn-outline btn-sm" id="scaleDirectionBtn" title="Wissel tussen inzoomen en uitzoomen">
+                          Richting: <strong id="scaleDirectionLabel">Inzoomen &uarr;</strong>
                         </button>
                       </div>
-                      <span class="zoom-direction-tag" id="ausZoomStatusTag">Uitgezoomd · Groot overzicht</span>
+                      <span class="zoom-direction-tag" id="scaleZoomStatusTag">Uitgezoomd · Groot overzicht</span>
                     </div>
 
                     <div class="slider-row">
-                      <span class="slider-end-label">Uitzoomen<br /><small>Mondiaal</small></span>
+                      <span class="slider-end-label" id="sliderEndLeft">Uitzoomen<br /><small>Mondiaal</small></span>
                       <input
                         type="range"
-                        id="ausZoomSlider"
+                        id="scaleZoomSlider"
                         class="zoom-range"
                         min="0"
                         max="400"
@@ -318,164 +318,60 @@
                         value="0"
                         aria-label="Zoom-slider van mondiaal naar lokaal"
                       />
-                      <span class="slider-end-label slider-end-right">Inzoomen<br /><small>Lokaal</small></span>
+                      <span class="slider-end-label slider-end-right" id="sliderEndRight">Inzoomen<br /><small>Lokaal</small></span>
                     </div>
 
-                    <div class="level-stops" id="ausLevelStops" role="group" aria-label="Spring direct naar schaalniveau">
-                      <button type="button" class="level-stop active" data-level="0">
-                        <span class="stop-name">Mondiaal</span>
-                        <small>Wereldbol</small>
-                      </button>
-                      <button type="button" class="level-stop" data-level="1">
-                        <span class="stop-name">Continentaal</span>
-                        <small>Oceanië</small>
-                      </button>
-                      <button type="button" class="level-stop" data-level="2">
-                        <span class="stop-name">Nationaal</span>
-                        <small>Australië</small>
-                      </button>
-                      <button type="button" class="level-stop" data-level="3">
-                        <span class="stop-name">Regionaal</span>
-                        <small>De Outback</small>
-                      </button>
-                      <button type="button" class="level-stop" data-level="4">
-                        <span class="stop-name">Lokaal</span>
-                        <small>Sydney Centrum</small>
-                      </button>
-                    </div>
+                    <div class="level-stops" id="scaleLevelStops" role="group" aria-label="Spring direct naar schaalniveau"></div>
                   </div>
 
                   <!-- Uitlegbalk per schaalniveau -->
-                  <div class="level-info-grid" id="ausLevelInfoGrid">
+                  <div class="level-info-grid">
                     <div class="info-cell">
                       <span class="info-label">Schaalniveau (Bron 11)</span>
-                      <strong id="ausInfoLevel">Mondiaal (wereld)</strong>
+                      <strong id="scaleInfoLevel">Mondiaal (wereld)</strong>
                     </div>
                     <div class="info-cell">
                       <span class="info-label">Indicatieve kaartschaal</span>
-                      <strong id="ausInfoScale">ca. 1 : 120.000.000</strong>
+                      <strong id="scaleInfoScale">ca. 1 : 120.000.000</strong>
                     </div>
                     <div class="info-cell info-cell-wide">
                       <span class="info-label">Wat zie je? (Generalisatie)</span>
-                      <p id="ausInfoDetail"></p>
+                      <p id="scaleInfoDetail"></p>
                     </div>
                     <div class="info-cell info-cell-wide">
                       <span class="info-label">Waarvoor geschikt?</span>
-                      <p id="ausInfoUse"></p>
+                      <p id="scaleInfoUse"></p>
                     </div>
                   </div>
                 </div>
 
-                <!-- SUB-MODUS B: NEDERLANDSE VOORBEELDKAARTEN (KAART A T/M D) -->
-                <div id="subviewNetherlands" class="subview-pane" hidden>
-                  <div class="nl-top-bar">
-                    <div class="nl-card-pills" id="nlCardPills" role="group" aria-label="Kies voorbeeldkaart">
-                      <button type="button" class="nl-pill active" data-nl-idx="0">
-                        <strong>D</strong> Nederland <small>1 : 3.000.000</small>
-                      </button>
-                      <button type="button" class="nl-pill" data-nl-idx="1">
-                        <strong>C</strong> Prov. Utrecht <small>1 : 500.000</small>
-                      </button>
-                      <button type="button" class="nl-pill" data-nl-idx="2">
-                        <strong>B</strong> Utrecht Overzicht <small>1 : 100.000</small>
-                      </button>
-                      <button type="button" class="nl-pill" data-nl-idx="3">
-                        <strong>A</strong> Utrecht Centrum <small>1 : 25.000</small>
-                      </button>
-                    </div>
-                    <button type="button" class="btn btn-outline btn-sm" id="nlCompareABBtn" aria-pressed="false">
-                      Vergelijk A &harr; B
-                    </button>
+                <!-- ZIJ-AAN-ZIJ GENERALISATIE-VERGELIJKER (UTRECHT 1:25.000 vs 1:100.000) -->
+                <div id="scaleComparePane" class="nl-compare-view" hidden>
+                  <div class="compare-header-note">
+                    <strong>Generalisatie in beeld:</strong> vergelijk het kader op <strong>Utrecht Overzicht (1 : 100.000)</strong> rechts met het ingezoomde detail van <strong>Utrecht Centrum (1 : 25.000)</strong> links.
                   </div>
-
-                  <!-- Enkelvoudige kaartweergave met vloeiende kader-in-kader animatie -->
-                  <div class="nl-viewport" id="nlSingleViewport">
-                    <div class="nl-map-stage" id="nlMapStage">
-                      <img id="nlImgBack" class="nl-map-img" src="assets/kaart-d-nederland.jpg" alt="Nederlandse voorbeeldkaart" />
-                      <img id="nlImgFront" class="nl-map-img nl-map-img-front" src="assets/kaart-c-provincie-utrecht.jpg" alt="" aria-hidden="true" />
-
-                      <!-- Klikbaar kader-in-kader overlay precies over 12 C / 12 B / 12 A -->
-                      <button type="button" class="nl-kader-box" id="nlKaderBox" title="Klik op dit kader om in te zoomen">
-                        <span class="nl-kader-tag" id="nlKaderTag">&rarr; 12 C · Klik om in te zoomen</span>
-                      </button>
-                    </div>
-
-                    <div class="scale-hint-toast" id="nlHintToast" hidden></div>
-                  </div>
-
-                  <!-- Zij-aan-zij Generalisatie-vergelijker (Kaart A vs. Kaart B) -->
-                  <div class="nl-compare-view" id="nlCompareView" hidden>
-                    <div class="compare-header-note">
-                      <strong>Generalisatie in beeld:</strong> vergelijk het vak <code>12 A</code> op <strong>Kaart B (1 : 100.000)</strong> met het ingezoomde detail van <strong>Kaart A (1 : 25.000)</strong>.
-                    </div>
-                    <div class="compare-grid">
-                      <figure class="compare-card">
-                        <div class="compare-img-wrap">
-                          <img src="assets/kaart-a-utrecht-centrum.jpg" alt="Kaart A Utrecht Centrum schaal 1 op 25.000" />
-                        </div>
-                        <figcaption>
-                          <span class="compare-badge badge-green">Kaart A · 1 : 25.000 (Lokaal)</span>
-                          <p>Afzonderlijke gebouwen, smalle straten en straatnamen zijn zichtbaar. Geschikt voor een <strong>wandelroute</strong>.</p>
-                        </figcaption>
-                      </figure>
-                      <figure class="compare-card">
-                        <div class="compare-img-wrap">
-                          <img src="assets/kaart-b-utrecht-overzicht.jpg" alt="Kaart B Utrecht Overzicht schaal 1 op 100.000" />
-                          <div class="compare-kader-highlight" style="left:42.4%;top:38.1%;width:24.5%;height:18.6%;">
-                            <span>Kader 12 A</span>
-                          </div>
-                        </div>
-                        <figcaption>
-                          <span class="compare-badge badge-orange">Kaart B · 1 : 100.000 (Lokaal/Stedelijk)</span>
-                          <p><strong>Gegeneraliseerd:</strong> losse gebouwen worden gekleurde wijkvlakken; smalle straten en straatnamen verdwijnen. Geschikt voor een <strong>fietsroute</strong>.</p>
-                        </figcaption>
-                      </figure>
-                    </div>
-                  </div>
-
-                  <!-- NL Zoom-slider & Play-knop -->
-                  <div class="zoom-controls-card nl-controls-card">
-                    <div class="zoom-controls-top">
-                      <div class="zoom-play-group">
-                        <button type="button" class="btn btn-primary btn-sm" id="nlPlayPauseBtn">
-                          <span id="nlPlayIcon">&#9654;</span>
-                          <span id="nlPlayLabel">Zoom D &rarr; A</span>
-                        </button>
+                  <div class="compare-grid">
+                    <figure class="compare-card">
+                      <div class="compare-canvas-wrap">
+                        <canvas id="compareCanvasDetail" width="960" height="620" aria-label="Utrecht Centrum schaal 1 op 25.000"></canvas>
                       </div>
-                      <span class="zoom-direction-tag" id="nlZoomStatusTag">Klik op het kader op de kaart of schuif de slider</span>
-                    </div>
-                    <div class="slider-row">
-                      <span class="slider-end-label">Kaart D<br /><small>1 : 3.000.000</small></span>
-                      <input
-                        type="range"
-                        id="nlZoomSlider"
-                        class="zoom-range"
-                        min="0"
-                        max="300"
-                        step="1"
-                        value="0"
-                        aria-label="Schuif tussen Kaart D, C, B en A"
-                      />
-                      <span class="slider-end-label slider-end-right">Kaart A<br /><small>1 : 25.000</small></span>
-                    </div>
-                  </div>
-
-                  <!-- Kenmerken van de huidige NL kaart -->
-                  <div class="level-info-grid" id="nlInfoGrid">
-                    <div class="info-cell">
-                      <span class="info-label">Kaartschaal &amp; Schaalniveau</span>
-                      <strong id="nlInfoScale">1 : 3.000.000 · Nationaal</strong>
-                    </div>
-                    <div class="info-cell">
-                      <span class="info-label">Route / Gebruik &amp; Schaalstok</span>
-                      <strong id="nlInfoRoute">Overzicht groot gebied (km)</strong>
-                    </div>
-                    <div class="info-cell info-cell-wide">
-                      <span class="info-label">Generalisatie &amp; Kader-in-kader</span>
-                      <p id="nlInfoDesc"></p>
-                    </div>
+                      <figcaption>
+                        <span class="compare-badge badge-green">Utrecht Centrum · 1 : 25.000 (Lokaal)</span>
+                        <p>Afzonderlijke gebouwen (Domkerk, Jaarbeurs), grachten, smalle straten en straatnamen zijn zichtbaar. Geschikt voor een <strong>wandelroute</strong> (schaalstok in meters).</p>
+                      </figcaption>
+                    </figure>
+                    <figure class="compare-card">
+                      <div class="compare-canvas-wrap">
+                        <canvas id="compareCanvasOverview" width="960" height="620" aria-label="Utrecht Overzicht schaal 1 op 100.000"></canvas>
+                      </div>
+                      <figcaption>
+                        <span class="compare-badge badge-orange">Utrecht Overzicht · 1 : 100.000 (Lokaal/Stedelijk)</span>
+                        <p><strong>Gegeneraliseerd:</strong> afzonderlijke gebouwen worden gekleurde wijkvlakken; smalle straten en straatnamen verdwijnen. Geschikt voor een <strong>fietsroute</strong>.</p>
+                      </figcaption>
+                    </figure>
                   </div>
                 </div>
+
               </div>
 
               <!-- INTERACTIEVE BRON 11 SCHAALINDICATOR (Altijd gekoppeld!) -->

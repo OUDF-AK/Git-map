@@ -49,7 +49,7 @@ window.CURRICULUM_DATA = [
             title: 'Indeling van de aarde (3D) & Schaalniveaus',
             url: 'indeling-aarde-schaalniveaus/index.html',
             type: '3D-model',
-            note: 'Draaibare 3D-wereldbol (evenaar, nulmeridiaan, halfronden, keerkringen & gradennet), vloeiende schaalniveaus-animatie (Wereldbol → Australië → Outback → Sydney), Nederlandse voorbeeldkaarten A t/m D & 10 gekoppelde onderzoeksvragen'
+            note: 'Draaibare 3D-wereldbol (evenaar, nulmeridiaan, halfronden, keerkringen & gradennet), vloeiende schaalniveaus-animaties (Wereldbol → Australië → Outback → Sydney én Wereldbol → Europa → Nederland → Utrecht) & 10 gekoppelde onderzoeksvragen'
           },
           {
             title: 'Interactieve thematische kaart van Australië',
@@ -246,6 +246,19 @@ window.CURRICULUM_DATA = [
     label: 'Algemeen',
     emptyText: 'Binnenkort nieuwe links en modellen',
     chapters: [
+      {
+        id: 'alg-examentraining',
+        title: 'Eindexamentraining (VWO)',
+        description: '',
+        links: [
+          {
+            title: 'VWO Aardrijkskunde Eindexamentrainer',
+            url: 'vwo-examentrainer/index.html',
+            type: 'Open examentrainer',
+            note: 'Oefen in 4 stappen met formuleren en nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 99 vragen, incl. spiekkaart & voortgang)'
+          }
+        ]
+      },
       {
         id: 'alg-kaarten-gis',
         title: 'Interactieve kaarten & GIS',
