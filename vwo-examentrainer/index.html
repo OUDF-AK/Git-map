@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VWO Aardrijkskunde · Eindexamentrainer</title>
+  <meta name="description" content="Interactieve 4-staps eindexamentrainer voor 5/6-vwo Aardrijkskunde: oefen met het correct, volledig en examengericht formuleren van eindantwoorden." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- Top-navigatiebalk -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="Terug naar startscherm">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">VWO Aardrijkskunde</span>
+          <span class="brand-subtitle">Eindexamentrainer · Formuleren</span>
+        </span>
+      </button>
+
+      <nav class="header-nav" aria-label="Hoofdnavigatie">
+        <button type="button" class="nav-btn active" id="navStartBtn" data-view="start">
+          Oefenen
+        </button>
+        <button type="button" class="nav-btn" id="navProgressBtn" data-view="progress">
+          Voortgang
+          <span class="nav-badge" id="navProgressBadge" hidden>0%</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn-accent" id="openSpiekkaartBtn" aria-haspopup="dialog" aria-controls="spiekkaartModal">
+          Spiekkaart
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Fase 1 voorbeeldmodus-banner (dynamisch getoond door app.js) -->
+  <div class="phase-banner" id="phaseBanner" role="status" hidden>
+    <div class="container phase-banner-inner">
+      <span class="phase-pill">Fase 1</span>
+      <p id="phaseBannerText">
+        Voorbeeldmodus: je oefent nu met voorbeeldvragen om de trainer te testen. In Fase 2 worden deze vervangen door officiële CE-examenvragen en correctievoorschriften.
+      </p>
+    </div>
+  </div>
+
+  <main id="mainContent" class="page-main">
+    <div class="container">
+
+      <!-- ===================================================================
+           WEERGAVE 1: START- EN FILTERSCHERM
+           =================================================================== -->
+      <section id="view-start" class="view active" aria-labelledby="startHeading">
+        <div class="hero-card">
+          <div class="hero-text">
+            <p class="eyebrow">5/6 VWO · Centraal Examen Aardrijkskunde</p>
+            <h1 id="startHeading">Train op examengericht formuleren</h1>
+            <p class="hero-lead">
+              Leer eindantwoorden precies, volledig en zonder omwegen opschrijven in vier vaste stappen:
+              <strong>lezen &amp; typen</strong>, <strong>automatische formuleercheck</strong>,
+              <strong>herschrijven</strong> en <strong>zelf nakijken</strong> met het correctievoorschrift.
+            </p>
+          </div>
+          <div class="hero-stats" aria-label="Snelle voortgang">
+            <div class="stat-tile">
+              <span class="stat-value" id="heroPct">–</span>
+              <span class="stat-label">Gemiddelde score</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="heroDone">0 / 0</span>
+              <span class="stat-label">Vragen geoefend</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filterpaneel -->
+        <div class="card filter-card">
+          <div class="card-head">
+            <h2>Kies je oefensessie</h2>
+            <button type="button" class="btn-link" id="resetFiltersBtn">Wis filters</button>
+          </div>
+
+          <div class="filter-grid">
+            <div class="field">
+              <label for="filterDomein">Domein</label>
+              <select id="filterDomein">
+                <option value="alles">Alle domeinen</option>
+                <option value="Wereld">Wereld</option>
+                <option value="Aarde">Aarde</option>
+                <option value="Gebieden">Gebieden</option>
+                <option value="Leefomgeving">Leefomgeving</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterVraagtype">Vraagtype / examenwerkwoord</label>
+              <select id="filterVraagtype">
+                <option value="alles">Alle vraagtypen</option>
+                <option value="Verklaar / Leg uit">Verklaar / Leg uit</option>
+                <option value="Beredeneer">Beredeneer</option>
+                <option value="Vergelijk">Vergelijk</option>
+                <option value="Beschrijf">Beschrijf</option>
+                <option value="Toon aan">Toon aan</option>
+                <option value="Noem">Noem</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterJaarTijdvak">Examenjaar / tijdvak</label>
+              <select id="filterJaarTijdvak">
+                <option value="alles">Alle jaren &amp; tijdvakken</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="mode-fieldset">
+            <legend>Oefenmodus</legend>
+            <div class="mode-options">
+              <label class="mode-option">
+                <input type="radio" name="practiceMode" value="random" checked />
+                <span class="mode-option-body">
+                  <strong>Willekeurige volgorde</strong>
+                  <span>Afwisselend oefenen als op het echte examen</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="practiceMode" value="ordered" />
+                <span class="mode-option-body">
+                  <strong>Op volgorde</strong>
+                  <span>Per jaar, tijdvak en vraagnummer</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="practiceMode" value="weakest" />
+                <span class="mode-option-body">
+                  <strong>Oefen mijn zwakste vragen opnieuw</strong>
+                  <span id="weakestCountText">Nog geen zwakke vragen opgeslagen</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="filter-footer">
+            <p class="match-summary" id="matchSummary" aria-live="polite"></p>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="startSessionBtn">
+                Start oefensessie
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lijst met beschikbare vragen -->
+        <section class="question-list-section" aria-labelledby="questionListHeading">
+          <div class="section-head">
+            <h2 id="questionListHeading">Geselecteerde examenvragen</h2>
+            <button type="button" class="btn-link" id="openSpiekkaartInlineBtn">Bekijk spiekkaart formuleren</button>
+          </div>
+          <div id="questionList" class="question-grid"></div>
+        </section>
+      </section>
+
+      <!-- ===================================================================
+           WEERGAVE 2: OEFENSCHERM (VASTE 4-STAPS CYCLUS)
+           =================================================================== -->
+      <section id="view-practice" class="view" hidden aria-label="Oefenmodus">
+        <div class="practice-topbar">
+          <button type="button" class="btn btn-ghost btn-sm" id="backToStartBtn">
+            <span aria-hidden="true">←</span>
+            Terug naar overzicht
+          </button>
+          <div class="session-counter" id="sessionCounter">Vraag 1 van 3</div>
+        </div>
+
+        <!-- 4-staps voortgangsbalk -->
+        <ol class="stepper" id="stepper" aria-label="Stappen in de oefencyclus">
+          <li class="stepper-item active" data-step="1">
+            <span class="stepper-num">1</span>
+            <span class="stepper-label">Lezen &amp; schrijven</span>
+          </li>
+          <li class="stepper-item" data-step="2">
+            <span class="stepper-num">2</span>
+            <span class="stepper-label">Formuleercheck</span>
+          </li>
+          <li class="stepper-item" data-step="3">
+            <span class="stepper-num">3</span>
+            <span class="stepper-label">Herschrijven</span>
+          </li>
+          <li class="stepper-item" data-step="4">
+            <span class="stepper-num">4</span>
+            <span class="stepper-label">Zelf nakijken</span>
+          </li>
+        </ol>
+
+        <!-- Vraag- en bronnenkaart (altijd bij de hand tijdens stappen 1–4) -->
+        <article class="card question-card" id="questionCard">
+          <div class="meta-row" id="questionMetaRow"></div>
+          <h1 class="question-title" id="questionTitle"></h1>
+          <p class="question-context" id="questionContext"></p>
+
+          <div class="prompt-box">
+            <div class="prompt-header">
+              <span class="prompt-label">Examenvraag</span>
+              <span id="verbBadgeFallback" hidden></span>
+            </div>
+            <p class="prompt-text" id="questionPromptText"></p>
+
+            <!-- Popover/tooltip voor het aangeklikte examenwerkwoord -->
+            <div class="verb-tooltip" id="verbTooltip" role="region" aria-live="polite" hidden>
+              <div class="verb-tooltip-head">
+                <strong id="verbTooltipTitle">Examenwerkwoord</strong>
+                <button type="button" class="icon-close-sm" id="closeVerbTooltipBtn" aria-label="Sluit uitleg">×</button>
+              </div>
+              <p id="verbTooltipBody"></p>
+              <p class="verb-tooltip-signals" id="verbTooltipSignals"></p>
+            </div>
+          </div>
+
+          <!-- Bronnenpaneel -->
+          <div class="sources-box" id="sourcesBox">
+            <h2 class="sources-title">Benodigde bron(nen)</h2>
+            <div id="sourcesList" class="sources-list"></div>
+          </div>
+        </article>
+
+        <!-- STAP 1: Eerste antwoord typen -->
+        <div class="card step-panel" id="step-1">
+          <div class="step-head">
+            <span class="step-tag">Stap 1 van 4</span>
+            <h2>Typ je eerste eindantwoord</h2>
+          </div>
+          <p class="step-desc">
+            Formuleer je antwoord zo volledig en bondig mogelijk alsof je op het Centraal Examen zit.
+            Het correctievoorschrift zie je pas nadat je zelf hebt nagekeken.
+          </p>
+
+          <div class="field">
+            <label for="firstAnswerInput" class="sr-only">Jouw eerste eindantwoord</label>
+            <textarea
+              id="firstAnswerInput"
+              rows="5"
+              placeholder="Typ hier je eerste antwoord..."
+            ></textarea>
+            <div class="textarea-meta">
+              <span id="firstWordCount">0 woorden</span>
+              <span class="hint-muted" id="firstLengthTarget"></span>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <span class="inline-note" id="firstAnswerRequirement">Vul eerst een antwoord in om door te gaan.</span>
+            <button type="button" class="btn btn-primary" id="toStep2Btn" disabled>
+              Controleer mijn formulering
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STAP 2: Automatische lokale formuleercheck + hint -->
+        <div class="card step-panel" id="step-2" hidden>
+          <div class="step-head">
+            <span class="step-tag">Stap 2 van 4</span>
+            <h2>Automatische formuleercheck &amp; zelfcheck</h2>
+          </div>
+          <p class="step-desc">
+            Hieronder krijg je gerichte feedback op de vorm en opbouw van je antwoord — nog <strong>zonder</strong> het modelantwoord of ontbrekende begrippen te verklappen.
+          </p>
+
+          <div class="readonly-answer">
+            <span class="readonly-label">Jouw eerste antwoord</span>
+            <p id="step2FirstAnswerPreview"></p>
+          </div>
+
+          <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
+
+          <!-- Opstap-hint (verborgen tot de leerling klikt) -->
+          <div class="hint-box">
+            <button type="button" class="btn btn-outline btn-sm" id="toggleHintBtn" aria-expanded="false" aria-controls="hintContent">
+              Toon formuleerhint
+            </button>
+            <div id="hintContent" class="hint-content" hidden>
+              <strong>Formuleerhint:</strong>
+              <span id="hintText"></span>
+            </div>
+          </div>
+
+          <!-- Zelfcheck-vinkjes passend bij het vraagtype -->
+          <div class="selfcheck-box">
+            <h3>Snelle zelfcheck voordat je herschrijft</h3>
+            <div id="selfCheckList" class="selfcheck-list"></div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn btn-ghost" id="backToStep1Btn">
+              <span aria-hidden="true">←</span>
+              Aanpassen
+            </button>
+            <button type="button" class="btn btn-primary" id="toStep3Btn">
+              Door naar herschrijfronde
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STAP 3: Herschrijfronde -->
+        <div class="card step-panel" id="step-3" hidden>
+          <div class="step-head">
+            <span class="step-tag">Stap 3 van 4</span>
+            <h2>Scherp je antwoord aan</h2>
+          </div>
+          <p class="step-desc">
+            Verbeter je eerste antwoord met behulp van de formuleerfeedback. Zorg dat elke stap in je redenering expliciet staat en schrap overbodige zinnen.
+          </p>
+
+          <div class="rewrite-grid">
+            <div class="rewrite-ref">
+              <div class="readonly-answer">
+                <span class="readonly-label">Jouw eerste versie</span>
+                <p id="step3FirstAnswerPreview"></p>
+              </div>
+              <div class="mini-feedback" id="step3FeedbackSummary"></div>
+              <div class="hint-box hint-box-compact">
+                <button type="button" class="btn btn-outline btn-sm" id="toggleHintStep3Btn" aria-expanded="false" aria-controls="hintContentStep3">
+                  Toon formuleerhint
+                </button>
+                <div id="hintContentStep3" class="hint-content" hidden>
+                  <strong>Formuleerhint:</strong>
+                  <span id="hintTextStep3"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rewrite-editor">
+              <div class="field">
+                <label for="revisedAnswerInput">Jouw definitieve eindantwoord</label>
+                <textarea
+                  id="revisedAnswerInput"
+                  rows="7"
+                  placeholder="Scherp hier je antwoord aan..."
+                ></textarea>
+                <div class="textarea-meta">
+                  <span id="revisedWordCount">0 woorden</span>
+                  <span class="hint-muted" id="revisedLengthTarget"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions step-actions-split">
+            <button type="button" class="btn-link-subtle" id="giveUpBtn">
+              Ik kom er niet uit, toon nakijkmodel
+            </button>
+            <div class="step-actions-group">
+              <button type="button" class="btn btn-ghost" id="backToStep2Btn">
+                <span aria-hidden="true">←</span>
+                Feedback bekijken
+              </button>
+              <button type="button" class="btn btn-primary" id="toStep4Btn">
+                Klaar, ga naar nakijken
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAP 4: Zelf nakijken met correctievoorschrift -->
+        <div class="card step-panel" id="step-4" hidden>
+          <div class="step-head step-head-score">
+            <div>
+              <span class="step-tag">Stap 4 van 4</span>
+              <h2>Zelf nakijken met het correctievoorschrift</h2>
+            </div>
+            <div class="live-score-pill" id="liveScorePill" aria-live="polite">0 / 2 punten</div>
+          </div>
+
+          <p class="step-desc" id="step4IntroDesc">
+            Vink eerlijk per deelpunt aan wat <strong>echt</strong> in jouw definitieve antwoord staat (of een antwoord van gelijke strekking). Je voortgang wordt direct opgeslagen.
+          </p>
+
+          <div class="grade-grid">
+            <!-- Linkerkolom: antwoord(en) leerling -->
+            <div class="grade-col">
+              <div class="subcard learner-answer-card">
+                <div class="subcard-head">
+                  <h3>Jouw definitieve antwoord</h3>
+                  <label class="toggle-inline">
+                    <input type="checkbox" id="compareFirstToggle" />
+                    <span>Toon 1e versie</span>
+                  </label>
+                </div>
+                <p id="step4FinalAnswer" class="answer-display"></p>
+                <div id="step4FirstCompareBox" class="compare-first-box" hidden>
+                  <span class="readonly-label">Eerste versie (ter vergelijking)</span>
+                  <p id="step4FirstAnswer"></p>
+                </div>
+              </div>
+
+              <!-- Examentip -->
+              <div class="tip-card">
+                <div class="tip-title">Examentip &amp; veelgemaakte fout</div>
+                <p id="step4ExamTip"></p>
+              </div>
+            </div>
+
+            <!-- Rechterkolom: losse scorepunten + voorbeeldantwoord -->
+            <div class="grade-col">
+              <div class="subcard rubric-card">
+                <div class="subcard-head">
+                  <h3>Scorepunten correctievoorschrift</h3>
+                  <span class="rubric-note">of een antwoord van gelijke strekking</span>
+                </div>
+                <div id="rubricAanvulling" class="rubric-aanvulling" role="note" hidden></div>
+                <div id="rubricList" class="rubric-list"></div>
+              </div>
+
+              <div class="subcard model-answer-card">
+                <div class="subcard-head">
+                  <h3>Voorbeeldig geformuleerd eindantwoord</h3>
+                </div>
+                <p id="step4ModelAnswer" class="model-answer-text"></p>
+                <div class="highlight-legend">
+                  <span><span class="hl-signal">signaalwoord</span> oorzaak-gevolg / vergelijking</span>
+                  <span><span class="hl-concept">vakbegrip</span> kernbegrip / bron</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions step-actions-split">
+            <button type="button" class="btn btn-ghost" id="backToStep3Btn">
+              <span aria-hidden="true">←</span>
+              Terug naar herschrijven
+            </button>
+            <button type="button" class="btn btn-primary btn-lg" id="nextQuestionBtn">
+              Volgende vraag
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sessie-eindscherm -->
+        <div class="card step-panel" id="step-summary" hidden>
+          <div class="summary-hero">
+            <p class="eyebrow">Oefensessie afgerond</p>
+            <h2 id="summaryScoreTitle">0 / 0 punten (0%)</h2>
+            <p id="summaryMessage" class="step-desc"></p>
+          </div>
+
+          <div id="summaryList" class="summary-list"></div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="summaryWeakBtn" hidden>
+              Oefen zwakste vragen opnieuw
+            </button>
+            <button type="button" class="btn btn-outline" id="summaryProgressBtn">
+              Bekijk volledig voortgangsoverzicht
+            </button>
+            <button type="button" class="btn btn-ghost" id="summaryHomeBtn">
+              Terug naar filterscherm
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           WEERGAVE 3: VOORTGANGSOVERZICHT
+           =================================================================== -->
+      <section id="view-progress" class="view" hidden aria-labelledby="progressHeading">
+        <div class="section-head progress-head">
+          <div>
+            <p class="eyebrow">Lokale voortgang (opgeslagen in deze browser)</p>
+            <h1 id="progressHeading">Jouw voortgangsoverzicht</h1>
+          </div>
+          <div class="reset-control">
+            <button type="button" class="btn btn-outline btn-danger-outline btn-sm" id="resetProgressBtn">
+              Voortgang resetten
+            </button>
+            <div class="reset-confirm" id="resetConfirmBox" hidden>
+              <span>Weet je het zeker?</span>
+              <button type="button" class="btn btn-danger btn-sm" id="confirmResetBtn">Ja, wis alles</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancelResetBtn">Annuleer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Totaalpercentage</span>
+            <span class="kpi-value" id="progTotalPct">–</span>
+            <span class="kpi-sub" id="progTotalPoints">0 / 0 punten behaald</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Geoefende vragen</span>
+            <span class="kpi-value" id="progAttemptedCount">0 / 0</span>
+            <span class="kpi-sub" id="progRemainingCount">Nog 0 te gaan</span>
+          </div>
+          <div class="card kpi-card kpi-card-highlight">
+            <span class="kpi-label">Meeste puntenwinst</span>
+            <span class="kpi-value kpi-value-sm" id="progFocusArea">Nog geen data</span>
+            <span class="kpi-sub" id="progFocusHint">Oefen een vraag om advies te krijgen.</span>
+          </div>
+        </div>
+
+        <div class="progress-breakdown-grid">
+          <div class="card">
+            <h2>Score per domein</h2>
+            <div id="domainBreakdown" class="breakdown-list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Score per vraagtype</h2>
+            <div id="typeBreakdown" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Overzicht per vraag</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="progPracticeWeakBtn" hidden>
+              Oefen mijn zwakste vragen
+            </button>
+          </div>
+          <div id="progressQuestionTable" class="progress-question-list"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>VWO Aardrijkskunde Eindexamentrainer · 100% statisch voor GitHub Pages</span>
+      <span>Voortgang wordt alleen lokaal in jouw browser opgeslagen.</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL: SPIEKKAART FORMULEREN & EXAMENWERKWOORDEN
+       ===================================================================== -->
+  <div class="modal-backdrop" id="spiekkaartModal" role="dialog" aria-modal="true" aria-labelledby="spiekkaartTitle" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Altijd bij de hand</p>
+          <h2 id="spiekkaartTitle">Spiekkaart Formuleren &amp; Examenwerkwoorden</h2>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="spiekkaartModal" aria-label="Sluit spiekkaart">×</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Onderdelen spiekkaart">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="rules">
+          6 gouden formuleerregels
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="verbs">
+          Examenwerkwoorden
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="methods">
+          6 werkwijzen (Syllabus)
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="tab-rules" role="tabpanel">
+          <div id="spiekkaartRulesList" class="rules-list"></div>
+        </div>
+        <div id="tab-verbs" role="tabpanel" hidden>
+          <div id="spiekkaartVerbsList" class="verbs-guide-list"></div>
+        </div>
+        <div id="tab-methods" role="tabpanel" hidden>
+          <div id="spiekkaartMethodsList" class="verbs-guide-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: BRONAFBEELDING VERGROTEN (LIGHTBOX VOOR FASE 2)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle" hidden>
+    <div class="modal-dialog modal-xl">
+      <div class="modal-head">
+        <h2 id="imageModalTitle">Bronafbeelding</h2>
+        <button type="button" class="icon-close" data-close-modal="imageModal" aria-label="Sluit afbeelding">×</button>
+      </div>
+      <div class="modal-body image-modal-body">
+        <img id="imageModalImg" src="" alt="" />
+        <p id="imageModalCaption" class="image-modal-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Databestand eerst (normale script-tag, geen fetch, dus geen lokale CORS-fouten) -->
+  <script src="./data/examens.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
