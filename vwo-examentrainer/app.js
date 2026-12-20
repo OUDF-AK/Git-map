@@ -220,6 +220,82 @@
   // State
   // --------------------------------------------------------------------------
   const allQuestions = Array.isArray(window.EXAMEN_DATA) ? window.EXAMEN_DATA : [];
+  const kaartenkaterns =
+    window.KAARTENKATERN_DATA && typeof window.KAARTENKATERN_DATA === "object"
+      ? window.KAARTENKATERN_DATA
+      : {};
+  const examenbladLinks =
+    window.EXAMENBLAD_LINKS && typeof window.EXAMENBLAD_LINKS === "object"
+      ? window.EXAMENBLAD_LINKS
+      : {};
+
+  // Automatische detectie van lokale bronnen (./bronnen/):
+  // - Lokaal / besloten (met bronnen/): "available" -> ingebouwde viewer
+  // - Publiek op GitHub Pages (zonder bronnen/) of ?bronnen=extern: "missing" -> Examenblad.nl fallback
+  const localMediaStatus = {};
+  const forceExternalMedia = (function () {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("bronnen") === "extern";
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  function isLocalMediaMissing(examKey) {
+    if (forceExternalMedia) return true;
+    return localMediaStatus[examKey] === "missing";
+  }
+
+  function refreshCurrentQuestionMedia() {
+    const q = getCurrentQuestion();
+    if (!q || state.currentView !== "practice") return;
+    updateTopbarKaartenkatern(q);
+    renderSources(q);
+  }
+
+  function probeLocalMedia() {
+    Object.keys(kaartenkaterns).forEach(function (examKey) {
+      if (forceExternalMedia) {
+        localMediaStatus[examKey] = "missing";
+        return;
+      }
+      const kk = kaartenkaterns[examKey];
+      if (!kk || !Array.isArray(kk.paginas) || kk.paginas.length === 0) {
+        localMediaStatus[examKey] = "missing";
+        return;
+      }
+      localMediaStatus[examKey] = "unknown";
+      const probe = new Image();
+      probe.onload = function () {
+        if (probe.naturalWidth > 0) {
+          localMediaStatus[examKey] = "available";
+        } else {
+          localMediaStatus[examKey] = "missing";
+          refreshCurrentQuestionMedia();
+        }
+      };
+      probe.onerror = function () {
+        localMediaStatus[examKey] = "missing";
+        refreshCurrentQuestionMedia();
+      };
+      probe.src = kk.paginas[0].afbeelding;
+    });
+  }
+
+  const viewerState = {
+    items: [],
+    index: 0,
+    zoom: 0, // 0 = passend, anders schaalfactor t.o.v. viewportbreedte (bijv. 1.5, 2.0, 2.5, 3.0)
+    baseTitle: "",
+    isDragging: false,
+    dragMoved: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    scrollStartLeft: 0,
+    scrollStartTop: 0
+  };
+  const ZOOM_STEPS = [0, 1.5, 2.0, 2.5, 3.0];
 
   const state = {
     progress: loadProgress(),
@@ -675,6 +751,7 @@
 
     // Oefenscherm
     backToStartBtn: document.getElementById("backToStartBtn"),
+    openKaartenkaternTopBtn: document.getElementById("openKaartenkaternTopBtn"),
     sessionCounter: document.getElementById("sessionCounter"),
     stepper: document.getElementById("stepper"),
     questionCard: document.getElementById("questionCard"),
@@ -774,6 +851,16 @@
     spiekkaartMethodsList: document.getElementById("spiekkaartMethodsList"),
     imageModal: document.getElementById("imageModal"),
     imageModalTitle: document.getElementById("imageModalTitle"),
+    imageModalToolbar: document.getElementById("imageModalToolbar"),
+    imageModalNav: document.getElementById("imageModalNav"),
+    imgPrevBtn: document.getElementById("imgPrevBtn"),
+    imageModalPageSelect: document.getElementById("imageModalPageSelect"),
+    imgNextBtn: document.getElementById("imgNextBtn"),
+    imgZoomOutBtn: document.getElementById("imgZoomOutBtn"),
+    imgZoomLevel: document.getElementById("imgZoomLevel"),
+    imgZoomInBtn: document.getElementById("imgZoomInBtn"),
+    imgZoomFitBtn: document.getElementById("imgZoomFitBtn"),
+    imageModalViewport: document.getElementById("imageModalViewport"),
     imageModalImg: document.getElementById("imageModalImg"),
     imageModalCaption: document.getElementById("imageModalCaption")
   };
@@ -824,12 +911,105 @@
     }
   }
 
-  function openImageLightbox(src, title, caption) {
-    dom.imageModalTitle.textContent = title || "Bronafbeelding";
-    dom.imageModalImg.src = src;
-    dom.imageModalImg.alt = caption || title || "Bronafbeelding";
-    dom.imageModalCaption.textContent = caption || "";
+  function applyViewerZoom(zoomValue) {
+    viewerState.zoom = zoomValue;
+    const isZoomed = zoomValue > 0;
+    dom.imageModalViewport.classList.toggle("is-zoomed", isZoomed);
+    if (isZoomed) {
+      const targetWidth = Math.max(
+        320,
+        Math.round(dom.imageModalViewport.clientWidth * zoomValue)
+      );
+      dom.imageModalImg.style.width = targetWidth + "px";
+      dom.imageModalImg.style.maxWidth = "none";
+      dom.imageModalImg.style.maxHeight = "none";
+      dom.imgZoomLevel.textContent = Math.round(zoomValue * 100) + "%";
+    } else {
+      dom.imageModalImg.style.width = "";
+      dom.imageModalImg.style.maxWidth = "";
+      dom.imageModalImg.style.maxHeight = "";
+      dom.imgZoomLevel.textContent = "Passend";
+      dom.imageModalViewport.scrollTop = 0;
+      dom.imageModalViewport.scrollLeft = 0;
+    }
+    const idx = ZOOM_STEPS.indexOf(zoomValue);
+    dom.imgZoomOutBtn.disabled = zoomValue === 0;
+    dom.imgZoomInBtn.disabled = idx >= ZOOM_STEPS.length - 1 && zoomValue >= 3.0;
+    dom.imgZoomFitBtn.disabled = zoomValue === 0;
+  }
+
+  function stepViewerZoom(dir) {
+    const cur = viewerState.zoom;
+    if (dir > 0) {
+      const next = ZOOM_STEPS.find(function (z) { return z > cur + 0.01; });
+      if (next !== undefined) applyViewerZoom(next);
+    } else {
+      let prev = 0;
+      for (let i = ZOOM_STEPS.length - 1; i >= 0; i--) {
+        if (ZOOM_STEPS[i] < cur - 0.01) {
+          prev = ZOOM_STEPS[i];
+          break;
+        }
+      }
+      applyViewerZoom(prev);
+    }
+  }
+
+  function renderViewerItem() {
+    const item = viewerState.items[viewerState.index];
+    if (!item) return;
+    dom.imageModalTitle.textContent =
+      viewerState.items.length > 1
+        ? viewerState.baseTitle + " — " + (item.titel || "Pagina " + (viewerState.index + 1))
+        : item.titel || viewerState.baseTitle || "Bronafbeelding";
+    dom.imageModalImg.src = item.afbeelding;
+    dom.imageModalImg.alt = item.caption || item.titel || "Bronafbeelding";
+    dom.imageModalCaption.textContent = item.caption || "";
+    dom.imageModalPageSelect.value = String(viewerState.index);
+    dom.imgPrevBtn.disabled = viewerState.index <= 0;
+    dom.imgNextBtn.disabled = viewerState.index >= viewerState.items.length - 1;
+    applyViewerZoom(0);
+  }
+
+  function openMediaViewer(items, startIndex, modalTitle) {
+    if (!Array.isArray(items) || items.length === 0) return;
+    viewerState.items = items;
+    viewerState.index = Math.max(0, Math.min(startIndex || 0, items.length - 1));
+    viewerState.baseTitle = modalTitle || items[0].titel || "Bronafbeelding";
+
+    const hasMultiple = items.length > 1;
+    dom.imageModalNav.hidden = !hasMultiple;
+    clearNode(dom.imageModalPageSelect);
+    items.forEach(function (it, i) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = it.titel || "Pagina " + (i + 1);
+      dom.imageModalPageSelect.appendChild(opt);
+    });
+
     openModal("imageModal");
+    renderViewerItem();
+  }
+
+  function openKaartenkaternViewer(key, note) {
+    const kk = kaartenkaterns[key];
+    if (!kk || !Array.isArray(kk.paginas) || kk.paginas.length === 0) return;
+    const items = kk.paginas.map(function (pg) {
+      return {
+        titel: pg.titel || "Pagina " + pg.pagina,
+        afbeelding: pg.afbeelding,
+        caption: note || kk.titel
+      };
+    });
+    openMediaViewer(items, 0, kk.titel || "Kaartenkatern");
+  }
+
+  function openImageLightbox(src, title, caption) {
+    openMediaViewer(
+      [{ titel: title || "Bronafbeelding", afbeelding: src, caption: caption || "" }],
+      0,
+      title || "Bronafbeelding"
+    );
   }
 
   function populateSpiekkaart() {
@@ -1100,6 +1280,25 @@
     return state.sessionQueue[state.sessionIndex] || null;
   }
 
+  function updateTopbarKaartenkatern(q) {
+    if (!dom.openKaartenkaternTopBtn) return;
+    const kkKey = q.jaar + "|" + q.tijdvak;
+    const kk = kaartenkaterns[kkKey];
+    const eb = examenbladLinks[kkKey];
+    const hasLocal = kk && Array.isArray(kk.paginas) && kk.paginas.length > 0 && !isLocalMediaMissing(kkKey);
+
+    if (hasLocal) {
+      const tvShort = q.tijdvak === "Tijdvak 1" ? "TV1" : "TV2";
+      dom.openKaartenkaternTopBtn.textContent = "Kaartenkatern " + q.jaar + " " + tvShort;
+      dom.openKaartenkaternTopBtn.hidden = false;
+    } else if (eb && eb.url) {
+      dom.openKaartenkaternTopBtn.textContent = "Bronnen & Kaartenkatern (Examenblad.nl) ↗";
+      dom.openKaartenkaternTopBtn.hidden = false;
+    } else {
+      dom.openKaartenkaternTopBtn.hidden = true;
+    }
+  }
+
   function loadCurrentQuestion() {
     const q = getCurrentQuestion();
     if (!q) {
@@ -1119,6 +1318,8 @@
 
     dom.sessionCounter.textContent =
       "Vraag " + (state.sessionIndex + 1) + " van " + state.sessionQueue.length;
+
+    updateTopbarKaartenkatern(q);
 
     dom.questionCard.hidden = false;
     dom.verbTooltip.hidden = true;
@@ -1282,35 +1483,171 @@
     }
     dom.sourcesBox.hidden = false;
 
+    const examKey = q.jaar + "|" + q.tijdvak;
+    const eb = examenbladLinks[examKey] || null;
+    const useExternal = isLocalMediaMissing(examKey);
+
+    if (useExternal && eb && eb.url) {
+      const notice = el("div", "sources-external-notice");
+      notice.setAttribute("role", "note");
+      const noticeText = el(
+        "p",
+        "",
+        "Tip: open het officiële Bronnenboekje (" +
+          eb.bronnenboekjeCode +
+          ") en Kaartenkatern (" +
+          eb.kaartenkaternCode +
+          ") via Examenblad.nl in een tweede tabblad naast deze trainer."
+      );
+      notice.appendChild(noticeText);
+      dom.sourcesList.appendChild(notice);
+    }
+
     q.bronnen.forEach(function (src) {
       const item = el("div", "source-item");
+      const body = el("div", "source-item-body");
 
-      if (src.afbeelding) {
+      // Verzamel een of meerdere bronafbeeldingen (of eerste kaartpagina bij kaartenkatern)
+      const imgPaths = Array.isArray(src.afbeeldingen) && src.afbeeldingen.length > 0
+        ? src.afbeeldingen
+        : src.afbeelding
+          ? [src.afbeelding]
+          : [];
+      const kk = src.kaartenkaternKey ? kaartenkaterns[src.kaartenkaternKey] : null;
+      const hasKk = kk && Array.isArray(kk.paginas) && kk.paginas.length > 0;
+      const kkEb = src.kaartenkaternKey ? examenbladLinks[src.kaartenkaternKey] || eb : eb;
+
+      if (!useExternal && imgPaths.length > 0) {
+        const mediaItems = imgPaths.map(function (p, i) {
+          return {
+            titel:
+              imgPaths.length > 1
+                ? (src.titel || "Bron") + " (" + (i + 1) + "/" + imgPaths.length + ")"
+                : src.titel || "Bronafbeelding",
+            afbeelding: p,
+            caption: src.omschrijving || ""
+          };
+        });
+        const thumbGroup = el("div", "source-thumb-group");
+        imgPaths.forEach(function (p, i) {
+          const thumbBtn = el("button", "source-thumb-btn");
+          thumbBtn.type = "button";
+          thumbBtn.title = "Klik om afbeelding te vergroten";
+          const img = document.createElement("img");
+          img.src = p;
+          img.loading = "lazy";
+          img.alt =
+            imgPaths.length > 1
+              ? (src.titel || "Bronafbeelding") + " pagina " + (i + 1)
+              : src.titel || "Bronafbeelding";
+          img.addEventListener("error", function () {
+            if (localMediaStatus[examKey] !== "missing") {
+              localMediaStatus[examKey] = "missing";
+              refreshCurrentQuestionMedia();
+              return;
+            }
+            thumbBtn.remove();
+            if (thumbGroup.children.length === 0) thumbGroup.remove();
+          });
+          thumbBtn.addEventListener("click", function () {
+            openMediaViewer(mediaItems, i, src.titel || "Bronafbeelding");
+          });
+          thumbBtn.appendChild(img);
+          if (imgPaths.length > 1) {
+            thumbBtn.appendChild(el("span", "source-thumb-badge", (i + 1) + "/" + imgPaths.length));
+          }
+          thumbGroup.appendChild(thumbBtn);
+        });
+        item.appendChild(thumbGroup);
+      } else if (!useExternal && hasKk) {
         const thumbBtn = el("button", "source-thumb-btn");
         thumbBtn.type = "button";
-        thumbBtn.title = "Klik om afbeelding te vergroten";
+        thumbBtn.title = "Klik om kaartenkatern te openen";
         const img = document.createElement("img");
-        img.src = src.afbeelding;
-        img.alt = src.titel || "Bronafbeelding";
+        img.src = kk.paginas[0].afbeelding;
+        img.loading = "lazy";
+        img.alt = kk.titel || "Kaartenkatern";
         img.addEventListener("error", function () {
+          if (localMediaStatus[examKey] !== "missing") {
+            localMediaStatus[examKey] = "missing";
+            refreshCurrentQuestionMedia();
+            return;
+          }
           thumbBtn.remove();
-          const missingNote = el(
-            "p",
-            "hint-muted",
-            "Bronafbeelding (" + src.afbeelding + ") niet gevonden."
-          );
-          body.appendChild(missingNote);
         });
         thumbBtn.addEventListener("click", function () {
-          openImageLightbox(src.afbeelding, src.titel, src.omschrijving);
+          openKaartenkaternViewer(src.kaartenkaternKey, src.omschrijving || "");
         });
         thumbBtn.appendChild(img);
+        thumbBtn.appendChild(el("span", "source-thumb-badge", kk.paginas.length + " p."));
         item.appendChild(thumbBtn);
       }
 
-      const body = el("div", "source-item-body");
       body.appendChild(el("strong", "", src.titel || "Bron"));
       body.appendChild(el("p", "", src.omschrijving || ""));
+
+      if (useExternal) {
+        const actions = el("div", "source-actions");
+        if (imgPaths.length > 0 && eb && eb.url) {
+          const extBron = document.createElement("a");
+          extBron.className = "btn btn-outline btn-sm";
+          extBron.href = eb.url;
+          extBron.target = "_blank";
+          extBron.rel = "noopener noreferrer";
+          extBron.textContent = "Open Bronnenboekje op Examenblad.nl ↗";
+          actions.appendChild(extBron);
+        }
+        if (hasKk && kkEb && kkEb.url) {
+          const extKk = document.createElement("a");
+          extKk.className = "btn btn-primary btn-sm";
+          extKk.href = kkEb.url;
+          extKk.target = "_blank";
+          extKk.rel = "noopener noreferrer";
+          extKk.textContent = "Open Kaartenkatern op Examenblad.nl ↗";
+          actions.appendChild(extKk);
+        }
+        if (actions.children.length > 0) {
+          body.appendChild(actions);
+        }
+      } else if (imgPaths.length > 0 || hasKk) {
+        const actions = el("div", "source-actions");
+        if (imgPaths.length > 0) {
+          const mediaItems = imgPaths.map(function (p, i) {
+            return {
+              titel:
+                imgPaths.length > 1
+                  ? (src.titel || "Bron") + " (" + (i + 1) + "/" + imgPaths.length + ")"
+                  : src.titel || "Bronafbeelding",
+              afbeelding: p,
+              caption: src.omschrijving || ""
+            };
+          });
+          const openBtn = el(
+            "button",
+            "btn btn-outline btn-sm",
+            imgPaths.length > 1 ? "Bekijk pagina's (" + imgPaths.length + ")" : "Vergroot bron"
+          );
+          openBtn.type = "button";
+          openBtn.addEventListener("click", function () {
+            openMediaViewer(mediaItems, 0, src.titel || "Bronafbeelding");
+          });
+          actions.appendChild(openBtn);
+        }
+        if (hasKk) {
+          const kkBtn = el(
+            "button",
+            "btn btn-primary btn-sm",
+            "Open kaartenkatern (" + kk.paginas.length + " kaarten)"
+          );
+          kkBtn.type = "button";
+          kkBtn.addEventListener("click", function () {
+            openKaartenkaternViewer(src.kaartenkaternKey, src.omschrijving || "");
+          });
+          actions.appendChild(kkBtn);
+        }
+        body.appendChild(actions);
+      }
+
       if (src.tekst) {
         const details = el("details", "source-text-details");
         details.open = Boolean(src.autoOpen);
@@ -1928,13 +2265,102 @@
       });
     });
 
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") {
-        if (!dom.imageModal.hidden) {
-          closeModal("imageModal");
-        } else if (!dom.spiekkaartModal.hidden) {
-          closeModal("spiekkaartModal");
+    if (dom.openKaartenkaternTopBtn) {
+      dom.openKaartenkaternTopBtn.addEventListener("click", function () {
+        const q = getCurrentQuestion();
+        if (!q) return;
+        const key = q.jaar + "|" + q.tijdvak;
+        if (isLocalMediaMissing(key)) {
+          const eb = examenbladLinks[key];
+          if (eb && eb.url) {
+            window.open(eb.url, "_blank", "noopener,noreferrer");
+          }
+          return;
         }
+        openKaartenkaternViewer(key, "Officieel kaartenkatern bij " + q.jaar + " · " + q.tijdvak);
+      });
+    }
+
+    // Viewer-navigatie, zoom & drag-to-pan
+    dom.imgPrevBtn.addEventListener("click", function () {
+      if (viewerState.index > 0) {
+        viewerState.index--;
+        renderViewerItem();
+      }
+    });
+    dom.imgNextBtn.addEventListener("click", function () {
+      if (viewerState.index < viewerState.items.length - 1) {
+        viewerState.index++;
+        renderViewerItem();
+      }
+    });
+    dom.imageModalPageSelect.addEventListener("change", function () {
+      viewerState.index = Number(dom.imageModalPageSelect.value) || 0;
+      renderViewerItem();
+    });
+    dom.imgZoomInBtn.addEventListener("click", function () {
+      stepViewerZoom(1);
+    });
+    dom.imgZoomOutBtn.addEventListener("click", function () {
+      stepViewerZoom(-1);
+    });
+    dom.imgZoomFitBtn.addEventListener("click", function () {
+      applyViewerZoom(0);
+    });
+
+    dom.imageModalViewport.addEventListener("mousedown", function (ev) {
+      if (viewerState.zoom <= 0 || ev.button !== 0) return;
+      viewerState.isDragging = true;
+      viewerState.dragMoved = false;
+      viewerState.dragStartX = ev.clientX;
+      viewerState.dragStartY = ev.clientY;
+      viewerState.scrollStartLeft = dom.imageModalViewport.scrollLeft;
+      viewerState.scrollStartTop = dom.imageModalViewport.scrollTop;
+      dom.imageModalViewport.classList.add("is-dragging");
+      ev.preventDefault();
+    });
+    window.addEventListener("mousemove", function (ev) {
+      if (!viewerState.isDragging) return;
+      const dx = ev.clientX - viewerState.dragStartX;
+      const dy = ev.clientY - viewerState.dragStartY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) viewerState.dragMoved = true;
+      dom.imageModalViewport.scrollLeft = viewerState.scrollStartLeft - dx;
+      dom.imageModalViewport.scrollTop = viewerState.scrollStartTop - dy;
+    });
+    window.addEventListener("mouseup", function () {
+      if (!viewerState.isDragging) return;
+      viewerState.isDragging = false;
+      dom.imageModalViewport.classList.remove("is-dragging");
+    });
+    dom.imageModalImg.addEventListener("click", function () {
+      if (viewerState.dragMoved) {
+        viewerState.dragMoved = false;
+        return;
+      }
+      applyViewerZoom(viewerState.zoom > 0 ? 0 : 1.75);
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (!dom.imageModal.hidden) {
+        if (ev.key === "Escape") {
+          closeModal("imageModal");
+        } else if (ev.key === "ArrowLeft" && viewerState.index > 0) {
+          viewerState.index--;
+          renderViewerItem();
+        } else if (ev.key === "ArrowRight" && viewerState.index < viewerState.items.length - 1) {
+          viewerState.index++;
+          renderViewerItem();
+        } else if (ev.key === "+" || ev.key === "=") {
+          stepViewerZoom(1);
+        } else if (ev.key === "-") {
+          stepViewerZoom(-1);
+        } else if (ev.key === "0") {
+          applyViewerZoom(0);
+        }
+        return;
+      }
+      if (ev.key === "Escape" && !dom.spiekkaartModal.hidden) {
+        closeModal("spiekkaartModal");
       }
     });
 
@@ -1961,6 +2387,7 @@
     populateSpiekkaart();
     populateYearTermFilter();
     updatePhaseBanner();
+    probeLocalMedia();
     bindEvents();
     renderStartView();
   }

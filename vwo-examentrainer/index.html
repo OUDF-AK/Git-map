@@ -178,7 +178,12 @@
             <span aria-hidden="true">←</span>
             Terug naar overzicht
           </button>
-          <div class="session-counter" id="sessionCounter">Vraag 1 van 3</div>
+          <div class="practice-topbar-right">
+            <button type="button" class="btn btn-outline btn-sm" id="openKaartenkaternTopBtn" hidden>
+              Kaartenkatern
+            </button>
+            <div class="session-counter" id="sessionCounter">Vraag 1 van 3</div>
+          </div>
         </div>
 
         <!-- 4-staps voortgangsbalk -->
@@ -583,7 +588,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL: BRONAFBEELDING VERGROTEN (LIGHTBOX VOOR FASE 2)
+       MODAL: BRON- & KAARTENKATERN-VIEWER (MET PAGINANAVIGATIE & ZOOM)
        ===================================================================== -->
   <div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle" hidden>
     <div class="modal-dialog modal-xl">
@@ -591,10 +596,27 @@
         <h2 id="imageModalTitle">Bronafbeelding</h2>
         <button type="button" class="icon-close" data-close-modal="imageModal" aria-label="Sluit afbeelding">×</button>
       </div>
-      <div class="modal-body image-modal-body">
-        <img id="imageModalImg" src="" alt="" />
-        <p id="imageModalCaption" class="image-modal-caption"></p>
+      <div class="image-modal-toolbar" id="imageModalToolbar">
+        <div class="image-modal-nav" id="imageModalNav" hidden>
+          <button type="button" class="btn btn-outline btn-sm" id="imgPrevBtn" aria-label="Vorige pagina">
+            ← Vorige
+          </button>
+          <select id="imageModalPageSelect" aria-label="Kies pagina of kaart"></select>
+          <button type="button" class="btn btn-outline btn-sm" id="imgNextBtn" aria-label="Volgende pagina">
+            Volgende →
+          </button>
+        </div>
+        <div class="image-modal-zoom" role="group" aria-label="Zoom-bediening">
+          <button type="button" class="btn btn-outline btn-sm" id="imgZoomOutBtn" aria-label="Uitzoomen">−</button>
+          <span class="zoom-level-label" id="imgZoomLevel" aria-live="polite">Passend</span>
+          <button type="button" class="btn btn-outline btn-sm" id="imgZoomInBtn" aria-label="Inzoomen">+</button>
+          <button type="button" class="btn btn-outline btn-sm" id="imgZoomFitBtn">Passend</button>
+        </div>
       </div>
+      <div class="image-modal-viewport" id="imageModalViewport">
+        <img id="imageModalImg" src="" alt="" draggable="false" />
+      </div>
+      <p id="imageModalCaption" class="image-modal-caption"></p>
     </div>
   </div>
 

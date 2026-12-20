@@ -108,7 +108,7 @@ window.GEO_GLOBE = (function () {
    * Scherpe 2048x1024 Bosatlas-wereldtextuur getekend uit echte Natural Earth
    * kustlijnen (GEO_WORLD_PATHS) + exacte Australië GeoJSON (AUS_THEMATIC_DATA).
    */
-  function buildBosatlasEarthTexture(oceanImg) {
+  function buildBosatlasEarthTexture(oceanImg, reliefImg) {
     const W = 2048;
     const H = 1024;
     const canvas = document.createElement('canvas');
@@ -125,16 +125,14 @@ window.GEO_GLOBE = (function () {
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Alleen extra bathymetrie-laag compositen op http(s) zodat file:// nooit canvas-taint krijgt
+    // Op http(s) (GitHub Pages): echte Natural Earth / OSM oceaanbathymetrie compositen
     if (oceanImg && oceanImg.complete && oceanImg.naturalWidth > 0 && window.location.protocol !== 'file:') {
       try {
         ctx.save();
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = 0.42;
         ctx.drawImage(oceanImg, 0, 0, W, H);
         ctx.restore();
-      } catch (_e) {
-        // Negeer bij cross-origin restrictie
-      }
+      } catch (_e) {}
     }
 
     const worldPaths = window.GEO_WORLD_PATHS;
@@ -157,8 +155,8 @@ window.GEO_GLOBE = (function () {
       ctx.lineCap = 'round';
       Object.entries(worldPaths).forEach(([continent, paths]) => {
         ctx.fillStyle = continentColors[continent] || '#d5e2c4';
-        ctx.strokeStyle = continent === 'antarctica' ? '#b7cbd6' : '#738b7c';
-        ctx.lineWidth = 0.65;
+        ctx.strokeStyle = continent === 'antarctica' ? '#b7cbd6' : '#5e7667';
+        ctx.lineWidth = 0.72;
         for (let i = 0; i < paths.length; i++) {
           const p2d = new Path2D(paths[i]);
           ctx.fill(p2d);
@@ -166,6 +164,25 @@ window.GEO_GLOBE = (function () {
         }
       });
       ctx.restore();
+
+      // Op http(s): echt Natural Earth / OSM bergreliëf (Andes, Himalaya, Alpen, Rockies) binnen landmasker!
+      if (reliefImg && reliefImg.complete && reliefImg.naturalWidth > 0 && window.location.protocol !== 'file:') {
+        try {
+          ctx.save();
+          ctx.beginPath();
+          ctx.scale(sx, sy);
+          const landMask = new Path2D();
+          Object.entries(worldPaths).forEach(([continent, paths]) => {
+            if (continent === 'antarctica') return;
+            for (let i = 0; i < paths.length; i++) landMask.addPath(new Path2D(paths[i]));
+          });
+          ctx.clip(landMask);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 0.72;
+          ctx.drawImage(reliefImg, 0, 0, W, H);
+          ctx.restore();
+        } catch (_e) {}
+      }
     }
 
     const lonToX = (lon) => ((lon + 180) / 360) * W;
@@ -512,13 +529,17 @@ window.GEO_GLOBE = (function () {
 
     if (window.location.protocol !== 'file:') {
       const oceanImg = new Image();
-      oceanImg.onload = () => {
+      const reliefImg = new Image();
+      const refreshTex = () => {
         const oldMap = earthMat.map;
-        earthMat.map = buildBosatlasEarthTexture(oceanImg);
+        earthMat.map = buildBosatlasEarthTexture(oceanImg, reliefImg);
         earthMat.needsUpdate = true;
         if (oldMap) oldMap.dispose();
       };
+      oceanImg.onload = refreshTex;
+      reliefImg.onload = refreshTex;
       oceanImg.src = '../wereldkaart/assets/maps/world-ocean-osm.png';
+      reliefImg.src = '../wereldkaart/assets/maps/world-relief-osm.png';
     }
 
     const atmoMat = new THREE.ShaderMaterial({

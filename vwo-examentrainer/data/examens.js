@@ -30,6 +30,7 @@
   const BRONNEN_2026_TV1 = {
     bron1: {
       titel: "Bron 1 · De route van de New York City Marathon door de vijf stadsdelen",
+      afbeelding: "./bronnen/2026-tv1/bron-p02.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 2) — tekst, routekaart (Start op Staten Island, Finish in Central Park/Manhattan) en kaart met de vijf stadsdelen van New York.",
       tekstLabel: "Lees brontekst & legenda (Bron 1)",
@@ -45,11 +46,13 @@
     },
     bron2: {
       titel: "Bron 2 · Finish van de New York City Marathon",
+      afbeelding: "./bronnen/2026-tv1/bron-p03.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 3) — foto van de finish in Central Park (Manhattan) met op de achtergrond de wolkenkrabbers van New York."
     },
     bron3: {
       titel: "Bron 3 · Leefgebied van de Sami",
+      afbeelding: "./bronnen/2026-tv1/bron-p04.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 4) — tekst en kaart 'Aan de Sami toegekende weidegronden' (lente/herfst, zomer, winter, heel het jaar, Zweedse graasrechten in Noorwegen, grens leefgebied Sami).",
       tekstLabel: "Lees brontekst & legenda (Bron 3)",
@@ -67,11 +70,13 @@
     },
     bron4: {
       titel: "Bron 4a & 4b · Seizoenen in het leefgebied van de Sami",
+      afbeelding: "./bronnen/2026-tv1/bron-p05.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 5) — foto's: 4a 'Rendieren van de sami in de herfst, Zweden' (sneeuwvrije toendra) en 4b 'Hondensledetocht in de winter, Zweden' (sneeuwbedekking)."
     },
     bron5: {
       titel: "Bron 5 · IJzerertsmijn van Kiruna",
+      afbeelding: "./bronnen/2026-tv1/bron-p06.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 6) — tekst, overzichtskaart 'Spoorlijn Narvik Kiruna Luleå' en dwarsdoorsnede 'Winning van de Kiruna-ertsen' (open mijn tot 1965, schachten daarna).",
       tekstLabel: "Lees brontekst (Bron 5)",
@@ -80,6 +85,7 @@
     },
     bron6: {
       titel: "Bron 6 · Zeldzame aardmetalen in het leefgebied van de Sami",
+      afbeelding: "./bronnen/2026-tv1/bron-p07.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 7) — tekst en 4-fasen schema 'Ontstaan van winbare zeldzame aardmetalen'.",
       tekstLabel: "Lees brontekst & fasen 1 t/m 4 (Bron 6)",
@@ -92,16 +98,19 @@
     },
     bron7: {
       titel: "Bron 7 · Plaatgrenzen nabij Zuid-Azië",
+      afbeelding: "./bronnen/2026-tv1/bron-p08.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 8) — kaart met plaatgrenzen nabij Zuid-Azië en locaties a, b en c."
     },
     bron8: {
       titel: "Bron 8 · Beweging van de Indische plaat",
+      afbeelding: "./bronnen/2026-tv1/bron-p08.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 8) — kaart met posities van de Indische plaat 70, 55, 38 en 10 miljoen jaar geleden."
     },
     bron9: {
       titel: "Bron 9 · De Mount Everest",
+      afbeelding: "./bronnen/2026-tv1/bron-p09.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 9) — tekst over kalksteen met fossielen op de top en de Yellow Band uit marmer eronder.",
       tekstLabel: "Lees brontekst (Bron 9)",
@@ -110,26 +119,31 @@
     },
     bron10: {
       titel: "Bron 10 · Dwarsdoorsnede van de Mount Everest en omgeving",
+      afbeelding: "./bronnen/2026-tv1/bron-p09.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 9) — foto/schets en geologische dwarsdoorsnede van Lhotse-Nuptse, Mount Everest, Changtse en Changzheng."
     },
     bron11: {
       titel: "Bron 11 · Natuurkundige overzichtskaart Peru",
+      afbeelding: "./bronnen/2026-tv1/bron-p10.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 10) — hoogtekaart met Iquitos, Pacaya-Samiria-reservaat, Ucayali, Trujillo, Lima, Cusco, Arequipa en de Andes."
     },
     bron12: {
       titel: "Bron 12 · Klimaatdiagrammen van vier plaatsen uit bron 11",
+      afbeelding: "./bronnen/2026-tv1/bron-p11.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 11) — vier klimaatdiagrammen (a, b, c en d) behorend bij Arequipa, Cusco, Iquitos en Trujillo."
     },
     bron13: {
       titel: "Bron 13 · Zuid-Amerika, temperatuur en neerslag",
+      afbeelding: "./bronnen/2026-tv1/bron-p12.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 12) — kaarten van temperatuur en neerslag in Zuid-Amerika in januari en juli."
     },
     bron14: {
       titel: "Bron 14 · Het Pacaya-Samiria-reservaat",
+      afbeelding: "./bronnen/2026-tv1/bron-p13.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 13) — tekst en satellietbeeld van de rivieren Marañon en Ucayali.",
       tekstLabel: "Lees brontekst (Bron 14)",
@@ -138,6 +152,7 @@
     },
     bron15: {
       titel: "Bron 15 · Miljoenen Venezolanen gaan naar het buitenland",
+      afbeelding: "./bronnen/2026-tv1/bron-p14.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 14) — brontekst met de letters (a), (b), (c) en (d) achter de betreffende zinnen.",
       tekstLabel: "Lees volledige brontekst met (a)–(d) (Bron 15)",
@@ -149,21 +164,25 @@
     },
     bron16: {
       titel: "Bron 16 · Venezolanen in Latijns-Amerika (mei 2022)",
+      afbeelding: "./bronnen/2026-tv1/bron-p15.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 15) — kaart met aantallen Venezolaanse migranten per land in Latijns-Amerika."
     },
     bron17: {
       titel: "Bron 17 · Bebouwing op het strand",
+      afbeelding: "./bronnen/2026-tv1/bron-p16.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 16) — foto van strandhuisjes direct voor de zeereep/duinen."
     },
     bron18: {
       titel: "Bron 18 · Het westelijk deel van Schouwen-Duiveland",
+      afbeelding: "./bronnen/2026-tv1/bron-p16.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 16) — kaart met Brouwersdam, Grevelingenmeer, Renesse, Burgh-Haamstede, Roggenplaat en Oosterscheldekering."
     },
     bron19: {
       titel: "Bron 19 · Levensverwachting in Utrecht",
+      afbeelding: "./bronnen/2026-tv1/bron-p17.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 17) — tekst en wijkkaart 'Levensverwachting per wijk in Utrecht, 2022'.",
       tekstLabel: "Lees brontekst & wijkwaarden (Bron 19)",
@@ -184,11 +203,13 @@
     },
     bron20: {
       titel: "Bron 20 · De grens tussen Overvecht-Zuid en Tuindorp",
+      afbeelding: "./bronnen/2026-tv1/bron-p18.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 18) — luchtfoto van de grens tussen Overvecht-Zuid (wijk Overvecht) en Tuindorp (wijk Noordoost)."
     },
     bron21: {
       titel: "Bron 21 · De stad als gezonde leefomgeving",
+      afbeelding: "./bronnen/2026-tv1/bron-p19.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 19) — tekst over VNG & Omgevingswet en infographic 'Gezondheidswinst door beschermen én bevorderen'.",
       tekstLabel: "Lees brontekst & kernpunten infographic (Bron 21)",
@@ -200,6 +221,7 @@
     },
     bron22: {
       titel: "Bron 22 · Samenwerken aan een gezonde leefomgeving (VNG)",
+      afbeelding: "./bronnen/2026-tv1/bron-p20.jpg",
       omschrijving:
         "Bronnenboekje 2026 TV1 (p. 20) — infographic en overzicht van maatregelen 1 t/m 25 in de leefomgeving.",
       tekstLabel: "Lees lijst maatregelen 1 t/m 25 (Bron 22)",
@@ -240,95 +262,113 @@
   function kaartenkatern(toelichting) {
     return {
       titel: "Kaartenkatern 2026 TV1",
-      omschrijving: "Pak het officiële Kaartenkatern 2026 tijdvak 1 erbij — " + toelichting
+      kaartenkaternKey: "2026|Tijdvak 1",
+      omschrijving: "Kaartenkatern 2026 TV1 — " + toelichting
     };
   }
 
   const BRONNEN_2026_TV2 = {
     bron1: {
       titel: "Bron 1 · Territoriale en internationale wateren",
+      afbeelding: "./bronnen/2026-tv2/bron-p02.jpg",
       omschrijving:
-        "Pak bron 1 uit het Bronnenboekje 2026 tijdvak 2 erbij (territoriale en internationale wateren, regelgeving en VN-verdrag 2023)."
+        "Bronnenboekje 2026 TV2 (p. 2) — territoriale en internationale wateren, regelgeving en VN-verdrag 2023."
     },
     bron2: {
       titel: "Bron 2 · Exclusieve economische zones (EEZ)",
+      afbeelding: "./bronnen/2026-tv2/bron-p03.jpg",
       omschrijving:
-        "Pak bron 2 uit het Bronnenboekje 2026 tijdvak 2 erbij (overzicht van territoriale wateren en exclusieve economische zones, o.a. rond de Spratly-eilanden)."
+        "Bronnenboekje 2026 TV2 (p. 3) — overzicht van territoriale wateren en exclusieve economische zones, o.a. rond de Spratly-eilanden."
     },
     bron3: {
       titel: "Bron 3 · Productieketen van zonnepanelen",
+      afbeelding: "./bronnen/2026-tv2/bron-p04.jpg",
       omschrijving:
-        "Pak bron 3 uit het Bronnenboekje 2026 tijdvak 2 erbij (stappen in de productieketen van zonnepanelen: polysilicium/siliciumstaven, wafers, zonnecellen en assemblage)."
+        "Bronnenboekje 2026 TV2 (p. 4) — stappen in de productieketen van zonnepanelen: polysilicium/siliciumstaven, wafers, zonnecellen en assemblage."
     },
     bron4: {
       titel: "Bron 4 · Mondiale spreiding productie van zonnepanelen",
+      afbeelding: "./bronnen/2026-tv2/bron-p05.jpg",
       omschrijving:
-        "Pak bron 4 uit het Bronnenboekje 2026 tijdvak 2 erbij (gegevens over de productie en vraag naar zonnepanelen vanaf 2010)."
+        "Bronnenboekje 2026 TV2 (p. 5) — gegevens over de productie en vraag naar zonnepanelen vanaf 2010."
     },
     bron5: {
       titel: "Bron 5 · Vulkaanuitbarstingen op Reykjanes",
+      afbeelding: "./bronnen/2026-tv2/bron-p06.jpg",
       omschrijving:
-        "Pak bron 5 uit het Bronnenboekje 2026 tijdvak 2 erbij (foto van vulkaantoerisme bij de uitbarstingen op het schiereiland Reykjanes, IJsland)."
+        "Bronnenboekje 2026 TV2 (p. 6) — foto en tekst over vulkaantoerisme bij de uitbarstingen op het schiereiland Reykjanes, IJsland."
     },
     bron6: {
       titel: "Bron 6 · Kaart schiereiland Reykjanes",
+      afbeelding: "./bronnen/2026-tv2/bron-p07.jpg",
       omschrijving:
-        "Pak bron 6 uit het Bronnenboekje 2026 tijdvak 2 erbij (kaart van het schiereiland Reykjanes met geomorfologische verschijnselen en monitoring)."
+        "Bronnenboekje 2026 TV2 (p. 7) — topografische kaart van het schiereiland Reykjanes (omgeving Grindavík) met geomorfologische verschijnselen."
     },
     bron7: {
       titel: "Bron 7 · De Illhorn, Illgraben en Illbach",
+      afbeelding: "./bronnen/2026-tv2/bron-p08.jpg",
       omschrijving:
-        "Pak bron 7 uit het Bronnenboekje 2026 tijdvak 2 erbij (de hellingen en dalen van de Illgraben en Illbach bij de Illhorn in Zwitserland)."
+        "Bronnenboekje 2026 TV2 (p. 8) — de hellingen en dalen van de Illgraben en Illbach bij de Illhorn in Zwitserland."
     },
     bron8: {
       titel: "Bron 8 · Het Rhônedal",
+      afbeelding: "./bronnen/2026-tv2/bron-p09.jpg",
       omschrijving:
-        "Pak bron 8 uit het Bronnenboekje 2026 tijdvak 2 erbij (kaart van de loop van de Rhône van Zwitserland naar Frankrijk)."
+        "Bronnenboekje 2026 TV2 (p. 9) — kaart van het stroomgebied van de Rhône van Zwitserland naar Frankrijk."
     },
     bron9: {
       titel: "Bron 9 · Gletsjers in Patagonië / Perito Moreno",
+      afbeelding: "./bronnen/2026-tv2/bron-p10.jpg",
       omschrijving:
-        "Pak bron 9 uit het Bronnenboekje 2026 tijdvak 2 erbij (de gletsjers in Patagonië en de Perito Moreno-gletsjer)."
+        "Bronnenboekje 2026 TV2 (p. 10) — de gletsjers in Patagonië en de Perito Moreno-gletsjer."
     },
     bron10: {
       titel: "Bron 10 · De Perito Moreno-gletsjer, Lago Argentino en Brazo Rico",
+      afbeelding: "./bronnen/2026-tv2/bron-p11.jpg",
       omschrijving:
-        "Pak bron 10 uit het Bronnenboekje 2026 tijdvak 2 erbij (kaart/overzicht van de Perito Moreno-gletsjer, Lago Argentino, Brazo Rico en omliggende gletsjermeren)."
+        "Bronnenboekje 2026 TV2 (p. 11) — satellietbeeld en waterhuishouding van Lago Argentino, Brazo Rico en Laguna de Los Témpanos."
     },
     bron11: {
       titel: "Bron 11 · Laguna de Los Témpanos en gletsjermeren",
+      afbeelding: "./bronnen/2026-tv2/bron-p11.jpg",
       omschrijving:
-        "Pak bron 11 uit het Bronnenboekje 2026 tijdvak 2 erbij (meren en afzettingen in de Andes / Patagonië)."
+        "Bronnenboekje 2026 TV2 (p. 11) — dwarsdoorsnede van Laguna de Los Témpanos en omliggende gletsjermeren."
     },
     bron12: {
       titel: "Bron 12 · Herkomst van de bevolking in vier Zuid-Amerikaanse landen",
+      afbeelding: "./bronnen/2026-tv2/bron-p12.jpg",
       omschrijving:
-        "Pak bron 12 uit het Bronnenboekje 2026 tijdvak 2 erbij (diagrammen/gegevens a t/m d over de herkomst van de bevolking in Argentinië, Bolivia, Brazilië en Peru)."
+        "Bronnenboekje 2026 TV2 (p. 12) — diagrammen a t/m d over de herkomst van de bevolking in Argentinië, Bolivia, Brazilië en Peru."
     },
     bron13: {
       titel: "Bron 13 · Ontwikkeling werkgelegenheid en beleid in Argentinië",
+      afbeelding: "./bronnen/2026-tv2/bron-p12.jpg",
       omschrijving:
-        "Pak bron 13 uit het Bronnenboekje 2026 tijdvak 2 erbij (gegevens over het politieke beleid en de werkgelegenheid in de secundaire sector in Argentinië rond en na 1970)."
+        "Bronnenboekje 2026 TV2 (p. 12) — gegevens over het politieke beleid en de werkgelegenheid in de secundaire sector in Argentinië rond en na 1970."
     },
     bron14: {
       titel: "Bron 14 · Exportpakket van Argentinië",
+      afbeelding: "./bronnen/2026-tv2/bron-p13.jpg",
       omschrijving:
-        "Pak bron 14 uit het Bronnenboekje 2026 tijdvak 2 erbij (samenstelling van het exportpakket van Argentinië)."
+        "Bronnenboekje 2026 TV2 (p. 13) — exportsamenstelling van Argentinië (2023)."
     },
     bron15: {
       titel: "Bron 15 · Samenwerkingsverbanden tussen gemeenten in Nederland",
+      afbeelding: "./bronnen/2026-tv2/bron-p14.jpg",
       omschrijving:
-        "Pak bron 15 uit het Bronnenboekje 2026 tijdvak 2 erbij (kaart van gemeentelijke samenwerkingsverbanden in Nederland, o.a. in de Randstad, Noord-Brabant en Drenthe)."
+        "Bronnenboekje 2026 TV2 (p. 14) — kaart van gemeentelijke samenwerkingsverbanden in Nederland, o.a. in de Randstad, Noord-Brabant en Drenthe."
     },
     bron16: {
       titel: "Bron 16 · Nationaal Park Zuid-Kennemerland",
+      afbeelding: "./bronnen/2026-tv2/bron-p16.jpg",
       omschrijving:
-        "Pak bron 16 uit het Bronnenboekje 2026 tijdvak 2 erbij (kaart/overzicht van kustbeheer, slufters en windsleuven in Nationaal Park Zuid-Kennemerland)."
+        "Bronnenboekje 2026 TV2 (p. 16) — kaart en tekst over windsleuven en kustbeheer in Nationaal Park Zuid-Kennemerland."
     },
     bron17: {
       titel: "Bron 17 · Resultaten windsleuven Nationaal Park Zuid-Kennemerland",
+      afbeelding: "./bronnen/2026-tv2/bron-p17.jpg",
       omschrijving:
-        "Pak bron 17 uit het Bronnenboekje 2026 tijdvak 2 erbij (gegevens/kaartbeeld van de effecten van de windsleuven in Nationaal Park Zuid-Kennemerland)."
+        "Bronnenboekje 2026 TV2 (p. 17) — vergelijking van de vijf windsleuven kort na aanleg in 2012 en in 2023."
     }
   };
 
@@ -339,13 +379,15 @@
   function kaartenkatern2026tv2(toelichting) {
     return {
       titel: "Kaartenkatern 2026 TV2",
-      omschrijving: "Pak het officiële Kaartenkatern 2026 tijdvak 2 erbij — " + toelichting
+      kaartenkaternKey: "2026|Tijdvak 2",
+      omschrijving: "Kaartenkatern 2026 TV2 — " + toelichting
     };
   }
 
   const BRONNEN_2025_TV1 = {
     bron1: {
       titel: "Bron 1 · De samenwerkingsverbanden BRICS en G7",
+      afbeelding: "./bronnen/2025-tv1/bron-p02.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 2) — tekst en wereldkaart (G7-landen, oorspronkelijke BRICS-landen en nieuwe BRICS-landen).",
       tekstLabel: "Lees brontekst & legenda (Bron 1)",
@@ -360,6 +402,7 @@
     },
     bron2: {
       titel: "Bron 2 · Top 10 landen met het hoogste bbp, in miljard dollar",
+      afbeelding: "./bronnen/2025-tv1/bron-p03.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 3) — twee tabellen: in 2023 en in 2050 (verwacht).",
       tekstLabel: "Bekijk tabellen bbp 2023 en 2050 (Bron 2)",
@@ -390,6 +433,7 @@
     },
     bron3: {
       titel: "Bron 3 · Raketlanceringen naar de ruimte",
+      afbeelding: "./bronnen/2025-tv1/bron-p04.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 4) — tekst en gestapelde staafgrafiek 1957–2018 (boven as: niet-commerciële raketlanceringen; onder as: commerciële raketlanceringen; legenda: landen in Europa, Verenigde Staten, India, China, Sovjet-Unie / Rusland, Japan, overige landen).",
       tekstLabel: "Lees brontekst (Bron 3)",
@@ -398,11 +442,13 @@
     },
     bron4: {
       titel: "Bron 4 · Budget voor raketlanceringen per land en van de Europese Unie in 2021 (in miljoenen dollars)",
+      afbeelding: "./bronnen/2025-tv1/bron-p05.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 5) — cirkeldiagram/overzicht (o.a. VS 54.589, China 10.286, Japan 4.214, Frankrijk 3.952, Rusland 3.567, EU 2.574, Duitsland 2.377, India 1.963, Italië 1.481, VK 1.464)."
     },
     bron5: {
       titel: "Bron 5 · De uitbarsting van La Soufrière op Saint Vincent",
+      afbeelding: "./bronnen/2025-tv1/bron-p06.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 6) — tekst, foto aswolk en kaart 'Verspreiding van de vulkanische assen bij de uitbarsting van La Soufrière in april 2021' (hoogte asdeeltjes ≤10, 15, ≥20 km; oostwaarts over Barbados).",
       tekstLabel: "Lees brontekst (Bron 5)",
@@ -411,6 +457,7 @@
     },
     bron6: {
       titel: "Bron 6 · Vijf fasen in het ontstaan van explosief vulkanisme bij La Soufrière (in willekeurige volgorde)",
+      afbeelding: "./bronnen/2025-tv1/bron-p07.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 7) — vijf fasen (a t/m e) in willekeurige volgorde.",
       tekstLabel: "Lees de vijf fasen a t/m e (Bron 6)",
@@ -423,16 +470,19 @@
     },
     bron7: {
       titel: "Bron 7 · Bathymetrische kaart Caribisch gebied (zeediepte)",
+      afbeelding: "./bronnen/2025-tv1/bron-p07.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 7) — kaart met Puerto Rico trog, Puerto Rico, St. Vincent, Barbados, Tobago, Trinidad en zeediepte (0 tot -3.000 m)."
     },
     bron8: {
       titel: "Bron 8 · Midden-Amerika Tektoniek en vulkanisme",
+      afbeelding: "./bronnen/2025-tv1/bron-p08.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 8) — kaart (Grote Bosatlas 56e, 197a) met Caribische plaat, Zuid-Amerikaanse plaat, Noord-Amerikaanse plaat, Cocosplaat en subductiezone ten oosten van St. Vincent/La Soufrière."
     },
     bron9: {
       titel: "Bron 9 · Iceberg Alley",
+      afbeelding: "./bronnen/2025-tv1/bron-p10.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 10) — tekst, overzichtskaart (plaatsen 1 t/m 4, Iceberg Alley, locatie Titanic) en foto 'IJsberg voor de kust van Newfoundland'.",
       tekstLabel: "Lees brontekst (Bron 9)",
@@ -442,16 +492,19 @@
     },
     bron10: {
       titel: "Bron 10 · Klimaatgrafieken van de vier aangegeven plaatsen op de kaart in bron 9 (in willekeurige volgorde)",
+      afbeelding: "./bronnen/2025-tv1/bron-p11.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 11) — klimaatgrafieken a, b, c en d."
     },
     bron11: {
       titel: "Bron 11 · Geologische kaart van Brazilië",
+      afbeelding: "./bronnen/2025-tv1/bron-p12.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 12) — kaart met sedimentgesteenten (Kwartair t/m Paleozoïcum) en stollings- en metamorfe gesteenten (Mesozoïcum, Paleozoïsche intrusies, Precambrium)."
     },
     bron12: {
       titel: "Bron 12 · De Roraima tafelberg",
+      afbeelding: "./bronnen/2025-tv1/bron-p13.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 13) — tekst en foto van Mount Roraima.",
       tekstLabel: "Lees brontekst (Bron 12)",
@@ -460,11 +513,13 @@
     },
     bron13: {
       titel: "Bron 13 · Goudafzettingen in een deel van Zuid-Amerika",
+      afbeelding: "./bronnen/2025-tv1/bron-p13.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 13) — kaart van Venezuela, Guyana, Suriname, Frans-Guyana en Brazilië met grote/kleine hoeveelheid goudafzetting."
     },
     bron14: {
       titel: "Bron 14 · De Atacamawoestijn: fast fashion desert",
+      afbeelding: "./bronnen/2025-tv1/bron-p14.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 14) — tekst en foto 'Gedumpte kleding in de Atacamawoestijn'.",
       tekstLabel: "Lees brontekst (Bron 14)",
@@ -473,11 +528,13 @@
     },
     bron15: {
       titel: "Bron 15 · Verandering van de ruimtelijke inrichting tussen 1996 en 2015 in de Randstad",
+      afbeelding: "./bronnen/2025-tv1/bron-p16.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 16) — kaart met Zandmotor, VINEX-wijken (Ypenburg, Oosterheem, Leidsche Rijn) en legenda (bebouwing in 1996; ingericht tussen 1996 en 2015: bebouwd gebied, bedrijfsterrein, semi-bebouwd gebied, natuurgebied, agrarisch gebied, recreatiegebied, glastuinbouw)."
     },
     bron16: {
       titel: "Bron 16 · Twee toekomstscenario’s voor de Randstad in 2050",
+      afbeelding: "./bronnen/2025-tv1/bron-p17.jpg",
       omschrijving:
         "Bronnenboekje 2025 TV1 (p. 17) — kaarten 'groen land' en 'mondiaal ondernemend' met legenda (stad en regio, economie, klimaatadaptatie incl. reservering piekafvoer rivieren, waterwinning, zoet-zoutovergang, water vasthouden, vernatting veenweidegebieden, en landelijk gebied)."
     }
@@ -490,9 +547,87 @@
   function kaartenkatern2025tv1(toelichting) {
     return {
       titel: "Kaartenkatern 2025 TV1",
-      omschrijving: "Pak het officiële Kaartenkatern 2025 tijdvak 1 erbij — " + toelichting
+      kaartenkaternKey: "2025|Tijdvak 1",
+      omschrijving: "Kaartenkatern 2025 TV1 — " + toelichting
     };
   }
+
+  window.EXAMENBLAD_LINKS = {
+    "2026|Tijdvak 1": {
+      url: "https://www.examenblad.nl/vak/aardrijkskunde-vwo/2026",
+      label: "Examenblad.nl · CE 2026 TV1",
+      bronnenboekjeCode: "VW-0131-a-26-1-b",
+      kaartenkaternCode: "VW-0131-a-26-1-k"
+    },
+    "2026|Tijdvak 2": {
+      url: "https://www.examenblad.nl/vak/aardrijkskunde-vwo/2026",
+      label: "Examenblad.nl · CE 2026 TV2",
+      bronnenboekjeCode: "VW-0131-a-26-2-b",
+      kaartenkaternCode: "VW-0131-a-26-2-k"
+    },
+    "2025|Tijdvak 1": {
+      url: "https://www.examenblad.nl/vak/aardrijkskunde-vwo-2025/2025/vwo",
+      label: "Examenblad.nl · CE 2025 TV1",
+      bronnenboekjeCode: "VW-0131-a-25-1-b",
+      kaartenkaternCode: "VW-0131-a-25-1-k"
+    }
+  };
+
+  window.KAARTENKATERN_DATA = {
+    "2026|Tijdvak 1": {
+      titel: "Kaartenkatern 2026 · Tijdvak 1",
+      paginas: [
+        { pagina: 1, titel: "p. 1 · Inhoudsopgave", afbeelding: "./bronnen/2026-tv1/kaart-p01.jpg" },
+        { pagina: 3, titel: "p. 3 · Wereld", afbeelding: "./bronnen/2026-tv1/kaart-p03.jpg" },
+        { pagina: 4, titel: "p. 4 · Europa", afbeelding: "./bronnen/2026-tv1/kaart-p04.jpg" },
+        { pagina: 5, titel: "p. 5 · Zuid-Amerika Natuurkundig", afbeelding: "./bronnen/2026-tv1/kaart-p05.jpg" },
+        { pagina: 6, titel: "p. 6 · Zuid-Amerika Staatkundig", afbeelding: "./bronnen/2026-tv1/kaart-p06.jpg" },
+        { pagina: 7, titel: "p. 7 · Noord-Europa", afbeelding: "./bronnen/2026-tv1/kaart-p07.jpg" },
+        { pagina: 8, titel: "p. 8 · Nederland", afbeelding: "./bronnen/2026-tv1/kaart-p08.jpg" },
+        { pagina: 9, titel: "p. 9 · Zuid-Nederland", afbeelding: "./bronnen/2026-tv1/kaart-p09.jpg" },
+        { pagina: 10, titel: "p. 10 · Aarde Platentektoniek", afbeelding: "./bronnen/2026-tv1/kaart-p10.jpg" },
+        { pagina: 11, titel: "p. 11 · Aarde Klimaatgebieden / Zeestromen", afbeelding: "./bronnen/2026-tv1/kaart-p11.jpg" },
+        { pagina: 12, titel: "p. 12 · Europa Economie", afbeelding: "./bronnen/2026-tv1/kaart-p12.jpg" },
+        { pagina: 13, titel: "p. 13 · New York Bevolking", afbeelding: "./bronnen/2026-tv1/kaart-p13.jpg" }
+      ]
+    },
+    "2026|Tijdvak 2": {
+      titel: "Kaartenkatern 2026 · Tijdvak 2",
+      paginas: [
+        { pagina: 1, titel: "p. 1 · Inhoudsopgave", afbeelding: "./bronnen/2026-tv2/kaart-p01.jpg" },
+        { pagina: 3, titel: "p. 3 · Wereld", afbeelding: "./bronnen/2026-tv2/kaart-p03.jpg" },
+        { pagina: 4, titel: "p. 4 · Europa", afbeelding: "./bronnen/2026-tv2/kaart-p04.jpg" },
+        { pagina: 5, titel: "p. 5 · Zuidoost-Azië", afbeelding: "./bronnen/2026-tv2/kaart-p05.jpg" },
+        { pagina: 6, titel: "p. 6 · Zuid-Amerika Natuurkundig", afbeelding: "./bronnen/2026-tv2/kaart-p06.jpg" },
+        { pagina: 7, titel: "p. 7 · Zuid-Amerika Staatkundig", afbeelding: "./bronnen/2026-tv2/kaart-p07.jpg" },
+        { pagina: 8, titel: "p. 8 · Alpen", afbeelding: "./bronnen/2026-tv2/kaart-p08.jpg" },
+        { pagina: 9, titel: "p. 9 · Nederland", afbeelding: "./bronnen/2026-tv2/kaart-p09.jpg" },
+        { pagina: 10, titel: "p. 10 · Midden-Nederland", afbeelding: "./bronnen/2026-tv2/kaart-p10.jpg" },
+        { pagina: 11, titel: "p. 11 · Aarde Platentektoniek", afbeelding: "./bronnen/2026-tv2/kaart-p11.jpg" },
+        { pagina: 12, titel: "p. 12 · Aarde Luchtdruk en wind", afbeelding: "./bronnen/2026-tv2/kaart-p12.jpg" },
+        { pagina: 13, titel: "p. 13 · Zuid-Amerika Temperatuur en neerslag", afbeelding: "./bronnen/2026-tv2/kaart-p13.jpg" },
+        { pagina: 14, titel: "p. 14 · Europa Energie", afbeelding: "./bronnen/2026-tv2/kaart-p14.jpg" }
+      ]
+    },
+    "2025|Tijdvak 1": {
+      titel: "Kaartenkatern 2025 · Tijdvak 1",
+      paginas: [
+        { pagina: 1, titel: "p. 1 · Inhoudsopgave", afbeelding: "./bronnen/2025-tv1/kaart-p01.jpg" },
+        { pagina: 3, titel: "p. 3 · Wereld", afbeelding: "./bronnen/2025-tv1/kaart-p03.jpg" },
+        { pagina: 4, titel: "p. 4 · Europa", afbeelding: "./bronnen/2025-tv1/kaart-p04.jpg" },
+        { pagina: 5, titel: "p. 5 · Noord-Amerika", afbeelding: "./bronnen/2025-tv1/kaart-p05.jpg" },
+        { pagina: 6, titel: "p. 6 · Zuid-Amerika Natuurkundig", afbeelding: "./bronnen/2025-tv1/kaart-p06.jpg" },
+        { pagina: 7, titel: "p. 7 · Zuid-Amerika Staatkundig", afbeelding: "./bronnen/2025-tv1/kaart-p07.jpg" },
+        { pagina: 8, titel: "p. 8 · Midden-Amerika", afbeelding: "./bronnen/2025-tv1/kaart-p08.jpg" },
+        { pagina: 9, titel: "p. 9 · Nederland", afbeelding: "./bronnen/2025-tv1/kaart-p09.jpg" },
+        { pagina: 10, titel: "p. 10 · Midden-Nederland", afbeelding: "./bronnen/2025-tv1/kaart-p10.jpg" },
+        { pagina: 11, titel: "p. 11 · Aarde Platentektoniek", afbeelding: "./bronnen/2025-tv1/kaart-p11.jpg" },
+        { pagina: 12, titel: "p. 12 · Aarde Luchtdruk en wind", afbeelding: "./bronnen/2025-tv1/kaart-p12.jpg" },
+        { pagina: 13, titel: "p. 13 · Aarde Klimaatgebieden en zeestromen", afbeelding: "./bronnen/2025-tv1/kaart-p13.jpg" },
+        { pagina: 14, titel: "p. 14 · Zuid-Amerika Landschappen", afbeelding: "./bronnen/2025-tv1/kaart-p14.jpg" }
+      ]
+    }
+  };
 
   window.EXAMEN_DATA = [
     // ========================================================================
