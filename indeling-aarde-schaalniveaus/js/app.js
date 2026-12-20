@@ -20,7 +20,6 @@
     const panelScales = document.getElementById('panelScales');
 
     const conceptsModal = document.getElementById('conceptsModal');
-    const bron11Modal = document.getElementById('bron11Modal');
 
     let quiz = null;
 
@@ -64,7 +63,7 @@
     // 4. Initialiseer Deel 3: Direct gekoppeld Onderzoek & Quiz-paneel
     quiz = window.GEO_QUIZ.initQuizModule({ globe, scales, switchTab });
 
-    // 5. Modals (Begrippenoverzicht & Originele Bron 11)
+    // 5. Modal (Begrippenoverzicht)
     document.getElementById('openConceptsBtn').addEventListener('click', () => {
       quiz.openConceptsModal();
     });
@@ -75,20 +74,9 @@
       if (e.target === conceptsModal) conceptsModal.hidden = true;
     });
 
-    document.getElementById('btnShowBron11Modal').addEventListener('click', () => {
-      bron11Modal.hidden = false;
-    });
-    document.getElementById('closeBron11Modal').addEventListener('click', () => {
-      bron11Modal.hidden = true;
-    });
-    bron11Modal.addEventListener('click', (e) => {
-      if (e.target === bron11Modal) bron11Modal.hidden = true;
-    });
-
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         conceptsModal.hidden = true;
-        bron11Modal.hidden = true;
       }
     });
 

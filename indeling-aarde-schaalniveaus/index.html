@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Indeling van de aarde (3D) &amp; Schaalniveaus · De Geo H1 Australië</title>
-  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animaties voor Australië en Nederland, Bron 11 en gekoppelde onderzoeksvragen." />
+  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animaties voor Australië en Nederland en gekoppelde onderzoeksvragen." />
   <link rel="icon" type="image/png" href="../images/wereldbol.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -259,9 +259,6 @@
                 <button type="button" class="btn btn-outline btn-sm" id="btnCompareGen" aria-pressed="false" hidden>
                   Vergelijk 1:25.000 &harr; 1:100.000
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnShowBron11Modal" title="Bekijk originele Bron 11 afbeelding">
-                  Originele Bron 11
-                </button>
               </div>
             </div>
 
@@ -327,7 +324,7 @@
                   <!-- Uitlegbalk per schaalniveau -->
                   <div class="level-info-grid">
                     <div class="info-cell">
-                      <span class="info-label">Schaalniveau (Bron 11)</span>
+                      <span class="info-label">Schaalniveau</span>
                       <strong id="scaleInfoLevel">Mondiaal (wereld)</strong>
                     </div>
                     <div class="info-cell">
@@ -374,10 +371,9 @@
 
               </div>
 
-              <!-- INTERACTIEVE BRON 11 SCHAALINDICATOR (Altijd gekoppeld!) -->
-              <aside class="bron11-panel" id="bron11Panel" aria-label="Bron 11 De geografische schaalniveaus">
+              <!-- INTERACTIEVE SCHAALINDICATOR (Altijd gekoppeld!) -->
+              <aside class="bron11-panel" id="bron11Panel" aria-label="De geografische schaalniveaus">
                 <div class="bron11-head">
-                  <span class="bron11-tag">Bron 11</span>
                   <span class="bron11-title">Schaalniveaus</span>
                 </div>
 
@@ -464,28 +460,6 @@
         <button type="button" class="modal-close" id="closeConceptsModal" aria-label="Sluiten">&times;</button>
       </div>
       <div class="modal-body" id="conceptsModalBody"></div>
-    </div>
-  </div>
-
-  <!-- =======================================================================
-       MODAL 2: ORIGINELE BRON 11 AFBEELDING
-       ======================================================================= -->
-  <div class="modal-backdrop" id="bron11Modal" hidden role="dialog" aria-modal="true" aria-labelledby="bron11ModalTitle">
-    <div class="modal-dialog modal-bron11">
-      <div class="modal-header">
-        <div>
-          <span class="modal-kicker">Methode De Geo · Hoofdstuk 1</span>
-          <h2 id="bron11ModalTitle">Bron 11 — De geografische schaalniveaus</h2>
-        </div>
-        <button type="button" class="modal-close" id="closeBron11Modal" aria-label="Sluiten">&times;</button>
-      </div>
-      <div class="modal-body">
-        <img src="assets/bron11-schaalniveaus.jpg" alt="Bron 11: De geografische schaalniveaus van lokaal tot mondiaal met pijl inzoomen en uitzoomen" class="bron11-original-img" />
-        <p class="bron11-modal-note">
-          Hoe verder je naar boven gaat (<strong>inzoomen</strong>), hoe kleiner het gebied op de kaart maar hoe <strong>meer details</strong> je ziet.
-          Ga je naar beneden (<strong>uitzoomen</strong>), dan zie je een <strong>groter gebied</strong> maar <strong>minder details</strong> (generalisatie).
-        </p>
-      </div>
     </div>
   </div>
 

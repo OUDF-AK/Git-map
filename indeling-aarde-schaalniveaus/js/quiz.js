@@ -67,13 +67,13 @@ window.GEO_QUIZ = (function () {
   },
   {
     id: 'schaalniveaus',
-    name: '5 geografische schaalniveaus (Bron 11)',
+    name: '5 geografische schaalniveaus',
     desc: 'Van klein naar groot: lokaal (plaats) → regionaal (streek/provincie) → nationaal (land) → continentaal (werelddeel) → mondiaal (wereld).',
     questionIds: ['q6', 'q10'],
     demo: (ctrl) => {
       ctrl.switchTab('scales');
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Bekijk de 5 schaalniveaus in Bron 11!');
+      ctrl.scales.pulseHint('bron11', 'Bekijk de 5 schaalniveaus naast de kaart!');
     }
   },
   {
@@ -283,7 +283,7 @@ window.GEO_QUIZ = (function () {
     type: 'slider-steps',
     badge: 'Animatie-koppelvraag (3 stappen)',
     prompt: 'Schuif de zoom-slider in de Australië-animatie naar het juiste schaalniveau voor deze 3 gebieden:',
-    sub: 'Gebruik de zoom-slider links (of Bron 11) en klik daarna op "Controleer slider".',
+    sub: 'Gebruik de zoom-slider links (of het overzicht Schaalniveaus) en klik daarna op "Controleer slider".',
     onEnter: (ctrl) => {
       ctrl.scales.setSubView('australia');
     },
@@ -292,7 +292,7 @@ window.GEO_QUIZ = (function () {
       { targetLabel: 'Het centrum van Sydney', expectedLevel: 4, levelName: 'Lokaal' },
       { targetLabel: 'Heel Australië', expectedLevel: 2, levelName: 'Nationaal' }
     ],
-    hintText: 'Kijk in Bron 11 rechts van de kaart: plaats = lokaal, streek/landsdeel = regionaal, land = nationaal!',
+    hintText: 'Kijk in het overzicht Schaalniveaus rechts van de kaart: plaats = lokaal, streek/landsdeel = regionaal, land = nationaal!',
     onHint: (ctrl, stepObj) => {
       ctrl.scales.setSubView('australia');
       ctrl.scales.pulseHint('bron11', `Hint: Zoek "${stepObj.targetLabel}" — is dat een plaats, streek of land?`);
@@ -302,7 +302,7 @@ window.GEO_QUIZ = (function () {
       ctrl.scales.animateAusTo(2);
     },
     explainGood: 'Alle 3 de schaalniveaus goed gezet! De Outback is <strong>regionaal</strong> (streek), Sydney Centrum is <strong>lokaal</strong> (plaats) en heel Australië is <strong>nationaal</strong> (land).',
-    modelNote: 'Je beheerst de koppeling tussen de Australië-animatie en Bron 11!'
+    modelNote: 'Je beheerst de koppeling tussen de Australië-animatie en de schaalniveaus!'
   },
   {
     id: 'q7',
@@ -324,10 +324,10 @@ window.GEO_QUIZ = (function () {
       { id: 'in-less', label: 'Inzoomen — je ziet een groter gebied met minder detail.' },
       { id: 'in-more', label: 'Inzoomen — je ziet een kleiner gebied met meer detail.' }
     ],
-    hintText: 'Volg de oranje pijl in Bron 11: je gaat van boven (lokaal) naar beneden (mondiaal). Wat staat er onderaan de pijl?',
+    hintText: 'Volg de oranje pijl bij Schaalniveaus: je gaat van boven (lokaal) naar beneden (mondiaal). Wat staat er onderaan de pijl?',
     onHint: (ctrl) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('arrow-out', 'Hint: Kijk onderaan de oranje pijl in Bron 11!');
+      ctrl.scales.pulseHint('arrow-out', 'Hint: Kijk onderaan de oranje pijl bij Schaalniveaus!');
       ctrl.scales.playAusSequence(4, 1);
     },
     onFeedback: (ctrl) => {
@@ -420,8 +420,8 @@ window.GEO_QUIZ = (function () {
     id: 'q10',
     tab: 'scales',
     type: 'sort-bron11',
-    badge: 'Sorteeropdracht · Bron 11',
-    prompt: 'Koppel elk praktijkvoorbeeld aan het juiste geografische schaalniveau uit Bron 11:',
+    badge: 'Sorteeropdracht · Schaalniveaus',
+    prompt: 'Koppel elk praktijkvoorbeeld aan het juiste geografische schaalniveau:',
     sub: 'Kies bij elke zin tussen lokaal, regionaal, nationaal, continentaal of mondiaal. Het model links springt mee!',
     onEnter: (ctrl) => {
       ctrl.scales.setSubView('australia');
@@ -440,14 +440,14 @@ window.GEO_QUIZ = (function () {
       { id: 'trade', text: 'Handelsafspraken tussen landen in Oceanië', expected: 'continentaal' },
       { id: 'climate', text: 'Opwarming van de aarde (klimaatverandering)', expected: 'mondiaal' }
     ],
-    hintText: 'Gebruik Bron 11 als spiekbriefje: plaats = lokaal · streek/landsdeel = regionaal · land = nationaal · werelddeel = continentaal · hele wereld = mondiaal.',
+    hintText: 'Gebruik het overzicht Schaalniveaus als spiekbriefje: plaats = lokaal · streek/landsdeel = regionaal · land = nationaal · werelddeel = continentaal · hele wereld = mondiaal.',
     onHint: (ctrl) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Hint: Kijk naar de 5 rijen in Bron 11 naast de kaart!');
+      ctrl.scales.pulseHint('bron11', 'Hint: Kijk naar de 5 rijen bij Schaalniveaus naast de kaart!');
     },
     onFeedback: (ctrl) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Alle 5 schaalniveaus uit Bron 11!');
+      ctrl.scales.pulseHint('bron11', 'Alle 5 de geografische schaalniveaus op een rij!');
     },
     explainGood: 'Geweldig gedaan! Je kunt praktijkvoorbeelden moeiteloos plaatsen op alle 5 geografische schaalniveaus van <strong>lokaal</strong> tot <strong>mondiaal</strong>.',
     explainBad: 'Kijk nog eens naar de verbeterde rijen hierboven: Sydney = lokaal (plaats), Outback = regionaal (streek), Australië = nationaal (land), Oceanië = continentaal (werelddeel), hele aarde = mondiaal (wereld).',
