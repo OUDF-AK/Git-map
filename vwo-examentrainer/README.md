@@ -39,12 +39,13 @@ Open `index.html` direct in een moderne browser (Chrome, Edge, Firefox of Safari
 4. Na ongeveer een minuut staat de site live op:
    `https://<gebruikersnaam>.github.io/<repository>/`
 
-## Status: Fase 2 (CE 2026 Tijdvak 1 & Tijdvak 2 geladen)
+## Status: Fase 2 (CE 2026 TV1 & TV2 en CE 2025 TV1 geladen)
 
-- **Fase 2 (huidige versie):** Bevat **67 officiële vragen (totaal 134 punten)** uit het Centraal Examen Aardrijkskunde VWO 2026:
+- **Fase 2 (huidige versie):** Bevat **99 officiële vragen (totaal 201 punten)** uit drie Centraal Examens Aardrijkskunde VWO:
   - **CE 2026 Tijdvak 1 (`VW-0131-a-26-1`)**: 33 vragen, 68 punten (7 opgaven), inclusief de officiële **Aanvulling op het correctievoorschrift 2026-1** (`VW-0131-a-26-1-c-A1`) bij **vraag 21a** (zichtbaar in Stap 4) en letterlijke teksten uit het Bronnenboekje.
   - **CE 2026 Tijdvak 2 (`VW-0131-a-26-2`)**: 34 vragen, 66 punten (8 opgaven), met verwijzingen naar het officiële Bronnenboekje en Kaartenkatern 2026 tijdvak 2.
+  - **CE 2025 Tijdvak 1 (`VW-0131-a-25-1`)**: 32 vragen, 67 punten (7 opgaven), inclusief letterlijke teksten en tabellen uit het Bronnenboekje 2025 tijdvak 1.
   - De **Spiekkaart** sluit aan op de **Syllabus CE 2025 Aardrijkskunde VWO (versie 2)** met de 6 gouden formuleerregels, examenwerkwoorden en een 3e tab met de 6 geografische werkwijzen.
 - **Verder uitbreiden:**
-  - Extra examens (bijv. 2025 TV1/TV2) kunnen op hetzelfde schema worden toegevoegd aan `window.EXAMEN_DATA` in `data/examens.js`.
-  - Wil je losse uitgesneden kaart- of fotoafbeeldingen direct in de app tonen (of bronteksten bij TV2 aanvullen)? Plaats afbeeldingen in `./bronnen/` (bijv. `./bronnen/2026-tv2-bron15.png`) en voeg bij de bijbehorende bron in `BRONNEN_2026_TV1` of `BRONNEN_2026_TV2` (bovenaan `data/examens.js`) het veld `afbeelding: "./bronnen/..."` (of `tekst`) toe.
+  - Extra examens (bijv. 2025 TV2 of 2024 TV1/TV2) kunnen op hetzelfde schema worden toegevoegd aan `window.EXAMEN_DATA` in `data/examens.js`.
+  - Wil je losse uitgesneden kaart- of fotoafbeeldingen direct in de app tonen (of bronteksten bij TV2 aanvullen)? Plaats afbeeldingen in `./bronnen/` (bijv. `./bronnen/2025-tv1-bron15.png`) en voeg bij de bijbehorende bron in `BRONNEN_2026_TV1`, `BRONNEN_2026_TV2` of `BRONNEN_2025_TV1` (bovenaan `data/examens.js`) het veld `afbeelding: "./bronnen/..."` (of `tekst`) toe.
