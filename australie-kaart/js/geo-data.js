@@ -1157,7 +1157,7 @@ window.AUS_THEMATIC_DATA = (function () {
     },
     {
       id: 'vegetatie',
-      label: 'Vegetatie (Bosatlas)',
+      label: 'Vegetatie & natuurzones',
       layers: { landscape: false, vegetation: true, rainfall: false, population: false, aboriginal: false, grid: true },
       opacities: { landscape: 0.85, vegetation: 0.94, rainfall: 0.85, population: 0.85, aboriginal: 0.88, grid: 0.80 },
       compare: 'none'
@@ -1224,7 +1224,7 @@ window.AUS_THEMATIC_DATA = (function () {
       nr: 2,
       badge: 'Vegetatie + Neerslag',
       title: 'Hoe bepaalt neerslag welke planten er groeien?',
-      prompt: 'Combineer Vegetatie & Natuurzones (Bosatlas) met Neerslag. Volg een lijn van de noordoostkust bij Cairns naar het Eyremeer en de Grote Victoriawoestijn. Wat zie je veranderen?',
+      prompt: 'Combineer Vegetatie & Natuurzones met Neerslag. Volg een lijn van de noordoostkust bij Cairns naar het Eyremeer en de Grote Victoriawoestijn. Wat zie je veranderen?',
       preset: {
         layers: { landscape: false, vegetation: true, rainfall: true, population: false, aboriginal: false, grid: true },
         opacities: { landscape: 0.8, vegetation: 0.58, rainfall: 0.90, population: 0.8, aboriginal: 0.88, grid: 0.72 },
@@ -1244,7 +1244,7 @@ window.AUS_THEMATIC_DATA = (function () {
         {
           text: 'Overal in Australië groeit hetzelfde tropische regenwoud, los van de hoeveelheid neerslag.',
           correct: false,
-          feedback: 'Kijk goed naar de Bosatlas-vegetatiekaart: alleen de natste tropische kuststrook bij Cairns en Kaap York heeft regenwoud!'
+          feedback: 'Kijk goed naar de vegetatiekaart: alleen de natste tropische kuststrook bij Cairns en Kaap York heeft regenwoud!'
         }
       ],
       explanation: 'Uitstekend gezien! Plantengroei volgt de neerslag bijna één-op-één: <strong>tropisch regenwoud</strong> bij &gt; 1.500 mm (Cairns), <strong>gematigd bos</strong> aan de natte oostkust en Tasmanië, <strong>savanne &amp; grasland</strong> bij 500–1.000 mm, en <strong>droge struiken &amp; (half)woestijn</strong> waar minder dan 250–500 mm per jaar valt.'

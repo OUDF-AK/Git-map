@@ -81,6 +81,7 @@ window.RheinfallSim = window.RheinfallSim || {};
 
     function openPhotoLightbox(photo) {
       const p = photo || RS.Content.RHEINFALL_PHOTO;
+      if (!p || !p.src) return;
       lightboxTitle.textContent = p.title || 'De Rheinfall bij Schaffhausen';
       lightboxImg.src = p.src;
       lightboxImg.alt = p.alt || '';
@@ -275,8 +276,15 @@ window.RheinfallSim = window.RheinfallSim || {};
     }
     btnLabels.addEventListener('click', toggleLabels);
 
-    // Praktijkfoto Rheinfall
-    btnPhoto.addEventListener('click', () => openPhotoLightbox(RS.Content.RHEINFALL_PHOTO));
+    // Praktijkfoto Rheinfall (verbergen als er geen eigen/CC0-foto is ingesteld)
+    if (btnPhoto) {
+      if (!RS.Content.RHEINFALL_PHOTO) {
+        btnPhoto.hidden = true;
+        btnPhoto.style.display = 'none';
+      } else {
+        btnPhoto.addEventListener('click', () => openPhotoLightbox(RS.Content.RHEINFALL_PHOTO));
+      }
+    }
 
     // Paneel inklappen / heropenen
     btnCollapsePanel.addEventListener('click', () => {

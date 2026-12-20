@@ -786,6 +786,17 @@
       color: var(--accent);
     }
 
+    .photo-credit {
+      margin: 0.45rem 18px 0.65rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .photo-credit a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
     .photo-active {
       display: flex;
       flex-direction: column;
@@ -1376,6 +1387,7 @@
                   <p id="photoFallbackNote"></p>
                 </div>
               </div>
+              <p class="photo-credit" id="photoCredit" hidden></p>
 
               <div class="photo-body" id="photoBody" hidden>
                 <!-- Getoond zodra de naam in de legenda is onthuld -->
@@ -1415,9 +1427,24 @@
           sublineHidden: 'Kijk goed naar de hoogte van de gebouwen en de drukte',
           localSrc: '../images/chicago-1.jpg',
           localPathLabel: 'images/chicago-1.jpg',
+          localCredit: {
+            author: 'Fineas Anton',
+            license: 'CC0 1.0',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chicago_Skyline_(Unsplash).jpg'
+          },
           remoteSources: [
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Skyline_(Unsplash).jpg?width=1200',
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Downtown_Chicago_View_From_UIC_University_Hall.jpg?width=1200'
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Skyline_(Unsplash).jpg?width=1200',
+              author: 'Fineas Anton',
+              license: 'CC0 1.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chicago_Skyline_(Unsplash).jpg'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Downtown_Chicago_View_From_UIC_University_Hall.jpg?width=1200',
+              author: 'Wiknown77',
+              license: 'CC0 1.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Downtown_Chicago_View_From_UIC_University_Hall.jpg'
+            }
           ],
           captionRevealed: 'Downtown Chicago (CC0 · Wikimedia Commons)',
           captionHidden: 'Foto uit Chicago · Zone 1',
@@ -1445,9 +1472,20 @@
           sublineHidden: 'Kijk goed naar het type woningen en hoe dicht ze op elkaar staan',
           localSrc: '../images/chicago-2.jpg',
           localPathLabel: 'images/chicago-2.jpg',
+          localCredit: null,
           remoteSources: [
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Pilsen_Historic_District_Chicago_IL.jpg?width=1200',
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Two-Flat_(33343782035).jpg?width=1200'
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pilsen_Historic_District_Chicago_IL.jpg?width=1200',
+              author: 'Andrew Jameson',
+              license: 'CC BY-SA 3.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pilsen_Historic_District_Chicago_IL.jpg'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chicago_Two-Flat_(33343782035).jpg?width=1200',
+              author: 'Brian Crawford',
+              license: 'CC BY-SA 2.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chicago_Two-Flat_(33343782035).jpg'
+            }
           ],
           captionRevealed: 'Historische bakstenen woonwijk in Chicago (Wikimedia Commons)',
           captionHidden: 'Foto uit Chicago · Zone 2',
@@ -1473,9 +1511,20 @@
           sublineHidden: 'Kijk goed naar de hoeveelheid groen, ruimte en soort huizen',
           localSrc: '../images/chicago-3.jpg',
           localPathLabel: 'images/chicago-3.jpg',
+          localCredit: null,
           remoteSources: [
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Sleight_Street_Houses,_Naperville_Historic_District.jpg?width=1200',
-            'https://commons.wikimedia.org/wiki/Special:FilePath/Suburban_Cul-de-sacs.jpg?width=1200'
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sleight_Street_Houses,_Naperville_Historic_District.jpg?width=1200',
+              author: 'Bcsimon15',
+              license: 'CC BY-SA 4.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sleight_Street_Houses,_Naperville_Historic_District.jpg'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Suburban_Cul-de-sacs.jpg?width=1200',
+              author: 'Tony Webster',
+              license: 'CC BY 2.0',
+              sourceUrl: 'https://commons.wikimedia.org/wiki/File:Suburban_Cul-de-sacs.jpg'
+            }
           ],
           captionRevealed: 'Woonwijk in de buitenwijken van Chicago, Naperville (Wikimedia Commons)',
           captionHidden: 'Foto uit Chicago · Zone 3',
@@ -1503,7 +1552,8 @@
         revealed: { 1: false, 2: false, 3: false },
         photoLoadSeq: 0,
         lastPhotoZone: null,
-        usingLocalPhoto: false
+        usingLocalPhoto: false,
+        activePhotoCredit: null
       };
 
       // DOM-referenties
@@ -1534,6 +1584,7 @@
       const photoFallback = document.getElementById('photoFallback');
       const photoFallbackArt = document.getElementById('photoFallbackArt');
       const photoFallbackNote = document.getElementById('photoFallbackNote');
+      const photoCredit = document.getElementById('photoCredit');
       const photoBody = document.getElementById('photoBody');
       const traitsList = document.getElementById('traitsList');
 
@@ -1606,9 +1657,30 @@
         legendProgress.textContent = `${revealedCount} / 3 onthuld`;
       }
 
+      function renderPhotoCredit(credit) {
+        if (!photoCredit) return;
+        photoCredit.textContent = '';
+        if (!credit || !credit.author) {
+          photoCredit.hidden = true;
+          return;
+        }
+        photoCredit.appendChild(document.createTextNode('Foto: ' + credit.author + ' · Licentie: ' + credit.license + ' · '));
+        if (credit.sourceUrl) {
+          const link = document.createElement('a');
+          link.href = credit.sourceUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Wikimedia Commons';
+          photoCredit.appendChild(link);
+        }
+        photoCredit.hidden = false;
+      }
+
       function loadZonePhoto(zone) {
         const seq = ++state.photoLoadSeq;
         state.usingLocalPhoto = false;
+        state.activePhotoCredit = null;
+        renderPhotoCredit(null);
 
         photoLoader.hidden = false;
         photoFallback.hidden = true;
@@ -1616,8 +1688,12 @@
 
         // Probeer eerst de lokale foto (../images/chicago-X.jpg), daarna Wikimedia Commons-fallbacks
         const candidates = [
-          { url: zone.localSrc, isLocal: true },
-          ...zone.remoteSources.map((url) => ({ url, isLocal: false }))
+          { url: zone.localSrc, isLocal: true, credit: zone.localCredit || null },
+          ...zone.remoteSources.map((item) => ({
+            url: item.url,
+            isLocal: false,
+            credit: { author: item.author, license: item.license, sourceUrl: item.sourceUrl }
+          }))
         ];
 
         function tryNext(index) {
@@ -1628,6 +1704,7 @@
             photoFallbackArt.innerHTML = zone.fallbackSvg;
             photoFallbackNote.innerHTML = `Kon de foto niet laden. Plaats eventueel je eigen foto op <code>${zone.localPathLabel}</code>.`;
             photoFallback.hidden = false;
+            renderPhotoCredit(null);
             return;
           }
 
@@ -1637,12 +1714,14 @@
           probe.onload = function () {
             if (seq !== state.photoLoadSeq) return;
             state.usingLocalPhoto = candidate.isLocal;
+            state.activePhotoCredit = candidate.credit || null;
             photoImg.src = candidate.url;
             photoImg.alt = state.revealed[zone.id]
               ? `${zone.name} in Chicago`
               : `Typische foto van zone ${zone.id} in Chicago`;
             photoLoader.hidden = true;
             photoFallback.hidden = true;
+            renderPhotoCredit(state.activePhotoCredit);
             requestAnimationFrame(() => {
               photoImg.classList.add('is-loaded');
             });

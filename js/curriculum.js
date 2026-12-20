@@ -55,7 +55,7 @@ window.CURRICULUM_DATA = [
             title: 'Interactieve thematische kaart van Australië',
             url: 'australie-kaart/index.html',
             type: 'Interactieve kaart',
-            note: '6 kaartlagen (landschap & reliëf, vegetatie/Bosatlas, neerslag, bevolkingsdichtheid, oorspronkelijke bevolking, coördinatenraster), schaalvergelijking NL/Europa, 11 plekken met landschapsfoto & 4 analysevragen'
+            note: '6 kaartlagen (landschap & reliëf, vegetatie & natuurzones, neerslag, bevolkingsdichtheid, oorspronkelijke bevolking, coördinatenraster), schaalvergelijking NL/Europa, 11 plekken met landschapsfoto & 4 analysevragen'
           },
           {
             title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
@@ -235,7 +235,7 @@ window.CURRICULUM_DATA = [
             title: 'Verken de wereldkaart',
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
-            note: 'Interactieve Bosatlas-wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
+            note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
           }
         ]
       }

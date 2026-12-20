@@ -620,7 +620,7 @@
     const allLandCombinedMarkup = allLandPaths.map((d) => `<path d="${d}" />`).join('');
 
     container.innerHTML = `
-      <svg class="world-svg" id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bosatlas-wereldkaart met echt OSM/DEM-hoogteprofiel, plaatgrenzen en klimaatzones">
+      <svg class="world-svg" id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Natuurkundige wereldkaart met echt OSM/DEM-hoogteprofiel, plaatgrenzen en klimaatzones">
         <defs>
           <clipPath id="land-clip">
             ${allLandCombinedMarkup}
@@ -850,7 +850,7 @@
     // ========================================================================
     // Live coördinaten-, hoogte- & klimaat-aflezing in de onderbalk
     // ========================================================================
-    const reliefFooterText = 'Hoogtedata: OpenStreetMap / Terrarium DEM · Beweeg over de kaart voor hoogte in meters';
+    const reliefFooterText = 'Hoogtedata: © OpenStreetMap-bijdragers / Terrarium DEM · Beweeg over de kaart voor hoogte in meters';
     const climateFooterText = 'Klimaatdata: GloH2O – Beck et al. (2023) (Köppen-Geiger 1991–2020) · Beweeg over land voor klimaatzone';
 
     function getDefaultFooterText() {

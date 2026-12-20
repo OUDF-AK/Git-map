@@ -172,12 +172,6 @@
       gap: 8px;
     }
 
-    body.digibord-mode .app-shell {
-      max-width: 100%;
-      padding: 6px 10px 8px;
-      gap: 6px;
-    }
-
     /* 2-koloms hoofdstage: links groot 3D-paneel, rechts 2 gestapelde panelen */
     .stage-grid {
       display: grid;
@@ -185,12 +179,6 @@
       gap: 10px;
       height: clamp(470px, calc(100vh - 146px), 690px);
       min-height: 460px;
-    }
-
-    body.digibord-mode .stage-grid {
-      height: calc(100vh - 134px);
-      max-height: none;
-      min-height: 440px;
     }
 
     .col-left,
@@ -996,10 +984,6 @@
       gap: 8px;
     }
 
-    body.digibord-mode .explain-section {
-      display: none;
-    }
-
     .explain-head {
       display: flex;
       align-items: baseline;
@@ -1081,120 +1065,6 @@
       color: var(--fg);
     }
 
-    .page-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 6px 2px 0;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .footer-link-btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--accent);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .footer-link-btn:hover {
-      background: var(--card);
-      border-color: var(--accent);
-    }
-
-    /* ---------------- Colofon / Over deze module Modal ---------------- */
-    #colofon-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 28, 36, 0.50);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    #colofon-backdrop.open {
-      display: flex;
-    }
-
-    #colofon-modal {
-      width: 100%;
-      max-width: 470px;
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 22px 54px rgba(15, 28, 36, 0.30);
-      color: var(--fg);
-    }
-
-    .colofon-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .colofon-title {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--fg);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .colofon-close {
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--fg);
-      cursor: pointer;
-    }
-
-    .colofon-close:hover {
-      background: var(--chip-hover);
-    }
-
-    .colofon-body {
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .colofon-body strong {
-      color: var(--fg);
-    }
-
-    .colofon-credit-bar {
-      margin-top: 4px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      text-align: center;
-    }
-
     /* ---------------- Responsive breakpoints ---------------- */
     @media (max-width: 1200px) {
       .stage-grid {
@@ -1209,8 +1079,7 @@
     }
 
     @media (max-width: 980px) {
-      .stage-grid,
-      body.digibord-mode .stage-grid {
+      .stage-grid {
         grid-template-columns: 1fr;
         height: auto;
         min-height: 0;
@@ -1299,8 +1168,6 @@
 
     <div class="top-tools">
       <a class="tool-btn" href="../index.html?klas=3">← Overzicht</a>
-      <button class="tool-btn" id="btn-colofon" type="button" title="Over deze module &amp; licentie">ⓘ <span class="hide-xs">Over deze module</span></button>
-      <button class="tool-btn" id="btn-digibord" type="button" aria-pressed="false" title="Uitleg inklappen voor gebruik op het digibord">⤢ <span class="hide-xs">Digibord-modus</span></button>
     </div>
   </header>
 
@@ -1565,34 +1432,8 @@
           </p>
         </article>
       </div>
-
-      <footer class="page-footer">
-        <span>Gemaakt door Rens van der Lubben • Code: MIT-licentie • Lesmateriaal: CC BY-SA 4.0</span>
-        <button class="footer-link-btn" id="btn-colofon-footer" type="button">ⓘ Over deze module &amp; licentie</button>
-      </footer>
     </section>
   </main>
-
-  <!-- Colofon / Over deze module modal -->
-  <div id="colofon-backdrop" role="dialog" aria-modal="true" aria-labelledby="colofon-heading">
-    <div id="colofon-modal">
-      <div class="colofon-header">
-        <div class="colofon-title" id="colofon-heading">ⓘ Over deze module &amp; licentie</div>
-        <button id="colofon-close-btn" class="colofon-close" type="button" aria-label="Sluiten">✕ Sluiten</button>
-      </div>
-      <div class="colofon-body">
-        <p>
-          Deze interactieve 3D-simulatie is ontwikkeld voor het vak aardrijkskunde (onderbouw havo/vwo, passend bij <em>Basisboek § 2.2 Zon en aarde</em> en <em>§ 2.3 Temperatuurfactoren: breedteligging</em>).
-        </p>
-        <p>
-          <strong>Vrij te gebruiken voor collega-docenten:</strong> je mag deze webapplicatie kosteloos gebruiken op het digibord, delen met leerlingen of collega's en naar wens aanpassen, onder vermelding van de maker (<strong>CC BY-SA 4.0</strong> voor het lesmateriaal en <strong>MIT-licentie</strong> voor de broncode).
-        </p>
-        <div class="colofon-credit-bar">
-          Gemaakt door Rens van der Lubben • Code: MIT-licentie • Lesmateriaal: CC BY-SA 4.0
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -1624,7 +1465,6 @@
       surfaceMode: 'angle',    // 'angle' | 'spread'
       isPlaying: false,
       speed: 1,
-      digibordMode: false,
       spinAngle: 0,            // Subtiele eigen rotatie tijdens animatie in baanweergave
     };
 
@@ -2714,7 +2554,6 @@
       timelineMarker: document.getElementById('timeline-marker'),
       timelineDateLabel: document.getElementById('timeline-date-label'),
       btnPlay: document.getElementById('btn-play'),
-      btnDigibord: document.getElementById('btn-digibord'),
       chkSubsolar: document.getElementById('chk-subsolar'),
       chkOrbitLabels: document.getElementById('chk-orbit-labels'),
       chkBeams: document.getElementById('chk-beams'),
@@ -4106,12 +3945,6 @@
 
     // Pijltjestoetsen ↑ / ↓ verplaatsen de waarnemer (breedtegraad), ← / → veranderen de datum
     window.addEventListener('keydown', (e) => {
-      const colofonOpen = document.getElementById('colofon-backdrop').classList.contains('open');
-      if (e.key === 'Escape' && colofonOpen) {
-        setColofonOpen(false);
-        return;
-      }
-      if (colofonOpen) return;
       if (e.target && (e.target.tagName === 'INPUT' && e.target.type === 'text')) return;
 
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -4128,7 +3961,7 @@
     });
 
     // =========================================================================
-    // 13. UI-KNOPPEN, RADIO'S, TOGGLES & MODAL
+    // 13. UI-KNOPPEN, RADIO'S & TOGGLES
     // =========================================================================
     function syncRadioPills(name) {
       document.querySelectorAll(`input[name="${name}"]`).forEach((inp) => {
@@ -4230,25 +4063,6 @@
         state.speed = Number(btn.dataset.speed);
         speedBtnEls.forEach((b) => b.classList.toggle('active', b === btn));
       });
-    });
-
-    // Digibord-modus
-    ui.btnDigibord.addEventListener('click', () => {
-      state.digibordMode = !state.digibordMode;
-      document.body.classList.toggle('digibord-mode', state.digibordMode);
-      ui.btnDigibord.classList.toggle('active', state.digibordMode);
-      ui.btnDigibord.setAttribute('aria-pressed', String(state.digibordMode));
-      requestAnimationFrame(() => resizeAll());
-    });
-
-    // Colofon / Over deze module modal
-    const colofonBackdrop = document.getElementById('colofon-backdrop');
-    const setColofonOpen = (open) => colofonBackdrop.classList.toggle('open', open);
-    document.getElementById('btn-colofon').addEventListener('click', () => setColofonOpen(true));
-    document.getElementById('btn-colofon-footer').addEventListener('click', () => setColofonOpen(true));
-    document.getElementById('colofon-close-btn').addEventListener('click', () => setColofonOpen(false));
-    colofonBackdrop.addEventListener('click', (e) => {
-      if (e.target === colofonBackdrop) setColofonOpen(false);
     });
 
     // =========================================================================

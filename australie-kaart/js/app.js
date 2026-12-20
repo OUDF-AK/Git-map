@@ -1562,7 +1562,7 @@
       ).join('');
       parts.push(`
         <div class="legend-section">
-          <h3 class="legend-group-title">Legenda · Vegetatie &amp; Natuurzones (Bosatlas)</h3>
+          <h3 class="legend-group-title">Legenda · Vegetatie &amp; Natuurzones</h3>
           <div class="legend-ramp">${rows}</div>
         </div>
       `);
@@ -1580,7 +1580,7 @@
         <div class="legend-section">
           <h3 class="legend-group-title">Legenda · Gemiddelde jaarlijkse neerslag (mm)</h3>
           <div class="legend-ramp">${rows}</div>
-          <p class="legend-note">Opbouw volgens De Geo: droge kern (&lt; 250 mm, geel) naar natte noord-, oost- &amp; zuidwestkust (blauw).</p>
+          <p class="legend-note">Neerslagverdeling: droge kern (&lt; 250 mm, geel) naar natte noord-, oost- &amp; zuidwestkust (blauw).</p>
         </div>
       `);
     }

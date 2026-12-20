@@ -40,7 +40,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Geodingen</span>
         </a>
-        <button type="button" id="btn-photo" class="icon-btn" title="Bekijk Bron 12: foto van de Rheinfall bij Schaffhausen">
+        <button type="button" id="btn-photo" class="icon-btn" title="Bekijk foto van de Rheinfall bij Schaffhausen" hidden style="display:none">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 4"/></svg>
           <span>Foto</span>
         </button>
@@ -160,14 +160,14 @@
       <div id="popup-details" class="popup-details"></div>
     </div>
 
-    <!-- Praktijkfoto Lightbox (Bron 12: Rheinfall bij Schaffhausen) -->
+    <!-- Praktijkfoto Lightbox (optioneel, indien foto beschikbaar is) -->
     <div id="photo-lightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
       <div class="lightbox-dialog glass-panel">
         <div class="lightbox-header">
-          <h3 id="lightbox-title">Bron 12 · De Rheinfall bij Schaffhausen</h3>
+          <h3 id="lightbox-title">De Rheinfall bij Schaffhausen</h3>
           <button type="button" id="lightbox-close" class="mini-btn" aria-label="Sluiten">&times;</button>
         </div>
-        <img id="lightbox-img" class="lightbox-img" src="img/rheinfall-schaffhausen.jpg" alt="De Rheinfall bij Schaffhausen" />
+        <img id="lightbox-img" class="lightbox-img" src="" alt="De Rheinfall bij Schaffhausen" />
         <p id="lightbox-caption" class="lightbox-caption"></p>
       </div>
     </div>

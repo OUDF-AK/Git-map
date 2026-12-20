@@ -4,12 +4,8 @@ window.RheinfallSim = window.RheinfallSim || {};
 (function (RS) {
   const P = RS.Profile;
 
-  const RHEINFALL_PHOTO = {
-    src: 'img/rheinfall-schaffhausen.jpg',
-    alt: 'De Rheinfall bij Schaffhausen, op de grens van Zwitserland en Duitsland',
-    title: 'Bron 12 · De Rheinfall bij Schaffhausen',
-    caption: 'De Rheinfall bij Schaffhausen (150 m breed, 23 m hoog) is de grootste waterval van Europa. De Rijn stort hier over harde Jura-kalksteen (Malmkalk) naar beneden in zachtere lagen grind en sediment uit de laatste ijstijd.'
-  };
+  // Voeg hier eventueel later een eigen of CC0/publiek-domein foto van de Rheinfall toe.
+  const RHEINFALL_PHOTO = null;
 
   const PHASES = [
     {
