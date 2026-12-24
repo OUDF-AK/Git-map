@@ -95,7 +95,7 @@ function clipText(val, maxLen) {
   return String(val || "").trim().slice(0, maxLen);
 }
 
-function buildCoachPrompt(question, studentAnswer) {
+function buildCoachPrompt(question, studentAnswer, model) {
   const scorepuntenText = (question.scorepunten || [])
     .map((sp, idx) => `${idx + 1}. (${sp.punten} pt) ${clipText(sp.beschrijving, 500)}`)
     .join("\n");
@@ -134,19 +134,24 @@ function buildCoachPrompt(question, studentAnswer) {
     required: ["sterkPunt", "hulpvragen", "formuleertip"]
   };
 
+  const generationConfig = {
+    temperature: 0.35,
+    maxOutputTokens: 650,
+    responseMimeType: "application/json",
+    responseSchema
+  };
+  if (String(model || "").toLowerCase().includes("2.5-flash")) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
   return {
-    system_instruction: { parts: [{ text: systemInstruction }] },
+    systemInstruction: { parts: [{ text: systemInstruction }] },
     contents: [{ role: "user", parts: [{ text: userText }] }],
-    generationConfig: {
-      temperature: 0.35,
-      maxOutputTokens: 650,
-      responseMimeType: "application/json",
-      responseSchema
-    }
+    generationConfig
   };
 }
 
-function buildGradePrompt(question, studentAnswer) {
+function buildGradePrompt(question, studentAnswer, model) {
   const scorepuntenText = (question.scorepunten || [])
     .map((sp, idx) => `index ${idx}: (${sp.punten} pt) ${clipText(sp.beschrijving, 550)}`)
     .join("\n");
@@ -196,15 +201,20 @@ function buildGradePrompt(question, studentAnswer) {
     required: ["beoordeling", "totaalVoorstel", "samenvatting"]
   };
 
+  const generationConfig = {
+    temperature: 0.15,
+    maxOutputTokens: 950,
+    responseMimeType: "application/json",
+    responseSchema
+  };
+  if (String(model || "").toLowerCase().includes("2.5-flash")) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
   return {
-    system_instruction: { parts: [{ text: systemInstruction }] },
+    systemInstruction: { parts: [{ text: systemInstruction }] },
     contents: [{ role: "user", parts: [{ text: userText }] }],
-    generationConfig: {
-      temperature: 0.15,
-      maxOutputTokens: 950,
-      responseMimeType: "application/json",
-      responseSchema
-    }
+    generationConfig
   };
 }
 
@@ -289,7 +299,8 @@ export default {
       );
     }
 
-    if (!env.GEMINI_API_KEY) {
+    const apiKey = String(env.GEMINI_API_KEY || "").trim();
+    if (!apiKey) {
       return jsonResponse(
         { error: "SERVER_NOT_CONFIGURED", message: "De AI-sleutel is nog niet ingesteld op de Worker." },
         500,
@@ -364,8 +375,8 @@ export default {
     const model = String(env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
     const geminiPayload =
       mode === "coach"
-        ? buildCoachPrompt(question, studentAnswer)
-        : buildGradePrompt(question, studentAnswer);
+        ? buildCoachPrompt(question, studentAnswer, model)
+        : buildGradePrompt(question, studentAnswer, model);
 
     let geminiRes;
     try {
@@ -375,7 +386,7 @@ export default {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
+            "x-goog-api-key": apiKey
           },
           body: JSON.stringify(geminiPayload)
         }
@@ -403,10 +414,32 @@ export default {
     }
 
     if (!geminiRes.ok) {
+      let upstreamReason = "";
+      let upstreamDetail = "";
+      try {
+        const errJson = await geminiRes.json();
+        if (errJson && errJson.error) {
+          upstreamReason = clipText(errJson.error.status || errJson.error.code || "", 60);
+          upstreamDetail = clipText(errJson.error.message || "", 180);
+        }
+      } catch (_) {
+        // negeer onleesbare foutbody
+      }
+      // Maskeer eventuele API-sleutelpatronen uit de foutmelding
+      upstreamDetail = upstreamDetail.replace(/AIza[0-9A-Za-z_-]+/g, "[VERBORGEN]");
+      if (apiKey && upstreamDetail.includes(apiKey)) {
+        upstreamDetail = upstreamDetail.split(apiKey).join("[VERBORGEN]");
+      }
+      const codeLabel = upstreamReason
+        ? `HTTP ${geminiRes.status} · ${upstreamReason}`
+        : `HTTP ${geminiRes.status}`;
+      console.error("Gemini upstream error:", codeLabel, upstreamDetail);
       return jsonResponse(
         {
           error: "UPSTREAM_ERROR",
-          message: "De AI kon nu geen reactie geven. Gebruik gerust de lokale formuleercheck en zelf nakijken."
+          upstreamStatus: geminiRes.status,
+          upstreamReason: upstreamReason || null,
+          message: `De AI kon nu geen reactie geven (${codeLabel}${upstreamDetail ? ": " + upstreamDetail : ""}). Gebruik gerust de lokale formuleercheck en zelf nakijken.`
         },
         502,
         allowedOrigin
