@@ -1962,8 +1962,8 @@ function createReal3DEngine(THREE) {
     dragging: false, lastX: 0, lastY: 0, pointers: new Map(), lastPinch: 0
   };
   const CAM_PRESETS = {
-    iso:   { theta: 0.34, phi: 1.08, spanW: 25.0, spanH: 13.8, near: 4.5, target: [0, 0.65, 0.15] },
-    cross: { theta: 0.0,  phi: 1.44, spanW: 24.4, spanH: 12.2, near: HALF_D, target: [0, 0.72, 0.0] }
+    iso:   { theta: 0.34, phi: 1.08, spanW: 25.0, spanH: 15.6, near: 4.5, target: [0, 1.10, 0.15] },
+    cross: { theta: 0.0,  phi: 1.44, spanW: 24.4, spanH: 14.0, near: HALF_D, target: [0, 1.05, 0.0] }
   };
   let activePreset = 'iso';
   let showLabels = true;
@@ -2631,13 +2631,26 @@ function createReal3DEngine(THREE) {
     return 0.99;
   }
 
+  function maxGroundInRadius(cx, cz, radX, radZ) {
+    let m = sampleHGT(cx, cz);
+    const ox = [-radX, 0, radX];
+    const oz = [-radZ, 0, radZ];
+    for (let a = 0; a < 3; a++) {
+      for (let b = 0; b < 3; b++) {
+        const h = sampleHGT(cx + ox[a], cz + oz[b]);
+        if (h > m) m = h;
+      }
+    }
+    return m;
+  }
+
   function updateCloudPositions() {
     const d = state.dir, h = state.h, s = state.step;
     const peakY = 1.65 + h * 3.85;
-    // Compacter & overlappender zodat de lobben samensmelten tot pluizige stapelwolken
-    const g0Pos = { x: -7.1 * d, y: 2.32, z: 0.35, sx: 1.05, sy: 0.36, sz: 0.95, on: true };
-    const g1Pos = { x: -2.45 * d, y: Math.max(2.95, peakY * 0.74 + 1.25), z: 0.1, sx: 1.65 + 0.55 * h, sy: 0.62 + 0.35 * h, sz: 2.15, on: s >= 4 };
-    const g2Pos = { x: -0.25 * d, y: peakY + 0.98, z: -0.15, sx: 1.55 + 0.45 * h, sy: 0.55 + 0.32 * h, sz: 2.35, on: s >= 4 };
+    // Hogere wolkenbases ruim boven het gebergte + per wolkblob lokale terreinhoogte-check
+    const g0Pos = { x: -7.1 * d, y: 2.42, z: 0.35, sx: 1.05, sy: 0.36, sz: 0.95, on: true };
+    const g1Pos = { x: -2.75 * d, y: Math.max(3.35, peakY * 0.78 + 1.55), z: 0.1, sx: 1.45 + 0.42 * h, sy: 0.46 + 0.24 * h, sz: 2.05, on: s >= 4 };
+    const g2Pos = { x: -0.75 * d, y: peakY + 1.72, z: -0.15, sx: 1.35 + 0.36 * h, sy: 0.42 + 0.22 * h, sz: 2.25, on: s >= 4 };
 
     const groups = [g0Pos, g1Pos, g2Pos];
     let idx = 0;
@@ -2646,9 +2659,24 @@ function createReal3DEngine(THREE) {
       const gr = groups[sd.group];
       if (!gr.on) continue;
       const puffY = sd.ry * gr.sy;
-      dummy.position.set(gr.x + sd.rx * gr.sx, gr.y + puffY, gr.z + sd.rz * gr.sz);
-      const rScale = (sd.group === 0 ? 0.66 : 1.02) * (0.78 + sd.sz * 0.38) * (0.82 + 0.24 * h);
-      dummy.scale.set(rScale * 1.24, rScale * 0.88, rScale * 1.05);
+      const px = gr.x + sd.rx * gr.sx;
+      const pz = gr.z + sd.rz * gr.sz;
+      let py = gr.y + puffY;
+      const rScale = (sd.group === 0 ? 0.66 : 0.96) * (0.78 + sd.sz * 0.38) * (0.82 + 0.24 * h);
+      const sx = rScale * 1.24;
+      const sy = rScale * 0.84;
+      const sz = rScale * 1.05;
+
+      // Garandeer dat wolklobben nooit in de berghelling of top snijden
+      if (sd.group > 0) {
+        const localMax = maxGroundInRadius(px, pz, sx * 0.75, sz * 0.75);
+        const clearance = sd.group === 1 ? 0.92 : 1.05;
+        const minCenterY = Math.max(Y_SEA + 1.8, localMax) + sy * 0.86 + clearance;
+        if (py < minCenterY) py = minCenterY;
+      }
+
+      dummy.position.set(px, py, pz);
+      dummy.scale.set(sx, sy, sz);
       dummy.rotation.set(i * 0.4, i * 0.7, i * 0.2);
       dummy.updateMatrix();
       cloudMesh.setMatrixAt(idx, dummy.matrix);
@@ -2690,7 +2718,7 @@ function createReal3DEngine(THREE) {
     if (s >= 5) defs.push({ id: 'lij',  kind: 'top', cls: 'is-chip chip-lij',  text: 'LIJZIJDE',  world: new THREE.Vector3( 5.4 * d, 1.35, 2.0) });
     if (s <= 2) defs.push({ id: 'wind', kind: 'bottom', cls: '', text: 'windrichting', world: new THREE.Vector3(-6.8 * d, 1.25, 2.0) });
     if (s >= 3) defs.push({ id: 'stijgt', kind: 'top', cls: 'pill-stijgt', text: 'lucht stijgt en koelt af', world: new THREE.Vector3(-3.0 * d, peakY * 0.54 + 1.4, 2.0) });
-    if (s >= 4) defs.push({ id: 'regen', kind: 'top', cls: 'pill-regen', text: 'stuwingsregen', world: new THREE.Vector3(-1.4 * d, peakY * 0.72 + 1.55, 0.4) });
+    if (s >= 4) defs.push({ id: 'regen', kind: 'top', cls: 'pill-regen', text: 'stuwingsregen', world: new THREE.Vector3(-1.95 * d, sampleHGT(-1.95 * d, 0.5) + 0.95, 0.5) });
     if (s >= 5) defs.push({ id: 'daalt', kind: 'top', cls: 'pill-daalt', text: 'lucht daalt en warmt op', world: new THREE.Vector3(2.8 * d, peakY * 0.48 + 1.4, 2.0) });
     if (s >= 6) defs.push({ id: 'droog', kind: 'bottom', cls: 'pill-droog', text: 'droog, regenschaduw', world: new THREE.Vector3(6.6 * d, 0.85, 1.2) });
 
@@ -2965,13 +2993,13 @@ function createReal3DEngine(THREE) {
     const peakY = 1.65 + state.h * 3.85;
     if (state.step >= 4) {
       const activeRain = clamp(Math.round(55 + state.h * 120), 55, RAIN_COUNT);
-      const cBaseY = Math.max(2.3, peakY * 0.7 + 0.9);
       for (let i = 0; i < activeRain; i++) {
         const rd = rainDrops[i];
         if (!state.paused) rd.t = (rd.t + rd.spd * dt) % 1;
-        const x = (-4.5 + rd.ux * 4.1) * d;
+        const x = (-4.6 + rd.ux * 3.9) * d;
         const gy = Math.max(Y_SEA, sampleHGT(x, rd.z));
-        const y = lerp(cBaseY, gy, rd.t);
+        const dropTop = Math.max(peakY * 0.78 + 1.45, gy + 1.15);
+        const y = lerp(dropTop, gy, rd.t);
         dummy.position.set(x, y, rd.z);
         dummy.rotation.set(0, 0, d * 0.16);
         dummy.scale.set(1, 0.85 + state.h * 0.4, 1);
@@ -2988,8 +3016,10 @@ function createReal3DEngine(THREE) {
       for (let i = 0; i < SNOW_COUNT; i++) {
         const sf = snowFlakes[i];
         if (!state.paused) sf.t = (sf.t + sf.spd * dt) % 1;
-        const x = (sf.ux * 0.85 - 0.15) * d;
-        const y = lerp(peakY + 0.9, Math.max(peakY - 1.1, sampleHGT(x, sf.z)), sf.t);
+        const x = (sf.ux * 0.85 - 0.35) * d;
+        const ground = sampleHGT(x, sf.z);
+        const snowTop = Math.max(peakY + 1.6, ground + 1.05);
+        const y = lerp(snowTop, ground, sf.t);
         dummy.position.set(x, y, sf.z);
         dummy.rotation.set(animClock + i, animClock * 0.7, 0);
         dummy.scale.setScalar(0.8 + 0.4 * Math.sin(sf.t * Math.PI));

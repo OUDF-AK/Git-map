@@ -411,14 +411,6 @@
       transition: stroke 0.2s ease;
     }
 
-    .s-arrow-inner {
-      fill: none;
-      stroke: var(--sage);
-      stroke-width: 6.5;
-      stroke-linecap: round;
-      transition: stroke 0.2s ease, opacity 0.2s ease;
-    }
-
     .s-arrow-flow {
       fill: none;
       stroke: #fff7e6;
@@ -430,10 +422,8 @@
     }
 
     .schema-arrow:hover .s-arrow-outer { stroke: var(--accent); }
-    .schema-arrow:hover .s-arrow-inner { stroke: var(--sage-dark); }
 
-    .schema-arrow.is-active .s-arrow-outer,
-    .schema-arrow.is-active .s-arrow-inner {
+    .schema-arrow.is-active .s-arrow-outer {
       stroke: var(--amber-deep);
     }
 
@@ -455,17 +445,105 @@
       stroke-linejoin: round;
     }
 
-    .s-arrow-label.is-inner {
-      font-size: 13.5px;
-      fill: #2f4b41;
-      stroke-width: 5px;
-    }
-
     .schema-arrow.is-active .s-arrow-label { fill: var(--amber-ink); }
 
-    #schemaSvg.hide-shortcuts .is-shortcut {
-      opacity: 0;
-      pointer-events: none;
+    .is-locked {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .strip-btn.is-locked-strip {
+      opacity: 0.42;
+      background: var(--chip) !important;
+      border-color: var(--line) !important;
+      color: var(--muted) !important;
+      cursor: not-allowed;
+    }
+
+    .predict-card {
+      background: #fdf8ec;
+      border: 1.5px solid rgba(217, 119, 6, 0.42);
+      border-left: 4px solid var(--amber-deep);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .predict-q {
+      margin: 0;
+      font-size: 0.89rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--fg);
+    }
+
+    .predict-options {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .predict-opt {
+      text-align: left;
+      border: 1.5px solid var(--line-strong);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .predict-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f5f9f7;
+    }
+
+    .predict-opt:disabled { cursor: default; }
+
+    .predict-opt.is-correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #122d24;
+    }
+
+    .predict-opt.is-wrong {
+      background: var(--amber-soft);
+      border-color: var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .predict-feedback {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+
+    .predict-feedback.is-good {
+      background: var(--accent-soft);
+      border-color: rgba(31, 69, 57, 0.35);
+      color: #122d24;
+    }
+
+    .predict-feedback.is-retry {
+      background: var(--amber-soft);
+      border-color: rgba(217, 119, 6, 0.45);
+      color: #5c2604;
+    }
+
+    .jump-pill:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
     }
 
     #schemaSvg.dim-others .schema-node:not(.is-active):not(.is-quiz-highlight),
@@ -1230,12 +1308,31 @@
     /* ---------------- Practice Panel ---------------- */
     .subtabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 5px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--line);
       background: #f5f1e7;
       flex-shrink: 0;
+    }
+
+    .strip-btn.is-upcoming {
+      opacity: 0.58;
+    }
+
+    .predict-current-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+
+    .predict-current-title {
+      margin: 0 0 2px;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: var(--fg);
+      line-height: 1.2;
     }
 
     .subtab {
@@ -1713,16 +1810,13 @@
         <div class="stage-top-controls" id="schemaControls">
           <div class="legend-inline" aria-hidden="true">
             <span class="legend-item">
-              <span class="legend-swatch" style="background:#1e2d34;"></span>Hoofdring
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch" style="background:#8bb4a2;"></span>Korte routes
+              <span class="legend-swatch" style="background:#1e2d34;"></span>Hoofdring (gesloten kringloop)
             </span>
           </div>
           <label class="switch-label">
-            <input type="checkbox" class="switch-input" id="shortcutsToggle" checked />
+            <input type="checkbox" class="switch-input" id="progressiveToggle" checked />
             <span class="switch-track"></span>
-            <span>Korte routes</span>
+            <span>Stap voor stap</span>
           </label>
         </div>
 
@@ -1759,9 +1853,6 @@
             <marker id="s_headOuter" markerWidth="4.6" markerHeight="4.6" refX="3.1" refY="2.3" orient="auto">
               <path d="M0.3,0.4 L4.1,2.3 L0.3,4.2 Z" fill="#1e2d34" />
             </marker>
-            <marker id="s_headInner" markerWidth="5" markerHeight="5" refX="3.3" refY="2.5" orient="auto">
-              <path d="M0.3,0.4 L4.4,2.5 L0.3,4.6 Z" fill="#8bb4a2" />
-            </marker>
             <marker id="s_headActive" markerWidth="4.6" markerHeight="4.6" refX="3.1" refY="2.3" orient="auto">
               <path d="M0.3,0.4 L4.1,2.3 L0.3,4.2 Z" fill="#c85a11" />
             </marker>
@@ -1773,7 +1864,6 @@
             </clipPath>
           </defs>
 
-          <g id="innerArrowsLayer"></g>
           <g id="outerArrowsLayer"></g>
 
           <!-- Magma -->
@@ -2048,29 +2138,30 @@
           <button type="button" class="jump-pill" data-jump-id="stollingsgesteente" aria-pressed="false">Stollings</button>
           <button type="button" class="jump-pill" data-jump-id="sedimentgesteente" aria-pressed="false">Sediment</button>
           <button type="button" class="jump-pill" data-jump-id="metamorfgesteente" aria-pressed="false">Metamorf</button>
+          <button type="button" class="jump-pill" id="revealAllBtn" style="margin-left:auto;">Alles zichtbaar</button>
         </div>
 
         <div class="panel-head">
           <div class="badge-row">
-            <span class="type-badge is-rock" id="itemBadge">Hoofdgroep 1 van 3</span>
-            <span class="step-counter" id="itemCounter">Stap 3 / 10</span>
+            <span class="type-badge is-rock" id="itemBadge">Uitgangsmateriaal</span>
+            <span class="step-counter" id="itemCounter">Stap 1 / 10</span>
           </div>
-          <h2 class="panel-title" id="itemTitle">Stollingsgesteente</h2>
+          <h2 class="panel-title" id="itemTitle">Magma / lava</h2>
         </div>
 
         <div class="panel-body">
           <div class="info-card">
-            <span class="info-label" id="howLabel">Hoe ontstaat het?</span>
+            <span class="info-label" id="howLabel">Wat is magma?</span>
             <p class="info-text" id="itemHow"></p>
           </div>
 
           <div class="info-card" id="whereCard">
-            <span class="info-label">Waar ontstaat het?</span>
+            <span class="info-label" id="whereLabel">Waar ontstaat het?</span>
             <p class="info-text" id="itemWhere"></p>
           </div>
 
           <div class="info-card is-examples" id="examplesCard" hidden>
-            <span class="info-label">Voorbeelden (klik voor grote foto &amp; bron)</span>
+            <span class="info-label" id="examplesLabel">Voorbeelden (klik voor grote foto &amp; bron)</span>
             <div class="photo-grid" id="itemPhotoGrid"></div>
           </div>
 
@@ -2124,21 +2215,69 @@
               <button type="button" class="speed-btn" id="speedSlowBtn" aria-pressed="false">Rustig</button>
               <button type="button" class="speed-btn" id="speedNormalBtn" aria-pressed="true">Normaal</button>
             </div>
-            <span class="muted-note">Foto’s: Wikimedia Commons (vrij te gebruiken)</span>
+            <span class="muted-note">Foto’s: Wikimedia Commons &amp; eigen beeld</span>
           </div>
         </div>
       </div>
 
-      <!-- Modus 2: Oefenen (3 onderdelen) -->
+      <!-- Modus 2: Oefenen (4 onderdelen) -->
       <div class="panel-pane" id="practicePane" hidden>
         <div class="subtabs" role="group" aria-label="Oefenonderdeel kiezen">
-          <button type="button" class="subtab" id="subtabFillBtn" aria-pressed="true">A. Kringloop</button>
-          <button type="button" class="subtab" id="subtabSortBtn" aria-pressed="false">B. Voorbeelden</button>
-          <button type="button" class="subtab" id="subtabQuizBtn" aria-pressed="false">C. 6 Denkvragen</button>
+          <button type="button" class="subtab" id="subtabPredictBtn" aria-pressed="true">A. Stap voor stap</button>
+          <button type="button" class="subtab" id="subtabFillBtn" aria-pressed="false">B. Invulpuzzel</button>
+          <button type="button" class="subtab" id="subtabSortBtn" aria-pressed="false">C. Voorbeelden</button>
+          <button type="button" class="subtab" id="subtabQuizBtn" aria-pressed="false">D. 6 Denkvragen</button>
         </div>
 
-        <!-- A. Maak de kringloop compleet -->
-        <div class="panel-pane" id="fillPane">
+        <!-- A. Stap voor stap met verwachtingsvragen -->
+        <div class="panel-pane" id="predictPane">
+          <div class="panel-head">
+            <div class="badge-row">
+              <span class="type-badge is-process" id="predictBadge">Verwachtingsvraag</span>
+              <span class="step-counter" id="predictCounter">Stap 1 / 10</span>
+            </div>
+            <div class="quiz-progress-bar" aria-hidden="true">
+              <div class="quiz-progress-fill" id="predictProgressFill" style="width:10%;"></div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="predict-current-card" id="predictCurrentCard">
+              <span class="info-label" id="predictCurrentTag">Nu zichtbaar</span>
+              <h3 class="predict-current-title" id="predictCurrentTitle">Magma / lava</h3>
+              <p class="info-text" id="predictCurrentDesc" style="font-size:0.84rem;color:var(--muted);"></p>
+            </div>
+
+            <div class="predict-card" id="predictCard">
+              <span class="info-label" style="color:var(--amber-ink);margin-bottom:0;" id="predictTag">Voorspel de volgende stap</span>
+              <p class="predict-q" id="predictQuestion"></p>
+              <div class="predict-options" id="predictOptions"></div>
+              <div class="predict-feedback" id="predictFeedback" hidden></div>
+              <button type="button" class="btn btn-primary btn-sm" id="predictNextBtn" hidden>Ga verder →</button>
+            </div>
+
+            <div class="summary-card" id="predictSummary" hidden>
+              <span class="info-label" style="text-align:center;">✓ Hele gesteentekringloop opgebouwd!</span>
+              <div class="summary-score" id="predictScoreNum">0 / 9</div>
+              <p class="info-text" id="predictSummaryText"></p>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="restartPredictBtn">Opnieuw opbouwen</button>
+                <button type="button" class="btn btn-primary btn-sm" id="predictToFillBtn">Naar B. Invulpuzzel →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-foot" id="predictFoot">
+            <div class="nav-row">
+              <button type="button" class="btn btn-sm" id="predictPrevBtn">← Vorige</button>
+              <button type="button" class="btn btn-sm" id="predictResetBtn">Opnieuw</button>
+              <button type="button" class="btn btn-primary btn-sm" id="predictStepNextBtn">Volgende →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Maak de kringloop compleet -->
+        <div class="panel-pane" id="fillPane" hidden>
           <div class="panel-body">
             <div class="badge-row" style="margin-bottom:0;">
               <span class="type-badge is-process" id="fillRoundBadge">Ronde 1 van 3</span>
@@ -2351,7 +2490,33 @@
 
       const ROCK_KEYS = Object.keys(ROCK_PHOTOS);
 
-      /* ================= 2. Unified 10-step outer cycle + 5 inner shortcuts ================= */
+      /* Proces-voorbeeldfoto's (los van het sorteerspel met de 8 gesteenten) */
+      const PROCESS_PHOTOS = {
+        kaars_vloeibaar: {
+          name: 'Brandende kaars',
+          groupLabel: 'Voorbeeld • Vloeibaar',
+          shortOrigin: 'vloeibaar kaarsvet',
+          img: 'img/kaars-vloeibaar.jpg',
+          desc: 'Door de warmte van de vlam smelt het kaarsvet en wordt het vloeibaar — net zoals magma en lava diep in of bij een vulkaan gloeiend en vloeibaar zijn.',
+          credit: 'Kreuzschnabel · CC BY-SA 3.0 · Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Candle_wick_and_flame_closeup.jpg'
+        },
+        kaars_gestold: {
+          name: 'Uitgeblazen kaars',
+          groupLabel: 'Voorbeeld • Gestold',
+          shortOrigin: 'hard, gestold kaarsvet',
+          img: 'img/kaars-gestold.jpg',
+          desc: 'Zodra het vuur uitgaat, koelt het vloeibare kaarsvet af en wordt het weer hard en vast. Bij magma en lava heet datzelfde afkoelen en hard worden: stollen.',
+          credit: 'Eigen visualisatie (AI-gegenereerd) · rechtenvrij voor onderwijs',
+          sourceUrl: ''
+        }
+      };
+
+      function getPhotoByKey(key) {
+        return ROCK_PHOTOS[key] || PROCESS_PHOTOS[key];
+      }
+
+      /* ================= 2. Unified 10-step outer cycle ================= */
       const STEPS = [
         {
           id: 'magma',
@@ -2378,8 +2543,10 @@
           shortLabel: 'Stollen',
           howLabel: 'Wat gebeurt er?',
           how: 'Wanneer vloeibaar magma of lava afkoelt en hard wordt, heet dat stollen. Er ontstaat vast stollingsgesteente.',
-          where: '',
-          photoKeys: [],
+          whereLabel: 'Vergelijking: een kaars',
+          where: 'Denk aan een brandende kaars: door de warmte van het vuur is het kaarsvet vloeibaar. Gaat het vuur uit, dan koelt het af en wordt het weer hard kaarsvet. Bij magma en lava gebeurt precies hetzelfde.',
+          examplesLabel: 'Voorbeeldfoto’s: kaarsvet (klik voor groot & bron)',
+          photoKeys: ['kaars_vloeibaar', 'kaars_gestold'],
           showTransform: false,
           d: 'M 122 444 Q 82 334 176 226',
           pillX: 98, pillY: 334, pillW: 86, pillH: 28,
@@ -2530,63 +2697,81 @@
         }
       ];
 
-      const SHORTCUTS = {
-        kort_stol_smelt: {
-          id: 'kort_stol_smelt',
-          fallbackId: 'stollingsgesteente',
-          badge: 'Korte route',
-          label: 'Stollingsgesteente → smelten → magma',
-          howLabel: 'Korte kringloop',
-          how: 'De kringloop kan kort of lang zijn! Stollingsgesteente hoeft niet eerst af te breken: het kan ook direct weer smelten tot magma.',
-          schemaD: 'M 186 226 Q 238 196 286 150',
-          schemaLabel: 'smelten',
-          lx: 224, ly: 180, rotate: -36
+      /* Verwachtingsvragen (9 stuks: stap 0->1 t/m 8->9) */
+      const PREDICTIONS = [
+        {
+          prompt: 'Magma stijgt omhoog richting een vulkaan en koelt af. Welke activiteit gebeurt er dan?',
+          options: [
+            { text: 'Stollen (afkoelen en hard worden)', correct: true, feedback: 'Goed voorspeld! Vloeibaar magma of lava dat afkoelt en hard wordt, noem je stollen.' },
+            { text: 'Verwering & erosie', correct: false, feedback: 'Dat gebeurt pas met hard gesteente aan het aardoppervlak door weer, wind en water.' },
+            { text: 'Sedimentatie', correct: false, feedback: 'Sedimentatie is het neerleggen van losse korrels door een rivier of zee.' }
+          ]
         },
-        kort_stol_meta: {
-          id: 'kort_stol_meta',
-          fallbackId: 'stollingsgesteente',
-          badge: 'Korte route',
-          label: 'Stollingsgesteente → druk & hitte → metamorf',
-          howLabel: 'Korte kringloop',
-          how: 'Stollingsgesteente kan zonder verwering of sedimentatie veranderen: diep in de aarde wordt het door hoge druk en temperatuur direct metamorf gesteente.',
-          schemaD: 'M 196 276 Q 345 304 494 252',
-          schemaLabel: 'druk & hitte',
-          lx: 312, ly: 274, rotate: 0
+        {
+          prompt: 'Het vloeibare magma of de lava is afgekoeld en hard geworden. Welk gesteente is ontstaan?',
+          options: [
+            { text: 'Stollingsgesteente', correct: true, feedback: 'Klopt! Door stollen ontstaat stollingsgesteente, zoals graniet en basalt.' },
+            { text: 'Sedimentgesteente', correct: false, feedback: 'Sedimentgesteente ontstaat uit samengeperste losse laagjes, niet uit afgekoeld magma.' },
+            { text: 'Metamorf gesteente', correct: false, feedback: 'Metamorf gesteente ontstaat pas diep in de aarde door hoge druk en temperatuur.' }
+          ]
         },
-        kort_sed_smelt: {
-          id: 'kort_sed_smelt',
-          fallbackId: 'sedimentgesteente',
-          badge: 'Korte route',
-          label: 'Sedimentgesteente → smelten → magma',
-          howLabel: 'Korte kringloop',
-          how: 'Zakt sedimentgesteente snel naar een heel hete zone diep in de aarde, dan kan het smelten en weer vloeibaar magma vormen.',
-          schemaD: 'M 456 426 Q 444 290 368 166',
-          schemaLabel: 'smelten',
-          lx: 428, ly: 214, rotate: 68
+        {
+          prompt: 'Het harde stollingsgesteente ligt lange tijd aan het aardoppervlak in weer, wind, water en ijs. Wat gebeurt er nu?',
+          options: [
+            { text: 'Het smelt direct weer tot magma.', correct: false, feedback: 'Aan het aardoppervlak is het veel te koel om gesteente te laten smelten.' },
+            { text: 'Verwering & erosie: het breekt af in kleine stukjes.', correct: true, feedback: 'Precies! Door weer, wind, water en ijs verbrokkelt de rots en worden de stukjes afgevoerd.' },
+            { text: 'Het wordt samengeperst tot hard gesteente.', correct: false, feedback: 'Samenpersen gebeurt pas later op de bodem van rivieren, meren of zeeën.' }
+          ]
         },
-        kort_meta_verw: {
-          id: 'kort_meta_verw',
-          fallbackId: 'metamorfgesteente',
-          badge: 'Korte route',
-          label: 'Metamorf gesteente → verwering & erosie → sediment',
-          howLabel: 'Korte kringloop',
-          how: 'Komt metamorf gesteente aan het aardoppervlak te liggen (bijvoorbeeld in een gebergte), dan breken weer, wind en water het af tot los sediment.',
-          schemaD: 'M 494 316 Q 368 356 254 434',
-          schemaLabel: 'verwering & erosie',
-          lx: 332, ly: 368, rotate: -26
+        {
+          prompt: 'Wind, water of ijs voeren de kleine, losse stukjes gesteente mee omlaag. Hoe noemen we dit losse materiaal?',
+          options: [
+            { text: 'Magma', correct: false, feedback: 'Magma is heet, vloeibaar gesteente diep in de aarde.' },
+            { text: 'Sediment', correct: true, feedback: 'Goed gezien! Alle losse steendeeltjes zoals zand, klei en grind noemen we sediment.' },
+            { text: 'Metamorf gesteente', correct: false, feedback: 'Metamorf gesteente is hard gesteente dat diep ondergronds door druk en hitte is veranderd.' }
+          ]
         },
-        kort_sed_verw: {
-          id: 'kort_sed_verw',
-          fallbackId: 'sedimentgesteente',
-          badge: 'Korte route',
-          label: 'Sedimentgesteente → verwering & erosie → sediment',
-          howLabel: 'Korte kringloop',
-          how: 'Als sedimentgesteente weer aan de buitenkant van de aarde komt te liggen, kan het opnieuw verweren en eroderen tot los sediment.',
-          schemaD: 'M 426 474 Q 346 474 268 474',
-          schemaLabel: 'verwering & erosie',
-          lx: 348, ly: 454, rotate: 0
+        {
+          prompt: 'De rivier stroomt langzamer bij de zee. Wat gebeurt er nu met het losse sediment?',
+          options: [
+            { text: 'Sedimentatie & samenpersen (laag op laag bezinken en samendrukken)', correct: true, feedback: 'Helemaal goed! Het sediment bezinkt en wordt door het gewicht van nieuwe lagen stevig samengeperst.' },
+            { text: 'Stollen (afkoelen uit lava)', correct: false, feedback: 'Stollen gebeurt met vloeibaar magma of lava, niet met losse zand- of kleikorrels.' },
+            { text: 'Smelten (vloeibaar worden)', correct: false, feedback: 'In zee is het koud; smelten gebeurt alleen heel diep in de hete aarde.' }
+          ]
+        },
+        {
+          prompt: 'Door het gewicht van steeds nieuwe lagen worden de onderste laagjes hard samengeperst. Welk gesteente ontstaat er?',
+          options: [
+            { text: 'Stollingsgesteente', correct: false, feedback: 'Stollingsgesteente ontstaat uit gestold magma of lava.' },
+            { text: 'Sedimentgesteente', correct: true, feedback: 'Precies! Uit samengeperst sediment ontstaat sedimentgesteente (zoals zandsteen, schalie of kalksteen).' },
+            { text: 'Metamorf gesteente', correct: false, feedback: 'Metamorf gesteente ontstaat pas dieper in de aarde onder hoge druk én hoge temperatuur.' }
+          ]
+        },
+        {
+          prompt: 'Het sedimentgesteente zakt heel diep weg in de aarde, maar smelt nog niet. Wat gebeurt er daar?',
+          options: [
+            { text: 'Verwering & erosie door regen en wind', correct: false, feedback: 'Diep onder de grond zijn er geen regen, wind of rivieren.' },
+            { text: 'Hogere druk & hitte (metamorfose)', correct: true, feedback: 'Klopt! Diep in de aarde nemen druk en temperatuur sterk toe, waardoor het gesteente verandert zonder te smelten.' },
+            { text: 'Stollen bij een vulkaan', correct: false, feedback: 'Stollen gebeurt pas nadat gesteente eerst vloeibaar magma is geweest.' }
+          ]
+        },
+        {
+          prompt: 'Door de hoge druk en temperatuur diep in de aarde is het gesteente van samenstelling veranderd. Welk gesteente is ontstaan?',
+          options: [
+            { text: 'Sedimentgesteente', correct: false, feedback: 'Sedimentgesteente ontstaat door opstapeling aan de zeebodem, nog vóór de metamorfose.' },
+            { text: 'Stollingsgesteente', correct: false, feedback: 'Stollingsgesteente ontstaat pas uit afgekoeld magma.' },
+            { text: 'Metamorf gesteente', correct: true, feedback: 'Top! Metamorfose vormt metamorf gesteente, zoals kwartsiet, leisteen en marmer.' }
+          ]
+        },
+        {
+          prompt: 'Het metamorf gesteente zakt nóg dieper weg waar het extreem heet is. Hoe wordt de kringloop weer rond naar magma?',
+          options: [
+            { text: 'Smelten (het gesteente wordt weer vloeibaar)', correct: true, feedback: 'Helemaal compleet! Extreem hete gesteenten smelten terug tot magma — en de kringloop begint opnieuw.' },
+            { text: 'Sedimentatie (laagjes vormen in zee)', correct: false, feedback: 'Sedimentatie gebeurt aan het oppervlak in water, niet diep in de gloeiende aarde.' },
+            { text: 'Stollen (afkoelen en hard worden)', correct: false, feedback: 'Stollen maakt vloeibaar magma juist hard; hier gebeurt het tegenovergestelde.' }
+          ]
         }
-      };
+      ];
 
       const FILL_ROUNDS = [
         { label: 'Ronde 1 van 3', blanks: ['stollen', 'sediment', 'metamorfose', 'metamorfgesteente'] },
@@ -2644,10 +2829,10 @@
         {
           level: 'Inzicht',
           prompt: 'Waarom kan de gesteentekringloop zowel kort als lang zijn?',
-          revealId: 'kort_stol_meta',
+          revealId: 'stollingsgesteente',
           options: [
             { text: 'Omdat elk gesteente altijd precies alle vijf stappen moet doorlopen.', correct: false, feedback: 'Als elk gesteente altijd alle vijf stappen moest doorlopen, zou er geen korte route bestaan.' },
-            { text: 'Omdat gesteenten stappen kunnen overslaan: stollingsgesteente kan bijvoorbeeld direct smelten of metamorf worden.', correct: true, feedback: 'Precies! De groene binnenpijlen in het basisschema laten deze korte routes zien.' },
+            { text: 'Omdat gesteenten stappen kunnen overslaan: stollingsgesteente kan bijvoorbeeld direct smelten of metamorf worden.', correct: true, feedback: 'Precies! In het basisschema zie je de hoofdroute, maar in werkelijkheid kan een gesteente stappen overslaan (zoals stollingsgesteente dat direct smelt of metamorf wordt).' },
             { text: 'Omdat rivieren soms omhoog stromen richting vulkanen.', correct: false, feedback: 'Water stroomt altijd van hoog naar laag. De korte routes ontstaan door druk, hitte of smelten in de aarde.' }
           ]
         },
@@ -2667,13 +2852,20 @@
       const state = {
         mode: 'explore',          // 'explore' | 'practice'
         view: 'schema',           // 'schema' | 'cross'
-        practiceTab: 'fill',      // 'fill' | 'sort' | 'quiz'
-        selectedId: 'stollingsgesteente',
-        showShortcuts: true,
+        practiceTab: 'predict',   // 'predict' | 'fill' | 'sort' | 'quiz'
+        selectedId: 'magma',
+        progressive: true,        // pure stap-voor-stap opbouw in Uitleg & animatie
         showMapExamples: false,
         playing: false,
         speed: 'normal',
         playTimer: null,
+
+        // Predict practice state (Oefenen -> A. Stap voor stap)
+        predictIndex: 0,
+        predictUnlockedUpTo: 0,
+        predictSolved: {},
+        predictWrong: {},
+        predictHadWrong: {},
 
         // Fill state
         fillRoundIndex: 0,
@@ -2707,12 +2899,11 @@
         viewCrossBtn: document.getElementById('viewCrossBtn'),
         schemaControls: document.getElementById('schemaControls'),
         crossControls: document.getElementById('crossControls'),
-        shortcutsToggle: document.getElementById('shortcutsToggle'),
+        progressiveToggle: document.getElementById('progressiveToggle'),
         mapExamplesToggle: document.getElementById('mapExamplesToggle'),
 
         svgWrap: document.getElementById('svgWrap'),
         schemaSvg: document.getElementById('schemaSvg'),
-        innerArrowsLayer: document.getElementById('innerArrowsLayer'),
         outerArrowsLayer: document.getElementById('outerArrowsLayer'),
 
         cycleSvg: document.getElementById('cycleSvg'),
@@ -2734,22 +2925,50 @@
         howLabel: document.getElementById('howLabel'),
         itemHow: document.getElementById('itemHow'),
         whereCard: document.getElementById('whereCard'),
+        whereLabel: document.getElementById('whereLabel'),
         itemWhere: document.getElementById('itemWhere'),
         examplesCard: document.getElementById('examplesCard'),
+        examplesLabel: document.getElementById('examplesLabel'),
         itemPhotoGrid: document.getElementById('itemPhotoGrid'),
         transformCard: document.getElementById('transformCard'),
+        revealAllBtn: document.getElementById('revealAllBtn'),
         prevBtn: document.getElementById('prevBtn'),
         playBtn: document.getElementById('playBtn'),
         nextBtn: document.getElementById('nextBtn'),
         speedSlowBtn: document.getElementById('speedSlowBtn'),
         speedNormalBtn: document.getElementById('speedNormalBtn'),
 
+        subtabPredictBtn: document.getElementById('subtabPredictBtn'),
         subtabFillBtn: document.getElementById('subtabFillBtn'),
         subtabSortBtn: document.getElementById('subtabSortBtn'),
         subtabQuizBtn: document.getElementById('subtabQuizBtn'),
+        predictPane: document.getElementById('predictPane'),
         fillPane: document.getElementById('fillPane'),
         sortPane: document.getElementById('sortPane'),
         quizPane: document.getElementById('quizPane'),
+
+        predictBadge: document.getElementById('predictBadge'),
+        predictCounter: document.getElementById('predictCounter'),
+        predictProgressFill: document.getElementById('predictProgressFill'),
+        predictCurrentCard: document.getElementById('predictCurrentCard'),
+        predictCurrentTag: document.getElementById('predictCurrentTag'),
+        predictCurrentTitle: document.getElementById('predictCurrentTitle'),
+        predictCurrentDesc: document.getElementById('predictCurrentDesc'),
+        predictCard: document.getElementById('predictCard'),
+        predictTag: document.getElementById('predictTag'),
+        predictQuestion: document.getElementById('predictQuestion'),
+        predictOptions: document.getElementById('predictOptions'),
+        predictFeedback: document.getElementById('predictFeedback'),
+        predictNextBtn: document.getElementById('predictNextBtn'),
+        predictSummary: document.getElementById('predictSummary'),
+        predictScoreNum: document.getElementById('predictScoreNum'),
+        predictSummaryText: document.getElementById('predictSummaryText'),
+        restartPredictBtn: document.getElementById('restartPredictBtn'),
+        predictToFillBtn: document.getElementById('predictToFillBtn'),
+        predictFoot: document.getElementById('predictFoot'),
+        predictPrevBtn: document.getElementById('predictPrevBtn'),
+        predictResetBtn: document.getElementById('predictResetBtn'),
+        predictStepNextBtn: document.getElementById('predictStepNextBtn'),
 
         fillRoundBadge: document.getElementById('fillRoundBadge'),
         fillProgressText: document.getElementById('fillProgressText'),
@@ -2829,10 +3048,18 @@
       }
 
       function getSelectedInfo() {
-        const st = stepById(state.selectedId);
-        if (st) return { ...st, isShortcut: false };
-        const sc = SHORTCUTS[state.selectedId];
-        return sc ? { ...sc, isShortcut: true } : { ...STEPS[0], isShortcut: false };
+        return stepById(state.selectedId) || STEPS[0];
+      }
+
+      function isStepVisibleInDiagram(idx) {
+        if (state.mode === 'explore') {
+          const curIdx = getSelectedInfo().index;
+          return !state.progressive || idx <= curIdx;
+        }
+        if (state.practiceTab === 'predict') {
+          return idx <= state.predictUnlockedUpTo;
+        }
+        return true;
       }
 
       function shuffle(arr) {
@@ -2846,28 +3073,7 @@
 
       /* ================= 5. Build Both SVGs + Cycle Strip ================= */
       function buildSchemaDiagram() {
-        el.innerArrowsLayer.innerHTML = '';
         el.outerArrowsLayer.innerHTML = '';
-
-        // 5 inner shortcut arrows
-        Object.values(SHORTCUTS).forEach(sc => {
-          const g = makeSvgEl('g', {
-            class: 'schema-arrow is-shortcut',
-            role: 'button',
-            tabindex: '0',
-            'aria-label': sc.label
-          });
-          const hit = makeSvgEl('path', { d: sc.schemaD, class: 's-arrow-hit' });
-          const line = makeSvgEl('path', { d: sc.schemaD, class: 's-arrow-inner', 'marker-end': 'url(#s_headInner)' });
-          const flow = makeSvgEl('path', { d: sc.schemaD, class: 's-arrow-flow' });
-          const txt = makeSvgEl('text', { class: 's-arrow-label is-inner', x: sc.lx, y: sc.ly });
-          if (sc.rotate) txt.setAttribute('transform', `rotate(${sc.rotate} ${sc.lx} ${sc.ly})`);
-          txt.textContent = sc.schemaLabel;
-          g.append(hit, line, flow, txt);
-          bindSchemaClick(g, sc.id);
-          el.innerArrowsLayer.appendChild(g);
-          schemaArrowEls[sc.id] = { group: g, line, isShortcut: true };
-        });
 
         // 5 outer main-ring arrows
         STEPS.filter(s => s.kind === 'arrow').forEach(st => {
@@ -2885,7 +3091,7 @@
           g.append(hit, line, flow, txt);
           bindSchemaClick(g, st.id);
           el.outerArrowsLayer.appendChild(g);
-          schemaArrowEls[st.id] = { group: g, line, isShortcut: false };
+          schemaArrowEls[st.id] = { group: g, line };
         });
 
         document.querySelectorAll('.schema-node').forEach(node => {
@@ -2897,10 +3103,17 @@
 
       function bindSchemaClick(target, id) {
         const handler = () => {
-          if (state.mode !== 'explore') return;
-          stopPlay();
-          state.selectedId = id;
-          render();
+          const st = stepById(id);
+          if (!st) return;
+          if (state.mode === 'explore') {
+            if (!isStepVisibleInDiagram(st.index)) return;
+            stopPlay();
+            state.selectedId = id;
+            render();
+          } else if (state.practiceTab === 'predict' && st.index <= state.predictUnlockedUpTo) {
+            state.predictIndex = st.index;
+            render();
+          }
         };
         target.addEventListener('click', handler);
         target.addEventListener('keydown', (e) => {
@@ -3011,8 +3224,12 @@
 
       function handleCrossClick(step) {
         if (state.mode === 'explore') {
+          if (!isStepVisibleInDiagram(step.index)) return;
           stopPlay();
           state.selectedId = step.id;
+          render();
+        } else if (state.practiceTab === 'predict' && step.index <= state.predictUnlockedUpTo) {
+          state.predictIndex = step.index;
           render();
         } else if (state.practiceTab === 'fill' && isBlank(step.id)) {
           if (state.selectedChipId) {
@@ -3026,13 +3243,17 @@
       }
 
       function handleStepSelect(id) {
+        const st = stepById(id);
+        if (!st) return;
         if (state.mode === 'explore') {
           stopPlay();
           state.selectedId = id;
           render();
+        } else if (state.practiceTab === 'predict' && st.index <= state.predictUnlockedUpTo) {
+          state.predictIndex = st.index;
+          render();
         } else if (state.practiceTab === 'fill') {
-          const st = stepById(id);
-          if (st) handleCrossClick(st);
+          handleCrossClick(st);
         }
       }
 
@@ -3167,11 +3388,14 @@
         el.viewCrossBtn.setAttribute('aria-pressed', String(!isSchema));
 
         // 1. Sync Basisschema SVG
-        el.schemaSvg.classList.toggle('hide-shortcuts', !state.showShortcuts);
+        const isPredict = state.mode === 'practice' && state.practiceTab === 'predict';
         let schemaActive = null;
         let schemaQuizRock = null;
         if (state.mode === 'explore') {
           schemaActive = state.selectedId;
+          el.schemaSvg.classList.add('dim-others');
+        } else if (isPredict) {
+          schemaActive = STEPS[state.predictIndex].id;
           el.schemaSvg.classList.add('dim-others');
         } else if (state.practiceTab === 'sort') {
           el.schemaSvg.classList.remove('dim-others');
@@ -3191,19 +3415,25 @@
         }
 
         Object.entries(schemaNodeEls).forEach(([id, node]) => {
-          node.classList.toggle('is-active', id === schemaActive);
+          const st = stepById(id);
+          const locked = st && !isStepVisibleInDiagram(st.index);
+          node.classList.toggle('is-locked', Boolean(locked));
+          node.classList.toggle('is-active', !locked && id === schemaActive);
           node.classList.toggle('is-quiz-highlight', id === schemaQuizRock);
         });
         Object.entries(schemaArrowEls).forEach(([id, refs]) => {
-          const act = id === schemaActive;
+          const st = stepById(id);
+          const locked = st && !isStepVisibleInDiagram(st.index);
+          const act = !locked && id === schemaActive;
+          refs.group.classList.toggle('is-locked', Boolean(locked));
           refs.group.classList.toggle('is-active', act);
-          refs.line.setAttribute('marker-end', act ? 'url(#s_headActive)' : (refs.isShortcut ? 'url(#s_headInner)' : 'url(#s_headOuter)'));
+          refs.line.setAttribute('marker-end', act ? 'url(#s_headActive)' : 'url(#s_headOuter)');
         });
 
         // 2. Sync Dwarsdoorsnede SVG + Strip
         const showEx = state.mode === 'explore' && state.showMapExamples;
         el.cycleSvg.classList.toggle('show-examples', showEx);
-        el.cycleSvg.classList.toggle('svg-dimmed', state.mode === 'explore');
+        el.cycleSvg.classList.toggle('svg-dimmed', state.mode === 'explore' || isPredict);
 
         const isFill = state.mode === 'practice' && state.practiceTab === 'fill';
         const isQuiz = state.mode === 'practice' && state.practiceTab === 'quiz';
@@ -3214,18 +3444,36 @@
         STEPS.forEach(step => {
           const refs = crossEls[step.id];
           const stripBtn = stripBtnEls[step.id];
-          refs.group.classList.remove('is-active', 'is-blank', 'is-solved', 'is-hidden-quiz', 'is-target-selected');
-          stripBtn.classList.remove('is-active', 'is-quiz-hidden');
+          refs.group.classList.remove('is-active', 'is-blank', 'is-solved', 'is-hidden-quiz', 'is-target-selected', 'is-locked');
+          stripBtn.classList.remove('is-active', 'is-quiz-hidden', 'is-locked-strip', 'is-upcoming');
+          stripBtn.disabled = false;
           if (step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHead)');
 
           if (state.mode === 'explore') {
+            const visible = isStepVisibleInDiagram(step.index);
             const act = step.id === state.selectedId;
-            refs.group.classList.toggle('is-active', act);
+            refs.group.classList.toggle('is-locked', !visible);
+            refs.group.classList.toggle('is-active', visible && act);
             stripBtn.classList.toggle('is-active', act);
-            if (act && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
+            stripBtn.classList.toggle('is-upcoming', !visible);
+            if (visible && act && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
             refs.labelEl.textContent = step.label;
             updateNodeSizing(step, refs, showEx);
             stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel} →`;
+          } else if (isPredict) {
+            const unlocked = step.index <= state.predictUnlockedUpTo;
+            const act = unlocked && step.index === state.predictIndex;
+            refs.group.classList.toggle('is-locked', !unlocked);
+            refs.group.classList.toggle('is-active', act);
+            stripBtn.classList.toggle('is-active', act);
+            stripBtn.classList.toggle('is-locked-strip', !unlocked);
+            stripBtn.disabled = !unlocked;
+            if (act && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
+            refs.labelEl.textContent = step.label;
+            updateNodeSizing(step, refs, false);
+            stripBtn.querySelector('.strip-lbl').textContent = unlocked
+              ? (step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel} →`)
+              : (step.kind === 'node' ? '?' : '→ ? →');
           } else if (isFill) {
             const inRound = round.blanks.includes(step.id);
             const solved = Boolean(state.fillSolved[step.id]);
@@ -3285,15 +3533,17 @@
       }
 
       /* ================= 8. Lightbox ================= */
-      function openLightbox(rockKey) {
-        const rock = ROCK_PHOTOS[rockKey];
-        if (!rock) return;
-        el.lightboxImg.src = rock.img;
-        el.lightboxImg.alt = `Voorbeeldfoto van ${rock.name}`;
-        el.lightboxBadge.textContent = rock.groupLabel;
-        el.lightboxTitle.textContent = rock.name;
-        el.lightboxDesc.textContent = rock.desc;
-        el.lightboxCredit.innerHTML = `Bron: <a href="${rock.sourceUrl}" target="_blank" rel="noopener noreferrer">${rock.credit}</a>`;
+      function openLightbox(photoKey) {
+        const photo = getPhotoByKey(photoKey);
+        if (!photo) return;
+        el.lightboxImg.src = photo.img;
+        el.lightboxImg.alt = `Voorbeeldfoto van ${photo.name}`;
+        el.lightboxBadge.textContent = photo.groupLabel;
+        el.lightboxTitle.textContent = photo.name;
+        el.lightboxDesc.textContent = photo.desc;
+        el.lightboxCredit.innerHTML = photo.sourceUrl
+          ? `Bron: <a href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">${photo.credit}</a>`
+          : `Bron: ${photo.credit}`;
         el.lightbox.hidden = false;
         el.lightboxCloseBtn.focus();
       }
@@ -3302,22 +3552,24 @@
         el.lightbox.hidden = true;
       }
 
-      /* ================= 9. Render Explore Mode ================= */
+      /* ================= 9. Render Explore Mode (zonder vragen) ================= */
       function renderExplore() {
         const info = getSelectedInfo();
-        const outerIdx = info.isShortcut ? -1 : STEPS.findIndex(s => s.id === info.id);
+        const curIdx = info.index;
+
+        el.progressiveToggle.checked = state.progressive;
+        el.revealAllBtn.textContent = state.progressive ? 'Alles zichtbaar' : 'Stap voor stap';
 
         el.itemBadge.textContent = info.badge;
-        el.itemBadge.className = `type-badge ${
-          info.isShortcut ? 'is-shortcut' : (info.kind === 'node' ? 'is-rock' : 'is-process')
-        }`;
-        el.itemCounter.textContent = outerIdx >= 0 ? `Stap ${outerIdx + 1} / ${STEPS.length}` : 'Korte route';
+        el.itemBadge.className = `type-badge ${info.kind === 'node' ? 'is-rock' : 'is-process'}`;
+        el.itemCounter.textContent = `Stap ${curIdx + 1} / ${STEPS.length}`;
         el.itemTitle.textContent = info.label;
         el.howLabel.textContent = info.howLabel;
         el.itemHow.textContent = info.how;
 
         if (info.where) {
           el.whereCard.hidden = false;
+          el.whereLabel.textContent = info.whereLabel || 'Waar ontstaat het?';
           el.itemWhere.textContent = info.where;
         } else {
           el.whereCard.hidden = true;
@@ -3325,17 +3577,19 @@
 
         if (info.photoKeys && info.photoKeys.length > 0) {
           el.examplesCard.hidden = false;
+          el.examplesLabel.textContent = info.examplesLabel || 'Voorbeelden (klik voor grote foto & bron)';
           el.itemPhotoGrid.innerHTML = '';
           info.photoKeys.forEach(key => {
-            const rock = ROCK_PHOTOS[key];
+            const photo = getPhotoByKey(key);
+            if (!photo) return;
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'rock-photo-card';
             card.innerHTML = `
-              <img class="rock-photo-thumb" src="${rock.img}" alt="Foto van ${rock.name}" loading="lazy" />
+              <img class="rock-photo-thumb" src="${photo.img}" alt="Foto van ${photo.name}" loading="lazy" />
               <div class="rock-photo-meta">
-                <span class="rock-photo-name">${rock.name}</span>
-                <span class="rock-photo-sub">${rock.shortOrigin}</span>
+                <span class="rock-photo-name">${photo.name}</span>
+                <span class="rock-photo-sub">${photo.shortOrigin}</span>
               </div>`;
             card.addEventListener('click', () => openLightbox(key));
             el.itemPhotoGrid.appendChild(card);
@@ -3346,16 +3600,122 @@
 
         el.transformCard.hidden = !info.showTransform;
 
-        document.querySelectorAll('.jump-pill').forEach(btn => {
+        document.querySelectorAll('.jump-pill[data-jump-id]').forEach(btn => {
+          btn.disabled = false;
           btn.setAttribute('aria-pressed', String(btn.dataset.jumpId === info.id));
         });
 
-        const playLbl = state.playing ? 'Pauzeren' : 'Afspelen';
-        el.playBtn.textContent = playLbl;
+        el.playBtn.textContent = state.playing ? 'Pauzeren' : 'Afspelen';
+        el.playBtn.disabled = false;
+        el.prevBtn.disabled = false;
+        el.nextBtn.disabled = false;
         el.speedSlowBtn.setAttribute('aria-pressed', String(state.speed === 'slow'));
         el.speedNormalBtn.setAttribute('aria-pressed', String(state.speed === 'normal'));
 
-        el.stageHintText.textContent = 'Klik op een gesteente, een pijl of schakel hierboven tussen Basisschema en Dwarsdoorsnede.';
+        el.stageHintText.textContent = state.progressive
+          ? 'Klik op Volgende → of Afspelen om de kringloop stap voor stap te laten verschijnen.'
+          : 'Klik op een gesteente, een pijl of schakel hierboven tussen Basisschema en Dwarsdoorsnede.';
+      }
+
+      /* ================= 9b. Render Practice A (Stap voor stap met verwachtingsvragen) ================= */
+      function resetPredict() {
+        state.predictIndex = 0;
+        state.predictUnlockedUpTo = 0;
+        state.predictSolved = {};
+        state.predictWrong = {};
+        state.predictHadWrong = {};
+        render();
+      }
+
+      function renderPredict() {
+        const curIdx = state.predictIndex;
+        const step = STEPS[curIdx];
+        const done = curIdx >= STEPS.length - 1;
+
+        el.predictBadge.textContent = done ? 'Voltooid' : 'Verwachtingsvraag';
+        el.predictBadge.className = `type-badge ${done ? 'is-rock' : 'is-process'}`;
+        el.predictCounter.textContent = `Stap ${curIdx + 1} / ${STEPS.length}`;
+        el.predictProgressFill.style.width = `${((curIdx + 1) / STEPS.length) * 100}%`;
+
+        el.predictCurrentTag.textContent = step.kind === 'node' ? `Nu zichtbaar • Materiaal ${step.number}` : 'Nu zichtbaar • Activiteit';
+        el.predictCurrentTitle.textContent = step.label;
+        el.predictCurrentDesc.textContent = step.how;
+
+        el.predictCard.hidden = done;
+        el.predictSummary.hidden = !done;
+        el.predictFoot.hidden = done;
+
+        if (done) {
+          const firstTryCount = PREDICTIONS.reduce((sum, _, i) => sum + (state.predictSolved[i] && !state.predictHadWrong[i] ? 1 : 0), 0);
+          el.predictScoreNum.textContent = `${firstTryCount} / ${PREDICTIONS.length}`;
+          el.predictSummaryText.textContent = firstTryCount === PREDICTIONS.length
+            ? 'Geweldig! Je voorspelde alle stappen in één keer goed. Ga verder met de invulpuzzel!'
+            : 'Mooi opgebouwd! Je begrijpt hoe elke stap in de kringloop volgt op de vorige.';
+          el.stageHintText.textContent = 'Alle 10 stappen zijn ontgrendeld! Klik vrij rond of ga naar B. Invulpuzzel.';
+          return;
+        }
+
+        const pred = PREDICTIONS[curIdx];
+        const solved = state.predictSolved[curIdx];
+        const wrongKey = state.predictWrong[curIdx];
+
+        if (solved) {
+          el.predictTag.textContent = `✓ Stap ${curIdx + 2} ontgrendeld!`;
+          el.predictQuestion.textContent = pred.prompt;
+          el.predictOptions.innerHTML = '';
+          pred.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `predict-opt${opt.correct ? ' is-correct' : ''}`;
+            btn.disabled = true;
+            btn.innerHTML = `<span>${['A', 'B', 'C'][idx]}.</span><span>${opt.text}</span>`;
+            el.predictOptions.appendChild(btn);
+          });
+          el.predictFeedback.hidden = false;
+          el.predictFeedback.className = 'predict-feedback is-good';
+          el.predictFeedback.textContent = `✓ ${solved.feedback}`;
+          el.predictNextBtn.hidden = false;
+          el.predictNextBtn.textContent = `Ga verder naar ${STEPS[curIdx + 1].shortLabel} →`;
+          el.stageHintText.textContent = 'De volgende stap staat nu links in beeld — klik om verder te gaan.';
+        } else {
+          el.predictTag.textContent = `Voorspel stap ${curIdx + 1} → ${curIdx + 2}`;
+          el.predictQuestion.textContent = pred.prompt;
+          el.predictOptions.innerHTML = '';
+          pred.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `predict-opt${wrongKey === idx ? ' is-wrong' : ''}`;
+            btn.innerHTML = `<span>${['A', 'B', 'C'][idx]}.</span><span>${opt.text}</span>`;
+            btn.addEventListener('click', () => {
+              if (opt.correct) {
+                state.predictSolved[curIdx] = { chosenIdx: idx, feedback: opt.feedback };
+                delete state.predictWrong[curIdx];
+                state.predictUnlockedUpTo = Math.max(state.predictUnlockedUpTo, curIdx + 1);
+                render();
+              } else {
+                state.predictWrong[curIdx] = idx;
+                state.predictHadWrong[curIdx] = true;
+                el.predictFeedback.hidden = false;
+                el.predictFeedback.className = 'predict-feedback is-retry';
+                el.predictFeedback.textContent = `↺ ${opt.feedback}`;
+                btn.classList.add('is-wrong');
+              }
+            });
+            el.predictOptions.appendChild(btn);
+          });
+          if (typeof wrongKey === 'number') {
+            el.predictFeedback.hidden = false;
+            el.predictFeedback.className = 'predict-feedback is-retry';
+            el.predictFeedback.textContent = `↺ ${pred.options[wrongKey].feedback}`;
+          } else {
+            el.predictFeedback.hidden = true;
+          }
+          el.predictNextBtn.hidden = true;
+          el.stageHintText.textContent = 'Beantwoord de verwachtingsvraag rechts om de volgende stap te laten verschijnen.';
+        }
+
+        el.predictPrevBtn.disabled = curIdx === 0;
+        el.predictStepNextBtn.disabled = curIdx >= state.predictUnlockedUpTo;
       }
 
       /* ================= 10. Render Practice A (Kringloop compleet) ================= */
@@ -3609,7 +3969,7 @@
       function stepOuter(delta) {
         stopPlay();
         const cur = STEPS.findIndex(s => s.id === state.selectedId);
-        const nextIdx = cur >= 0 ? (cur + delta + STEPS.length) % STEPS.length : 0;
+        const nextIdx = (cur >= 0 ? cur + delta + STEPS.length : 0) % STEPS.length;
         state.selectedId = STEPS[nextIdx].id;
         render();
       }
@@ -3644,9 +4004,6 @@
 
       function setView(view) {
         state.view = view;
-        if (view === 'cross' && SHORTCUTS[state.selectedId]) {
-          state.selectedId = SHORTCUTS[state.selectedId].fallbackId;
-        }
         render();
       }
 
@@ -3659,21 +4016,23 @@
         el.practicePane.hidden = mode !== 'practice';
         if (mode === 'practice') {
           if (state.practiceTab === 'fill') state.view = 'cross';
-          else if (state.practiceTab === 'sort') state.view = 'schema';
+          else if (state.practiceTab === 'sort' || state.practiceTab === 'predict') state.view = 'schema';
         }
         render();
       }
 
       function setPracticeTab(tab) {
         state.practiceTab = tab;
+        el.subtabPredictBtn.setAttribute('aria-pressed', String(tab === 'predict'));
         el.subtabFillBtn.setAttribute('aria-pressed', String(tab === 'fill'));
         el.subtabSortBtn.setAttribute('aria-pressed', String(tab === 'sort'));
         el.subtabQuizBtn.setAttribute('aria-pressed', String(tab === 'quiz'));
+        el.predictPane.hidden = tab !== 'predict';
         el.fillPane.hidden = tab !== 'fill';
         el.sortPane.hidden = tab !== 'sort';
         el.quizPane.hidden = tab !== 'quiz';
         if (tab === 'fill') state.view = 'cross';
-        else if (tab === 'sort') state.view = 'schema';
+        else if (tab === 'sort' || tab === 'predict') state.view = 'schema';
         render();
       }
 
@@ -3687,6 +4046,7 @@
 
       function render() {
         if (state.mode === 'explore') renderExplore();
+        else if (state.practiceTab === 'predict') renderPredict();
         else if (state.practiceTab === 'fill') renderFill();
         else if (state.practiceTab === 'sort') renderSort();
         else renderQuiz();
@@ -3700,13 +4060,36 @@
       el.viewSchemaBtn.addEventListener('click', () => setView('schema'));
       el.viewCrossBtn.addEventListener('click', () => setView('cross'));
 
-      el.shortcutsToggle.addEventListener('change', (e) => {
-        state.showShortcuts = e.target.checked;
-        if (!state.showShortcuts && SHORTCUTS[state.selectedId]) {
-          state.selectedId = SHORTCUTS[state.selectedId].fallbackId;
-        }
+      el.progressiveToggle.addEventListener('change', (e) => {
+        state.progressive = e.target.checked;
         render();
       });
+      el.revealAllBtn.addEventListener('click', () => {
+        state.progressive = !state.progressive;
+        render();
+      });
+
+      el.predictNextBtn.addEventListener('click', () => {
+        if (state.predictIndex < STEPS.length - 1) {
+          state.predictIndex++;
+          render();
+        }
+      });
+      el.predictPrevBtn.addEventListener('click', () => {
+        if (state.predictIndex > 0) {
+          state.predictIndex--;
+          render();
+        }
+      });
+      el.predictStepNextBtn.addEventListener('click', () => {
+        if (state.predictIndex < state.predictUnlockedUpTo) {
+          state.predictIndex++;
+          render();
+        }
+      });
+      el.predictResetBtn.addEventListener('click', resetPredict);
+      el.restartPredictBtn.addEventListener('click', resetPredict);
+      el.predictToFillBtn.addEventListener('click', () => setPracticeTab('fill'));
 
       el.mapExamplesToggle.addEventListener('change', (e) => {
         state.showMapExamples = e.target.checked;
@@ -3716,7 +4099,7 @@
       el.goalsBtn.addEventListener('click', () => togglePopover(el.goalsBtn, el.goalsPopover, el.realityBtn, el.realityPopover));
       el.realityBtn.addEventListener('click', () => togglePopover(el.realityBtn, el.realityPopover, el.goalsBtn, el.goalsPopover));
 
-      document.querySelectorAll('.jump-pill').forEach(btn => {
+      document.querySelectorAll('.jump-pill[data-jump-id]').forEach(btn => {
         btn.addEventListener('click', () => {
           stopPlay();
           state.selectedId = btn.dataset.jumpId;
@@ -3731,6 +4114,7 @@
       el.speedSlowBtn.addEventListener('click', () => { state.speed = 'slow'; if (state.playing) scheduleNext(); renderExplore(); });
       el.speedNormalBtn.addEventListener('click', () => { state.speed = 'normal'; if (state.playing) scheduleNext(); renderExplore(); });
 
+      el.subtabPredictBtn.addEventListener('click', () => setPracticeTab('predict'));
       el.subtabFillBtn.addEventListener('click', () => setPracticeTab('fill'));
       el.subtabSortBtn.addEventListener('click', () => setPracticeTab('sort'));
       el.subtabQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));
