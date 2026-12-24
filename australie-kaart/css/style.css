@@ -4,43 +4,43 @@
    ========================================================================== */
 
 :root {
-  --bg-page: #fafaf8;
+  --bg-page: #f3efe6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f2f5f3;
+  --bg-subtle: #eae4d6;
 
-  --ink-primary: #142220;
-  --ink-secondary: #435450;
-  --ink-muted: #657571;
+  --ink-primary: #162521;
+  --ink-secondary: #485c56;
+  --ink-muted: #63756f;
 
-  --accent: #0b3d35;
-  --accent-hover: #072c26;
-  --accent-soft: #e9f2f0;
-  --accent-border: #bdd4ce;
+  --accent: #1f4539;
+  --accent-hover: #16332a;
+  --accent-soft: #e5f0eb;
+  --accent-border: #bdd4c9;
 
-  --amber: #b45309;
-  --amber-soft: #fef6e7;
-  --amber-border: #f3d299;
+  --amber: #d97706;
+  --amber-soft: #fef3e2;
+  --amber-border: #f3cfa0;
 
-  --compare-orange: #d95f02;
-  --compare-soft: #fff3e8;
+  --compare-orange: #c85a11;
+  --compare-soft: #fef3e2;
 
-  --ok-text: #0f5132;
-  --ok-bg: #ebf7f0;
+  --ok-text: #157347;
+  --ok-bg: #e7f7ef;
   --ok-border: #a7dbb9;
 
   --warn-text: #8c2d19;
   --warn-bg: #fdf1ed;
   --warn-border: #f2beb0;
 
-  --border-light: #e4e9e6;
-  --border-medium: #cbd5d1;
+  --border-light: rgba(22, 39, 34, 0.14);
+  --border-medium: rgba(22, 39, 34, 0.24);
 
   --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
 
-  --shadow-card: 0 2px 12px rgba(11, 61, 53, 0.05);
-  --shadow-float: 0 6px 22px rgba(11, 61, 53, 0.14);
+  --shadow-card: 0 2px 12px rgba(31, 69, 57, 0.06);
+  --shadow-float: 0 6px 22px rgba(31, 69, 57, 0.14);
 
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -105,7 +105,7 @@ body.digibord .card {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 250, 248, 0.96);
+  background: rgba(252, 250, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-light);
@@ -434,7 +434,7 @@ body.digibord .card {
 
 /* Dradenkruis op het coördinatenraster */
 .crosshair-line {
-  stroke: #0b3d35;
+  stroke: #1f4539;
   stroke-width: 0.9;
   stroke-dasharray: 4 4;
   opacity: 0.45;
@@ -442,7 +442,7 @@ body.digibord .card {
 }
 
 .crosshair-dot {
-  fill: #0b3d35;
+  fill: #1f4539;
   stroke: #ffffff;
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
@@ -653,7 +653,7 @@ body.digibord .card {
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--border-medium);
-  box-shadow: 0 2px 8px rgba(11, 61, 53, 0.1);
+  box-shadow: 0 2px 8px rgba(31, 69, 57, 0.1);
 }
 
 .north-letter {
@@ -672,7 +672,7 @@ body.digibord .card {
   overflow: hidden;
   border: 1px solid var(--border-medium);
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 8px rgba(11, 61, 53, 0.1);
+  box-shadow: 0 2px 8px rgba(31, 69, 57, 0.1);
 }
 
 .zoom-btn {
@@ -715,7 +715,7 @@ body.digibord .card {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-medium);
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 3px 12px rgba(11, 61, 53, 0.12);
+  box-shadow: 0 3px 12px rgba(31, 69, 57, 0.12);
   cursor: pointer;
   text-align: left;
   font-family: inherit;
@@ -724,7 +724,7 @@ body.digibord .card {
 
 .scale-bar-widget:hover {
   border-color: var(--accent);
-  box-shadow: 0 4px 14px rgba(11, 61, 53, 0.18);
+  box-shadow: 0 4px 14px rgba(31, 69, 57, 0.18);
   transform: translateY(-1px);
 }
 
@@ -1399,7 +1399,7 @@ body.digibord .card {
 .layer-item.active {
   background: var(--bg-surface);
   border-color: var(--accent-border);
-  box-shadow: 0 1px 4px rgba(11, 61, 53, 0.06);
+  box-shadow: 0 1px 4px rgba(31, 69, 57, 0.06);
 }
 
 .layer-toggle {

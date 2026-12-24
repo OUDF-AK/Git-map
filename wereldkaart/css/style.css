@@ -1,38 +1,41 @@
 /* ==========================================================================
    VERKEN DE WERELDKAART — Meneer vd Oudenaller (Aardrijkskunde HAVO/VWO)
    Rustig, redactioneel digitale-atlas ontwerp in lijn met de hoofdwebsite:
-   - Paginakleur: #fafaf8 · Witte kaartpanelen: #ffffff · Subtiel: #f2f5f3
-   - Smaragdgroen accent: #0b3d35 (hover #072c26 · zacht #e9f2f0 · rand #bdd4ce)
+   - Paginakleur: #f3efe6 · Kaartpanelen: #fcfaf5 / #ffffff · Subtiel: #eae4d6
+   - Bosgroen accent: #1f4539 (hover #16332a · zacht #e5f0eb · rand #bdd4ce)
    - Typografie: Playfair Display · Open Sans · IBM Plex Mono
    ========================================================================== */
 
 :root {
-  --bg-page: #fafaf8;
+  --bg-page: #f3efe6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f2f5f3;
+  --bg-subtle: #eae4d6;
 
-  --ink-primary: #142220;
-  --ink-secondary: #435450;
-  --ink-muted: #657571;
+  --ink-primary: #162521;
+  --ink-secondary: #485c56;
+  --ink-muted: #63756f;
 
-  --accent: #0b3d35;
-  --accent-hover: #072c26;
-  --accent-soft: #e9f2f0;
-  --accent-border: #bdd4ce;
+  --accent: #1f4539;
+  --accent-hover: #16332a;
+  --accent-soft: #e5f0eb;
+  --accent-border: #bdd4c9;
+
+  --amber: #d97706;
+  --amber-soft: #fef3e2;
 
   --profile-red: #b42318;
   --profile-soft: #fdf2f0;
   --profile-border: #f0c2bc;
 
-  --border-light: #e4e9e6;
-  --border-medium: #cbd5d1;
+  --border-light: rgba(22, 39, 34, 0.14);
+  --border-medium: rgba(22, 39, 34, 0.24);
 
   --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
 
-  --shadow-card: 0 2px 12px rgba(11, 61, 53, 0.05);
-  --shadow-hover: 0 4px 16px rgba(11, 61, 53, 0.09);
+  --shadow-card: 0 2px 12px rgba(31, 69, 57, 0.06);
+  --shadow-hover: 0 4px 16px rgba(31, 69, 57, 0.10);
 
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -113,7 +116,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 250, 248, 0.96);
+  background: rgba(252, 250, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-light);
@@ -421,7 +424,7 @@ button {
 
 .map-continent.is-selected {
   fill: #efece0;
-  stroke: #0b3d35;
+  stroke: #1f4539;
   stroke-width: 0.75;
 }
 
@@ -560,7 +563,7 @@ button {
 
 /* Subtiele focus-dim op niet-geselecteerde continenten bij inzoomen */
 .continent-focus-dim {
-  fill: #0b3d35;
+  fill: #1f4539;
   opacity: 0;
   pointer-events: none;
   transition: opacity 260ms ease;

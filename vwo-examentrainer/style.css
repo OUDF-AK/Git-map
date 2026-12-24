@@ -4,22 +4,22 @@
    ========================================================================== */
 
 :root {
-  --bg-page: #fafaf8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2f5f3;
-  --bg-muted: #e9eeeb;
+  --bg-page: #f3efe6;
+  --bg-surface: #fcfaf5;
+  --bg-subtle: #eae4d6;
+  --bg-muted: #e0d9c8;
 
-  --ink-primary: #142220;
-  --ink-secondary: #43534f;
-  --ink-muted: #63736e;
+  --ink-primary: #162521;
+  --ink-secondary: #485c56;
+  --ink-muted: #63756f;
 
-  --accent: #0b3d35;
-  --accent-hover: #072b25;
-  --accent-soft: #e7f2ef;
-  --accent-border: #b6d2cb;
+  --accent: #1f4539;
+  --accent-hover: #16332a;
+  --accent-soft: #e5f0eb;
+  --accent-border: #bdd4c9;
 
-  --border-light: #e2e7e4;
-  --border-medium: #c8d2ce;
+  --border-light: rgba(22, 39, 34, 0.14);
+  --border-medium: rgba(22, 39, 34, 0.24);
 
   /* Feedbackkleuren */
   --ok-bg: #ecfdf3;
@@ -42,8 +42,8 @@
   /* Highlights in modelantwoord */
   --hl-signal-bg: #fef0c7;
   --hl-signal-ink: #7a3e00;
-  --hl-concept-bg: #d9f2ea;
-  --hl-concept-ink: #0b3d35;
+  --hl-concept-bg: #e5f0eb;
+  --hl-concept-ink: #1f4539;
 
   --radius-xs: 6px;
   --radius-sm: 8px;
@@ -51,11 +51,13 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(20, 34, 32, 0.05);
-  --shadow-md: 0 8px 24px rgba(20, 34, 32, 0.08);
-  --shadow-lg: 0 20px 50px rgba(20, 34, 32, 0.16);
+  --shadow-sm: 0 1px 2px rgba(22, 39, 34, 0.06);
+  --shadow-md: 0 8px 24px rgba(22, 39, 34, 0.09);
+  --shadow-lg: 0 20px 50px rgba(22, 39, 34, 0.16);
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --max-width: 1040px;
   --transition: 0.16s ease;
 }
@@ -135,7 +137,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(252, 250, 245, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-light);
 }
@@ -182,7 +184,8 @@ body {
 }
 
 .brand-title {
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -236,6 +239,20 @@ body {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
+}
+
+.nav-btn-home {
+  text-decoration: none;
+  background: #ffffff;
+  color: var(--ink-primary);
+  border-color: var(--border-medium);
+  margin-left: 0.25rem;
+}
+
+.nav-btn-home:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 .nav-badge {
@@ -310,14 +327,16 @@ body {
 
 h1 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2.05rem);
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 h2 {
   margin: 0;
-  font-size: 1.18rem;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
   line-height: 1.3;
 }
 
@@ -496,19 +515,19 @@ h3 {
   padding: 1.85rem;
   margin-bottom: 1.25rem;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #0b3d35 0%, #145448 100%);
+  background: linear-gradient(135deg, #1f4539 0%, #28594a 100%);
   color: #ffffff;
   box-shadow: var(--shadow-md);
 }
 
 .hero-card .eyebrow {
-  color: #b7ded4;
+  color: #fde68a;
 }
 
 .hero-lead {
   margin: 0.65rem 0 0;
   font-size: 1rem;
-  color: #e6f2ef;
+  color: #e5f0eb;
 }
 
 .hero-stats {
@@ -536,7 +555,7 @@ h3 {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.78rem;
-  color: #d6ebe5;
+  color: #d5e5de;
 }
 
 .filter-card {
@@ -1064,7 +1083,7 @@ textarea:focus {
   bottom: 4px;
   padding: 1px 6px;
   border-radius: var(--radius-xs);
-  background: rgba(11, 61, 53, 0.86);
+  background: rgba(31, 69, 57, 0.88);
   color: #ffffff;
   font-size: 0.7rem;
   font-weight: 600;

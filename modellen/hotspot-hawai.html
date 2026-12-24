@@ -4,20 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hotspotvulkanisme: Eilandenketen Hawaï 3D · Aardrijkskunde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-app: #f3f6f9;
-      --bg-panel: #ffffff;
-      --bg-subtle: #edf2f6;
-      --ink-main: #102029;
-      --ink-sec: #435763;
-      --ink-muted: #677b87;
-      --border: #d5dfe6;
-      --border-strong: #b6c5d0;
+      --bg-app: #f3efe6;
+      --bg-panel: #fcfaf5;
+      --bg-subtle: #eae4d6;
+      --ink-main: #162521;
+      --ink-sec: #485c56;
+      --ink-muted: #63756f;
+      --border: rgba(22, 39, 34, 0.14);
+      --border-strong: rgba(22, 39, 34, 0.25);
 
-      --primary: #0f4c5c;
-      --primary-hover: #0a3844;
-      --primary-soft: #e6f2f5;
+      --primary: #1f4539;
+      --primary-hover: #16332a;
+      --primary-soft: #e5f0eb;
 
       --lava: #d9381e;
       --lava-bright: #ff6b2b;
@@ -28,12 +31,12 @@
       --future-soft: #f3e8ff;
 
       --amber-badge: #b45309;
-      --amber-soft: #fef3c7;
-      --slate-badge: #475569;
-      --slate-soft: #eef2f6;
+      --amber-soft: #fef3e2;
+      --slate-badge: #485c56;
+      --slate-soft: #eae4d6;
 
-      --shadow-sm: 0 2px 8px rgba(16, 32, 41, 0.08);
-      --shadow-md: 0 12px 32px rgba(16, 32, 41, 0.16);
+      --shadow-sm: 0 2px 8px rgba(22, 39, 34, 0.08);
+      --shadow-md: 0 12px 32px rgba(22, 39, 34, 0.16);
       --radius-lg: 15px;
     }
 
@@ -47,7 +50,7 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
       background: var(--bg-app);
       color: var(--ink-main);
       -webkit-font-smoothing: antialiased;
@@ -87,7 +90,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #0f4c5c 0%, #1d7cb8 52%, #e85d22 100%);
+      background: linear-gradient(135deg, #1f4539 0%, #2d6654 52%, #d97706 100%);
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -105,9 +108,10 @@
     }
 
     .title-text h1 {
-      font-size: clamp(0.96rem, 1.38vw, 1.24rem);
-      font-weight: 800;
-      letter-spacing: -0.015em;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1rem, 1.45vw, 1.28rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
       line-height: 1.15;
       color: var(--ink-main);
       white-space: nowrap;
@@ -169,7 +173,7 @@
     }
 
     .btn:focus-visible {
-      outline: 3px solid rgba(15, 76, 92, 0.35);
+      outline: 3px solid rgba(31, 69, 57, 0.35);
       outline-offset: 1px;
     }
 
@@ -414,7 +418,7 @@
     }
 
     .layer-tag.selected {
-      box-shadow: 0 0 0 3px #0f4c5c, 0 4px 14px rgba(16, 32, 41, 0.25);
+      box-shadow: 0 0 0 3px #1f4539, 0 4px 14px rgba(22, 39, 34, 0.25);
     }
 
     /* ==================== INTERACTIVE EXPLAINERS-INSPIRED 3D COMPASS ==================== */
@@ -1031,12 +1035,6 @@
     <!-- ==================== HEADER ==================== -->
     <header class="top-bar">
       <div class="title-group">
-        <a href="../index.html" class="btn" title="Terug naar het hoofdstukkenoverzicht" style="padding:7px 10px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          <span class="hide-sm">Overzicht</span>
-        </a>
         <div class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19h18" />
@@ -1084,6 +1082,13 @@
           </svg>
           <span class="hide-sm">Begrippen</span>
         </button>
+
+        <a href="../index.html?klas=3" class="btn" title="Terug naar startpagina Klas 3" style="text-decoration:none; padding:7px 10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span class="hide-sm">Startpagina</span>
+        </a>
       </div>
     </header>
 

@@ -4,20 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Grand Canyon · Ontstaan van een V-dal (2 havo/vwo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-app: #f3f5f7;
-      --bg-panel: #ffffff;
-      --bg-subtle: #edf2f6;
-      --ink-main: #13222b;
-      --ink-sec: #3e525f;
-      --ink-muted: #607482;
-      --border: #d4dfe7;
-      --border-strong: #b4c4d0;
+      --bg-app: #f3efe6;
+      --bg-panel: #fcfaf5;
+      --bg-subtle: #eae4d6;
+      --ink-main: #162521;
+      --ink-sec: #485c56;
+      --ink-muted: #63756f;
+      --border: rgba(22, 39, 34, 0.14);
+      --border-strong: rgba(22, 39, 34, 0.25);
 
-      --primary: #145369;
-      --primary-hover: #0e3e4f;
-      --primary-soft: #e6f2f6;
+      --primary: #1f4539;
+      --primary-hover: #16332a;
+      --primary-soft: #e5f0eb;
 
       --canyon: #b85337;
       --canyon-soft: #fdf1ec;
@@ -40,11 +43,11 @@
       --bad-border: #f7c2be;
 
       --amber: #b45309;
-      --amber-soft: #fef6e4;
-      --amber-border: #f6d591;
+      --amber-soft: #fef3e2;
+      --amber-border: #f3cd87;
 
-      --shadow-sm: 0 2px 6px rgba(19, 34, 43, 0.06);
-      --shadow-md: 0 8px 24px rgba(19, 34, 43, 0.12);
+      --shadow-sm: 0 2px 6px rgba(22, 39, 34, 0.06);
+      --shadow-md: 0 8px 24px rgba(22, 39, 34, 0.12);
       --radius-md: 12px;
       --radius-lg: 15px;
     }
@@ -58,7 +61,7 @@
     html, body {
       height: 100%;
       width: 100%;
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
       background: var(--bg-app);
       color: var(--ink-main);
       -webkit-font-smoothing: antialiased;
@@ -112,7 +115,8 @@
     }
 
     .brand-title {
-      font-size: 16px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 17px;
       font-weight: 700;
       line-height: 1.15;
       color: var(--ink-main);
@@ -163,7 +167,7 @@
     .mode-tab.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(20, 83, 105, 0.28);
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.28);
     }
 
     .tab-badge {
@@ -254,7 +258,7 @@
     }
 
     .hud-pill.quiz-pill {
-      background: #145369;
+      background: #1f4539;
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.25);
     }
@@ -554,7 +558,7 @@
       flex: 1 1 200px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 6px;
       min-width: 165px;
     }
 
@@ -562,6 +566,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      margin-bottom: 2px;
       font-size: 12px;
       color: var(--ink-sec);
     }
@@ -923,7 +928,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #145369, #22819f);
+      background: linear-gradient(90deg, #1f4539, #2f6957);
       border-radius: 999px;
       transition: width 0.28s ease;
     }
@@ -1175,9 +1180,6 @@
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <a href="../index.html" class="btn" title="Terug naar het hoofdstukkenoverzicht" style="text-decoration:none; padding:6px 10px;">
-          ← Overzicht
-        </a>
         <div class="brand-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path d="M2 6h6l4 11 4-11h6v13H2V6z" fill="#FCE9D2" fill-opacity="0.92"/>
@@ -1185,7 +1187,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">Grand Canyon · Ontstaan van een V-dal</div>
+          <h1 class="brand-title">Grand Canyon · Ontstaan van een V-dal</h1>
           <div class="brand-sub">Aardrijkskunde 2 havo/vwo · Riviererosie, verwering, sedimentatie &amp; opheffing</div>
         </div>
       </div>
@@ -1199,6 +1201,10 @@
           <span id="topScoreBadge" class="tab-badge">6 vragen</span>
         </button>
       </nav>
+
+      <a href="../index.html?klas=2" class="btn" title="Terug naar startpagina Klas 2" style="text-decoration:none; padding:6px 12px;">
+        ← Startpagina
+      </a>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -2383,7 +2389,7 @@
 
         // Dashed connector from river outflow to downstream inset
         ctx.save();
-        ctx.strokeStyle = 'rgba(20, 83, 105, 0.72)';
+        ctx.strokeStyle = 'rgba(31, 69, 57, 0.72)';
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -2630,7 +2636,7 @@
       ctx.restore();
 
       // Crisp border
-      ctx.strokeStyle = '#145369';
+      ctx.strokeStyle = '#1f4539';
       ctx.lineWidth = 1.8;
       drawRoundedRect(x, y, w, h, 10);
       ctx.stroke();

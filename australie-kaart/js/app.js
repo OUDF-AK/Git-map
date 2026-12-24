@@ -129,7 +129,6 @@
     zoomInBtn: document.getElementById('zoomInBtn'),
     zoomOutBtn: document.getElementById('zoomOutBtn'),
     zoomResetBtn: document.getElementById('zoomResetBtn'),
-    digibordBtn: document.getElementById('digibordBtn'),
 
     // Statusbar
     coordValue: document.getElementById('coordValue'),
@@ -2034,14 +2033,6 @@
     els.lightboxCloseBtn.addEventListener('click', closePhotoLightbox);
     els.photoLightbox.addEventListener('click', (ev) => {
       if (ev.target === els.photoLightbox) closePhotoLightbox();
-    });
-
-    // Digibord-modus
-    els.digibordBtn.addEventListener('click', () => {
-      const next = !document.body.classList.contains('digibord');
-      document.body.classList.toggle('digibord', next);
-      els.digibordBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-      setTimeout(updateScaleBar, 40);
     });
 
     // Escape sluit eerst lightbox, dan pop-up of stopt meten

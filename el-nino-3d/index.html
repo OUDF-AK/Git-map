@@ -2106,17 +2106,9 @@
     </nav>
 
     <div class="top-tools">
-      <button type="button" class="tool-btn" id="btnDigibord" aria-pressed="false" title="Klap panelen in voor klassikale uitleg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-        <span>Digibord-modus</span>
-      </button>
-      <a href="../index.html?klas=3" class="tool-btn" title="Terug naar overzicht Klas 3">
+      <a href="../index.html?klas=3" class="tool-btn" title="Terug naar startpagina Klas 3">
         <span aria-hidden="true">&larr;</span>
-        <span>Overzicht</span>
+        <span>Startpagina</span>
       </a>
     </div>
   </header>
@@ -2433,6 +2425,7 @@
     </aside>
   </main>
 
+<<<<<<< HEAD
   <!-- Zwevende mini-bediening in Digibord-modus -->
   <div class="digibord-bar" aria-label="Compacte bediening digibord">
     <button type="button" class="mini-pill active" id="dgNormal">Normaal</button>
@@ -2538,6 +2531,8 @@
     </div>
   </div>
 
+=======
+>>>>>>> e199827d06a6ac8003d8c1af10b27ef5e561f031
   <!-- Vergrote 2D-kaart Modal -->
   <div class="modal-backdrop" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalMapTitle">
     <div class="modal-card">
@@ -2628,7 +2623,6 @@
         tableMode: "live", // 'live' | 'predict'
         tablePred: {},     // key: `${rowId}_${side}` -> valueId
         tableGraded: false,
-        digibord: false,
         activeSideTab: "controls",
         currentStep: 1,
         completedSteps: new Set(),
@@ -3493,13 +3487,10 @@
 
       function updatePlayIcons() {
         const icon = document.getElementById("playIcon");
-        const dgPlay = document.getElementById("dgPlay");
         if (state.playing) {
           icon.innerHTML = `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`;
-          dgPlay.textContent = "Pauze";
         } else {
           icon.innerHTML = `<polygon points="6,4 20,12 6,20"></polygon>`;
-          dgPlay.textContent = "Afspelen";
         }
         document.getElementById("btnModeSmooth").classList.toggle("active", state.playing);
         document.getElementById("btnModeSmooth").setAttribute("aria-pressed", String(state.playing));
@@ -3509,7 +3500,6 @@
         const t = state.t;
         const pct = Math.round(t * 100);
         document.getElementById("elNinoSlider").value = pct;
-        document.getElementById("dgSlider").value = pct;
         document.getElementById("sliderPct").textContent = `${pct}%`;
 
         const isNorm = t < 0.2;
@@ -3523,8 +3513,6 @@
         document.getElementById("btnModeNormal").setAttribute("aria-pressed", String(!state.playing && isNorm));
         document.getElementById("btnModeElNino").classList.toggle("active", !state.playing && isEl);
         document.getElementById("btnModeElNino").setAttribute("aria-pressed", String(!state.playing && isEl));
-        document.getElementById("dgNormal").classList.toggle("active", isNorm);
-        document.getElementById("dgElNino").classList.toggle("active", isEl);
 
         // Live readouts
         const sstEast = lerp(18.5, 27.8, t).toFixed(1).replace(".", ",");
@@ -4794,7 +4782,6 @@
           updatePlayIcons();
         });
         document.getElementById("btnTopQuiz").addEventListener("click", () => {
-          if (state.digibord) toggleDigibord(false);
           setSideTab(state.activeSideTab === "quiz" ? "controls" : "quiz");
         });
 
@@ -4805,9 +4792,6 @@
           updatePlayIcons();
         };
         document.getElementById("btnPlayPause").addEventListener("click", togglePlay);
-        document.getElementById("dgPlay").addEventListener("click", togglePlay);
-        document.getElementById("dgNormal").addEventListener("click", () => animateTo(0));
-        document.getElementById("dgElNino").addEventListener("click", () => animateTo(1));
 
         const onSlide = (val) => {
           state.playing = false;
@@ -4817,16 +4801,6 @@
           syncUI();
         };
         document.getElementById("elNinoSlider").addEventListener("input", (e) => onSlide(e.target.value));
-        document.getElementById("dgSlider").addEventListener("input", (e) => onSlide(e.target.value));
-
-        // Digibord-modus
-        function toggleDigibord(force) {
-          state.digibord = typeof force === "boolean" ? force : !state.digibord;
-          document.body.classList.toggle("digibord-mode", state.digibord);
-          document.getElementById("btnDigibord").setAttribute("aria-pressed", String(state.digibord));
-        }
-        document.getElementById("btnDigibord").addEventListener("click", () => toggleDigibord());
-        document.getElementById("dgExit").addEventListener("click", () => toggleDigibord(false));
 
         // Labels toggle
         document.getElementById("btnQuickLabels").addEventListener("click", (e) => {

@@ -448,7 +448,6 @@
     const layerButtons = document.querySelectorAll('[data-map-layer]');
     const projectionNoteEl = document.getElementById('map-projection-note');
     const mapModeHintEl = document.getElementById('map-mode-hint');
-    const digibordBtn = document.getElementById('digibordBtn');
 
     const climateLegendPanel = document.getElementById('climate-legend-panel');
     const climateLegendGrid = document.getElementById('climate-legend-grid');
@@ -471,14 +470,6 @@
     const profileInstruction = document.getElementById('profile-instruction');
 
     if (!container || !tabsEl || !drawerEl || !window.GEO_WORLD_PATHS) return;
-
-    // Digibord-knop (aansluitend op de Australië-kaart)
-    if (digibordBtn) {
-      digibordBtn.addEventListener('click', () => {
-        const active = document.body.classList.toggle('digibord');
-        digibordBtn.setAttribute('aria-pressed', String(active));
-      });
-    }
 
     const worldPaths = window.GEO_WORLD_PATHS;
     const worldHydro = window.GEO_WORLD_HYDRO || { lakes: [], rivers: [] };
