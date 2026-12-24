@@ -13,21 +13,21 @@
 
   <style>
     :root {
-      --bg-page: #fafaf8;
+      --bg-page: #f3efe6;
       --bg-surface: #ffffff;
-      --bg-subtle: #f1f4f2;
+      --bg-subtle: #eae4d6;
 
-      --ink-primary: #142220;
-      --ink-secondary: #485854;
-      --ink-muted: #6c7a76;
+      --ink-primary: #162521;
+      --ink-secondary: #485c56;
+      --ink-muted: #63756f;
 
-      --accent: #0b3d35;
-      --accent-hover: #072c26;
-      --accent-soft: #e9f2f0;
-      --accent-border: #bdd4ce;
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-soft: #e5f0eb;
+      --accent-border: #bdd4c9;
 
-      --border-light: #e5e8e6;
-      --border-medium: #cfd7d4;
+      --border-light: rgba(22, 39, 34, 0.14);
+      --border-medium: rgba(22, 39, 34, 0.24);
 
       --zone-1: #e52521;
       --zone-1-hover: #f03d39;
@@ -98,7 +98,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(250, 250, 248, 0.96);
+      background: rgba(252, 250, 245, 0.96);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-light);
@@ -359,13 +359,13 @@
 
     .map-zone:hover .zone-active-glow,
     .map-zone:focus-visible .zone-active-glow {
-      stroke: #0b3d35;
+      stroke: #1f4539;
       stroke-width: 3.5;
       opacity: 0.45;
     }
 
     .map-zone.is-active .zone-active-glow {
-      stroke: #0b3d35;
+      stroke: #1f4539;
       stroke-width: 5.5;
       opacity: 0.92;
     }
@@ -528,7 +528,7 @@
     .legend-row.is-selected {
       background: var(--accent-soft);
       border-color: var(--accent);
-      box-shadow: 0 2px 8px rgba(11, 61, 53, 0.09);
+      box-shadow: 0 2px 8px rgba(31, 69, 57, 0.09);
     }
 
     .legend-num-btn {
@@ -1047,7 +1047,7 @@
   <!-- Bovenbalk -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="../index.html" class="brand">
+      <a href="../index.html?klas=3" class="brand">
         <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe-img" width="36" height="36" />
         <span class="brand-text">
           <span class="brand-name">Meneer vd Oudenaller</span>
@@ -1055,9 +1055,9 @@
         </span>
       </a>
 
-      <a href="../index.html" class="back-btn">
+      <a href="../index.html?klas=3" class="back-btn" aria-label="Terug naar startpagina Klas 3">
         <span aria-hidden="true">&larr;</span>
-        Terug naar overzicht
+        Startpagina
       </a>
     </div>
   </header>
@@ -1118,7 +1118,7 @@
                 </defs>
 
                 <!-- 1. Landachtergrond -->
-                <rect x="0" y="0" width="540" height="500" fill="#fafaf8" />
+                <rect x="0" y="0" width="540" height="500" fill="#f3efe6" />
 
                 <!-- 2. Lake Michigan (oost/noordoostkant) -->
                 <path
@@ -1216,7 +1216,7 @@
                 <!-- 7. Subtiele kompasroos (noordpijl) linksboven -->
                 <g transform="translate(38, 40)" opacity="0.72" pointer-events="none">
                   <circle cx="0" cy="0" r="16" fill="#ffffff" stroke="#cfd7d4" stroke-width="1" />
-                  <polygon points="0,-10 4,2 0,-1 -4,2" fill="#0b3d35" />
+                  <polygon points="0,-10 4,2 0,-1 -4,2" fill="#1f4539" />
                   <polygon points="0,10 3.2,2 0,4 -3.2,2" fill="#b4c2be" />
                   <text x="0" y="-19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#485854">N</text>
                 </g>
@@ -1462,7 +1462,7 @@
               <rect x="132" y="34" width="34" height="96" fill="#35505c"/>
               <rect x="172" y="48" width="26" height="82" fill="#4f6c78"/>
               <rect x="204" y="64" width="32" height="66" fill="#637f8a"/>
-              <rect x="0" y="118" width="260" height="12" fill="#0b3d35" opacity="0.22"/>
+              <rect x="0" y="118" width="260" height="12" fill="#1f4539" opacity="0.22"/>
             </svg>`
         },
         2: {

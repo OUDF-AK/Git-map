@@ -4,21 +4,25 @@
    ========================================================================== */
 
 :root {
-  --bg-page: #fafaf8;
+  --bg-page: #f3efe6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f4f2;
+  --bg-subtle: #eae4d6;
 
-  --ink-primary: #142220;
-  --ink-secondary: #485854;
-  --ink-muted: #6c7a76;
+  --ink-primary: #162521;
+  --ink-secondary: #485c56;
+  --ink-muted: #63756f;
 
-  --accent: #0b3d35;
-  --accent-hover: #072c26;
-  --accent-soft: #e9f2f0;
-  --accent-border: #bdd4ce;
+  --accent: #1f4539;
+  --accent-hover: #16332a;
+  --accent-soft: #e5f0eb;
+  --accent-border: #bdd4c9;
 
-  --border-light: #e5e8e6;
-  --border-medium: #cfd7d4;
+  --amber: #d97706;
+  --amber-soft: #fef3e2;
+  --amber-ink: #8a3b08;
+
+  --border-light: rgba(22, 39, 34, 0.14);
+  --border-medium: rgba(22, 39, 34, 0.24);
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -79,7 +83,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 250, 248, 0.96);
+  background: rgba(252, 250, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-light);
@@ -188,7 +192,7 @@ body {
 
 .atlas-hero {
   position: relative;
-  color: #fafaf6;
+  color: #f3efe6;
   background-color: #090d0e;
   background-image:
     linear-gradient(
@@ -242,7 +246,7 @@ body {
   font-weight: 600;
   line-height: 1.09;
   letter-spacing: -0.02em;
-  color: #fafaf6;
+  color: #f3efe6;
 }
 
 .hero-lead {
@@ -275,19 +279,19 @@ body {
 }
 
 .hero-btn-primary {
-  background: #fafaf6;
-  color: #061a18;
-  border: 1px solid #fafaf6;
+  background: #fcfaf5;
+  color: #162521;
+  border: 1px solid #fcfaf5;
 }
 
 .hero-btn-primary:hover {
-  background: #e4f0ec;
-  border-color: #e4f0ec;
+  background: #e5f0eb;
+  border-color: #e5f0eb;
 }
 
 .hero-btn-secondary {
   background: rgba(6, 26, 24, 0.32);
-  color: #fafaf6;
+  color: #f3efe6;
   border: 1px solid rgba(250, 250, 246, 0.42);
 }
 
@@ -321,11 +325,11 @@ body {
 .hero-meta-value {
   font-size: 0.94rem;
   font-weight: 600;
-  color: #fafaf6;
+  color: #f3efe6;
 }
 
 /* ==========================================================================
-   3. Hoofdgedeelte & Klasfilter (#fafaf8 + diep smaragdgroen #0b3d35)
+   3. Hoofdgedeelte & Klasfilter (warm-crème #f3efe6 + bosgroen #1f4539)
    ========================================================================== */
 
 .page-main {
@@ -574,9 +578,9 @@ body {
 }
 
 .type-3d {
-  background: #e9f2f0;
-  color: #0b3d35;
-  border-color: #bdd4ce;
+  background: #e5f0eb;
+  color: #1f4539;
+  border-color: #bdd4c9;
 }
 
 .type-animatie {
@@ -586,15 +590,15 @@ body {
 }
 
 .type-opdracht {
-  background: #f6f1e6;
-  color: #6d4f13;
-  border-color: #e4d6b7;
+  background: #fef3e2;
+  color: #8a3b08;
+  border-color: #f3cfa0;
 }
 
 .type-uitleg {
-  background: #f1f3f2;
-  color: #414d4a;
-  border-color: #d8dedc;
+  background: #eae4d6;
+  color: #485c56;
+  border-color: #d6cebe;
 }
 
 .type-link {

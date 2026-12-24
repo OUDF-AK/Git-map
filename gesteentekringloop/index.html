@@ -1296,16 +1296,9 @@
     </div>
 
     <div class="top-tools">
-      <button type="button" class="tool-btn" id="digibordBtn" aria-pressed="false" title="Klap het zijpaneel in voor klassikale uitleg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <path d="M8 21h8M12 17v4"></path>
-        </svg>
-        <span>Digibord-modus</span>
-      </button>
-      <a class="tool-btn" href="../index.html?klas=2">
+      <a class="tool-btn" href="../index.html?klas=2" title="Terug naar startpagina Klas 2">
         <span aria-hidden="true">←</span>
-        <span>Overzicht</span>
+        <span>Startpagina</span>
       </a>
     </div>
   </header>
@@ -1507,25 +1500,6 @@
         <div class="reality-popover" id="realityPopover" role="region" aria-label="Opmerking over dit model" hidden>
           <strong>Vereenvoudigd basismodel</strong>
           In werkelijkheid duurt één rondje door de gesteentekringloop miljoenen jaren. Ook kunnen gesteenten soms stappen overslaan: een stollingsgesteente kan bijvoorbeeld direct onder hoge druk en hitte veranderen in metamorf gesteente.
-        </div>
-      </div>
-
-      <!-- Compacte bedieningsbalk in Digibord-modus -->
-      <div class="digibord-bar" id="digibordBar">
-        <div class="digi-info">
-          <span class="type-badge is-node" id="digiBadge">Materiaal</span>
-          <strong id="digiTitle">Magma / lava</strong>
-          <p class="digi-summary" id="digiSummary"></p>
-        </div>
-        <div class="digi-controls">
-          <button type="button" class="btn btn-sm" id="digiPrevBtn">← Vorige</button>
-          <button type="button" class="btn btn-primary btn-sm" id="digiPlayBtn">Afspelen</button>
-          <button type="button" class="btn btn-sm" id="digiNextBtn">Volgende →</button>
-          <label class="switch-label" style="margin-left:4px;">
-            <input type="checkbox" class="switch-input" id="digiExamplesToggle" />
-            <span class="switch-track"></span>
-            <span>Voorbeelden</span>
-          </label>
         </div>
       </div>
 
@@ -1962,7 +1936,6 @@
         playing: false,
         speed: 'normal',          // 'slow' | 'normal'
         showExamples: false,
-        digibord: false,
         playTimer: null,
 
         // Onderdeel A state
@@ -1986,7 +1959,6 @@
       const el = {
         modeLearnBtn: document.getElementById('modeLearnBtn'),
         modePracticeBtn: document.getElementById('modePracticeBtn'),
-        digibordBtn: document.getElementById('digibordBtn'),
         cycleSvg: document.getElementById('cycleSvg'),
         cycleArrows: document.getElementById('cycleArrows'),
         cycleNodes: document.getElementById('cycleNodes'),
@@ -2012,14 +1984,6 @@
         speedSlowBtn: document.getElementById('speedSlowBtn'),
         speedNormalBtn: document.getElementById('speedNormalBtn'),
         examplesToggle: document.getElementById('examplesToggle'),
-
-        digiBadge: document.getElementById('digiBadge'),
-        digiTitle: document.getElementById('digiTitle'),
-        digiSummary: document.getElementById('digiSummary'),
-        digiPrevBtn: document.getElementById('digiPrevBtn'),
-        digiPlayBtn: document.getElementById('digiPlayBtn'),
-        digiNextBtn: document.getElementById('digiNextBtn'),
-        digiExamplesToggle: document.getElementById('digiExamplesToggle'),
 
         subtabFillBtn: document.getElementById('subtabFillBtn'),
         subtabQuizBtn: document.getElementById('subtabQuizBtn'),
@@ -2573,20 +2537,12 @@
         el.stepExamplesText.textContent = step.examples;
 
         el.examplesToggle.checked = state.showExamples;
-        el.digiExamplesToggle.checked = state.showExamples;
 
         const playLabel = state.playing ? 'Pauzeren' : 'Afspelen';
         el.playPauseBtn.textContent = playLabel;
-        el.digiPlayBtn.textContent = playLabel;
 
         el.speedSlowBtn.setAttribute('aria-pressed', String(state.speed === 'slow'));
         el.speedNormalBtn.setAttribute('aria-pressed', String(state.speed === 'normal'));
-
-        // Digibord bar info
-        el.digiBadge.textContent = isNode ? `Materiaal ${step.number}` : 'Activiteit';
-        el.digiBadge.className = `type-badge ${isNode ? 'is-node' : 'is-arrow'}`;
-        el.digiTitle.textContent = step.label;
-        el.digiSummary.textContent = step.whatHappens;
 
         el.stageHintText.textContent = 'Klik op een blokje, een pijl of een stap hierboven om te bekijken.';
       }
@@ -2833,9 +2789,6 @@
         el.modePracticeBtn.setAttribute('aria-pressed', String(nextMode === 'practice'));
         el.learnPane.hidden = nextMode !== 'learn';
         el.practicePane.hidden = nextMode !== 'practice';
-        if (nextMode === 'practice' && state.digibord) {
-          setDigibord(false);
-        }
         render();
       }
 
@@ -2846,15 +2799,6 @@
         el.fillPane.hidden = tab !== 'fill';
         el.quizPane.hidden = tab !== 'quiz';
         render();
-      }
-
-      function setDigibord(enabled) {
-        state.digibord = enabled;
-        document.body.classList.toggle('digibord-mode', enabled);
-        el.digibordBtn.setAttribute('aria-pressed', String(enabled));
-        if (enabled && state.mode !== 'learn') {
-          setMode('learn');
-        }
       }
 
       function setExamples(enabled) {
@@ -2877,15 +2821,10 @@
       /* ================= 11. Bind Events ================= */
       el.modeLearnBtn.addEventListener('click', () => setMode('learn'));
       el.modePracticeBtn.addEventListener('click', () => setMode('practice'));
-      el.digibordBtn.addEventListener('click', () => setDigibord(!state.digibord));
 
       el.prevStepBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex - 1 + STEPS.length) % STEPS.length; render(); });
       el.nextStepBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex + 1) % STEPS.length; render(); });
       el.playPauseBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
-
-      el.digiPrevBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex - 1 + STEPS.length) % STEPS.length; render(); });
-      el.digiNextBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex + 1) % STEPS.length; render(); });
-      el.digiPlayBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
 
       el.speedSlowBtn.addEventListener('click', () => {
         state.speed = 'slow';
@@ -2899,7 +2838,6 @@
       });
 
       el.examplesToggle.addEventListener('change', (e) => setExamples(e.target.checked));
-      el.digiExamplesToggle.addEventListener('change', (e) => setExamples(e.target.checked));
 
       el.subtabFillBtn.addEventListener('click', () => setPracticeTab('fill'));
       el.subtabQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));

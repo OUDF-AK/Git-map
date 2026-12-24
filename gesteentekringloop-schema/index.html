@@ -1214,16 +1214,9 @@
     </div>
 
     <div class="top-tools">
-      <button type="button" class="tool-btn" id="digibordBtn" aria-pressed="false" title="Klap het zijpaneel in voor klassikale uitleg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <path d="M8 21h8M12 17v4"></path>
-        </svg>
-        <span>Digibord-modus</span>
-      </button>
-      <a class="tool-btn" href="../index.html?klas=2">
+      <a class="tool-btn" href="../index.html?klas=2" title="Terug naar startpagina Klas 2">
         <span aria-hidden="true">←</span>
-        <span>Overzicht</span>
+        <span>Startpagina</span>
       </a>
     </div>
   </header>
@@ -1362,20 +1355,6 @@
             <li>Je kunt voorbeelden noemen van stollingsgesteente, sedimentgesteente en metamorfgesteente.</li>
             <li>Je kunt uitleggen hoe de gesteentekringloop werkt.</li>
           </ul>
-        </div>
-      </div>
-
-      <!-- Compacte Digibord-balk -->
-      <div class="digibord-bar" id="digibordBar">
-        <div class="digi-info">
-          <span class="type-badge is-rock" id="digiBadge">Hoofdgroep</span>
-          <strong id="digiTitle">Magma</strong>
-          <p class="digi-summary" id="digiSummary"></p>
-        </div>
-        <div class="digi-controls">
-          <button type="button" class="btn btn-sm" id="digiPrevBtn">← Vorige</button>
-          <button type="button" class="btn btn-primary btn-sm" id="digiPlayBtn">Afspelen</button>
-          <button type="button" class="btn btn-sm" id="digiNextBtn">Volgende →</button>
         </div>
       </div>
 
@@ -1982,7 +1961,6 @@
         practiceTab: 'sort',      // 'sort' | 'quiz'
         selectedId: 'stollingsgesteente',
         showShortcuts: true,
-        digibord: false,
         playing: false,
         playTimer: null,
 
@@ -2004,7 +1982,6 @@
       const el = {
         modeExploreBtn: document.getElementById('modeExploreBtn'),
         modePracticeBtn: document.getElementById('modePracticeBtn'),
-        digibordBtn: document.getElementById('digibordBtn'),
 
         schemaSvg: document.getElementById('schemaSvg'),
         innerArrowsLayer: document.getElementById('innerArrowsLayer'),
@@ -2012,13 +1989,6 @@
         shortcutsToggle: document.getElementById('shortcutsToggle'),
         goalsBtn: document.getElementById('goalsBtn'),
         goalsPopover: document.getElementById('goalsPopover'),
-
-        digiBadge: document.getElementById('digiBadge'),
-        digiTitle: document.getElementById('digiTitle'),
-        digiSummary: document.getElementById('digiSummary'),
-        digiPrevBtn: document.getElementById('digiPrevBtn'),
-        digiPlayBtn: document.getElementById('digiPlayBtn'),
-        digiNextBtn: document.getElementById('digiNextBtn'),
 
         explorePane: document.getElementById('explorePane'),
         practicePane: document.getElementById('practicePane'),
@@ -2251,13 +2221,6 @@
 
         const playLbl = state.playing ? 'Pauzeren' : 'Afspelen';
         el.playBtn.textContent = playLbl;
-        el.digiPlayBtn.textContent = playLbl;
-
-        // Digibord info
-        el.digiBadge.textContent = item.badge;
-        el.digiBadge.className = el.itemBadge.className;
-        el.digiTitle.textContent = item.title;
-        el.digiSummary.textContent = item.how;
       }
 
       /* ================= 7. Render Practice A: Voorbeelden sorteren ================= */
@@ -2454,9 +2417,6 @@
         el.modePracticeBtn.setAttribute('aria-pressed', String(nextMode === 'practice'));
         el.explorePane.hidden = nextMode !== 'explore';
         el.practicePane.hidden = nextMode !== 'practice';
-        if (nextMode === 'practice' && state.digibord) {
-          setDigibord(false);
-        }
         render();
       }
 
@@ -2467,15 +2427,6 @@
         el.sortPane.hidden = tab !== 'sort';
         el.quizPane.hidden = tab !== 'quiz';
         render();
-      }
-
-      function setDigibord(enabled) {
-        state.digibord = enabled;
-        document.body.classList.toggle('digibord-mode', enabled);
-        el.digibordBtn.setAttribute('aria-pressed', String(enabled));
-        if (enabled && state.mode !== 'explore') {
-          setMode('explore');
-        }
       }
 
       function render() {
@@ -2492,7 +2443,6 @@
       /* ================= 10. Event Bindings ================= */
       el.modeExploreBtn.addEventListener('click', () => setMode('explore'));
       el.modePracticeBtn.addEventListener('click', () => setMode('practice'));
-      el.digibordBtn.addEventListener('click', () => setDigibord(!state.digibord));
 
       el.shortcutsToggle.addEventListener('change', (e) => {
         state.showShortcuts = e.target.checked;
@@ -2519,10 +2469,6 @@
       el.prevBtn.addEventListener('click', () => stepOuter(-1));
       el.nextBtn.addEventListener('click', () => stepOuter(1));
       el.playBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
-
-      el.digiPrevBtn.addEventListener('click', () => stepOuter(-1));
-      el.digiNextBtn.addEventListener('click', () => stepOuter(1));
-      el.digiPlayBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
 
       el.subtabSortBtn.addEventListener('click', () => setPracticeTab('sort'));
       el.subtabQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));
