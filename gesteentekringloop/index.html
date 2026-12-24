@@ -226,14 +226,6 @@
       margin: 0 auto;
     }
 
-    body.digibord-mode .workspace {
-      grid-template-columns: 1fr;
-    }
-
-    body.digibord-mode .side-panel {
-      display: none;
-    }
-
     /* ---------------- Left Stage Card ---------------- */
     .stage-card {
       background: var(--surface);
@@ -351,6 +343,10 @@
       max-height: 100%;
       display: block;
       user-select: none;
+    }
+
+    .stage-svg.is-hidden {
+      display: none !important;
     }
 
     /* ---------------- Basisschema SVG styles ---------------- */
@@ -822,45 +818,6 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-    }
-
-    /* Digibord presenter bar */
-    .digibord-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 14px;
-      background: #fcfaf5;
-      border-top: 1px solid var(--line);
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    body.digibord-mode .digibord-bar { display: flex; }
-
-    .digi-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1 1 260px;
-    }
-
-    .digi-summary {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--fg);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .digi-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
     /* ---------------- Switch ---------------- */
@@ -1737,13 +1694,6 @@
     </div>
 
     <div class="top-tools">
-      <button type="button" class="tool-btn" id="digibordBtn" aria-pressed="false" title="Klap het zijpaneel in voor klassikale uitleg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <path d="M8 21h8M12 17v4"></path>
-        </svg>
-        <span>Digibord-modus</span>
-      </button>
       <a class="tool-btn" href="../index.html?klas=2">
         <span aria-hidden="true">←</span>
         <span>Overzicht</span>
@@ -1913,7 +1863,7 @@
         </svg>
 
         <!-- SVG 2: Geanimeerde 2D-dwarsdoorsnede -->
-        <svg id="cycleSvg" class="stage-svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="2D-dwarsdoorsnede van een landschap met de vijf toestanden en vijf processen van de gesteentekringloop" hidden>
+        <svg id="cycleSvg" class="stage-svg is-hidden" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="2D-dwarsdoorsnede van een landschap met de vijf toestanden en vijf processen van de gesteentekringloop">
           <defs>
             <linearGradient id="c_skyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#c9deeb" />
@@ -2073,20 +2023,6 @@
         <div class="info-popover" id="realityPopover" role="region" aria-label="Opmerking over dit model" hidden>
           <strong>Vereenvoudigd basismodel</strong>
           In werkelijkheid duurt één rondje door de gesteentekringloop miljoenen jaren. De kringloop kan kort of lang zijn: zo kan stollingsgesteente soms direct weer smelten, of door druk en temperatuur meteen veranderen in metamorf gesteente.
-        </div>
-      </div>
-
-      <!-- Compacte Digibord-balk -->
-      <div class="digibord-bar" id="digibordBar">
-        <div class="digi-info">
-          <span class="type-badge is-rock" id="digiBadge">Hoofdring</span>
-          <strong id="digiTitle">Stollingsgesteente</strong>
-          <p class="digi-summary" id="digiSummary"></p>
-        </div>
-        <div class="digi-controls">
-          <button type="button" class="btn btn-sm" id="digiPrevBtn">← Vorige</button>
-          <button type="button" class="btn btn-primary btn-sm" id="digiPlayBtn">Afspelen</button>
-          <button type="button" class="btn btn-sm" id="digiNextBtn">Volgende →</button>
         </div>
       </div>
 
@@ -2735,7 +2671,6 @@
         selectedId: 'stollingsgesteente',
         showShortcuts: true,
         showMapExamples: false,
-        digibord: false,
         playing: false,
         speed: 'normal',
         playTimer: null,
@@ -2767,7 +2702,6 @@
       const el = {
         modeExploreBtn: document.getElementById('modeExploreBtn'),
         modePracticeBtn: document.getElementById('modePracticeBtn'),
-        digibordBtn: document.getElementById('digibordBtn'),
 
         viewSchemaBtn: document.getElementById('viewSchemaBtn'),
         viewCrossBtn: document.getElementById('viewCrossBtn'),
@@ -2791,13 +2725,6 @@
         goalsPopover: document.getElementById('goalsPopover'),
         realityBtn: document.getElementById('realityBtn'),
         realityPopover: document.getElementById('realityPopover'),
-
-        digiBadge: document.getElementById('digiBadge'),
-        digiTitle: document.getElementById('digiTitle'),
-        digiSummary: document.getElementById('digiSummary'),
-        digiPrevBtn: document.getElementById('digiPrevBtn'),
-        digiPlayBtn: document.getElementById('digiPlayBtn'),
-        digiNextBtn: document.getElementById('digiNextBtn'),
 
         explorePane: document.getElementById('explorePane'),
         practicePane: document.getElementById('practicePane'),
@@ -3231,8 +3158,8 @@
       /* ================= 7. Sync Visuals Across Both Views + Strip ================= */
       function syncVisuals() {
         const isSchema = state.view === 'schema';
-        el.schemaSvg.hidden = !isSchema;
-        el.cycleSvg.hidden = isSchema;
+        el.schemaSvg.classList.toggle('is-hidden', !isSchema);
+        el.cycleSvg.classList.toggle('is-hidden', isSchema);
         el.svgWrap.classList.toggle('is-cross', !isSchema);
         el.schemaControls.hidden = !isSchema;
         el.crossControls.hidden = isSchema;
@@ -3425,14 +3352,8 @@
 
         const playLbl = state.playing ? 'Pauzeren' : 'Afspelen';
         el.playBtn.textContent = playLbl;
-        el.digiPlayBtn.textContent = playLbl;
         el.speedSlowBtn.setAttribute('aria-pressed', String(state.speed === 'slow'));
         el.speedNormalBtn.setAttribute('aria-pressed', String(state.speed === 'normal'));
-
-        el.digiBadge.textContent = info.badge;
-        el.digiBadge.className = el.itemBadge.className;
-        el.digiTitle.textContent = info.label;
-        el.digiSummary.textContent = info.how;
 
         el.stageHintText.textContent = 'Klik op een gesteente, een pijl of schakel hierboven tussen Basisschema en Dwarsdoorsnede.';
       }
@@ -3737,7 +3658,6 @@
         el.explorePane.hidden = mode !== 'explore';
         el.practicePane.hidden = mode !== 'practice';
         if (mode === 'practice') {
-          if (state.digibord) setDigibord(false);
           if (state.practiceTab === 'fill') state.view = 'cross';
           else if (state.practiceTab === 'sort') state.view = 'schema';
         }
@@ -3755,13 +3675,6 @@
         if (tab === 'fill') state.view = 'cross';
         else if (tab === 'sort') state.view = 'schema';
         render();
-      }
-
-      function setDigibord(enabled) {
-        state.digibord = enabled;
-        document.body.classList.toggle('digibord-mode', enabled);
-        el.digibordBtn.setAttribute('aria-pressed', String(enabled));
-        if (enabled && state.mode !== 'explore') setMode('explore');
       }
 
       function togglePopover(btn, pop, otherBtn, otherPop) {
@@ -3783,7 +3696,6 @@
       /* ================= 14. Events ================= */
       el.modeExploreBtn.addEventListener('click', () => setMode('explore'));
       el.modePracticeBtn.addEventListener('click', () => setMode('practice'));
-      el.digibordBtn.addEventListener('click', () => setDigibord(!state.digibord));
 
       el.viewSchemaBtn.addEventListener('click', () => setView('schema'));
       el.viewCrossBtn.addEventListener('click', () => setView('cross'));
@@ -3815,10 +3727,6 @@
       el.prevBtn.addEventListener('click', () => stepOuter(-1));
       el.nextBtn.addEventListener('click', () => stepOuter(1));
       el.playBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
-
-      el.digiPrevBtn.addEventListener('click', () => stepOuter(-1));
-      el.digiNextBtn.addEventListener('click', () => stepOuter(1));
-      el.digiPlayBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
 
       el.speedSlowBtn.addEventListener('click', () => { state.speed = 'slow'; if (state.playing) scheduleNext(); renderExplore(); });
       el.speedNormalBtn.addEventListener('click', () => { state.speed = 'normal'; if (state.playing) scheduleNext(); renderExplore(); });
