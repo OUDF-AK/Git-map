@@ -16,7 +16,7 @@
       '2',
       '3',
       'kaarten',
-      'algemeen',
+      'handige-links',
       ...curriculum.map((g) => String(g && g.klas ? g.klas : '').trim().toLowerCase()).filter(Boolean)
     ])
   );
@@ -74,6 +74,7 @@
     if (!raw) return null;
     const cleaned = String(raw).trim().toLowerCase().replace(/^klas\s*/, '');
     if (cleaned === 'all' || cleaned === 'alle') return 'alles';
+    if (cleaned === 'algemeen') return 'handige-links';
     return VALID_GRADES.includes(cleaned) ? cleaned : null;
   }
 
@@ -108,6 +109,7 @@
     if (
       t.startsWith('open ') ||
       t.startsWith('speel ') ||
+      t.startsWith('bekijk ') ||
       t.includes('storymap') ||
       t.includes('website') ||
       t.includes('link')
@@ -477,7 +479,7 @@
     });
   }
 
-  // Hero-knoppen (Algemeen, Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
+  // Hero-knoppen (Handige links, Kaarten, Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
   if (heroClassActions) {
     heroClassActions.querySelectorAll('[data-hero-klas]').forEach((btn) => {
       btn.addEventListener('click', (e) => {

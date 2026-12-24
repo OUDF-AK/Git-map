@@ -260,8 +260,8 @@ window.CURRICULUM_DATA = [
     ]
   },
   {
-    klas: 'algemeen',
-    label: 'Algemeen',
+    klas: 'handige-links',
+    label: 'Handige links',
     emptyText: 'Binnenkort nieuwe links en modellen',
     chapters: [
       {
@@ -489,6 +489,48 @@ window.CURRICULUM_DATA = [
             url: 'https://www.seterra.com',
             type: 'Speel spel',
             note: 'Oefen landen, hoofdsteden, rivieren en gebergten met kaartquizzen',
+            external: true
+          }
+        ]
+      },
+      {
+        id: 'alg-beeldmateriaal',
+        title: 'Beeldmateriaal',
+        description: '',
+        links: [
+          {
+            title: 'Ruben Terlou',
+            url: 'https://rubenterlou.com/',
+            type: 'Open website',
+            note: 'Documentaireseries en fotografie over China en Azië (o.a. Langs de oevers van de Yangtze en De wereld van de Chinezen)',
+            external: true
+          },
+          {
+            title: 'Johnny Harris (YouTube)',
+            url: 'https://www.youtube.com/@johnnyharris',
+            type: 'Open YouTube',
+            note: 'Visuele aardrijkskunde- en geopolitiekvideo’s met duidelijke kaarten over grenzen, klimaat en de wereld',
+            external: true
+          },
+          {
+            title: 'ROCAnews (YouTube)',
+            url: 'https://www.youtube.com/@rocanews',
+            type: 'Open YouTube',
+            note: 'Reportages en reisdocumentaires van over de hele wereld over regio’s, culturen en actuele vraagstukken',
+            external: true
+          },
+          {
+            title: 'NOS+ (YouTube)',
+            url: 'https://www.youtube.com/@nosplus',
+            type: 'Open YouTube',
+            note: 'Heldere uitlegvideo’s (voorheen NOS op 3) over wereldnieuws, klimaat, geopolitiek, economie en achtergronden',
+            external: true
+          },
+          {
+            title: 'Business Insider — Moderne slavernij (YouTube)',
+            url: 'https://www.youtube.com/watch?v=A2WoI4e50XU',
+            type: 'Bekijk video',
+            note: 'Documentaire-onderzoek over moderne slavernij, wereldwijde productieketens, arbeidsomstandigheden en ongelijkheid',
             external: true
           }
         ]
