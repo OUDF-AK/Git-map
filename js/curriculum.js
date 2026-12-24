@@ -107,6 +107,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'De gesteentekringloop',
+            url: 'gesteentekringloop/index.html',
+            type: 'Animatie',
+            note: 'Stappenplan met 2D-doorsnede, animatie per proces, kringloop-puzzel en 6 denkvragen'
+          },
+          {
             title: 'Grand Canyon: Ontstaan van een V-dal',
             url: 'modellen/grand-canyon-vdal.html',
             type: 'Animatie',

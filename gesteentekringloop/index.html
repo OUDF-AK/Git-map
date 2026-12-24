@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De gesteentekringloop — Klas 2 • H2 Van de bergen naar de zee</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f4539'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-dasharray='22 10'/%3E%3Cpath d='M22 39 L30 23 L37 33 L42 26 L47 39 Z' fill='%23fcfaf5'/%3E%3Cpath d='M45 19 L50 25 L42 26 Z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f3efe6;
+      --surface: #fcfaf5;
+      --card: #ffffff;
+      --fg: #162521;
+      --muted: #485c56;
+      --line: rgba(22, 39, 34, 0.14);
+      --line-strong: rgba(22, 39, 34, 0.25);
+
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-soft: #e5f0eb;
+      --accent-ink: #ffffff;
+
+      --amber: #d97706;
+      --amber-deep: #c85a11;
+      --amber-soft: #fef3e2;
+      --amber-ink: #8a3b08;
+
+      --chip: rgba(22, 39, 34, 0.06);
+      --chip-hover: rgba(22, 39, 34, 0.11);
+      --shadow: 0 8px 24px rgba(19, 33, 42, 0.08);
+      --shadow-sm: 0 2px 8px rgba(19, 33, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --topbar-h: 54px;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Topbar ---------------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(252, 250, 245, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(19, 33, 42, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.18;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      background: var(--chip-hover);
+      color: var(--fg);
+    }
+
+    .mode-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--chip-hover);
+      border-color: var(--line-strong);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Workspace ---------------- */
+    .workspace {
+      height: calc(100vh - var(--topbar-h));
+      min-height: 620px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 62%) minmax(330px, 38%);
+      gap: 14px;
+      max-width: 1620px;
+      margin: 0 auto;
+    }
+
+    body.digibord-mode .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    body.digibord-mode .side-panel {
+      display: none;
+    }
+
+    /* ---------------- Left Stage Card ---------------- */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+    }
+
+    .svg-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px 4px;
+      background: #eaf1f5;
+      position: relative;
+    }
+
+    #cycleSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    /* SVG interactive styles */
+    .svg-node, .svg-arrow {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .svg-node:focus-visible .node-box,
+    .svg-arrow:focus-visible .arrow-pill {
+      stroke: var(--amber-deep);
+      stroke-width: 3.5px;
+    }
+
+    .node-box {
+      fill: #fcfaf5;
+      stroke: var(--accent);
+      stroke-width: 2;
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .node-halo {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .svg-node.is-active .node-box {
+      fill: #ffffff;
+      stroke: var(--accent);
+      stroke-width: 3.2;
+    }
+
+    .svg-node.is-active .node-halo {
+      opacity: 0.28;
+      stroke-width: 9;
+    }
+
+    .svg-node:hover .node-box {
+      fill: #ffffff;
+      stroke-width: 2.8;
+    }
+
+    .node-badge-circle {
+      fill: var(--accent);
+      transition: fill 0.2s ease;
+    }
+
+    .node-badge-num {
+      fill: #ffffff;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .node-label {
+      fill: var(--fg);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .node-example {
+      fill: var(--muted);
+      font-family: var(--font-body);
+      font-size: 10.5px;
+      font-style: italic;
+      text-anchor: middle;
+      dominant-baseline: central;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .show-examples .node-example {
+      opacity: 1;
+    }
+
+    /* Arrows */
+    .arrow-track {
+      fill: none;
+      stroke: rgba(217, 119, 6, 0.32);
+      stroke-width: 6;
+      stroke-linecap: round;
+    }
+
+    .arrow-main {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .arrow-flow {
+      fill: none;
+      stroke: #fff7e6;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 7 15;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .svg-arrow.is-active .arrow-main {
+      stroke: var(--amber-deep);
+      stroke-width: 6;
+    }
+
+    .svg-arrow.is-active .arrow-flow {
+      opacity: 0.95;
+      animation: dashFlow 1.15s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 44; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .arrow-pill {
+      fill: var(--amber-soft);
+      stroke: var(--amber);
+      stroke-width: 1.8;
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .svg-arrow.is-active .arrow-pill {
+      fill: var(--amber-deep);
+      stroke: #7c2d06;
+      stroke-width: 2.2;
+    }
+
+    .svg-arrow:hover .arrow-pill {
+      stroke-width: 2.5;
+    }
+
+    .arrow-label {
+      fill: var(--amber-ink);
+      font-family: var(--font-body);
+      font-size: 11.2px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      transition: fill 0.2s ease;
+    }
+
+    .svg-arrow.is-active .arrow-label {
+      fill: #ffffff;
+    }
+
+    /* Blank / quiz visual states */
+    .is-blank .node-box,
+    .is-blank .arrow-pill {
+      fill: #fffdf7;
+      stroke: var(--amber-deep);
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+    }
+
+    .is-blank.is-drop-hover .node-box,
+    .is-blank.is-drop-hover .arrow-pill,
+    .is-blank.is-target-selected .node-box,
+    .is-blank.is-target-selected .arrow-pill {
+      fill: #fef3c7;
+      stroke: var(--accent);
+      stroke-width: 3.2;
+      stroke-dasharray: none;
+    }
+
+    .is-solved .node-box {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 2.8;
+      stroke-dasharray: none;
+    }
+
+    .is-solved .arrow-pill {
+      fill: var(--accent);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      stroke-dasharray: none;
+    }
+
+    .is-solved .arrow-label {
+      fill: #ffffff;
+    }
+
+    .is-blank .node-label,
+    .is-blank .arrow-label {
+      fill: var(--amber-ink);
+    }
+
+    .is-hidden-quiz .node-box,
+    .is-hidden-quiz .arrow-pill {
+      fill: #f3efe6;
+      stroke: rgba(22, 39, 34, 0.35);
+      stroke-width: 1.6;
+    }
+
+    .is-hidden-quiz .node-label,
+    .is-hidden-quiz .arrow-label {
+      fill: var(--muted);
+    }
+
+    .svg-dimmed .svg-node:not(.is-active):not(.is-blank):not(.is-solved),
+    .svg-dimmed .svg-arrow:not(.is-active):not(.is-blank):not(.is-solved) {
+      opacity: 0.72;
+    }
+
+    /* Scene animation elements */
+    .anim-group {
+      opacity: 0.16;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .anim-group.is-live {
+      opacity: 1;
+    }
+
+    /* Digibord floating bar inside stage */
+    .digibord-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(252, 250, 245, 0.96);
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    body.digibord-mode .digibord-bar {
+      display: flex;
+    }
+
+    .digi-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .digi-summary {
+      font-size: 0.88rem;
+      color: var(--fg);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .digi-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Bottom Cycle Strip ---------------- */
+    .cycle-strip-wrap {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 7px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cycle-strip {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 2px;
+    }
+
+    .strip-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.15;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .strip-btn.is-node {
+      background: #ffffff;
+      border-color: var(--line);
+      color: var(--fg);
+    }
+
+    .strip-btn.is-node:hover {
+      border-color: var(--accent);
+    }
+
+    .strip-btn.is-node.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .strip-btn.is-node .strip-num {
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.66rem;
+    }
+
+    .strip-btn.is-node.is-active .strip-num {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .strip-btn.is-arrow {
+      color: var(--amber-ink);
+      background: var(--amber-soft);
+      border-color: rgba(217, 119, 6, 0.35);
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 0.69rem;
+    }
+
+    .strip-btn.is-arrow:hover {
+      border-color: var(--amber-deep);
+    }
+
+    .strip-btn.is-arrow.is-active {
+      background: var(--amber-deep);
+      border-color: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .strip-btn.is-quiz-hidden {
+      color: var(--muted);
+      background: var(--chip);
+      border-color: var(--line);
+    }
+
+    .strip-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .reality-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .reality-trigger:hover,
+    .reality-trigger[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .reality-popover {
+      position: absolute;
+      left: 12px;
+      bottom: 76px;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 12px 30px rgba(19, 33, 42, 0.16);
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--fg);
+      z-index: 25;
+    }
+
+    .reality-popover strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--accent);
+      font-size: 0.84rem;
+    }
+
+    /* ---------------- Right Side Panel ---------------- */
+    .side-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .panel-head {
+      padding: 14px 18px 11px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f6ee;
+      flex-shrink: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .type-badge.is-node {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(31, 69, 57, 0.25);
+    }
+
+    .type-badge.is-arrow {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .step-counter {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      line-height: 1.18;
+      color: var(--fg);
+    }
+
+    .panel-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+
+    .info-card.is-examples {
+      background: #fdf9ee;
+      border-color: rgba(217, 119, 6, 0.35);
+      border-left: 4px solid var(--amber);
+    }
+
+    .info-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .info-card.is-examples .info-label {
+      color: var(--amber-ink);
+    }
+
+    .info-text {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--fg);
+    }
+
+    .panel-foot {
+      padding: 11px 16px 13px;
+      border-top: 1px solid var(--line);
+      background: #f9f6ee;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--chip-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-amber {
+      background: var(--amber-deep);
+      border-color: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #a5480c;
+      border-color: #a5480c;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 0.79rem;
+      border-radius: 8px;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Switch toggle */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--fg);
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(22, 39, 34, 0.22);
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+      transition: transform 0.18s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent);
+    }
+
+    .switch-input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Practice Panel ---------------- */
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f6ee;
+      flex-shrink: 0;
+    }
+
+    .subtab {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.22;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .subtab:hover {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+
+    .subtab[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .word-bank {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .word-chip {
+      border: 2px solid var(--line-strong);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--fg);
+      cursor: grab;
+      text-align: center;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .word-chip.is-selected {
+      border-color: var(--amber-deep);
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+    }
+
+    .word-chip.is-used {
+      background: var(--accent-soft);
+      border-color: rgba(31, 69, 57, 0.35);
+      color: var(--accent);
+      cursor: default;
+      opacity: 0.62;
+      text-decoration: line-through;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--card);
+      border: 1px dashed var(--amber-deep);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .slot-row:hover {
+      background: #fef9ec;
+    }
+
+    .slot-row.is-selected {
+      background: #fef3c7;
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .slot-row.is-solved {
+      background: var(--accent-soft);
+      border-style: solid;
+      border-color: var(--accent);
+      cursor: default;
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      line-height: 1.46;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .feedback-box.is-good {
+      background: var(--accent-soft);
+      border-color: rgba(31, 69, 57, 0.4);
+      border-left: 4px solid var(--accent);
+      color: #122d24;
+    }
+
+    .feedback-box.is-retry {
+      background: var(--amber-soft);
+      border-color: rgba(217, 119, 6, 0.45);
+      border-left: 4px solid var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .feedback-box strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Quiz styles */
+    .quiz-progress-bar {
+      height: 6px;
+      background: var(--chip);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-question {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--fg);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1.5px solid var(--line-strong);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.89rem;
+      line-height: 1.38;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f5f9f7;
+    }
+
+    .quiz-opt:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--fg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #122d24;
+    }
+
+    .quiz-opt.is-correct .quiz-opt-letter {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--amber-soft);
+      border-color: var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .quiz-opt.is-wrong .quiz-opt-letter {
+      background: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .quiz-summary {
+      text-align: center;
+      padding: 16px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .quiz-score-num {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+      margin: 4px 0 8px;
+    }
+
+    .muted-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 1120px) {
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 0;
+      }
+
+      .svg-wrap {
+        aspect-ratio: 960 / 560;
+      }
+
+      .reality-popover {
+        position: static;
+        max-width: none;
+        margin-top: 4px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand-text h1 {
+        font-size: 1rem;
+      }
+
+      .mode-pills {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .mode-pill {
+        flex: 1 1 50%;
+        text-align: center;
+      }
+
+      .word-bank {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-arrow.is-active .arrow-flow {
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+          <path d="M5 24 L13 10 L19 18 L23 13 L27 24 Z" fill="#fcfaf5" />
+          <path d="M6 12 A11 11 0 0 1 25 9" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M26 6 L26.5 11.5 L21 10.5 Z" fill="#f59e0b" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>De gesteentekringloop</h1>
+        <span class="brand-sub">Klas 2 • H2 Van de bergen naar de zee</span>
+      </div>
+    </div>
+
+    <div class="mode-pills" role="group" aria-label="Modus kiezen">
+      <button type="button" class="mode-pill" id="modeLearnBtn" aria-pressed="true">Stappenplan</button>
+      <button type="button" class="mode-pill" id="modePracticeBtn" aria-pressed="false">Oefenen</button>
+    </div>
+
+    <div class="top-tools">
+      <button type="button" class="tool-btn" id="digibordBtn" aria-pressed="false" title="Klap het zijpaneel in voor klassikale uitleg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8M12 17v4"></path>
+        </svg>
+        <span>Digibord-modus</span>
+      </button>
+      <a class="tool-btn" href="../index.html?klas=2">
+        <span aria-hidden="true">←</span>
+        <span>Overzicht</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LINKS: Interactieve 2D-dwarsdoorsnede + Kringloop-balkje -->
+    <section class="stage-card" aria-label="Dwarsdoorsnede van de gesteentekringloop">
+      <div class="svg-wrap" id="svgWrap">
+        <svg id="cycleSvg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="2D-dwarsdoorsnede van een landschap met de vijf toestanden en vijf processen van de gesteentekringloop">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c9deeb" />
+              <stop offset="68%" stop-color="#e5eff4" />
+              <stop offset="100%" stop-color="#f3eee3" />
+            </linearGradient>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5da4c4" />
+              <stop offset="100%" stop-color="#2c6f8e" />
+            </linearGradient>
+            <linearGradient id="volcanoRock" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#595d62" />
+              <stop offset="55%" stop-color="#43474d" />
+              <stop offset="100%" stop-color="#31353a" />
+            </linearGradient>
+            <linearGradient id="mountainRock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8b8378" />
+              <stop offset="55%" stop-color="#706960" />
+              <stop offset="100%" stop-color="#595550" />
+            </linearGradient>
+            <linearGradient id="crustDeep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#59524c" />
+              <stop offset="65%" stop-color="#4b3f39" />
+              <stop offset="100%" stop-color="#5c3525" />
+            </linearGradient>
+            <radialGradient id="magmaGrad" cx="42%" cy="58%" r="65%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="32%" stop-color="#f97316" />
+              <stop offset="72%" stop-color="#d94e0f" />
+              <stop offset="100%" stop-color="#9a2c0c" />
+            </radialGradient>
+            <radialGradient id="heatGlow" cx="50%" cy="100%" r="72%">
+              <stop offset="0%" stop-color="#f97316" stop-opacity="0.52" />
+              <stop offset="55%" stop-color="#d97706" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="lavaPipeGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#f97316" />
+              <stop offset="58%" stop-color="#ea580c" />
+              <stop offset="100%" stop-color="#c2410c" />
+            </linearGradient>
+            <clipPath id="sceneClip">
+              <rect x="0" y="0" width="960" height="560" rx="12" />
+            </clipPath>
+            <marker id="arrowHead" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0.5,1 L7.8,4.5 L0.5,8 Z" fill="#d97706" />
+            </marker>
+            <marker id="arrowHeadActive" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0.5,1 L7.8,4.5 L0.5,8 Z" fill="#c85a11" />
+            </marker>
+            <marker id="pressArrowHead" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#fbbf24" />
+            </marker>
+          </defs>
+
+          <g clip-path="url(#sceneClip)">
+            <!-- 1. Lucht & wolken -->
+            <rect x="0" y="0" width="960" height="270" fill="url(#skyGrad)" />
+            <g opacity="0.88">
+              <path d="M312 68 Q326 48 348 56 Q362 40 386 52 Q406 48 416 66 Q430 68 426 80 L306 80 Q298 72 312 68 Z" fill="#e6edf1" />
+              <path d="M446 58 Q460 40 482 48 Q498 34 522 46 Q538 44 546 60 Q556 64 552 72 L440 72 Q434 64 446 58 Z" fill="#f7fafb" />
+              <path d="M680 76 Q692 60 712 66 Q726 54 748 64 Q766 64 770 78 L674 78 Q668 74 680 76 Z" fill="#fbfdfe" />
+            </g>
+
+            <!-- Subtiele achtergrondberg -->
+            <path d="M180 238 L295 142 L352 178 L420 120 L515 215 L600 245 Z" fill="#b4bec4" opacity="0.45" />
+
+            <!-- 2. Zee (rechts) -->
+            <rect x="598" y="238" width="362" height="84" fill="url(#seaGrad)" />
+            <path d="M604 238 Q630 233 656 238 T708 238 T760 238 T812 238 T864 238 T916 238 T960 238" fill="none" stroke="#d9f0f9" stroke-width="2" opacity="0.75" />
+
+            <!-- 3. Diepe aardkorst achtergrond -->
+            <path d="M0 242 L240 242 L598 282 L960 282 L960 560 L0 560 Z" fill="url(#crustDeep)" />
+
+            <!-- 4. Landschap: vulkaan (links) + gebergte (midden) -->
+            <!-- Vulkaanmassa -->
+            <path d="M0 258 L62 246 L112 212 L152 162 L182 162 L226 218 L272 252 L272 446 L0 446 Z" fill="url(#volcanoRock)" />
+            <!-- Berghelling en basis -->
+            <path d="M220 226 L296 150 L362 96 L418 134 L486 168 L548 206 L618 240 L632 308 L220 308 Z" fill="url(#mountainRock)" />
+            <!-- Sneeuw/lichte bergtop -->
+            <path d="M362 96 L332 126 L346 130 L362 118 L377 131 L396 125 Z" fill="#f1f5f7" opacity="0.92" />
+            <!-- Vulkaankrater en afgekoelde basaltflanken -->
+            <path d="M150 162 Q167 171 184 162 L176 172 L158 172 Z" fill="#3a1f16" />
+            <path d="M152 164 L118 214 L132 222 L156 178 Z" fill="#3a3d42" opacity="0.82" />
+            <path d="M181 164 L222 222 L208 228 L176 178 Z" fill="#3a3d42" opacity="0.82" />
+
+            <!-- Groene hellingvegetatie (subtiel) -->
+            <path d="M466 176 Q526 206 602 238 L576 244 Q510 218 452 186 Z" fill="#5e7f5a" opacity="0.62" />
+            <!-- Rivier van berg naar zee -->
+            <path d="M388 148 Q428 176 468 188 Q524 206 566 226 Q594 236 618 242" fill="none" stroke="#53a0c2" stroke-width="7.5" stroke-linecap="round" />
+            <path d="M388 148 Q428 176 468 188 Q524 206 566 226 Q594 236 618 242" fill="none" stroke="#a6dcf0" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+
+            <!-- 5. Los sediment op zeebodem / riviermonding -->
+            <path d="M598 282 Q635 280 688 290 Q762 299 845 300 L960 300 L960 326 L598 326 Z" fill="#c7ab7c" />
+            <g opacity="0.55" fill="#7d6440">
+              <circle cx="645" cy="294" r="2.2" />
+              <circle cx="678" cy="298" r="1.8" />
+              <circle cx="712" cy="304" r="2.5" />
+              <circle cx="755" cy="306" r="1.7" />
+              <circle cx="808" cy="308" r="2.1" />
+              <circle cx="860" cy="309" r="2.3" />
+              <circle cx="912" cy="308" r="1.8" />
+            </g>
+
+            <!-- 6. Gelaagd sedimentgesteente rechtsonder -->
+            <g id="sedimentLayers">
+              <rect x="598" y="324" width="362" height="22" fill="#b8986b" />
+              <rect x="598" y="346" width="362" height="26" fill="#9f8159" />
+              <rect x="598" y="372" width="362" height="28" fill="#8b704e" />
+              <rect x="598" y="400" width="362" height="30" fill="#7a6247" />
+              <rect x="598" y="430" width="362" height="32" fill="#67533f" />
+              <g stroke="rgba(255,248,232,0.18)" stroke-width="1.2">
+                <line x1="600" y1="346" x2="960" y2="346" />
+                <line x1="600" y1="372" x2="960" y2="372" />
+                <line x1="600" y1="400" x2="960" y2="400" />
+                <line x1="600" y1="430" x2="960" y2="430" />
+              </g>
+            </g>
+
+            <!-- 7. Metamorfe, geplooide lagen diep ondergronds -->
+            <ellipse cx="470" cy="542" rx="235" ry="96" fill="url(#heatGlow)" />
+            <g id="metamorphicBands" fill="none" stroke-linecap="round">
+              <path d="M242 448 Q315 430 392 454 T542 446 T680 458" stroke="#6f6660" stroke-width="12" opacity="0.65" />
+              <path d="M242 472 Q320 454 402 478 T556 470 T688 482" stroke="#5c5350" stroke-width="13" opacity="0.72" />
+              <path d="M242 498 Q326 480 412 504 T568 494 T694 508" stroke="#7d5e49" stroke-width="11" opacity="0.66" />
+              <path d="M242 524 Q330 510 418 530 T576 520 T690 534" stroke="#8f4c2f" stroke-width="12" opacity="0.58" />
+            </g>
+
+            <!-- 8. Magmakamer & kraterpijp linksonder -->
+            <path d="M158 170 L176 170 L182 426 L152 426 Z" fill="url(#lavaPipeGrad)" opacity="0.92" />
+            <path d="M0 442 Q44 416 118 418 Q198 420 250 456 Q272 484 260 526 Q244 552 214 560 L0 560 Z" fill="url(#magmaGrad)" />
+            <!-- Zachte overgang naar smeltzone -->
+            <path d="M236 456 Q262 476 254 516 Q244 538 228 552" fill="none" stroke="#fdba74" stroke-width="4" opacity="0.45" />
+
+            <!-- 9. Subtiele proces-animaties (aangestuurd door JS) -->
+            <!-- Anim 1: Stollen (opstijgend magma + afkoelende lavastroom) -->
+            <g id="animStollen" class="anim-group"></g>
+            <!-- Anim 2: Verwering & erosie (regen, wind, losse steendeeltjes bergaf) -->
+            <g id="animVerwering" class="anim-group">
+              <path d="M286 92 Q314 82 338 90" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+              <path d="M276 108 Q304 98 326 106" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.6" />
+              <g id="animVerweringParticles"></g>
+            </g>
+            <!-- Anim 3: Stapelt op (bezinkende korrels + samendrukken) -->
+            <g id="animStapelt" class="anim-group">
+              <g id="animStapeltParticles"></g>
+              <g id="animStapeltArrows" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round">
+                <line x1="716" y1="322" x2="716" y2="344" marker-end="url(#pressArrowHead)" />
+                <line x1="772" y1="322" x2="772" y2="344" marker-end="url(#pressArrowHead)" />
+                <line x1="828" y1="322" x2="828" y2="344" marker-end="url(#pressArrowHead)" />
+              </g>
+            </g>
+            <!-- Anim 4: Hogere druk + hitte (drukpijlen + warmte-gloed) -->
+            <g id="animDruk" class="anim-group">
+              <ellipse id="pressureGlow" cx="478" cy="492" rx="145" ry="52" fill="#f97316" opacity="0.22" />
+              <g stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" fill="none">
+                <line x1="402" y1="414" x2="402" y2="444" marker-end="url(#pressArrowHead)" />
+                <line x1="474" y1="412" x2="474" y2="442" marker-end="url(#pressArrowHead)" />
+                <line x1="546" y1="414" x2="546" y2="444" marker-end="url(#pressArrowHead)" />
+                <line x1="336" y1="484" x2="366" y2="484" marker-end="url(#pressArrowHead)" />
+                <line x1="612" y1="484" x2="582" y2="484" marker-end="url(#pressArrowHead)" />
+              </g>
+            </g>
+            <!-- Anim 5: Smelt (gloeiende brokken die oplossen in magma) -->
+            <g id="animSmelt" class="anim-group"></g>
+
+            <!-- 10. Kringloop-pijlen (5 activiteiten) -->
+            <g id="cycleArrows"></g>
+
+            <!-- 11. Kringloop-knooppunten (5 materialen/gesteenten) -->
+            <g id="cycleNodes"></g>
+
+            <!-- 12. Compacte legenda (rechtsonder of linksboven) -->
+            <g transform="translate(16, 14)" aria-hidden="true">
+              <rect x="0" y="0" width="248" height="32" rx="16" fill="rgba(252,250,245,0.92)" stroke="rgba(22,39,34,0.16)" stroke-width="1" />
+              <rect x="12" y="9" width="14" height="14" rx="4" fill="#fcfaf5" stroke="#1f4539" stroke-width="2" />
+              <text x="32" y="16.5" font-size="10.8" font-weight="700" fill="#162521" dominant-baseline="central">Materiaal</text>
+              <line x1="100" y1="16" x2="122" y2="16" stroke="#d97706" stroke-width="3.2" stroke-linecap="round" />
+              <polygon points="121,11.5 130,16 121,20.5" fill="#d97706" />
+              <text x="137" y="16.5" font-size="10.8" font-weight="700" fill="#8a3b08" dominant-baseline="central">Activiteit (proces)</text>
+            </g>
+
+            <!-- Kleine omgevingslabels (rustig) -->
+            <text x="900" y="256" font-size="11" font-weight="700" fill="rgba(255,255,255,0.88)" text-anchor="end">Zee</text>
+            <text x="488" y="198" font-size="10.5" font-weight="700" fill="rgba(255,255,255,0.92)" text-anchor="middle">Rivier</text>
+          </g>
+        </svg>
+
+        <!-- Uitklapbare realiteitsnoot -->
+        <div class="reality-popover" id="realityPopover" role="region" aria-label="Opmerking over dit model" hidden>
+          <strong>Vereenvoudigd basismodel</strong>
+          In werkelijkheid duurt één rondje door de gesteentekringloop miljoenen jaren. Ook kunnen gesteenten soms stappen overslaan: een stollingsgesteente kan bijvoorbeeld direct onder hoge druk en hitte veranderen in metamorf gesteente.
+        </div>
+      </div>
+
+      <!-- Compacte bedieningsbalk in Digibord-modus -->
+      <div class="digibord-bar" id="digibordBar">
+        <div class="digi-info">
+          <span class="type-badge is-node" id="digiBadge">Materiaal</span>
+          <strong id="digiTitle">Magma / lava</strong>
+          <p class="digi-summary" id="digiSummary"></p>
+        </div>
+        <div class="digi-controls">
+          <button type="button" class="btn btn-sm" id="digiPrevBtn">← Vorige</button>
+          <button type="button" class="btn btn-primary btn-sm" id="digiPlayBtn">Afspelen</button>
+          <button type="button" class="btn btn-sm" id="digiNextBtn">Volgende →</button>
+          <label class="switch-label" style="margin-left:4px;">
+            <input type="checkbox" class="switch-input" id="digiExamplesToggle" />
+            <span class="switch-track"></span>
+            <span>Voorbeelden</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Altijd zichtbaar stappenbalkje / kringloop-indicator -->
+      <div class="cycle-strip-wrap">
+        <div class="cycle-strip" id="cycleStrip" role="navigation" aria-label="Overzicht van de vijf stappen en vijf activiteiten"></div>
+        <div class="strip-meta-row">
+          <span id="stageHintText">Klik op een blokje, een pijl of een stap hierboven om te bekijken.</span>
+          <button type="button" class="reality-trigger" id="realityBtn" aria-expanded="false" aria-controls="realityPopover">
+            <span aria-hidden="true">ⓘ</span>
+            <span>Vereenvoudigd basismodel</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECHTS: Stappenplan-uitlegpaneel of Oefenpaneel -->
+    <aside class="side-panel" aria-label="Uitleg en oefeningen">
+      <!-- Modus 1: Stappenplan -->
+      <div class="panel-pane" id="learnPane">
+        <div class="panel-head">
+          <div class="badge-row">
+            <span class="type-badge is-node" id="stepTypeBadge">Materiaal</span>
+            <span class="step-counter" id="stepCounter">Stap 1 van 10</span>
+          </div>
+          <h2 class="panel-title" id="stepTitle">Magma / lava</h2>
+        </div>
+
+        <div class="panel-body">
+          <div class="info-card">
+            <span class="info-label">Wat zie je?</span>
+            <p class="info-text" id="stepWhatSee"></p>
+          </div>
+
+          <div class="info-card">
+            <span class="info-label">Wat gebeurt er?</span>
+            <p class="info-text" id="stepWhatHappens"></p>
+          </div>
+
+          <div class="info-card is-examples" id="stepExamplesCard" hidden>
+            <span class="info-label">Voorbeelden uit de natuur</span>
+            <p class="info-text" id="stepExamplesText"></p>
+          </div>
+
+          <p class="muted-note" id="stepKeyboardHint">
+            Tip: gebruik de pijltjestoetsen (← / →) of klik direct in de tekening.
+          </p>
+        </div>
+
+        <div class="panel-foot">
+          <div class="nav-row">
+            <button type="button" class="btn" id="prevStepBtn">← Vorige</button>
+            <button type="button" class="btn btn-primary" id="playPauseBtn">Afspelen</button>
+            <button type="button" class="btn" id="nextStepBtn">Volgende →</button>
+          </div>
+
+          <div class="options-row">
+            <div class="speed-group" role="group" aria-label="Afspeelsnelheid">
+              <button type="button" class="speed-btn" id="speedSlowBtn" aria-pressed="false">Rustig</button>
+              <button type="button" class="speed-btn" id="speedNormalBtn" aria-pressed="true">Normaal</button>
+            </div>
+
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="examplesToggle" />
+              <span class="switch-track"></span>
+              <span>Voorbeelden tonen</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modus 2: Oefenen -->
+      <div class="panel-pane" id="practicePane" hidden>
+        <div class="subtabs" role="group" aria-label="Oefenonderdeel kiezen">
+          <button type="button" class="subtab" id="subtabFillBtn" aria-pressed="true">A. Kringloop compleet</button>
+          <button type="button" class="subtab" id="subtabQuizBtn" aria-pressed="false">B. 6 Denkvragen</button>
+        </div>
+
+        <!-- Onderdeel A: Maak de kringloop compleet -->
+        <div class="panel-pane" id="fillPane">
+          <div class="panel-body">
+            <div class="badge-row" style="margin-bottom:0;">
+              <span class="type-badge is-arrow" id="fillRoundBadge">Ronde 1 van 3</span>
+              <span class="step-counter" id="fillProgressText">0 / 4 goed</span>
+            </div>
+
+            <p class="info-text" style="font-size:0.9rem;">
+              Sleep elk begrip naar de juiste lege plek in de tekening — of klik eerst een begrip aan en daarna de lege plek.
+            </p>
+
+            <div class="word-bank" id="wordBank" aria-label="Beschikbare begrippen"></div>
+
+            <div>
+              <span class="info-label" style="margin-bottom:5px;">Lege plekken in deze ronde (klikbaar):</span>
+              <div class="slot-list" id="slotList"></div>
+            </div>
+
+            <div class="feedback-box" id="fillFeedback" hidden></div>
+          </div>
+
+          <div class="panel-foot">
+            <div class="options-row" style="width:100%;">
+              <button type="button" class="btn btn-sm" id="fillResetBtn">Ronde resetten</button>
+              <button type="button" class="btn btn-primary btn-sm" id="fillNextRoundBtn">Nieuwe ronde →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onderdeel B: 6 Meerkeuzevragen -->
+        <div class="panel-pane" id="quizPane" hidden>
+          <div class="panel-head">
+            <div class="badge-row">
+              <span class="type-badge is-node" id="quizLevelBadge">Kennis</span>
+              <span class="step-counter" id="quizCounter">Vraag 1 van 6</span>
+            </div>
+            <div class="quiz-progress-bar" aria-hidden="true">
+              <div class="quiz-progress-fill" id="quizProgressFill" style="width:16.6%;"></div>
+            </div>
+          </div>
+
+          <div class="panel-body" id="quizBody">
+            <p class="quiz-question" id="quizQuestion"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="feedback-box" id="quizFeedback" hidden></div>
+
+            <div class="quiz-summary" id="quizSummary" hidden>
+              <span class="info-label" style="text-align:center;">Klaar! Goed geoefend</span>
+              <div class="quiz-score-num" id="quizScoreNum">0 / 6</div>
+              <p class="info-text" id="quizSummaryText"></p>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="quizRestartBtn">Opnieuw proberen</button>
+                <button type="button" class="btn btn-sm" id="quizToLearnBtn">Terug naar stappenplan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-foot" id="quizFoot">
+            <div class="options-row" style="width:100%;">
+              <button type="button" class="btn btn-sm" id="quizPrevBtn">← Vorige</button>
+              <button type="button" class="btn btn-primary btn-sm" id="quizNextBtn" disabled>Volgende vraag →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. Inhoud: exact 5 toestanden + 5 activiteiten ================= */
+      const STEPS = [
+        {
+          id: 'magma',
+          index: 0,
+          kind: 'node',
+          number: 1,
+          label: 'Magma / lava',
+          shortLabel: 'Magma / lava',
+          whatSee: 'Een materiaal: heet, vloeibaar gesteente diep in de magmakamer linksonder (en als het de vulkaan uitkomt heet het lava).',
+          whatHappens: 'Diep in de aarde is het zo extreem heet dat gesteente gesmolten blijft. Zodra het omhoog beweegt, kan het afkoelen en weer vast worden.',
+          examples: 'Magma zit diep onder de grond; zodra het uit een vulkaan stroomt, noem je het lava.',
+          shortExample: 'magma / lava',
+          x: 130, y: 470, w: 148, h: 42
+        },
+        {
+          id: 'stollen',
+          index: 1,
+          kind: 'arrow',
+          label: 'Stollen',
+          shortLabel: 'Stollen',
+          whatSee: 'Een activiteit: het afkoelen van vloeibaar magma en lava in en bij de vulkaan.',
+          whatHappens: 'Als magma of lava afkoelt, wordt het hard en verandert het in vast gesteente. Daarmee begint de opbouw van nieuw gesteente.',
+          examples: 'Koelt lava snel af aan de buitenlucht, dan ontstaat vaak basalt; koelt magma diep in de korst langzaam af, dan ontstaat graniet.',
+          d: 'M 122 444 Q 82 334 176 226',
+          pillX: 98, pillY: 334, pillW: 86, pillH: 28,
+          animKey: 'stollen'
+        },
+        {
+          id: 'stollingsgesteente',
+          index: 2,
+          kind: 'node',
+          number: 2,
+          label: 'Stollingsgesteente',
+          shortLabel: 'Stollingsgesteente',
+          whatSee: 'Een vast gesteente: het donkere, stevige gesteente van de vulkaan en de diepere aardkorst.',
+          whatHappens: 'Dit gesteente ontstaat rechtstreeks uit afgekoeld magma of lava. Ligt het hoog aan het aardoppervlak, dan krijgt het weer en water er vat op.',
+          examples: 'bijv. basalt, graniet',
+          shortExample: 'basalt, graniet',
+          x: 258, y: 198, w: 170, h: 42
+        },
+        {
+          id: 'verwering',
+          index: 3,
+          kind: 'arrow',
+          label: 'Verwering & erosie',
+          shortLabel: 'Verwering & erosie',
+          whatSee: 'Een activiteit: regen, wind, vorst en de bergrivier breken rotsen in de bergen af.',
+          whatHappens: 'Hard gesteente verbrokkelt tot kleinere stukjes (verwering) en slijt weg doordat water, wind of ijs het afvoeren (erosie). De rivier neemt de losse korrels mee omlaag.',
+          examples: 'Vorst in spleten, snelstromende bergrivieren, gletsjers en harde wind slijten bergtoppen stukje bij beetje lager.',
+          d: 'M 350 176 Q 524 106 704 226',
+          pillX: 528, pillY: 132, pillW: 146, pillH: 28,
+          animKey: 'verwering'
+        },
+        {
+          id: 'sediment',
+          index: 4,
+          kind: 'node',
+          number: 3,
+          label: 'Sediment',
+          shortLabel: 'Sediment',
+          whatSee: 'Een los materiaal: de lichte laag korrels waar de rivier in de zee uitkomt.',
+          whatHappens: 'Zodra het water langzamer gaat stromen, zakken de losse steendeeltjes naar de bodem. Zo verzamelt zich steeds meer los materiaal op de zeebodem.',
+          examples: 'bijv. zand, grind en klei',
+          shortExample: 'zand, grind, klei',
+          x: 772, y: 256, w: 134, h: 42
+        },
+        {
+          id: 'stapelt',
+          index: 5,
+          kind: 'arrow',
+          label: 'Stapelt op',
+          shortLabel: 'Stapelt op',
+          whatSee: 'Een activiteit: de neerkomende laagjes op de zeebodem die op elkaar worden gedrukt.',
+          whatHappens: 'Nieuwe korrels blijven laag op laag bezinken. Door het gewicht van alle lagen erboven worden de onderste korrels stevig samengeperst tot hard gesteente.',
+          examples: 'In rivierdelta’s en op ondiepe zeebodems bouwen lagen zich in miljoenen jaren op tot dikke gesteentepakketten.',
+          d: 'M 836 282 Q 876 334 832 378',
+          pillX: 856, pillY: 332, pillW: 98, pillH: 28,
+          animKey: 'stapelt'
+        },
+        {
+          id: 'sedimentgesteente',
+          index: 6,
+          kind: 'node',
+          number: 4,
+          label: 'Sedimentgesteente',
+          shortLabel: 'Sedimentgesteente',
+          whatSee: 'Een vast gesteente: de duidelijke horizontale banden onder de zeebodem rechtsonder.',
+          whatHappens: 'De vroegere losse korrels zitten nu stevig aan elkaar vast in zichtbare lagen. Als dit pakket dieper wegzakt, neemt de druk en temperatuur sterk toe.',
+          examples: 'bijv. zandsteen, kalksteen',
+          shortExample: 'zandsteen, kalksteen',
+          x: 778, y: 404, w: 168, h: 42
+        },
+        {
+          id: 'druk',
+          index: 7,
+          kind: 'arrow',
+          label: 'Hogere druk + hitte',
+          shortLabel: 'Druk + hitte',
+          whatSee: 'Een activiteit: de drukpijlen en warme gloed diep in de aardkorst.',
+          whatHappens: 'Diep onder de grond worden de gesteentelagen hard samengedrukt en flink verhit. Het gesteente verandert van vorm en stevigheid, zonder dat het smelt.',
+          examples: 'Dit gebeurt vaak diep onder gebergten waar aardplaten tegen elkaar aan duwen.',
+          d: 'M 702 430 Q 626 480 532 492',
+          pillX: 632, pillY: 478, pillW: 142, pillH: 28,
+          animKey: 'druk'
+        },
+        {
+          id: 'metamorf',
+          index: 8,
+          kind: 'node',
+          number: 5,
+          label: 'Metamorf gesteente',
+          shortLabel: 'Metamorf gesteente',
+          whatSee: 'Een vast gesteente: de gebogen, golvende lagen diep in het midden onder de bergen.',
+          whatHappens: 'Door druk en hitte is het oude gesteente omgevormd tot een nieuw, vaak compacter gesteente. Komt het nog dieper en heter terecht, dan bereikt het zijn smeltpunt.',
+          examples: 'bijv. marmer, leisteen',
+          shortExample: 'marmer, leisteen',
+          x: 436, y: 492, w: 174, h: 42
+        },
+        {
+          id: 'smelt',
+          index: 9,
+          kind: 'arrow',
+          label: 'Smelt',
+          shortLabel: 'Smelt',
+          whatSee: 'Een activiteit: de hete overgangszone links van het metamorf gesteente naar de magmakamer.',
+          whatHappens: 'Diep in de aarde wordt het gesteente zo extreem heet dat het weer helemaal vloeibaar wordt. Zo vormt het opnieuw magma en is de kringloop rond.',
+          examples: 'Het nieuwe magma is lichter dan de omliggende rots en kan uiteindelijk weer richting een vulkaan opstijgen.',
+          d: 'M 344 492 Q 280 492 214 478',
+          pillX: 278, pillY: 492, pillW: 74, pillH: 28,
+          animKey: 'smelt'
+        }
+      ];
+
+      /* Onderdeel A: 3 rondes (telkens 2 materialen + 2 activiteiten) */
+      const FILL_ROUNDS = [
+        { label: 'Ronde 1 van 3', blanks: ['stollen', 'sediment', 'druk', 'metamorf'] },
+        { label: 'Ronde 2 van 3', blanks: ['stollingsgesteente', 'verwering', 'sedimentgesteente', 'stapelt'] },
+        { label: 'Ronde 3 van 3', blanks: ['magma', 'verwering', 'sediment', 'smelt'] }
+      ];
+
+      /* Onderdeel B: 6 meerkeuzevragen (3 opties, kennis -> inzicht -> toepassing, geen losse gesteentenamen nodig) */
+      const QUIZ_QUESTIONS = [
+        {
+          level: 'Kennis',
+          prompt: 'Welk gesteente ontstaat rechtstreeks door het stollen van magma of lava?',
+          revealId: 'stollingsgesteente',
+          options: [
+            {
+              text: 'Stollingsgesteente',
+              correct: true,
+              feedback: 'Klopt! Zodra vloeibaar magma of lava afkoelt en hard wordt (stolt), ontstaat stollingsgesteente.'
+            },
+            {
+              text: 'Sedimentgesteente',
+              correct: false,
+              feedback: 'Niet helemaal. Sedimentgesteente ontstaat uit opgestapelde en samengeperste losse deeltjes (sediment), niet uit vloeibaar magma.'
+            },
+            {
+              text: 'Metamorf gesteente',
+              correct: false,
+              feedback: 'Bijna op het juiste spoor: metamorf gesteente ontstaat diep in de aarde door hogere druk en hitte zonder te smelten.'
+            }
+          ]
+        },
+        {
+          level: 'Kennis',
+          prompt: 'Wat gebeurt er met hard gesteente tijdens verwering en erosie op een berghelling?',
+          revealId: 'verwering',
+          options: [
+            {
+              text: 'Het gesteente smelt langzaam en zakt weg naar de magmakamer.',
+              correct: false,
+              feedback: 'Op een berghelling is het niet heet genoeg om te smelten. Smelten gebeurt pas heel diep in de aarde.'
+            },
+            {
+              text: 'Het breekt af in kleine stukjes en wordt door water, wind of ijs weggevoerd.',
+              correct: true,
+              feedback: 'Precies! Door weer, wind, water en ijs verbrokkelt de rots (verwering) en slijten losse deeltjes weg (erosie) richting lagere gebieden.'
+            },
+            {
+              text: 'Losse korrels worden door de wind stevig aan elkaar geperst tot hard gesteente.',
+              correct: false,
+              feedback: 'Samenpersen tot hard gesteente gebeurt pas later, wanneer veel laagjes sediment op de zeebodem op elkaar stapelen.'
+            }
+          ]
+        },
+        {
+          level: 'Inzicht',
+          prompt: 'Een laag sedimentgesteente komt diep in de aarde terecht onder hoge druk en hitte, maar wordt niet vloeibaar. Wat ontstaat er?',
+          revealId: 'metamorf',
+          options: [
+            {
+              text: 'Nieuw sediment',
+              correct: false,
+              feedback: 'Sediment ontstaat juist aan het oppervlak, wanneer gesteente afbreekt door weer, wind en water.'
+            },
+            {
+              text: 'Magma',
+              correct: false,
+              feedback: 'Magma ontstaat pas als het gesteente zo heet wordt dat het wel volledig smelt en vloeibaar wordt.'
+            },
+            {
+              text: 'Metamorf gesteente',
+              correct: true,
+              feedback: 'Goed gezien! Door hogere druk en hitte zonder te smelten verandert het bestaande gesteente in metamorf gesteente.'
+            }
+          ]
+        },
+        {
+          level: 'Inzicht',
+          prompt: 'Wat is het belangrijkste verschil tussen sediment en sedimentgesteente?',
+          revealId: 'sedimentgesteente',
+          options: [
+            {
+              text: 'Sediment bestaat uit losse korrels; sedimentgesteente is samengeperst tot harde lagen.',
+              correct: true,
+              feedback: 'Precies! Sediment zijn losse deeltjes die de rivier aanvoert. Pas nadat ze laag op laag zijn samengeperst, vormen ze hard sedimentgesteente.'
+            },
+            {
+              text: 'Sediment ligt diep onder de bergen; sedimentgesteente drijft in zee.',
+              correct: false,
+              feedback: 'Andersom werkt het logischer: los sediment zakt in zee naar de bodem, en door het gewicht van nieuwe lagen wordt het eronder hard gesteente.'
+            },
+            {
+              text: 'Sediment ontstaat uit lava; sedimentgesteente ontstaat door smelten.',
+              correct: false,
+              feedback: 'Uit afgekoelde lava ontstaat stollingsgesteente, en smelten vormt magma. Sediment komt voort uit afgebroken gesteente.'
+            }
+          ]
+        },
+        {
+          level: 'Toepassing',
+          prompt: 'Een rivier voert miljoenen jaren lang kleine steendeeltjes van een berg naar een ondiepe zee. Welke volgorde in de kringloop past het best?',
+          revealId: 'stapelt',
+          options: [
+            {
+              text: 'Stollen → sediment → metamorf gesteente',
+              correct: false,
+              feedback: 'Stollen hoort bij het afkoelen van magma/lava, en metamorf gesteente ontstaat pas veel dieper door druk en hitte.'
+            },
+            {
+              text: 'Verwering & erosie → sediment → stapelt op → sedimentgesteente',
+              correct: true,
+              feedback: 'Helemaal goed! Eerst slijt de berg af, dan ontstaan losse korrels (sediment), die stapelen zich op de zeebodem op en worden sedimentgesteente.'
+            },
+            {
+              text: 'Hogere druk + hitte → smelt → sediment',
+              correct: false,
+              feedback: 'Druk, hitte en smelten spelen zich diep in de aarde af en leiden terug naar magma — niet rechtstreeks naar riviersediment.'
+            }
+          ]
+        },
+        {
+          level: 'Toepassing',
+          prompt: 'Op een eiland ligt een oude, afgekoelde lavastroom. Heel ver weg op het strand vind je veel later fijn zand dat van diezelfde rots afkomt. Welke activiteit zat daar tussen?',
+          revealId: 'verwering',
+          options: [
+            {
+              text: 'Verwering & erosie',
+              correct: true,
+              feedback: 'Top! De afgekoelde lava (stollingsgesteente) is door weer, wind en water afgebroken en weggesleten tot losse zandkorrels (sediment).'
+            },
+            {
+              text: 'Stollen',
+              correct: false,
+              feedback: 'Stollen was juist de stap daarvóór, toen de hete lava hard werd. Om van harde rots los zand te maken is afbraak nodig.'
+            },
+            {
+              text: 'Smelt',
+              correct: false,
+              feedback: 'Als de rots had gesmolten, was er weer vloeibaar magma ontstaan in de diepte — geen los zand op het strand.'
+            }
+          ]
+        }
+      ];
+
+      /* ================= 2. State ================= */
+      const state = {
+        mode: 'learn',            // 'learn' | 'practice'
+        practiceTab: 'fill',      // 'fill' | 'quiz'
+        stepIndex: 0,
+        playing: false,
+        speed: 'normal',          // 'slow' | 'normal'
+        showExamples: false,
+        digibord: false,
+        playTimer: null,
+
+        // Onderdeel A state
+        fillRoundIndex: 0,
+        fillSolved: {},           // { stepId: true }
+        selectedChipId: null,
+        selectedSlotId: null,
+        wordBankOrder: [],
+
+        // Onderdeel B state
+        quizIndex: 0,
+        quizAnswers: {},          // { qIdx: { chosenIdx, firstTryCorrect } }
+        quizDone: false
+      };
+
+      const SPEED_MS = { slow: 5200, normal: 3000 };
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ================= 3. DOM references ================= */
+      const el = {
+        modeLearnBtn: document.getElementById('modeLearnBtn'),
+        modePracticeBtn: document.getElementById('modePracticeBtn'),
+        digibordBtn: document.getElementById('digibordBtn'),
+        cycleSvg: document.getElementById('cycleSvg'),
+        cycleArrows: document.getElementById('cycleArrows'),
+        cycleNodes: document.getElementById('cycleNodes'),
+        cycleStrip: document.getElementById('cycleStrip'),
+        stageHintText: document.getElementById('stageHintText'),
+        realityBtn: document.getElementById('realityBtn'),
+        realityPopover: document.getElementById('realityPopover'),
+
+        learnPane: document.getElementById('learnPane'),
+        practicePane: document.getElementById('practicePane'),
+
+        stepTypeBadge: document.getElementById('stepTypeBadge'),
+        stepCounter: document.getElementById('stepCounter'),
+        stepTitle: document.getElementById('stepTitle'),
+        stepWhatSee: document.getElementById('stepWhatSee'),
+        stepWhatHappens: document.getElementById('stepWhatHappens'),
+        stepExamplesCard: document.getElementById('stepExamplesCard'),
+        stepExamplesText: document.getElementById('stepExamplesText'),
+
+        prevStepBtn: document.getElementById('prevStepBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        nextStepBtn: document.getElementById('nextStepBtn'),
+        speedSlowBtn: document.getElementById('speedSlowBtn'),
+        speedNormalBtn: document.getElementById('speedNormalBtn'),
+        examplesToggle: document.getElementById('examplesToggle'),
+
+        digiBadge: document.getElementById('digiBadge'),
+        digiTitle: document.getElementById('digiTitle'),
+        digiSummary: document.getElementById('digiSummary'),
+        digiPrevBtn: document.getElementById('digiPrevBtn'),
+        digiPlayBtn: document.getElementById('digiPlayBtn'),
+        digiNextBtn: document.getElementById('digiNextBtn'),
+        digiExamplesToggle: document.getElementById('digiExamplesToggle'),
+
+        subtabFillBtn: document.getElementById('subtabFillBtn'),
+        subtabQuizBtn: document.getElementById('subtabQuizBtn'),
+        fillPane: document.getElementById('fillPane'),
+        quizPane: document.getElementById('quizPane'),
+
+        fillRoundBadge: document.getElementById('fillRoundBadge'),
+        fillProgressText: document.getElementById('fillProgressText'),
+        wordBank: document.getElementById('wordBank'),
+        slotList: document.getElementById('slotList'),
+        fillFeedback: document.getElementById('fillFeedback'),
+        fillResetBtn: document.getElementById('fillResetBtn'),
+        fillNextRoundBtn: document.getElementById('fillNextRoundBtn'),
+
+        quizLevelBadge: document.getElementById('quizLevelBadge'),
+        quizCounter: document.getElementById('quizCounter'),
+        quizProgressFill: document.getElementById('quizProgressFill'),
+        quizQuestion: document.getElementById('quizQuestion'),
+        quizOptions: document.getElementById('quizOptions'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        quizSummary: document.getElementById('quizSummary'),
+        quizScoreNum: document.getElementById('quizScoreNum'),
+        quizSummaryText: document.getElementById('quizSummaryText'),
+        quizRestartBtn: document.getElementById('quizRestartBtn'),
+        quizToLearnBtn: document.getElementById('quizToLearnBtn'),
+        quizPrevBtn: document.getElementById('quizPrevBtn'),
+        quizNextBtn: document.getElementById('quizNextBtn'),
+        quizFoot: document.getElementById('quizFoot'),
+
+        animStollen: document.getElementById('animStollen'),
+        animVerwering: document.getElementById('animVerwering'),
+        animVerweringParticles: document.getElementById('animVerweringParticles'),
+        animStapelt: document.getElementById('animStapelt'),
+        animStapeltParticles: document.getElementById('animStapeltParticles'),
+        animDruk: document.getElementById('animDruk'),
+        pressureGlow: document.getElementById('pressureGlow'),
+        animSmelt: document.getElementById('animSmelt')
+      };
+
+      const svgItemEls = {}; // id -> { group, labelEl, boxEl, exampleEl, haloEl }
+      const stripBtnEls = {}; // id -> button
+
+      function makeSvgEl(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        return node;
+      }
+
+      function stepById(id) {
+        return STEPS.find(s => s.id === id);
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /* ================= 4. Build SVG Diagram & Cycle Strip ================= */
+      function buildDiagram() {
+        el.cycleArrows.innerHTML = '';
+        el.cycleNodes.innerHTML = '';
+        el.cycleStrip.innerHTML = '';
+
+        STEPS.forEach(step => {
+          if (step.kind === 'arrow') {
+            const g = makeSvgEl('g', {
+              class: 'svg-arrow',
+              'data-step-id': step.id,
+              role: 'button',
+              tabindex: '0',
+              'aria-label': `Activiteit: ${step.label}`
+            });
+
+            const track = makeSvgEl('path', { d: step.d, class: 'arrow-track' });
+            const main = makeSvgEl('path', {
+              d: step.d,
+              class: 'arrow-main',
+              'marker-end': 'url(#arrowHead)'
+            });
+            const flow = makeSvgEl('path', { d: step.d, class: 'arrow-flow' });
+            const pill = makeSvgEl('rect', {
+              class: 'arrow-pill',
+              x: step.pillX - step.pillW / 2,
+              y: step.pillY - step.pillH / 2,
+              width: step.pillW,
+              height: step.pillH,
+              rx: step.pillH / 2
+            });
+            const label = makeSvgEl('text', {
+              class: 'arrow-label',
+              x: step.pillX,
+              y: step.pillY + 0.5
+            });
+            label.textContent = step.label;
+
+            g.append(track, main, flow, pill, label);
+            bindSvgInteraction(g, step);
+            el.cycleArrows.appendChild(g);
+            svgItemEls[step.id] = { group: g, mainEl: main, boxEl: pill, labelEl: label };
+          } else {
+            const g = makeSvgEl('g', {
+              class: 'svg-node',
+              'data-step-id': step.id,
+              role: 'button',
+              tabindex: '0',
+              'aria-label': `Materiaal ${step.number}: ${step.label}`
+            });
+
+            const halo = makeSvgEl('rect', {
+              class: 'node-halo',
+              x: step.x - step.w / 2,
+              y: step.y - step.h / 2,
+              width: step.w,
+              height: step.h,
+              rx: 12
+            });
+            const box = makeSvgEl('rect', {
+              class: 'node-box',
+              x: step.x - step.w / 2,
+              y: step.y - step.h / 2,
+              width: step.w,
+              height: step.h,
+              rx: 11
+            });
+            const badgeCircle = makeSvgEl('circle', {
+              class: 'node-badge-circle',
+              cx: step.x - step.w / 2 + 15,
+              cy: step.y - step.h / 2 + 15,
+              r: 10
+            });
+            const badgeNum = makeSvgEl('text', {
+              class: 'node-badge-num',
+              x: step.x - step.w / 2 + 15,
+              y: step.y - step.h / 2 + 15.5
+            });
+            badgeNum.textContent = String(step.number);
+
+            const label = makeSvgEl('text', {
+              class: 'node-label',
+              x: step.x + 8,
+              y: step.y + 0.5
+            });
+            label.textContent = step.label;
+
+            const example = makeSvgEl('text', {
+              class: 'node-example',
+              x: step.x,
+              y: step.y + 15
+            });
+            example.textContent = step.shortExample;
+
+            g.append(halo, box, badgeCircle, badgeNum, label, example);
+            bindSvgInteraction(g, step);
+            el.cycleNodes.appendChild(g);
+            svgItemEls[step.id] = { group: g, haloEl: halo, boxEl: box, labelEl: label, exampleEl: example, badgeCircle, badgeNum };
+          }
+
+          // Bottom compact strip button
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `strip-btn ${step.kind === 'node' ? 'is-node' : 'is-arrow'}`;
+          btn.dataset.stepId = step.id;
+          if (step.kind === 'node') {
+            btn.innerHTML = `<span class="strip-num">${step.number}</span><span class="strip-lbl">${step.shortLabel}</span>`;
+          } else {
+            btn.innerHTML = `<span class="strip-lbl">→ ${step.shortLabel} →</span>`;
+          }
+          btn.addEventListener('click', () => handleStepSelect(step.index));
+          el.cycleStrip.appendChild(btn);
+          stripBtnEls[step.id] = btn;
+        });
+
+        // Subtle loop-back icon at end of strip
+        const loopHint = document.createElement('span');
+        loopHint.textContent = '↺';
+        loopHint.title = 'Terug naar stap 1: Magma / lava';
+        loopHint.style.cssText = 'color:#8a3b08;font-weight:700;font-size:0.9rem;padding:0 3px;';
+        el.cycleStrip.appendChild(loopHint);
+      }
+
+      function bindSvgInteraction(g, step) {
+        g.addEventListener('click', () => handleSvgClick(step));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleSvgClick(step);
+          }
+        });
+
+        // Drag & drop targets for Onderdeel A
+        g.addEventListener('dragover', (e) => {
+          if (state.mode === 'practice' && state.practiceTab === 'fill' && isBlank(step.id)) {
+            e.preventDefault();
+            g.classList.add('is-drop-hover');
+          }
+        });
+        g.addEventListener('dragleave', () => {
+          g.classList.remove('is-drop-hover');
+        });
+        g.addEventListener('drop', (e) => {
+          g.classList.remove('is-drop-hover');
+          if (state.mode !== 'practice' || state.practiceTab !== 'fill') return;
+          if (!isBlank(step.id)) return;
+          e.preventDefault();
+          const draggedId = e.dataTransfer.getData('text/plain') || state.selectedChipId;
+          if (draggedId) attemptFillPlacement(draggedId, step.id);
+        });
+      }
+
+      function isBlank(stepId) {
+        const round = FILL_ROUNDS[state.fillRoundIndex];
+        return round.blanks.includes(stepId) && !state.fillSolved[stepId];
+      }
+
+      function handleSvgClick(step) {
+        if (state.mode === 'learn') {
+          stopPlay();
+          state.stepIndex = step.index;
+          render();
+          return;
+        }
+        if (state.mode === 'practice' && state.practiceTab === 'fill') {
+          if (!isBlank(step.id)) return;
+          if (state.selectedChipId) {
+            attemptFillPlacement(state.selectedChipId, step.id);
+          } else {
+            state.selectedSlotId = step.id;
+            renderFill();
+            syncSvgVisuals();
+          }
+        }
+      }
+
+      function handleStepSelect(idx) {
+        if (state.mode === 'learn') {
+          stopPlay();
+          state.stepIndex = idx;
+          render();
+        } else if (state.practiceTab === 'fill') {
+          handleSvgClick(STEPS[idx]);
+        }
+      }
+
+      /* ================= 5. Scene Animations (requestAnimationFrame) ================= */
+      const animParticles = {
+        stollenBubbles: [],
+        stollenLava: [],
+        verwering: [],
+        stapelt: [],
+        smelt: []
+      };
+
+      function initAnimations() {
+        // Stollen: opstijgende bellen in magmakamer + lavapuls in kraterpijp
+        for (let i = 0; i < 6; i++) {
+          const c = makeSvgEl('circle', {
+            cx: 48 + i * 32,
+            cy: 525,
+            r: 4 + (i % 3) * 2.2,
+            fill: '#fef08a',
+            opacity: '0.68'
+          });
+          el.animStollen.appendChild(c);
+          animParticles.stollenBubbles.push({ el: c, phase: i * 0.17, x: 42 + i * 33 });
+        }
+        for (let i = 0; i < 5; i++) {
+          const p = makeSvgEl('circle', {
+            cx: 167,
+            cy: 390,
+            r: 6.5,
+            fill: '#fb923c',
+            opacity: '0.9'
+          });
+          el.animStollen.appendChild(p);
+          animParticles.stollenLava.push({ el: p, phase: i * 0.2 });
+        }
+
+        // Verwering: losse steendeeltjes over helling + rivier + zachte regen
+        for (let i = 0; i < 8; i++) {
+          const r = makeSvgEl('circle', {
+            cx: 380,
+            cy: 138,
+            r: 2.6 + (i % 2) * 1.1,
+            fill: i % 2 === 0 ? '#5b4c3d' : '#a8875a'
+          });
+          el.animVerweringParticles.appendChild(r);
+          animParticles.verwering.push({ el: r, phase: i * 0.125 });
+        }
+        for (let i = 0; i < 6; i++) {
+          const drop = makeSvgEl('line', {
+            x1: 325 + i * 18,
+            y1: 84,
+            x2: 320 + i * 18,
+            y2: 98,
+            stroke: '#4f9ec7',
+            'stroke-width': '1.6',
+            'stroke-linecap': 'round',
+            opacity: '0.75'
+          });
+          el.animVerweringParticles.appendChild(drop);
+          animParticles.verwering.push({ el: drop, isRain: true, x: 326 + i * 17, phase: i * 0.19 });
+        }
+
+        // Stapelt op: bezinkende zandkorrels in zee
+        for (let i = 0; i < 12; i++) {
+          const g = makeSvgEl('circle', {
+            cx: 650 + (i * 22) % 240,
+            cy: 248,
+            r: 2.4 + (i % 3) * 0.7,
+            fill: i % 2 === 0 ? '#e8cfa0' : '#c9a66b'
+          });
+          el.animStapeltParticles.appendChild(g);
+          animParticles.stapelt.push({
+            el: g,
+            baseX: 642 + (i * 21) % 245,
+            phase: i * 0.083
+          });
+        }
+
+        // Smelt: brokken die oplichten en oplossen in de magmakamer
+        for (let i = 0; i < 6; i++) {
+          const s = makeSvgEl('rect', {
+            x: 278,
+            y: 462 + (i % 3) * 20,
+            width: 10,
+            height: 7,
+            rx: 2,
+            fill: '#6d625d'
+          });
+          el.animSmelt.appendChild(s);
+          animParticles.smelt.push({
+            el: s,
+            phase: i * 0.165,
+            y: 454 + (i % 3) * 24
+          });
+        }
+      }
+
+      function riverPoint(t) {
+        // Soepele baan van bergtop (362, 108) langs rivier naar zee (636, 272)
+        if (t < 0.35) {
+          const u = t / 0.35;
+          return { x: 356 + u * 52, y: 112 + u * 48 + Math.sin(u * Math.PI) * 8 };
+        }
+        const u = (t - 0.35) / 0.65;
+        return {
+          x: 408 + u * 234,
+          y: 160 + u * 108 - Math.sin(u * Math.PI) * 14
+        };
+      }
+
+      function tickAnimations(now) {
+        const sec = now * 0.001;
+
+        // Bepaal actieve animatie
+        let activeAnim = null;
+        if (state.mode === 'learn') {
+          const st = STEPS[state.stepIndex];
+          if (st.animKey) activeAnim = st.animKey;
+          else if (st.id === 'magma') activeAnim = 'stollen';
+          else if (st.id === 'sediment') activeAnim = 'stapelt';
+          else if (st.id === 'metamorf') activeAnim = 'druk';
+        } else if (state.mode === 'practice' && state.practiceTab === 'quiz' && state.quizAnswers[state.quizIndex]) {
+          const q = QUIZ_QUESTIONS[state.quizIndex];
+          const st = stepById(q.revealId);
+          activeAnim = st && st.animKey ? st.animKey : null;
+        }
+
+        el.animStollen.classList.toggle('is-live', activeAnim === 'stollen');
+        el.animVerwering.classList.toggle('is-live', activeAnim === 'verwering');
+        el.animStapelt.classList.toggle('is-live', activeAnim === 'stapelt');
+        el.animDruk.classList.toggle('is-live', activeAnim === 'druk');
+        el.animSmelt.classList.toggle('is-live', activeAnim === 'smelt');
+
+        if (!prefersReducedMotion) {
+          // 1. Stollen
+          animParticles.stollenBubbles.forEach(b => {
+            const p = (sec * 0.32 + b.phase) % 1;
+            b.el.setAttribute('cy', (540 - p * 98).toFixed(1));
+            b.el.setAttribute('cx', (b.x + Math.sin(sec * 2 + b.phase * 9) * 4).toFixed(1));
+            b.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.72).toFixed(2));
+          });
+          animParticles.stollenLava.forEach(l => {
+            const p = (sec * 0.38 + l.phase) % 1;
+            const y = 415 - p * 246;
+            l.el.setAttribute('cy', y.toFixed(1));
+            // Koelt af (van oranje naar donkergrijs) aan de top
+            l.el.setAttribute('fill', p < 0.72 ? '#fb923c' : (p < 0.88 ? '#c2410c' : '#4b5563'));
+            l.el.setAttribute('r', (5.5 + (1 - p) * 2.5).toFixed(1));
+            l.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.92).toFixed(2));
+          });
+
+          // 2. Verwering & erosie
+          animParticles.verwering.forEach(v => {
+            if (v.isRain) {
+              const p = (sec * 0.95 + v.phase) % 1;
+              const y = 78 + p * 44;
+              v.el.setAttribute('x1', (v.x - p * 4).toFixed(1));
+              v.el.setAttribute('y1', y.toFixed(1));
+              v.el.setAttribute('x2', (v.x - p * 4 - 4).toFixed(1));
+              v.el.setAttribute('y2', (y + 12).toFixed(1));
+              v.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.8).toFixed(2));
+            } else {
+              const p = (sec * 0.24 + v.phase) % 1;
+              const pt = riverPoint(p);
+              v.el.setAttribute('cx', pt.x.toFixed(1));
+              v.el.setAttribute('cy', pt.y.toFixed(1));
+              v.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.95).toFixed(2));
+            }
+          });
+
+          // 3. Stapelt op
+          animParticles.stapelt.forEach(g => {
+            const p = (sec * 0.34 + g.phase) % 1;
+            const y = 246 + p * 54;
+            g.el.setAttribute('cx', (g.baseX + Math.sin(sec * 2.2 + g.phase * 12) * 3.5).toFixed(1));
+            g.el.setAttribute('cy', y.toFixed(1));
+            g.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.92).toFixed(2));
+          });
+
+          // 4. Hogere druk + hitte gloed
+          const glowPulse = 0.16 + 0.14 * (0.5 + 0.5 * Math.sin(sec * 2.6));
+          el.pressureGlow.setAttribute('opacity', glowPulse.toFixed(2));
+
+          // 5. Smelt
+          animParticles.smelt.forEach(s => {
+            const p = (sec * 0.34 + s.phase) % 1;
+            const x = 312 - p * 98;
+            s.el.setAttribute('x', x.toFixed(1));
+            s.el.setAttribute('y', (s.y + Math.sin(p * Math.PI) * 6).toFixed(1));
+            const color = p < 0.3 ? '#6d625d' : (p < 0.65 ? '#ea580c' : '#fde047');
+            s.el.setAttribute('fill', color);
+            s.el.setAttribute('rx', (2 + p * 4).toFixed(1));
+            s.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.95).toFixed(2));
+          });
+        }
+
+        requestAnimationFrame(tickAnimations);
+      }
+
+      /* ================= 6. Sync SVG + Strip Visuals ================= */
+      function syncSvgVisuals() {
+        const showEx = state.mode === 'learn' && state.showExamples;
+        el.cycleSvg.classList.toggle('show-examples', showEx);
+
+        const isFill = state.mode === 'practice' && state.practiceTab === 'fill';
+        const isQuiz = state.mode === 'practice' && state.practiceTab === 'quiz';
+        const currentQ = QUIZ_QUESTIONS[state.quizIndex];
+        const qAnswered = isQuiz && Boolean(state.quizAnswers[state.quizIndex]);
+        const quizRevealId = qAnswered && currentQ ? currentQ.revealId : null;
+        const round = FILL_ROUNDS[state.fillRoundIndex];
+
+        el.cycleSvg.classList.toggle('svg-dimmed', state.mode === 'learn');
+
+        STEPS.forEach(step => {
+          const refs = svgItemEls[step.id];
+          const stripBtn = stripBtnEls[step.id];
+          const g = refs.group;
+
+          g.classList.remove('is-active', 'is-blank', 'is-solved', 'is-hidden-quiz', 'is-target-selected');
+          stripBtn.classList.remove('is-active', 'is-quiz-hidden');
+
+          if (step.kind === 'arrow') {
+            refs.mainEl.setAttribute('marker-end', 'url(#arrowHead)');
+          }
+
+          if (state.mode === 'learn') {
+            const isActive = step.index === state.stepIndex;
+            g.classList.toggle('is-active', isActive);
+            stripBtn.classList.toggle('is-active', isActive);
+            if (isActive && step.kind === 'arrow') {
+              refs.mainEl.setAttribute('marker-end', 'url(#arrowHeadActive)');
+            }
+            refs.labelEl.textContent = step.label;
+            updateNodeSizing(step, refs, showEx);
+            stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel} →`;
+          } else if (isFill) {
+            const inRound = round.blanks.includes(step.id);
+            const solved = Boolean(state.fillSolved[step.id]);
+            if (inRound && !solved) {
+              g.classList.add('is-blank');
+              if (state.selectedSlotId === step.id) g.classList.add('is-target-selected');
+              refs.labelEl.textContent = '?';
+              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? '?' : '→ ? →';
+              stripBtn.classList.add('is-quiz-hidden');
+            } else if (inRound && solved) {
+              g.classList.add('is-solved');
+              refs.labelEl.textContent = step.label;
+              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? `✓ ${step.shortLabel}` : `→ ✓ ${step.shortLabel} →`;
+            } else {
+              refs.labelEl.textContent = step.label;
+              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel} →`;
+            }
+            updateNodeSizing(step, refs, false);
+          } else if (isQuiz) {
+            if (!state.quizDone && !qAnswered) {
+              g.classList.add('is-hidden-quiz');
+              refs.labelEl.textContent = step.kind === 'node' ? `Stap ${step.number}` : '• • •';
+              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? `Stap ${step.number}` : '→ ? →';
+              stripBtn.classList.add('is-quiz-hidden');
+            } else {
+              const isReveal = step.id === quizRevealId;
+              g.classList.toggle('is-active', isReveal);
+              stripBtn.classList.toggle('is-active', isReveal);
+              if (isReveal && step.kind === 'arrow') {
+                refs.mainEl.setAttribute('marker-end', 'url(#arrowHeadActive)');
+              }
+              refs.labelEl.textContent = step.label;
+              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel} →`;
+            }
+            updateNodeSizing(step, refs, false);
+          }
+        });
+      }
+
+      function updateNodeSizing(step, refs, expanded) {
+        if (step.kind !== 'node') return;
+        const h = expanded ? 56 : step.h;
+        const yTop = step.y - h / 2;
+        refs.boxEl.setAttribute('y', yTop);
+        refs.boxEl.setAttribute('height', h);
+        refs.haloEl.setAttribute('y', yTop);
+        refs.haloEl.setAttribute('height', h);
+        refs.badgeCircle.setAttribute('cy', yTop + 15);
+        refs.badgeNum.setAttribute('y', yTop + 15.5);
+        refs.labelEl.setAttribute('y', expanded ? step.y - 8 : step.y + 0.5);
+        refs.exampleEl.setAttribute('y', step.y + 13);
+      }
+
+      /* ================= 7. Render Learn Mode ================= */
+      function renderLearn() {
+        const step = STEPS[state.stepIndex];
+        const isNode = step.kind === 'node';
+
+        el.stepTypeBadge.textContent = isNode ? `Materiaal ${step.number} / 5` : 'Activiteit (proces)';
+        el.stepTypeBadge.className = `type-badge ${isNode ? 'is-node' : 'is-arrow'}`;
+        el.stepCounter.textContent = `Stap ${step.index + 1} van ${STEPS.length}`;
+        el.stepTitle.textContent = step.label;
+        el.stepWhatSee.textContent = step.whatSee;
+        el.stepWhatHappens.textContent = step.whatHappens;
+
+        el.stepExamplesCard.hidden = !state.showExamples;
+        el.stepExamplesText.textContent = step.examples;
+
+        el.examplesToggle.checked = state.showExamples;
+        el.digiExamplesToggle.checked = state.showExamples;
+
+        const playLabel = state.playing ? 'Pauzeren' : 'Afspelen';
+        el.playPauseBtn.textContent = playLabel;
+        el.digiPlayBtn.textContent = playLabel;
+
+        el.speedSlowBtn.setAttribute('aria-pressed', String(state.speed === 'slow'));
+        el.speedNormalBtn.setAttribute('aria-pressed', String(state.speed === 'normal'));
+
+        // Digibord bar info
+        el.digiBadge.textContent = isNode ? `Materiaal ${step.number}` : 'Activiteit';
+        el.digiBadge.className = `type-badge ${isNode ? 'is-node' : 'is-arrow'}`;
+        el.digiTitle.textContent = step.label;
+        el.digiSummary.textContent = step.whatHappens;
+
+        el.stageHintText.textContent = 'Klik op een blokje, een pijl of een stap hierboven om te bekijken.';
+      }
+
+      /* ================= 8. Render Onderdeel A (Maak de kringloop compleet) ================= */
+      function startFillRound(roundIdx) {
+        state.fillRoundIndex = roundIdx % FILL_ROUNDS.length;
+        state.fillSolved = {};
+        state.selectedChipId = null;
+        state.selectedSlotId = null;
+        state.wordBankOrder = shuffle(FILL_ROUNDS[state.fillRoundIndex].blanks);
+        el.fillFeedback.hidden = true;
+        renderFill();
+        syncSvgVisuals();
+      }
+
+      function attemptFillPlacement(chipId, slotId) {
+        if (!isBlank(slotId) || state.fillSolved[chipId]) return;
+
+        const chipStep = stepById(chipId);
+        const slotStep = stepById(slotId);
+
+        if (chipId === slotId) {
+          state.fillSolved[slotId] = true;
+          state.selectedChipId = null;
+          state.selectedSlotId = null;
+
+          const round = FILL_ROUNDS[state.fillRoundIndex];
+          const doneCount = round.blanks.filter(id => state.fillSolved[id]).length;
+          if (doneCount === round.blanks.length) {
+            showFillFeedback(
+              true,
+              `✓ Helemaal compleet! ${chipStep.label} staat goed.`,
+              `Top gedaan: alle 4 plekken kloppen! ${chipStep.whatHappens} Probeer ook een volgende ronde of stap over naar de 6 denkvragen.`
+            );
+          } else {
+            showFillFeedback(
+              true,
+              `✓ Goed geplaatst: ${chipStep.label}`,
+              chipStep.whatHappens
+            );
+          }
+        } else {
+          state.selectedChipId = null;
+          state.selectedSlotId = null;
+          const mismatchType = chipStep.kind !== slotStep.kind
+            ? `Let op: ${chipStep.label} is een ${chipStep.kind === 'node' ? 'materiaal/gesteente' : 'activiteit (pijl)'}, terwijl deze plek een ${slotStep.kind === 'node' ? 'materiaal/gesteente' : 'activiteit (pijl)'} vraagt.`
+            : `Tip: ${chipStep.label} past op een andere plek in de kringloop. Kijk goed waar dit ${chipStep.kind === 'node' ? 'materiaal' : 'proces'} in het landschap hoort.`;
+          showFillFeedback(false, `↺ Nog niet helemaal`, mismatchType);
+        }
+
+        renderFill();
+        syncSvgVisuals();
+      }
+
+      function showFillFeedback(ok, title, body) {
+        el.fillFeedback.hidden = false;
+        el.fillFeedback.className = `feedback-box ${ok ? 'is-good' : 'is-retry'}`;
+        el.fillFeedback.innerHTML = `<strong>${title}</strong>${body}`;
+      }
+
+      function renderFill() {
+        const round = FILL_ROUNDS[state.fillRoundIndex];
+        const doneCount = round.blanks.filter(id => state.fillSolved[id]).length;
+
+        el.fillRoundBadge.textContent = round.label;
+        el.fillProgressText.textContent = `${doneCount} / ${round.blanks.length} goed`;
+
+        // Word bank
+        el.wordBank.innerHTML = '';
+        state.wordBankOrder.forEach(id => {
+          const st = stepById(id);
+          const used = Boolean(state.fillSolved[id]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'word-chip';
+          btn.textContent = st.label;
+          btn.disabled = used;
+          btn.draggable = !used;
+          if (used) btn.classList.add('is-used');
+          if (state.selectedChipId === id) btn.classList.add('is-selected');
+
+          btn.addEventListener('dragstart', (e) => {
+            state.selectedChipId = id;
+            e.dataTransfer.setData('text/plain', id);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          btn.addEventListener('click', () => {
+            if (used) return;
+            if (state.selectedSlotId) {
+              attemptFillPlacement(id, state.selectedSlotId);
+            } else {
+              state.selectedChipId = state.selectedChipId === id ? null : id;
+              renderFill();
+            }
+          });
+          el.wordBank.appendChild(btn);
+        });
+
+        // Clickable list of blank slots for easy keyboard/tablet use
+        el.slotList.innerHTML = '';
+        round.blanks.forEach(id => {
+          const st = stepById(id);
+          const solved = Boolean(state.fillSolved[id]);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `slot-row${solved ? ' is-solved' : ''}${state.selectedSlotId === id ? ' is-selected' : ''}`;
+          row.disabled = solved;
+
+          const hint = st.kind === 'node'
+            ? `Materiaal ${st.number}`
+            : `Pijl na ${STEPS[st.index - 1].shortLabel}`;
+
+          row.innerHTML = solved
+            ? `<span><strong>${hint}</strong></span><span>✓ ${st.label}</span>`
+            : `<span><strong>${hint}</strong></span><span style="color:#8a3b08;font-weight:700;">? Kies plek</span>`;
+
+          row.addEventListener('click', () => {
+            if (solved) return;
+            if (state.selectedChipId) {
+              attemptFillPlacement(state.selectedChipId, id);
+            } else {
+              state.selectedSlotId = state.selectedSlotId === id ? null : id;
+              renderFill();
+              syncSvgVisuals();
+            }
+          });
+          el.slotList.appendChild(row);
+        });
+
+        el.stageHintText.textContent = 'Sleep een begrip naar een ? in de tekening of klik eerst op een begrip en daarna op de plek.';
+      }
+
+      /* ================= 9. Render Onderdeel B (6 Denkvragen) ================= */
+      function renderQuiz() {
+        el.quizSummary.hidden = !state.quizDone;
+        el.quizQuestion.hidden = state.quizDone;
+        el.quizOptions.hidden = state.quizDone;
+        el.quizFoot.hidden = state.quizDone;
+
+        if (state.quizDone) {
+          el.quizFeedback.hidden = true;
+          const total = QUIZ_QUESTIONS.length;
+          const score = QUIZ_QUESTIONS.reduce((sum, _, i) => {
+            return sum + (state.quizAnswers[i] && state.quizAnswers[i].firstTryCorrect ? 1 : 0);
+          }, 0);
+          el.quizLevelBadge.textContent = 'Overzicht';
+          el.quizLevelBadge.className = 'type-badge is-node';
+          el.quizCounter.textContent = 'Afgerond';
+          el.quizProgressFill.style.width = '100%';
+          el.quizScoreNum.textContent = `${score} / ${total}`;
+          el.quizSummaryText.textContent = score === total
+            ? 'Geweldig! Je verbindt alle stappen van magma tot metamorf gesteente moeiteloos met oorzaak en gevolg.'
+            : score >= 4
+              ? 'Mooi gedaan! Je begrijpt de grote lijn van de gesteentekringloop al goed. Bekijk eventueel de lastige stap nog eens in het stappenplan.'
+              : 'Goed geoefend — daar leer je van! Loop de 5 toestanden en 5 activiteiten nog één keer rustig door en probeer het opnieuw.';
+          el.stageHintText.textContent = 'Bekijk de hele gesteentekringloop opnieuw of speel het stappenplan af.';
+          return;
+        }
+
+        const q = QUIZ_QUESTIONS[state.quizIndex];
+        const answer = state.quizAnswers[state.quizIndex];
+        const letters = ['A', 'B', 'C'];
+
+        el.quizLevelBadge.textContent = q.level;
+        el.quizLevelBadge.className = `type-badge ${q.level === 'Kennis' ? 'is-node' : 'is-arrow'}`;
+        el.quizCounter.textContent = `Vraag ${state.quizIndex + 1} van ${QUIZ_QUESTIONS.length}`;
+        el.quizProgressFill.style.width = `${((state.quizIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+        el.quizQuestion.textContent = q.prompt;
+
+        el.quizOptions.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          if (answer) {
+            btn.disabled = true;
+            if (opt.correct) btn.classList.add('is-correct');
+            else if (answer.chosenIdx === idx) btn.classList.add('is-wrong');
+          }
+          btn.innerHTML = `<span class="quiz-opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+          btn.addEventListener('click', () => chooseQuizOption(idx));
+          el.quizOptions.appendChild(btn);
+        });
+
+        if (answer) {
+          const chosen = q.options[answer.chosenIdx];
+          el.quizFeedback.hidden = false;
+          el.quizFeedback.className = `feedback-box ${chosen.correct ? 'is-good' : 'is-retry'}`;
+          el.quizFeedback.innerHTML = `<strong>${chosen.correct ? '✓ Goed!' : '↺ Kijk nog eens mee'}</strong>${chosen.feedback}`;
+          el.stageHintText.textContent = 'Het juiste onderdeel licht nu op in de dwarsdoorsnede.';
+        } else {
+          el.quizFeedback.hidden = true;
+          el.stageHintText.textContent = 'Labels zijn tijdelijk verborgen zodat je eerst zelf kunt nadenken.';
+        }
+
+        el.quizPrevBtn.disabled = state.quizIndex === 0;
+        el.quizNextBtn.disabled = !answer;
+        el.quizNextBtn.textContent = state.quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Bekijk overzicht →' : 'Volgende vraag →';
+      }
+
+      function chooseQuizOption(idx) {
+        if (state.quizAnswers[state.quizIndex]) return;
+        const q = QUIZ_QUESTIONS[state.quizIndex];
+        state.quizAnswers[state.quizIndex] = {
+          chosenIdx: idx,
+          firstTryCorrect: q.options[idx].correct
+        };
+        renderQuiz();
+        syncSvgVisuals();
+      }
+
+      /* ================= 10. Playback & Global Controls ================= */
+      function startPlay() {
+        if (state.mode !== 'learn') return;
+        state.playing = true;
+        scheduleNextTick();
+        renderLearn();
+      }
+
+      function stopPlay() {
+        state.playing = false;
+        if (state.playTimer) {
+          clearTimeout(state.playTimer);
+          state.playTimer = null;
+        }
+        renderLearn();
+      }
+
+      function scheduleNextTick() {
+        if (state.playTimer) clearTimeout(state.playTimer);
+        if (!state.playing) return;
+        state.playTimer = setTimeout(() => {
+          state.stepIndex = (state.stepIndex + 1) % STEPS.length;
+          render();
+          scheduleNextTick();
+        }, SPEED_MS[state.speed]);
+      }
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        if (nextMode !== 'learn') stopPlay();
+        el.modeLearnBtn.setAttribute('aria-pressed', String(nextMode === 'learn'));
+        el.modePracticeBtn.setAttribute('aria-pressed', String(nextMode === 'practice'));
+        el.learnPane.hidden = nextMode !== 'learn';
+        el.practicePane.hidden = nextMode !== 'practice';
+        if (nextMode === 'practice' && state.digibord) {
+          setDigibord(false);
+        }
+        render();
+      }
+
+      function setPracticeTab(tab) {
+        state.practiceTab = tab;
+        el.subtabFillBtn.setAttribute('aria-pressed', String(tab === 'fill'));
+        el.subtabQuizBtn.setAttribute('aria-pressed', String(tab === 'quiz'));
+        el.fillPane.hidden = tab !== 'fill';
+        el.quizPane.hidden = tab !== 'quiz';
+        render();
+      }
+
+      function setDigibord(enabled) {
+        state.digibord = enabled;
+        document.body.classList.toggle('digibord-mode', enabled);
+        el.digibordBtn.setAttribute('aria-pressed', String(enabled));
+        if (enabled && state.mode !== 'learn') {
+          setMode('learn');
+        }
+      }
+
+      function setExamples(enabled) {
+        state.showExamples = enabled;
+        renderLearn();
+        syncSvgVisuals();
+      }
+
+      function render() {
+        if (state.mode === 'learn') {
+          renderLearn();
+        } else if (state.practiceTab === 'fill') {
+          renderFill();
+        } else {
+          renderQuiz();
+        }
+        syncSvgVisuals();
+      }
+
+      /* ================= 11. Bind Events ================= */
+      el.modeLearnBtn.addEventListener('click', () => setMode('learn'));
+      el.modePracticeBtn.addEventListener('click', () => setMode('practice'));
+      el.digibordBtn.addEventListener('click', () => setDigibord(!state.digibord));
+
+      el.prevStepBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex - 1 + STEPS.length) % STEPS.length; render(); });
+      el.nextStepBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex + 1) % STEPS.length; render(); });
+      el.playPauseBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
+
+      el.digiPrevBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex - 1 + STEPS.length) % STEPS.length; render(); });
+      el.digiNextBtn.addEventListener('click', () => { stopPlay(); state.stepIndex = (state.stepIndex + 1) % STEPS.length; render(); });
+      el.digiPlayBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
+
+      el.speedSlowBtn.addEventListener('click', () => {
+        state.speed = 'slow';
+        if (state.playing) scheduleNextTick();
+        renderLearn();
+      });
+      el.speedNormalBtn.addEventListener('click', () => {
+        state.speed = 'normal';
+        if (state.playing) scheduleNextTick();
+        renderLearn();
+      });
+
+      el.examplesToggle.addEventListener('change', (e) => setExamples(e.target.checked));
+      el.digiExamplesToggle.addEventListener('change', (e) => setExamples(e.target.checked));
+
+      el.subtabFillBtn.addEventListener('click', () => setPracticeTab('fill'));
+      el.subtabQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));
+
+      el.fillResetBtn.addEventListener('click', () => startFillRound(state.fillRoundIndex));
+      el.fillNextRoundBtn.addEventListener('click', () => startFillRound(state.fillRoundIndex + 1));
+
+      el.quizPrevBtn.addEventListener('click', () => {
+        if (state.quizIndex > 0) {
+          state.quizIndex--;
+          render();
+        }
+      });
+      el.quizNextBtn.addEventListener('click', () => {
+        if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+          state.quizIndex++;
+        } else {
+          state.quizDone = true;
+        }
+        render();
+      });
+      el.quizRestartBtn.addEventListener('click', () => {
+        state.quizIndex = 0;
+        state.quizAnswers = {};
+        state.quizDone = false;
+        render();
+      });
+      el.quizToLearnBtn.addEventListener('click', () => setMode('learn'));
+
+      // Realiteitsnoot popover
+      el.realityBtn.addEventListener('click', () => {
+        const open = el.realityPopover.hidden;
+        el.realityPopover.hidden = !open;
+        el.realityBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      // Keyboard navigation in stappenplan
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'Escape' && !el.realityPopover.hidden) {
+          el.realityPopover.hidden = true;
+          el.realityBtn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (state.mode !== 'learn') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stopPlay();
+          state.stepIndex = (state.stepIndex + 1) % STEPS.length;
+          render();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stopPlay();
+          state.stepIndex = (state.stepIndex - 1 + STEPS.length) % STEPS.length;
+          render();
+        } else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') {
+          e.preventDefault();
+          state.playing ? stopPlay() : startPlay();
+        }
+      });
+
+      /* ================= 12. Init ================= */
+      buildDiagram();
+      initAnimations();
+      state.wordBankOrder = shuffle(FILL_ROUNDS[0].blanks);
+      render();
+      requestAnimationFrame(tickAnimations);
+    })();
+  </script>
+</body>
+</html>
