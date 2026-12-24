@@ -2509,6 +2509,33 @@
           desc: 'Zodra het vuur uitgaat, koelt het vloeibare kaarsvet af en wordt het weer hard en vast. Bij magma en lava heet datzelfde afkoelen en hard worden: stollen.',
           credit: 'Eigen visualisatie (AI-gegenereerd) · rechtenvrij voor onderwijs',
           sourceUrl: ''
+        },
+        sediment_zand: {
+          name: 'Zand',
+          groupLabel: 'Sediment • Los materiaal',
+          shortOrigin: 'wordt zandsteen',
+          img: 'img/sediment-zand.jpg',
+          desc: 'Zand bestaat uit losse, kleine korrels gesteente die door wind of rivieren worden meegevoerd. Na opstapeling en samenpersen vormt zand het gesteente zandsteen.',
+          credit: 'Hi-Res Images of Chemical Elements · CC BY 3.0 · Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Quartz_sand.jpg'
+        },
+        sediment_klei: {
+          name: 'Klei',
+          groupLabel: 'Sediment • Los materiaal',
+          shortOrigin: 'wordt schalie',
+          img: 'img/sediment-klei.jpg',
+          desc: 'Klei bestaat uit heel fijne bodemdeeltjes die bezinken waar water langzaam stroomt. Onder druk van lagen erboven wordt klei samengeperst tot schalie.',
+          credit: 'Rowena R · CC BY 2.0 · Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Clay_soil.jpg'
+        },
+        sediment_schelpen: {
+          name: 'Schelpen',
+          groupLabel: 'Sediment • Los materiaal',
+          shortOrigin: 'wordt kalksteen',
+          img: 'img/sediment-schelpen.jpg',
+          desc: 'Op de zeebodem en aan het strand verzamelen zich losse schelpen en resten van zeediertjes. Samengeperst vormen ze over miljoenen jaren kalksteen.',
+          credit: 'Jon Sullivan · Publiek domein · Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Shells_on_beachs_sand.jpg'
         }
       };
 
@@ -2601,7 +2628,8 @@
           howLabel: 'Hoe ontstaat het?',
           how: 'Sediment bestaat uit losse stukjes gesteente die ontstaan door verwering en erosie. Wind, water of ijs nemen deze korrels mee omlaag.',
           where: 'Op plekken waar de rivier langzamer stroomt (delta, meer of ondiepe zee), worden de korrels neergelegd: dit heet sedimentatie.',
-          photoKeys: [],
+          examplesLabel: 'Voorbeelden van sediment (klik voor groot & bron)',
+          photoKeys: ['sediment_zand', 'sediment_klei', 'sediment_schelpen'],
           showTransform: false,
           shortExample: 'zand, klei, schelpen',
           x: 772, y: 256, w: 134, h: 42
@@ -2622,7 +2650,7 @@
           pillX: 856, pillY: 332, pillW: 148, pillH: 28,
           animKey: 'stapelt',
           schemaD: 'M 258 534 Q 346 552 426 536',
-          schemaLabel: 'sedimentatie & samenpersen',
+          schemaLabel: 'sedimentatie & stapelen',
           lx: 344, ly: 576, rotate: 0
         },
         {
@@ -2734,7 +2762,7 @@
         {
           prompt: 'De rivier stroomt langzamer bij de zee. Wat gebeurt er nu met het losse sediment?',
           options: [
-            { text: 'Sedimentatie & samenpersen (laag op laag bezinken en samendrukken)', correct: true, feedback: 'Helemaal goed! Het sediment bezinkt en wordt door het gewicht van nieuwe lagen stevig samengeperst.' },
+            { text: 'Sedimentatie & stapelen (laag op laag bezinken en samenpersen)', correct: true, feedback: 'Helemaal goed! Het sediment bezinkt en wordt door het gewicht van nieuwe lagen stevig samengeperst.' },
             { text: 'Stollen (afkoelen uit lava)', correct: false, feedback: 'Stollen gebeurt met vloeibaar magma of lava, niet met losse zand- of kleikorrels.' },
             { text: 'Smelten (vloeibaar worden)', correct: false, feedback: 'In zee is het koud; smelten gebeurt alleen heel diep in de hete aarde.' }
           ]
