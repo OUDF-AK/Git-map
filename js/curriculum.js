@@ -260,14 +260,20 @@ window.CURRICULUM_DATA = [
     chapters: [
       {
         id: 'alg-examentraining',
-        title: 'Eindexamentraining (VWO)',
+        title: 'Eindexamentraining (HAVO & VWO)',
         description: '',
         links: [
+          {
+            title: 'HAVO Aardrijkskunde Eindexamentrainer',
+            url: 'havo-examentrainer/index.html',
+            type: 'Open examentrainer',
+            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 100 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
+          },
           {
             title: 'VWO Aardrijkskunde Eindexamentrainer',
             url: 'vwo-examentrainer/index.html',
             type: 'Open examentrainer',
-            note: 'Oefen in 4 stappen met formuleren en nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 99 vragen, incl. spiekkaart & voortgang)'
+            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 99 vragen, incl. spiekkaart & voortgang)'
           }
         ]
       },

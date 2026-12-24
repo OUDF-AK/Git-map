@@ -2387,16 +2387,25 @@
                 <span class="switch-track"></span>
               </span>
             </label>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <span class="toggle-name">Landen &amp; oceaan</span>
+                <span class="toggle-desc">Namen van landen, eilanden &amp; Grote Oceaan</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="chkPlaces" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
           </div>
         </div>
 
         <div class="sec-block">
           <div class="sec-heading"><span>Camerastandpunt</span></div>
           <div class="preset-grid">
-            <button type="button" class="preset-btn active" data-cam="overview">Overzicht</button>
+            <button type="button" class="preset-btn" data-cam="top">Bovenaanzicht</button>
             <button type="button" class="preset-btn" data-cam="cross">Dwarsdoorsnede</button>
-            <button type="button" class="preset-btn" data-cam="peru">Kust Peru/Chili</button>
-            <button type="button" class="preset-btn" data-cam="west">Indonesië/Australië</button>
           </div>
         </div>
 
@@ -2614,9 +2623,10 @@
           wind: true,
           clouds: true,
           thermo: true,
-          fish: false
+          fish: false,
+          places: true
         },
-        camPreset: "overview",
+        camPreset: null,
         showImpacts: false,
         modalImpacts: true,
         selectedImpact: null,
@@ -3563,19 +3573,18 @@
          7. 3D-BLOKDIAGRAM (Three.js r147)
          ===================================================================== */
       const CAM_PRESETS = {
-        overview: { theta: 0.04, phi: 0.36, radius: 22.8, tx: 0, ty: 0.18, tz: 0.1 },
-        cross:    { theta: 0.00, phi: 0.06, radius: 19.2, tx: 0, ty: -0.75, tz: 0.4 },
-        peru:     { theta: 0.52, phi: 0.32, radius: 11.8, tx: 5.0, ty: -0.25, tz: 0.5 },
-        west:     { theta: -0.52, phi: 0.32, radius: 11.8, tx: -5.0, ty: -0.1, tz: 0.4 }
+        top:   { theta: 0.00, phi: 1.38, radius: 20.8, tx: 0, ty: 0.0, tz: 0.35 },
+        cross: { theta: 0.00, phi: 0.06, radius: 20.2, tx: 0, ty: -0.75, tz: 0.4 },
+        peru:  { theta: 0.52, phi: 0.32, radius: 12.4, tx: 5.0, ty: -0.25, tz: 0.5 }
       };
 
       const camState = {
-        theta: CAM_PRESETS.overview.theta,
-        phi: CAM_PRESETS.overview.phi,
-        radius: CAM_PRESETS.overview.radius,
-        tx: CAM_PRESETS.overview.tx,
-        ty: CAM_PRESETS.overview.ty,
-        tz: CAM_PRESETS.overview.tz,
+        theta: 0.04,
+        phi: 0.36,
+        radius: 24.2,
+        tx: 0,
+        ty: 0.18,
+        tz: 0.15,
         target: null
       };
 
@@ -3626,18 +3635,20 @@
         dirLight.position.set(-6, 16, 12);
         scene.add(dirLight);
 
-        // Blokdimensies & exacte geografische dekking (Natural Earth 110m)
+        // Blokdimensies & exacte geografische dekking (Natural Earth 110m, tot ten zuiden van Australië/Tasmanië)
         const W = 15.6;         // X: -7.8 .. +7.8  (lon: 105°E .. 292°E / 68°W)
         const HALF_W = W / 2;
-        const D = 7.4;          // Z: -3.7 .. +3.7  (lat: 32°N .. 36°S)
+        const D = 8.8;          // Z: -4.4 .. +4.4  (lat: 32°N .. 50°S)
         const HALF_D = D / 2;
         const BED_Y = -2.55;
         const WEST_SHELF_X = -6.2;
         const EAST_SHELF_X = 6.2;
         const LON_MIN = 105, LON_SPAN = 187;
-        const LAT_MAX = 32, LAT_SPAN = 68;
+        const LAT_MAX = 32, LAT_SPAN = 82;
         const lonToX = (lon360) => -HALF_W + ((lon360 - LON_MIN) / LON_SPAN) * W;
         const latToZ = (lat) => -HALF_D + ((LAT_MAX - lat) / LAT_SPAN) * D;
+        const latToTopY = (lat) => ((LAT_MAX - lat) / LAT_SPAN) * 512;
+        const degToTopH = (deg) => (deg / LAT_SPAN) * 512;
 
         // Zeeniveau en thermocline functies
         function getSeaLevelY(x, t, time) {
@@ -3736,21 +3747,186 @@
           // Eenvoudige subtiele Andes-rug & Outback-tint via globalCompositeOperation = source-atop
           lctx.save();
           lctx.globalCompositeOperation = "source-atop";
-          const outbackGrad = lctx.createRadialGradient(170, 390, 15, 170, 390, 110);
+          const outbackY = latToTopY(-24);
+          const outbackGrad = lctx.createRadialGradient(170, outbackY, 12, 170, outbackY, degToTopH(14));
           outbackGrad.addColorStop(0, "rgba(180, 154, 52, 0.34)");
           outbackGrad.addColorStop(1, "rgba(180, 154, 52, 0)");
           lctx.fillStyle = outbackGrad;
           lctx.fillRect(0, 0, TOP_W, TOP_H);
 
-          const andesGrad = lctx.createLinearGradient(930, 260, 1015, 430);
+          const andesTop = latToTopY(10);
+          const andesGrad = lctx.createLinearGradient(930, latToTopY(-2), 1015, latToTopY(-35));
           andesGrad.addColorStop(0, "rgba(92, 128, 36, 0.35)");
           andesGrad.addColorStop(0.5, "rgba(116, 138, 44, 0.48)");
           andesGrad.addColorStop(1, "rgba(82, 110, 32, 0.28)");
           lctx.fillStyle = andesGrad;
-          lctx.fillRect(880, 150, 144, 362);
+          lctx.fillRect(880, andesTop, 144, TOP_H - andesTop);
           lctx.restore();
         }
         buildLandCanvas();
+
+        // Binaire landmask langs alle 4 randen (front, back, left, right) voor realistische aardkorst in de dwarsdoorsnede
+        const landMaskCanvas = document.createElement("canvas");
+        landMaskCanvas.width = TOP_W;
+        landMaskCanvas.height = TOP_H;
+        const mctx = landMaskCanvas.getContext("2d");
+        (function buildMask() {
+          const paths = getGeoContinents();
+          const landKeys = ["azie", "oceanie", "noord-amerika", "zuid-amerika"];
+          const sx = (TOP_W * 0.36) / LON_SPAN;
+          const sy = (TOP_H * 0.36) / LAT_SPAN;
+          const ty = (-58 * TOP_H) / LAT_SPAN;
+          const shifts = [(-285 * TOP_W) / LON_SPAN, (75 * TOP_W) / LON_SPAN];
+          const path2Ds = [];
+          landKeys.forEach((k) => {
+            (paths[k] || []).forEach((d) => {
+              try { path2Ds.push(new Path2D(d)); } catch (e) { /* skip */ }
+            });
+          });
+          mctx.fillStyle = "#ffffff";
+          shifts.forEach((tx) => {
+            mctx.save();
+            mctx.translate(tx, ty);
+            mctx.scale(sx, sy);
+            path2Ds.forEach((p) => mctx.fill(p));
+            mctx.restore();
+          });
+        })();
+        const maskImg = mctx.getImageData(0, 0, TOP_W, TOP_H).data;
+
+        function buildCrustProfile(maskBools, slopeSamples) {
+          const n = maskBools.length;
+          const dist = new Float32Array(n);
+          dist.fill(1e6);
+          let last = -1e6;
+          for (let i = 0; i < n; i++) {
+            if (maskBools[i]) last = i;
+            dist[i] = Math.min(dist[i], i - last);
+          }
+          last = 1e6;
+          for (let i = n - 1; i >= 0; i--) {
+            if (maskBools[i]) last = i;
+            dist[i] = Math.min(dist[i], last - i);
+          }
+          const prof = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            if (maskBools[i]) {
+              prof[i] = 1.0;
+            } else if (dist[i] <= slopeSamples) {
+              const t = 1 - dist[i] / slopeSamples;
+              prof[i] = 0.06 + 0.90 * Math.pow(t, 1.55);
+            } else {
+              prof[i] = 0.0;
+            }
+          }
+          return prof;
+        }
+
+        const CUT_W = 1024, CUT_H = 256;
+        const frontLandRaw = Array.from({ length: CUT_W }, (_, i) => {
+          const mx = Math.min(TOP_W - 1, Math.round((i / (CUT_W - 1)) * (TOP_W - 1)));
+          for (let dy = 1; dy <= 5; dy++) {
+            if (maskImg[((TOP_H - dy) * TOP_W + mx) * 4 + 3] > 128) return true;
+          }
+          return false;
+        });
+        const backLandRaw = Array.from({ length: CUT_W }, (_, i) => {
+          const mx = Math.min(TOP_W - 1, Math.round((i / (CUT_W - 1)) * (TOP_W - 1)));
+          for (let dy = 0; dy < 5; dy++) {
+            if (maskImg[(dy * TOP_W + mx) * 4 + 3] > 128) return true;
+          }
+          return false;
+        });
+        const SIDE_W = 512, SIDE_H = 256;
+        const leftLandRaw = Array.from({ length: SIDE_W }, (_, i) => {
+          // leftSide (+X = +Z): u=0 is back (y=0), u=1 is front (y=TOP_H-1)
+          const my = Math.min(TOP_H - 1, Math.round((i / (SIDE_W - 1)) * (TOP_H - 1)));
+          for (let dx = 0; dx < 5; dx++) {
+            if (maskImg[(my * TOP_W + dx) * 4 + 3] > 128) return true;
+          }
+          return false;
+        });
+        const rightLandRaw = Array.from({ length: SIDE_W }, (_, i) => {
+          // rightSide (+X = -Z): u=0 is front (y=TOP_H-1), u=1 is back (y=0)
+          const my = Math.min(TOP_H - 1, Math.round((1 - i / (SIDE_W - 1)) * (TOP_H - 1)));
+          for (let dx = 1; dx <= 5; dx++) {
+            if (maskImg[(my * TOP_W + (TOP_W - dx)) * 4 + 3] > 128) return true;
+          }
+          return false;
+        });
+
+        const frontCrustProfile = buildCrustProfile(frontLandRaw, 32);
+        const backCrustProfile = buildCrustProfile(backLandRaw, 32);
+        const leftCrustProfile = buildCrustProfile(leftLandRaw, 22);
+        const rightCrustProfile = buildCrustProfile(rightLandRaw, 22);
+
+        function getFrontCrustFrac(x) {
+          const u = clamp((x - (-HALF_W)) / W, 0, 1);
+          const idx = Math.min(frontCrustProfile.length - 1, Math.max(0, Math.round(u * (frontCrustProfile.length - 1))));
+          return frontCrustProfile[idx];
+        }
+
+        function getFrontCrustTopY(x, t, time) {
+          const f = getFrontCrustFrac(x);
+          return lerp(BED_Y, getSeaLevelY(x, t, time), f);
+        }
+
+        function paintContinentalCrust(ctx, w, h, profile) {
+          let hasLand = false;
+          for (let i = 0; i < profile.length; i++) {
+            if (profile[i] > 0.01) { hasLand = true; break; }
+          }
+          if (!hasLand) return;
+
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0.00, "#7c9b31");
+          grad.addColorStop(0.06, "#8d7958");
+          grad.addColorStop(0.36, "#756247");
+          grad.addColorStop(0.74, "#574835");
+          grad.addColorStop(1.00, "#3f3427");
+
+          ctx.save();
+          ctx.beginPath();
+          let started = false;
+          let lastX = 0;
+          for (let i = 0; i < profile.length; i++) {
+            const x = (i / (profile.length - 1)) * w;
+            const y = (1 - profile[i]) * h;
+            if (!started) {
+              ctx.moveTo(x, h);
+              ctx.lineTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+            lastX = x;
+          }
+          ctx.lineTo(lastX, h);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Subtiele gelaagde aardkorst-banden en kustrand langs het continentaal plat
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = "rgba(38, 28, 18, 0.22)";
+          ctx.fillRect(0, h * 0.46, w, h * 0.14);
+          ctx.fillStyle = "rgba(255, 240, 210, 0.08)";
+          ctx.fillRect(0, h * 0.24, w, h * 0.08);
+          ctx.restore();
+
+          ctx.beginPath();
+          for (let i = 0; i < profile.length; i++) {
+            const x = (i / (profile.length - 1)) * w;
+            const y = (1 - profile[i]) * h;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "#3a4d24";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         /* ----- C. Dynamische broadcast-canvas voor het oceaanoppervlak (1024x512) ----- */
         const topCanvas = document.createElement("canvas");
@@ -3791,8 +3967,8 @@
             // Koude zone oost (Peru/Chili) in normaal jaar -> trekt terug bij El Niño
             drawSteppedEllipse(
               tctx,
-              lerp(810, 770, s), lerp(286, 305, s),
-              lerp(205, 95, s), lerp(112, 60, s),
+              lerp(810, 770, s), lerp(latToTopY(-6.0), latToTopY(-8.5), s),
+              lerp(205, 95, s), lerp(degToTopH(14.9), degToTopH(8.0), s),
               -0.06,
               [
                 [1.00, "#0675ba"],
@@ -3805,8 +3981,8 @@
             // Koelere westelijke zone tijdens El Niño
             drawSteppedEllipse(
               tctx,
-              250, 272,
-              155, 96,
+              250, latToTopY(-4.1),
+              155, degToTopH(12.7),
               0.08,
               [
                 [1.00, "#0678bf"],
@@ -3818,9 +3994,9 @@
 
             // Warme concentrische pool (schuift & rekt uit naar het oosten bij El Niño)
             const warmCx = lerp(266, 718, s);
-            const warmCy = lerp(272, 268, s);
+            const warmCy = lerp(latToTopY(-4.1), latToTopY(-3.6), s);
             const warmRx = lerp(164, 295, s);
-            const warmRy = lerp(138, 108, s);
+            const warmRy = lerp(degToTopH(18.3), degToTopH(14.3), s);
             drawSteppedEllipse(
               tctx,
               warmCx, warmCy,
@@ -3838,9 +4014,9 @@
             if (s > 0.25) {
               drawSteppedEllipse(
                 tctx,
-                848, 286,
+                848, latToTopY(-6.0),
                 lerp(40, 128, smooth((s - 0.25) / 0.75)),
-                lerp(35, 104, smooth((s - 0.25) / 0.75)),
+                lerp(degToTopH(4.6), degToTopH(13.8), smooth((s - 0.25) / 0.75)),
                 0.2,
                 [
                   [1.00, "#facc15"],
@@ -3884,7 +4060,6 @@
         }
 
         /* ----- D. Dynamische broadcast-canvas voor de dwarsdoorsnede (1024x256) ----- */
-        const CUT_W = 1024, CUT_H = 256;
         const frontCanvas = document.createElement("canvas");
         frontCanvas.width = CUT_W;
         frontCanvas.height = CUT_H;
@@ -3983,7 +4158,26 @@
             fctx.restore();
           }
 
+          // 3) Continentaal plat & aardkorst onder Australië en Zuid-Amerika (nooit water waar land is)
+          paintContinentalCrust(fctx, CUT_W, CUT_H, frontCrustProfile);
+
           frontTex.needsUpdate = true;
+        }
+
+        function createWallTex(profile, baseHex) {
+          const wc = document.createElement("canvas");
+          wc.width = profile.length;
+          wc.height = 256;
+          const wctx = wc.getContext("2d");
+          const wgrad = wctx.createLinearGradient(0, 0, 0, 256);
+          wgrad.addColorStop(0.0, baseHex);
+          wgrad.addColorStop(1.0, "#053b68");
+          wctx.fillStyle = wgrad;
+          wctx.fillRect(0, 0, wc.width, 256);
+          paintContinentalCrust(wctx, wc.width, 256, profile);
+          const tex = new THREE.CanvasTexture(wc);
+          if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+          return tex;
         }
 
         // Initiële tekenbeurt
@@ -4008,20 +4202,25 @@
         cutMesh.userData.region = "thermo";
         scene.add(cutMesh);
 
-        // Achterzijde (donkerder, waterdicht blok)
+        // Achterzijde (land onder Azië + donker oceaanblok)
         const backCutGeo = cutGeo.clone();
-        const backCutMat = new THREE.MeshBasicMaterial({ color: 0x054a78, side: THREE.DoubleSide });
+        const backCutMat = new THREE.MeshBasicMaterial({ map: createWallTex(backCrustProfile, "#06598f"), side: THREE.DoubleSide });
         const backCutMesh = new THREE.Mesh(backCutGeo, backCutMat);
         backCutMesh.position.z = -HALF_D;
         scene.add(backCutMesh);
 
-        // Linker & rechter zijkant (strak oceaanblauw, waterdicht)
-        const sideMat = new THREE.MeshBasicMaterial({ color: 0x06609e, side: THREE.DoubleSide });
-        const leftSide = new THREE.Mesh(new THREE.PlaneGeometry(D, Math.abs(BED_Y) + 0.3), sideMat);
+        // Linker & rechter zijkant (met exacte continentale aardkorst bij Zuid-Amerika & Azië)
+        const leftSide = new THREE.Mesh(
+          new THREE.PlaneGeometry(D, Math.abs(BED_Y) + 0.3),
+          new THREE.MeshBasicMaterial({ map: createWallTex(leftCrustProfile, "#06609e"), side: THREE.DoubleSide })
+        );
         leftSide.rotation.y = -Math.PI / 2;
         leftSide.position.set(-HALF_W, (BED_Y + 0.28) / 2, 0);
         scene.add(leftSide);
-        const rightSide = new THREE.Mesh(new THREE.PlaneGeometry(D, Math.abs(BED_Y) + 0.08), sideMat);
+        const rightSide = new THREE.Mesh(
+          new THREE.PlaneGeometry(D, Math.abs(BED_Y) + 0.08),
+          new THREE.MeshBasicMaterial({ map: createWallTex(rightCrustProfile, "#06609e"), side: THREE.DoubleSide })
+        );
         rightSide.rotation.y = Math.PI / 2;
         rightSide.position.set(HALF_W, (BED_Y + 0.08) / 2, 0);
         scene.add(rightSide);
@@ -4035,39 +4234,46 @@
         seabed.position.y = BED_Y;
         scene.add(seabed);
 
-        // Subtiele horizontale meniscuslijn & dieptelijnen
-        const meniscusPoints = [];
-        for (let i = 0; i <= 60; i++) {
-          meniscusPoints.push(new THREE.Vector3(lerp(-HALF_W, HALF_W, i / 60), 0.1, HALF_D + 0.015));
-        }
-        const meniscusGeo = new THREE.BufferGeometry().setFromPoints(meniscusPoints);
-        const meniscusLine = new THREE.Line(
+        // Subtiele horizontale meniscuslijn & dieptelijnen (onderbroken waar vast land aan de rand zit)
+        const MENISCUS_SEGS = 90;
+        const meniscusPosArr = new Float32Array(MENISCUS_SEGS * 2 * 3);
+        const meniscusGeo = new THREE.BufferGeometry();
+        meniscusGeo.setAttribute("position", new THREE.BufferAttribute(meniscusPosArr, 3));
+        const meniscusLine = new THREE.LineSegments(
           meniscusGeo,
           new THREE.LineBasicMaterial({ color: 0xbef2ff, transparent: true, opacity: 0.72 })
         );
+        meniscusLine.frustumCulled = false;
         scene.add(meniscusLine);
 
         const depthGridMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 });
         [-1.08, -1.78].forEach((dy) => {
-          const lg = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(-HALF_W, dy, HALF_D + 0.018),
-            new THREE.Vector3(HALF_W, dy, HALF_D + 0.018)
-          ]);
-          scene.add(new THREE.Line(lg, depthGridMat));
+          const pts = [];
+          for (let i = 0; i < MENISCUS_SEGS; i++) {
+            const x0 = lerp(-HALF_W, HALF_W, i / MENISCUS_SEGS);
+            const x1 = lerp(-HALF_W, HALF_W, (i + 1) / MENISCUS_SEGS);
+            if (getFrontCrustTopY(x0, 0, 0) < dy - 0.02 && getFrontCrustTopY(x1, 0, 0) < dy - 0.02) {
+              pts.push(x0, dy, HALF_D + 0.018, x1, dy, HALF_D + 0.018);
+            }
+          }
+          if (pts.length) {
+            const lg = new THREE.BufferGeometry();
+            lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+            scene.add(new THREE.LineSegments(lg, depthGridMat));
+          }
         });
 
         /* ----- F. Rode stippellijn: Thermocline ----- */
         const thermoGroup = new THREE.Group();
-        const thermoPoints = [];
-        for (let i = 0; i <= 54; i++) {
-          thermoPoints.push(new THREE.Vector3(lerp(-HALF_W + 0.25, HALF_W - 0.25, i / 54), -1.0, HALF_D + 0.04));
-        }
-        const thermoGeo = new THREE.BufferGeometry().setFromPoints(thermoPoints);
-        const thermoLine = new THREE.Line(
+        const THERMO_SEGS = 64;
+        const thermoPosArr = new Float32Array(THERMO_SEGS * 2 * 3);
+        const thermoGeo = new THREE.BufferGeometry();
+        thermoGeo.setAttribute("position", new THREE.BufferAttribute(thermoPosArr, 3));
+        const thermoLine = new THREE.LineSegments(
           thermoGeo,
-          new THREE.LineDashedMaterial({ color: 0xef4444, dashSize: 0.32, gapSize: 0.22 })
+          new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.65 })
         );
-        thermoLine.computeLineDistances();
+        thermoLine.frustumCulled = false;
         thermoGroup.add(thermoLine);
 
         const thermoDots = [];
@@ -4331,8 +4537,8 @@
           grp.userData = { puffSprites, rainGeo, rainMat, rainSeeds };
           return grp;
         }
-        const westCloud = buildCloudCluster(-3.75, 2.35, 0.25);
-        const eastCloud = buildCloudCluster(4.15, 2.35, 0.25);
+        const westCloud = buildCloudCluster(-3.75, 2.35, latToZ(-4));
+        const eastCloud = buildCloudCluster(4.15, 2.35, latToZ(-4));
         cloudsGroup.add(westCloud, eastCloud);
         scene.add(cloudsGroup);
 
@@ -4340,20 +4546,20 @@
         const labelsLayer = document.getElementById("labels-layer");
         const labelDefs = [
           { id: "eq",     text: "Evenaar",      pos: new THREE.Vector3(2.35, 0.28, latToZ(0)), cls: "accent-eq" },
-          { id: "ocean",  text: "Grote Oceaan", pos: new THREE.Vector3(-1.35, 0.28, latToZ(-22)), cls: "accent-ocean", region: "ocean" },
-          { id: "china",  text: "China",        pos: new THREE.Vector3(lonToX(115), 0.34, latToZ(25)), region: "china" },
-          { id: "indo",   text: "Indonesië",    pos: new THREE.Vector3(lonToX(119), 0.34, latToZ(-2)), region: "indonesia" },
-          { id: "aus",    text: "Australië",    pos: new THREE.Vector3(lonToX(132), 0.36, latToZ(-21)), region: "australia" },
-          { id: "tahiti", text: "Tahiti",       pos: new THREE.Vector3(lonToX(211), 0.34, latToZ(-18)), region: "tahiti" },
-          { id: "peru",   text: "Peru",         pos: new THREE.Vector3(lonToX(284), 0.34, latToZ(-10)), region: "peru" },
-          { id: "chili",  text: "Chili",        pos: new THREE.Vector3(lonToX(289), 0.34, latToZ(-25)), region: "chili" },
+          { id: "ocean",  text: "Grote Oceaan", pos: new THREE.Vector3(-1.35, 0.28, latToZ(-22)), cls: "accent-ocean", region: "ocean", placeOnly: true },
+          { id: "china",  text: "China",        pos: new THREE.Vector3(lonToX(115), 0.34, latToZ(25)), region: "china", placeOnly: true },
+          { id: "indo",   text: "Indonesië",    pos: new THREE.Vector3(lonToX(119), 0.34, latToZ(-2)), region: "indonesia", placeOnly: true },
+          { id: "aus",    text: "Australië",    pos: new THREE.Vector3(lonToX(132), 0.36, latToZ(-21)), region: "australia", placeOnly: true },
+          { id: "tahiti", text: "Tahiti",       pos: new THREE.Vector3(lonToX(211), 0.34, latToZ(-18)), region: "tahiti", placeOnly: true },
+          { id: "peru",   text: "Peru",         pos: new THREE.Vector3(lonToX(284), 0.34, latToZ(-10)), region: "peru", placeOnly: true },
+          { id: "chili",  text: "Chili",        pos: new THREE.Vector3(lonToX(289), 0.34, latToZ(-25)), region: "chili", placeOnly: true },
           { id: "thermo", text: "Thermocline",  pos: new THREE.Vector3(-2.1, -1.2, HALF_D + 0.16), cls: "accent-thermo", region: "thermo", thermoFollow: true },
           { id: "d200",   text: "200 m",        pos: new THREE.Vector3(-HALF_W + 0.62, -1.78, HALF_D + 0.12), cls: "depth-tick", depth: true },
           { id: "d100",   text: "100 m",        pos: new THREE.Vector3(-HALF_W + 0.62, -1.08, HALF_D + 0.12), cls: "depth-tick", depth: true },
           { id: "sl50",   text: "+50 cm hoger", pos: new THREE.Vector3(-5.85, 0.24, HALF_D + 0.16), cls: "depth-tick", seaLevelTag: true },
-          { id: "windLbl", text: "passaatwinden", pos: new THREE.Vector3(0.05, 0.96, 0.35), cls: "wind-tag", windOnly: true },
-          { id: "hlWest", pos: new THREE.Vector3(-4.2, 1.55, 1.15), cls: "accent-hl", hl: "west", windOnly: true },
-          { id: "hlEast", pos: new THREE.Vector3(4.3, 1.55, 1.15),  cls: "accent-hl", hl: "east", windOnly: true },
+          { id: "windLbl", text: "passaatwinden", pos: new THREE.Vector3(0.05, 0.96, latToZ(-6)), cls: "wind-tag", windOnly: true },
+          { id: "hlWest", pos: new THREE.Vector3(-4.2, 1.55, latToZ(-12)), cls: "accent-hl", hl: "west", windOnly: true },
+          { id: "hlEast", pos: new THREE.Vector3(4.3, 1.55, latToZ(-12)),  cls: "accent-hl", hl: "east", windOnly: true },
           { id: "fishTag", text: "Ansjovis & sardines", pos: new THREE.Vector3(4.0, -0.58, 2.5), cls: "fish-tag", fishOnly: true, region: "peru" }
         ];
 
@@ -4398,7 +4604,11 @@
           lastY = e.clientY;
           movedDist += Math.hypot(dx, dy);
           camState.theta = clamp(camState.theta - dx * 0.0068, -1.25, 1.25);
-          camState.phi = clamp(camState.phi + dy * 0.0058, 0.04, 1.22);
+          camState.phi = clamp(camState.phi + dy * 0.0058, 0.04, 1.46);
+          if (movedDist >= 6) {
+            state.camPreset = null;
+            document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          }
         });
         dom.addEventListener("pointerup", (e) => {
           if (!isDragging) return;
@@ -4416,10 +4626,10 @@
               }
               if (h.object === surfMesh) {
                 const px = h.point.x, pz = h.point.z;
-                if (px < -5.1 && pz < -1.1) showRegionExplanation("china");
-                else if (px < -5.0 && pz > 1.0) showRegionExplanation("australia");
+                if (px < -5.1 && pz < latToZ(8)) showRegionExplanation("china");
+                else if (px < -5.0 && pz > latToZ(-11)) showRegionExplanation("australia");
                 else if (px < -4.2) showRegionExplanation("indonesia");
-                else if (px > 5.4 && pz > 1.5) showRegionExplanation("chili");
+                else if (px > 5.4 && pz > latToZ(-16)) showRegionExplanation("chili");
                 else if (px > 5.2) showRegionExplanation("peru");
                 else if (Math.hypot(px - lonToX(211), pz - latToZ(-17.6)) < 1.0) showRegionExplanation("tahiti");
                 else showRegionExplanation("ocean");
@@ -4512,9 +4722,16 @@
           sp.needsUpdate = true;
 
           const mp = meniscusGeo.attributes.position;
-          for (let i = 0; i <= 60; i++) {
-            const x = mp.getX(i);
-            mp.setY(i, getSeaLevelY(x, t, elapsed) + 0.008);
+          for (let i = 0; i < MENISCUS_SEGS; i++) {
+            const x0 = lerp(-HALF_W, HALF_W, i / MENISCUS_SEGS);
+            const x1 = lerp(-HALF_W, HALF_W, (i + 1) / MENISCUS_SEGS);
+            if (getFrontCrustFrac(x0) < 0.96 && getFrontCrustFrac(x1) < 0.96) {
+              mp.setXYZ(i * 2, x0, getSeaLevelY(x0, t, elapsed) + 0.008, HALF_D + 0.015);
+              mp.setXYZ(i * 2 + 1, x1, getSeaLevelY(x1, t, elapsed) + 0.008, HALF_D + 0.015);
+            } else {
+              mp.setXYZ(i * 2, x0, -2.5, HALF_D);
+              mp.setXYZ(i * 2 + 1, x0, -2.5, HALF_D);
+            }
           }
           mp.needsUpdate = true;
 
@@ -4533,12 +4750,23 @@
           cp.needsUpdate = true;
           bp.needsUpdate = true;
 
-          // 3) Update thermocline stippellijn
+          // 3) Update thermocline stippellijn (stopt bij vast land / continentaal plat)
           thermoGroup.visible = state.layers.thermo;
           const tp = thermoGeo.attributes.position;
-          for (let i = 0; i <= 54; i++) {
-            const x = tp.getX(i);
-            tp.setY(i, getThermoY(x, t));
+          for (let i = 0; i < THERMO_SEGS; i++) {
+            const x0 = lerp(-HALF_W + 0.25, HALF_W - 0.25, i / THERMO_SEGS);
+            const x1 = lerp(-HALF_W + 0.25, HALF_W - 0.25, (i + 1) / THERMO_SEGS);
+            const y0 = getThermoY(x0, t);
+            const y1 = getThermoY(x1, t);
+            const c0 = getFrontCrustTopY(x0, t, elapsed);
+            const c1 = getFrontCrustTopY(x1, t, elapsed);
+            if (i % 2 === 0 && c0 < y0 - 0.04 && c1 < y1 - 0.04) {
+              tp.setXYZ(i * 2, x0, y0, HALF_D + 0.04);
+              tp.setXYZ(i * 2 + 1, x1, y1, HALF_D + 0.04);
+            } else {
+              tp.setXYZ(i * 2, x0, -2.5, HALF_D);
+              tp.setXYZ(i * 2 + 1, x0, -2.5, HALF_D);
+            }
           }
           tp.needsUpdate = true;
           thermoDots.forEach((d, idx) => {
@@ -4546,6 +4774,8 @@
             const xNext = x + 0.2;
             const y = getThermoY(x, t);
             const yNext = getThermoY(xNext, t);
+            const crustY = getFrontCrustTopY(x, t, elapsed);
+            d.visible = crustY < y - 0.04;
             d.position.set(x, y, HALF_D + 0.045);
             d.rotation.z = Math.atan2(yNext - y, xNext - x);
           });
@@ -4556,7 +4786,7 @@
           const curSpeed = t < 0.45 ? lerp(0.55, 0.14, t / 0.45) : lerp(0.14, 0.50, (t - 0.45) / 0.55);
           surfCurrentArrows.forEach((arr, idx) => {
             const travel = ((elapsed * curSpeed + idx / 3) % 1);
-            const x = curDir < 0 ? lerp(5.2, -4.6, travel) : lerp(-4.6, 5.2, travel);
+            const x = curDir < 0 ? lerp(5.6, -5.2, travel) : lerp(-5.2, 5.6, travel);
             arr.position.set(x, -0.32, HALF_D + 0.08);
             arr.rotation.set(0, 0, curDir < 0 ? Math.PI : 0);
             arr.userData.mat.opacity = 0.18 + 0.78 * Math.sin(travel * Math.PI);
@@ -4566,7 +4796,7 @@
           upwellingArrows.forEach((arr, idx) => {
             arr.visible = upStrength > 0.05;
             const bob = Math.sin(elapsed * 2.2 + idx * 0.5) * 0.08;
-            arr.position.set(3.85 + idx * 1.25, -1.62 + bob, HALF_D + 0.08);
+            arr.position.set(3.55 + idx * 1.15, -1.62 + bob, HALF_D + 0.08);
             arr.rotation.set(0, 0, Math.PI / 2);
             arr.userData.mat.opacity = upStrength * 0.96;
           });
@@ -4631,9 +4861,9 @@
           const wStrength = t < 0.45 ? lerp(1.0, 0.28, t / 0.45) : lerp(0.28, 0.88, (t - 0.45) / 0.55);
           // 3 gestapelde oppervlakte-passaatpijlen net boven het wateroppervlak
           const lowTrack = [
-            { z: -1.15, span: [-1.8, 3.6] },
-            { z: 0.45,  span: [-3.2, 2.2] },
-            { z: 1.55,  span: [1.0, 4.9] }
+            { z: latToZ(8),   span: [-1.8, 3.6] },
+            { z: latToZ(-4),  span: [-3.2, 2.2] },
+            { z: latToZ(-15), span: [1.0, 4.9] }
           ];
           lowWindArrows.forEach((a, i) => {
             const tr = lowTrack[i];
@@ -4645,7 +4875,7 @@
           });
           // Grote bovenstroming hoog in de atmosfeer
           const highDrift = Math.sin(elapsed * 0.9) * 0.22;
-          highWindArrow.position.set(0.15 + highDrift * (wDir < 0 ? 1 : -1), 3.32, 0.15);
+          highWindArrow.position.set(0.15 + highDrift * (wDir < 0 ? 1 : -1), 3.32, latToZ(-4));
           highWindArrow.rotation.set(0, 0, wDir < 0 ? 0 : Math.PI);
           highWindArrow.userData.mat.opacity = 0.92 * (Math.abs(t - 0.5) > 0.08 ? 1 : 0.45);
 
@@ -4653,12 +4883,12 @@
           const westWetVal = clamp(1 - t * 1.35, 0, 1);
           const eastWetVal = clamp((t - 0.22) * 1.35, 0, 1);
           const dryBob = Math.sin(elapsed * 1.6) * 0.10;
-          vertEastArrow.position.set(3.55, 1.82 - dryBob, 0.65);
+          vertEastArrow.position.set(3.55, 1.82 - dryBob, latToZ(-8));
           vertEastArrow.rotation.set(0, 0, -Math.PI / 2);
           vertEastArrow.userData.mat.opacity = westWetVal * 0.96;
           vertEastArrow.visible = westWetVal > 0.08;
 
-          vertWestArrow.position.set(-3.45, 1.82 - dryBob, 0.65);
+          vertWestArrow.position.set(-3.45, 1.82 - dryBob, latToZ(-8));
           vertWestArrow.rotation.set(0, 0, -Math.PI / 2);
           vertWestArrow.userData.mat.opacity = eastWetVal * 0.96;
           vertWestArrow.visible = eastWetVal > 0.08;
@@ -4705,6 +4935,8 @@
               if (def.seaLevelTag && (!state.layers.thermo || t > 0.55)) show = false;
               if (def.thermoFollow && !state.layers.thermo) show = false;
               if (def.fishOnly && !state.layers.fish) show = false;
+              if (def.placeOnly && !state.layers.places) show = false;
+              if ((def.depth || def.thermoFollow || def.seaLevelTag) && camState.phi > 1.05) show = false;
               if (!show) { el.style.display = "none"; return; }
 
               projVec.copy(def.pos);
@@ -4893,6 +5125,7 @@
         document.getElementById("chkClouds").addEventListener("change", (e) => { state.layers.clouds = e.target.checked; });
         document.getElementById("chkThermo").addEventListener("change", (e) => { state.layers.thermo = e.target.checked; });
         document.getElementById("chkFish").addEventListener("change", (e) => { state.layers.fish = e.target.checked; });
+        document.getElementById("chkPlaces").addEventListener("change", (e) => { state.layers.places = e.target.checked; });
 
         // Camera presets
         document.querySelectorAll(".preset-btn").forEach((b) => {
