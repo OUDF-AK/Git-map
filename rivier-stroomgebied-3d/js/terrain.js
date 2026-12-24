@@ -11,23 +11,24 @@
 
   const N = global.RiverNoise;
 
-  // Wereldafmetingen van de geologische maquette
-  const X_MIN = -140;
-  const X_MAX = 140;
-  const Z_MIN = -96;
-  const Z_MAX = 96;
+  // Wereldafmetingen van de geologische maquette (uitgebreide midden- & benedenloop)
+  const X_MIN = -165;
+  const X_MAX = 195;
+  const Z_MIN = -108;
+  const Z_MAX = 108;
   const BASE_Y = -16;
   const SEA_Y = 0.0;
 
   // Zonegrenzen langs X (Alpen links -> Noordzee rechts)
-  const X_SOURCE = -126;
-  const X_BOVEN_END = -42;   // Einde bovenloop / overgang Alpen -> Voorland
-  const X_MIDDEN_END = 48;   // Einde middenloop / overgang Duitsland -> Nederland (Lobith)
-  const X_COAST = 104;       // Gemiddelde kustlijn Noordzee
+  const X_SOURCE = -152;
+  const X_BOVEN_END = -82;   // Einde bovenloop / overgang Alpen -> Voorland
+  const X_MIDDEN_END = 56;   // Einde middenloop / overgang Duitsland -> Nederland (Lobith)
+  const X_COAST = 154;       // Gemiddelde kustlijn Noordzee
+  const X_MOUTH = 162;       // Monding in de Noordzee
 
-  // Hoge resolutie voor scherp V-dal, meanders, hoefijzermeer en delta-eilanden
-  const NX = 224;
-  const NZ = 152;
+  // Hoge resolutie voor scherp V-dal, 4 ruime meanders, hoefijzermeer en delta-eilanden
+  const NX = 280;
+  const NZ = 168;
 
   function RhineTerrain(scene, textures) {
     this.scene = scene;
@@ -45,7 +46,8 @@
       X_SOURCE: X_SOURCE,
       X_BOVEN_END: X_BOVEN_END,
       X_MIDDEN_END: X_MIDDEN_END,
-      X_COAST: X_COAST
+      X_COAST: X_COAST,
+      X_MOUTH: X_MOUTH
     };
 
     this.channelized = false;
@@ -109,24 +111,26 @@
   RhineTerrain.prototype.getMainRiverZ = function (x, forceChannelized) {
     const useCh = forceChannelized !== undefined ? forceChannelized : this.channelized;
 
-    // Bovenloop (-126 .. -42): smalle bergkloof met scherpe bergbochten
+    // Bovenloop (-152 .. -82): smalle bergkloof met scherpe bergbochten
     const alpineBend =
-      Math.sin((x + 126) * 0.068) * 6.5 * (1.0 - N.smoothstep(-56, -34, x)) -
-      3.5 * (1.0 - N.smoothstep(-95, -55, x));
+      Math.sin((x + 152) * 0.082) * 6.0 * (1.0 - N.smoothstep(-94, -76, x)) -
+      3.0 * (1.0 - N.smoothstep(-125, -92, x));
 
-    // Middenloop (-42 .. +48): uitgesproken, natuurlijke meanders!
-    const midEnv = N.smoothstep(-48, -18, x) * (1.0 - N.smoothstep(38, 60, x));
-    const meander1 = -11.5 * Math.exp(-Math.pow((x + 16) / 14.5, 2)); // Bocht richting -Z
-    const meander2 = +21.5 * Math.exp(-Math.pow((x - 10) / 13.5, 2)); // Grote meander richting +Z (stootoever!)
-    const meander3 = -13.0 * Math.exp(-Math.pow((x - 32) / 12.0, 2)); // Bocht richting -Z langs hoefijzermeer
+    // Middenloop (-82 .. +56): 4 uitgesproken, brede S-meanders!
+    const midEnv = N.smoothstep(-88, -62, x) * (1.0 - N.smoothstep(46, 68, x));
+    const meander1 = -16.5 * Math.exp(-Math.pow((x + 54) / 14.5, 2)); // Bocht richting -Z
+    const meander2 = +28.5 * Math.exp(-Math.pow((x + 22) / 15.5, 2)); // Grote meander +Z (stootoever + brede glij-oever!)
+    const meander3 = -27.5 * Math.exp(-Math.pow((x - 12) / 15.0, 2)); // Grote tegenbocht -Z bij hoefijzermeer
+    const meander4 = +25.0 * Math.exp(-Math.pow((x - 40) / 13.5, 2)); // Vierde grote meander +Z voor Nederland
 
-    // Benedenloop (+48 .. +118): brede slingerende Waal OF rechtgetrokken kanaal!
-    const lowEnv = N.smoothstep(42, 68, x);
-    const lowCurve = (3.5 + Math.sin((x - 48) * 0.055) * 4.5) * lowEnv;
-    const natZ = alpineBend + (meander1 + meander2 + meander3) * midEnv + lowCurve;
+    // Benedenloop (+56 .. +162): brede slingerende Waal OF rechtgetrokken kanaal!
+    const lowEnv = N.smoothstep(48, 72, x);
+    const deltaFade = 1.0 - N.smoothstep(128, 158, x);
+    const lowCurve = (2.0 + Math.sin((x - 56) * 0.072) * 12.5 * deltaFade + 2.5 * (1.0 - deltaFade)) * lowEnv;
+    const natZ = alpineBend + (meander1 + meander2 + meander3 + meander4) * midEnv + lowCurve;
 
-    if (useCh && x > 42) {
-      const straightT = N.smootherstep(42, 58, x);
+    if (useCh && x > 50) {
+      const straightT = N.smootherstep(50, 68, x);
       return N.lerp(natZ, 2.0, straightT);
     }
     return natZ;
@@ -143,11 +147,11 @@
   /**
    * Kromming d2Z/dX2 van de hoofdrivier (positief/negatief duidt buiten- vs binnenbocht aan).
    */
-  RhineTerrain.prototype.getMainRiverCurvature = function (x) {
+  RhineTerrain.prototype.getMainRiverCurvature = function (x, forceChannelized) {
     const eps = 1.6;
-    const z0 = this.getMainRiverZ(x - eps);
-    const z1 = this.getMainRiverZ(x);
-    const z2 = this.getMainRiverZ(x + eps);
+    const z0 = this.getMainRiverZ(x - eps, forceChannelized);
+    const z1 = this.getMainRiverZ(x, forceChannelized);
+    const z2 = this.getMainRiverZ(x + eps, forceChannelized);
     return (z2 - 2 * z1 + z0) / (eps * eps);
   };
 
@@ -156,16 +160,16 @@
    */
   RhineTerrain.prototype.getRiverWaterY = function (x, forceChannelized) {
     const useCh = forceChannelized !== undefined ? forceChannelized : this.channelized;
-    if (x >= 110) return SEA_Y;
-    const u = N.clamp((x - X_SOURCE) / (110 - X_SOURCE), 0, 1);
+    if (x >= X_MOUTH - 2) return SEA_Y;
+    const u = N.clamp((x - X_SOURCE) / (X_MOUTH - 2 - X_SOURCE), 0, 1);
     const concave = 41.5 * Math.pow(1.0 - u, 3.1) + 0.55 * (1.0 - u);
-    const alpineDrop = 1.6 * Math.exp(-Math.pow((x + 76) / 16, 2));
+    const alpineDrop = 1.6 * Math.exp(-Math.pow((x + 114) / 16, 2));
     let y = Math.max(SEA_Y, concave + alpineDrop);
 
     // In een gekanaliseerde, smalle ingedijkte rivier staat het waterpeil merkbaar hoger
     // boven het ingeklonken polderland!
-    if (useCh && x > 44 && x < 109) {
-      const surgeEnv = N.smoothstep(44, 58, x) * (1.0 - N.smoothstep(94, 109, x));
+    if (useCh && x > 52 && x < X_MOUTH - 2) {
+      const surgeEnv = N.smoothstep(52, 68, x) * (1.0 - N.smoothstep(140, 160, x));
       y += surgeEnv * 0.85;
     }
     return y;
@@ -178,18 +182,18 @@
     const useCh = forceChannelized !== undefined ? forceChannelized : this.channelized;
     if (x < X_BOVEN_END) {
       const t = N.smoothstep(X_SOURCE, X_BOVEN_END, x);
-      return N.lerp(1.45, 2.75, t);
+      return N.lerp(1.5, 3.0, t);
     }
     if (x < X_MIDDEN_END) {
       const t = N.smoothstep(X_BOVEN_END, X_MIDDEN_END, x);
-      return N.lerp(2.75, 4.4, t);
+      return N.lerp(3.0, 5.0, t);
     }
     if (useCh) {
-      const t = N.smoothstep(X_MIDDEN_END, 60, x);
-      return N.lerp(4.4, 3.45, t);
+      const t = N.smoothstep(X_MIDDEN_END, 72, x);
+      return N.lerp(5.0, 3.8, t);
     }
-    const t = N.smoothstep(X_MIDDEN_END, 112, x);
-    return N.lerp(4.4, 6.2, t);
+    const t = N.smoothstep(X_MIDDEN_END, X_MOUTH, x);
+    return N.lerp(5.0, 7.2, t);
   };
 
   /**
@@ -197,9 +201,9 @@
    */
   RhineTerrain.prototype.getWatershedZ = function (x, side) {
     // side = -1 (noord/links) of +1 (zuid/rechts)
-    const baseDist = 66.0 + Math.sin(x * 0.022 + side * 0.9) * 5.2 + Math.cos(x * 0.041 - side) * 2.4;
+    const baseDist = 78.0 + Math.sin(x * 0.022 + side * 0.9) * 5.2 + Math.cos(x * 0.041 - side) * 2.4;
     // Iets breder in het Duitse middelgebergte, iets smaller bij de kust
-    const basinShape = 1.0 + 0.08 * Math.exp(-Math.pow((x + 12) / 52, 2)) - 0.06 * N.smoothstep(55, 112, x);
+    const basinShape = 1.0 + 0.08 * Math.exp(-Math.pow((x + 12) / 68, 2)) - 0.06 * N.smoothstep(70, 158, x);
     return side * baseDist * basinShape;
   };
 
@@ -223,42 +227,42 @@
     }
 
     // 1. Achterrijn / Alpiene zijbeek (vanuit zuidwestelijke Alpentoppen -> bovenloop)
-    const joinAchterX = -92;
+    const joinAchterX = -124;
     const achterPts = sampleCubic(
-      { x: -124, z: 34 },
-      { x: -115, z: 24 },
-      { x: -102, z: 16 },
-      { x: joinAchterX, z: self.getMainRiverZ(joinAchterX) },
+      { x: -150, z: 38 },
+      { x: -140, z: 28 },
+      { x: -131, z: 18 },
+      { x: joinAchterX, z: self.getMainRiverZ(joinAchterX, false) },
       18
     );
 
     // 2. Aare / Noord-Alpiene zijbeek (vanuit noordelijke Alpentoppen -> overgang bovenloop)
-    const joinAareX = -56;
+    const joinAareX = -94;
     const aarePts = sampleCubic(
-      { x: -104, z: -48 },
-      { x: -86, z: -36 },
-      { x: -68, z: -22 },
-      { x: joinAareX, z: self.getMainRiverZ(joinAareX) },
+      { x: -134, z: -54 },
+      { x: -118, z: -42 },
+      { x: -104, z: -26 },
+      { x: joinAareX, z: self.getMainRiverZ(joinAareX, false) },
       20
     );
 
     // 3. Moezel (grote linker zijrivier in de middenloop)
-    const joinMoezelX = -6;
+    const joinMoezelX = -36;
     const moezelPts = sampleCubic(
-      { x: -46, z: -64 },
-      { x: -30, z: -46 },
-      { x: -16, z: -32 },
-      { x: joinMoezelX, z: self.getMainRiverZ(joinMoezelX) },
+      { x: -76, z: -74 },
+      { x: -60, z: -56 },
+      { x: -46, z: -38 },
+      { x: joinMoezelX, z: self.getMainRiverZ(joinMoezelX, false) },
       24
     );
 
     // 4. Main (grote rechter zijrivier in de middenloop)
-    const joinMainX = -22;
+    const joinMainX = -50;
     const mainTribPts = sampleCubic(
-      { x: -46, z: 62 },
-      { x: -34, z: 46 },
-      { x: -25, z: 24 },
-      { x: joinMainX, z: self.getMainRiverZ(joinMainX) },
+      { x: -74, z: 72 },
+      { x: -64, z: 54 },
+      { x: -56, z: 30 },
+      { x: joinMainX, z: self.getMainRiverZ(joinMainX, false) },
       24
     );
 
@@ -268,7 +272,7 @@
         name: 'Achterrijn',
         pts: achterPts,
         startY: 46.0,
-        endY: self.getRiverWaterY(joinAchterX),
+        endY: self.getRiverWaterY(joinAchterX, false),
         startW: 0.9,
         endW: 1.65,
         valleyW: 9.0
@@ -278,7 +282,7 @@
         name: 'Aare',
         pts: aarePts,
         startY: 38.0,
-        endY: self.getRiverWaterY(joinAareX),
+        endY: self.getRiverWaterY(joinAareX, false),
         startW: 1.0,
         endW: 2.1,
         valleyW: 11.5
@@ -288,82 +292,82 @@
         name: 'Moezel',
         pts: moezelPts,
         startY: 16.5,
-        endY: self.getRiverWaterY(joinMoezelX),
+        endY: self.getRiverWaterY(joinMoezelX, false),
         startW: 1.35,
-        endW: 2.75,
-        valleyW: 14.0
+        endW: 2.85,
+        valleyW: 14.5
       },
       {
         id: 'main',
         name: 'Main',
         pts: mainTribPts,
         startY: 17.5,
-        endY: self.getRiverWaterY(joinMainX),
+        endY: self.getRiverWaterY(joinMainX, false),
         startW: 1.35,
-        endW: 2.8,
-        valleyW: 14.5
+        endW: 2.9,
+        valleyW: 15.0
       }
     ];
 
-    // 5. Hoefijzermeer (afgesneden oude meander naast de middenloop rond x = 26, z = -27)
+    // 5. Hoefijzermeer (afgesneden oude meander ruim ten noorden van meander 3 bij x = 14, z = -47)
     const oxPts = [];
-    const oxSteps = 22;
+    const oxSteps = 24;
     for (let i = 0; i <= oxSteps; i++) {
       const a = N.lerp(-Math.PI * 0.86, Math.PI * 0.86, i / oxSteps);
       oxPts.push({
-        x: 26.0 + Math.sin(a) * 10.5,
-        z: -24.5 - Math.cos(a) * 10.2
+        x: 14.0 + Math.sin(a) * 11.5,
+        z: -47.0 - Math.cos(a) * 10.5
       });
     }
     this.oxbow = {
       pts: oxPts,
-      waterY: self.getRiverWaterY(26.0) - 0.12,
-      halfWidth: 2.35
+      waterY: self.getRiverWaterY(14.0, false) - 0.12,
+      halfWidth: 2.6
     };
 
-    // 6. Delta-armen (Benedenloop in Nederland: splitsingen naar de Noordzee)
-    const split1X = 56;
-    const split1Z = self.getMainRiverZ(split1X);
+    // 6. Delta-armen (Benedenloop in Nederland: meanderend stuk x=56..82, daarna splitsingen naar de Noordzee)
+    const split1X = 82;
+    const split1Z = self.getMainRiverZ(split1X, false);
     // Noordelijke hoofdtak: Nederrijn / Lek
     const lekPts = sampleCubic(
       { x: split1X, z: split1Z },
-      { x: 72, z: -9 },
-      { x: 90, z: -18 },
-      { x: 115, z: -16 },
-      24
+      { x: 108, z: -14 },
+      { x: 136, z: -24 },
+      { x: 166, z: -22 },
+      28
     );
     // Noord-noordelijke tak: IJssel / noordelijke delta-arm
     const ijsselPts = sampleCubic(
-      { x: 72, z: -10.5 },
-      { x: 84, z: -24 },
-      { x: 96, z: -34 },
-      { x: 112, z: -39 },
-      18
+      { x: 106, z: -15 },
+      { x: 124, z: -32 },
+      { x: 142, z: -46 },
+      { x: 162, z: -52 },
+      20
     );
     // Zuidelijke delta-arm (Maas-Waal vertakking)
-    const zuidArmX = 76;
+    const zuidArmX = 108;
     const zuidArmPts = sampleCubic(
-      { x: zuidArmX, z: self.getMainRiverZ(zuidArmX) },
-      { x: 89, z: 16 },
-      { x: 100, z: 24 },
-      { x: 115, z: 28 },
-      20
+      { x: zuidArmX, z: self.getMainRiverZ(zuidArmX, false) },
+      { x: 128, z: 22 },
+      { x: 146, z: 32 },
+      { x: 166, z: 36 },
+      22
     );
     // Midden-delta zijtakje tussen Waal en Lek
     const midDeltaPts = sampleCubic(
-      { x: 86, z: self.getMainRiverZ(86) },
-      { x: 95, z: 2 },
-      { x: 103, z: -4 },
-      { x: 114, z: -5 },
-      14
+      { x: 124, z: self.getMainRiverZ(124, false) },
+      { x: 138, z: 2 },
+      { x: 150, z: -6 },
+      { x: 164, z: -7 },
+      16
     );
     // Extra kleine waaier-geul bij de Waalmonding
     const southDelta2Pts = sampleCubic(
-      { x: 91, z: self.getMainRiverZ(91) },
-      { x: 98, z: 12 },
-      { x: 105, z: 15 },
-      { x: 114, z: 16 },
-      12
+      { x: 132, z: self.getMainRiverZ(132, false) },
+      { x: 144, z: 15 },
+      { x: 154, z: 19 },
+      { x: 164, z: 21 },
+      14
     );
 
     this.deltaBranches = [
@@ -396,9 +400,9 @@
     const distMain = Math.abs(z - mainZ);
 
     // 1. Macro-hoogteprofiel van Alpen (-X) -> Heuvelland (0) -> Nederlands laagland (+X)
-    const alpineT = 1.0 - N.smootherstep(-132, -36, x);     // 1 in de Alpen, 0 in Duitsland
-    const hillT = N.smoothstep(-58, -18, x) * (1.0 - N.smootherstep(32, 64, x)); // 1 in middenloop
-    const lowlandT = N.smootherstep(38, 66, x);             // 1 in Nederland
+    const alpineT = 1.0 - N.smootherstep(-158, -76, x);     // 1 in de Alpen, 0 in Duitsland
+    const hillT = N.smoothstep(-94, -56, x) * (1.0 - N.smootherstep(38, 72, x)); // 1 in middenloop
+    const lowlandT = N.smootherstep(44, 74, x);             // 1 in Nederland
 
     // Waterscheidingskam aan noord- (-Z) en zuidzijde (+Z)
     const ridgeL = this.getWatershedZ(x, -1);
@@ -420,8 +424,8 @@
       basinSlope = ridgeH * (1.0 - 0.52 * N.smoothstep(0, 1, over));
     }
 
-    // Extra hoge Alpiene achterwand (Gotthardmassief) rond x = -132..-110
-    const backWall = (1.0 - N.smoothstep(-138, -104, x)) * 18.0;
+    // Extra hoge Alpiene achterwand (Gotthardmassief)
+    const backWall = (1.0 - N.smoothstep(-164, -132, x)) * 18.0;
 
     // 2. Procedurele gebergte- en heuveltextuur
     const alpineRidge = N.ridge2D(x * 0.028 + 3.2, z * 0.028 - 1.7, 4);
@@ -441,69 +445,69 @@
     // Basis landhoogte voor rivier-insnijding
     let y = riverY + 1.8 * (1.0 - lowlandT) + 1.15 * lowlandT + basinSlope + backWall + mountainNoise + hillNoise + lowlandNoise;
 
-    // Puinwaaier (Alluvial fan) aan de voet van de Alpen rond x = -48, z = mainZ(-48)
-    const fanDx = (x + 48) / 14.0;
-    const fanDz = (z - this.getMainRiverZ(-48)) / 17.0;
+    // Puinwaaier (Alluvial fan) aan de voet van de Alpen rond x = -86, z = mainZ(-86)
+    const fanDx = (x + 86) / 14.0;
+    const fanDz = (z - this.getMainRiverZ(-86, false)) / 17.0;
     const fanWeight = Math.exp(-(fanDx * fanDx + fanDz * fanDz));
     y += fanWeight * 2.2 * N.smoothstep(halfW + 1.2, halfW + 7.0, distMain);
 
     // 3. Dal- en rivierbedding insnijden voor de hoofdrivier
     // V-dal in bovenloop -> brede riviervlakte in middenloop -> vlakke uiterwaarden + oeverwallen in benedenloop
-    const valleyHalfW = N.lerp(13.5, 29.0, N.smoothstep(-85, 20, x));
+    const valleyHalfW = N.lerp(13.5, 34.0, N.smoothstep(-115, 10, x));
     let valleyFactor = 1.0 - N.smoothstep(halfW * 0.85, valleyHalfW, distMain);
 
     // In de bovenloop: scherp V-profiel; in midden/benedenloop: vlakke dalbodem (uiterwaard)
     const vShape = Math.pow(N.clamp((distMain - halfW) / Math.max(1, valleyHalfW - halfW), 0, 1), 1.0);
     const flatFloorY = riverY + (alpineT * vShape * 16.5) + (1.0 - alpineT) * (0.95 + 1.45 * N.smoothstep(halfW + 1.5, valleyHalfW, distMain));
 
-    if (distMain < valleyHalfW && x < 112) {
+    if (distMain < valleyHalfW && x < X_MOUTH) {
       y = N.lerp(y, Math.min(y, flatFloorY), valleyFactor * (0.86 + 0.14 * lowlandT));
     }
 
-    // Oeverwallen & winterdijken in de benedenloop (x = 46..98)
+    // Oeverwallen & winterdijken in de benedenloop (x = 52..148)
     let isLevee = 0;
     let isPointBar = 0;
     let isCutBank = 0;
 
-    if (x > 44 && x < 100) {
-      const leveeEnv = N.smoothstep(44, 56, x) * (1.0 - N.smoothstep(90, 102, x));
-      // Subtiele oeverwal + winterdijk op ~9.5 units vanaf middenlijn (uiterwaard ertussen!)
-      const dikeBump = Math.exp(-Math.pow((distMain - (halfW + 5.2)) / 2.2, 2)) * 1.15 * leveeEnv;
-      const oeverwalBump = Math.exp(-Math.pow((distMain - (halfW + 1.8)) / 2.4, 2)) * 0.45 * leveeEnv;
+    if (x > 52 && x < 148) {
+      const leveeEnv = N.smoothstep(52, 68, x) * (1.0 - N.smoothstep(138, 152, x));
+      // Subtiele oeverwal + winterdijk op ~10.5 units vanaf middenlijn (uiterwaard ertussen!)
+      const dikeBump = Math.exp(-Math.pow((distMain - (halfW + 5.8)) / 2.2, 2)) * 1.15 * leveeEnv;
+      const oeverwalBump = Math.exp(-Math.pow((distMain - (halfW + 2.0)) / 2.4, 2)) * 0.45 * leveeEnv;
       // Komgrond iets lager achter de dijk
-      const komDip = N.smoothstep(halfW + 8.5, halfW + 16.0, distMain) * (1.0 - N.smoothstep(26, 44, distMain)) * 0.55 * leveeEnv;
+      const komDip = N.smoothstep(halfW + 9.0, halfW + 17.5, distMain) * (1.0 - N.smoothstep(28, 48, distMain)) * 0.55 * leveeEnv;
       y += dikeBump + oeverwalBump - komDip;
       isLevee = dikeBump / 1.15;
     }
 
-    // Stootoever (steile buitenbocht) vs Glij-oever (zandige binnenbocht) in de middenloop
-    if (x > -34 && x < 46) {
-      const curv = this.getMainRiverCurvature(x);
-      const bendStrength = N.clamp(Math.abs(curv) * 14.0, 0, 1);
+    // Stootoever (steile buitenbocht) vs Glij-oever (brede zandige binnenbocht) in middenloop ÉN natuurlijke benedenloop
+    if (x > -72 && x < (useCh ? 52 : 128)) {
+      const curv = this.getMainRiverCurvature(x, useCh);
+      const bendStrength = N.clamp(Math.abs(curv) * 18.0, 0, 1);
       // Buitenbocht ligt aan de kant tegenover het teken van de kromming
       const sideSign = z >= mainZ ? 1 : -1;
       const isOuter = (curv * sideSign) < 0;
-      if (bendStrength > 0.12 && distMain > halfW * 0.65 && distMain < halfW + 6.5) {
+      if (bendStrength > 0.10 && distMain > halfW * 0.6 && distMain < halfW + 7.2) {
         if (isOuter) {
-          // Steilere oeverwand aan de buitenbocht
-          isCutBank = bendStrength * (1.0 - N.smoothstep(halfW + 0.6, halfW + 4.8, distMain));
-          y += isCutBank * 1.35;
+          // Steilere oeverwand aan de buitenbocht (stootoever)
+          isCutBank = bendStrength * (1.0 - N.smoothstep(halfW + 0.6, halfW + 5.5, distMain));
+          y += isCutBank * 1.65;
         } else {
-          // Flauwe zandbank (glij-oever) aan de binnenbocht
-          isPointBar = bendStrength * (1.0 - N.smoothstep(halfW * 0.7, halfW + 4.4, distMain));
-          y = N.lerp(y, riverY + 0.28, isPointBar * 0.78);
+          // Brede, flauwe zandbank (glij-oever) aan de binnenbocht
+          isPointBar = bendStrength * (1.0 - N.smoothstep(halfW * 0.65, halfW + 6.2, distMain));
+          y = N.lerp(y, riverY + 0.25, isPointBar * 0.82);
         }
       }
     }
 
     // Hoofdgeul zelf uitgraven onder waterniveau
     let inChannel = 0;
-    if (x >= X_SOURCE - 3 && x <= 116) {
+    if (x >= X_SOURCE - 3 && x <= X_MOUTH + 4) {
       const sourceFade = N.smoothstep(X_SOURCE - 4, X_SOURCE + 4, x);
       const bankW = halfW + 1.8;
       if (distMain < bankW) {
         const chT = 1.0 - N.smoothstep(halfW * 0.55, bankW, distMain);
-        const bedDepth = N.lerp(1.4, 2.35, N.smoothstep(-100, 80, x));
+        const bedDepth = N.lerp(1.4, 2.35, N.smoothstep(-130, 120, x));
         const bedY = riverY - bedDepth;
         y = N.lerp(y, bedY, chT * sourceFade);
         inChannel = Math.max(inChannel, chT * sourceFade);
@@ -535,7 +539,7 @@
 
     // 5. Hoefijzermeer (afgesneden meander) uitgraven in de middenloop
     let inOxbow = 0;
-    if (x > 10 && x < 42 && z < -8 && z > -42) {
+    if (x > -6 && x < 34 && z < -28 && z > -66) {
       const oxRes = N.distToPolyline2D(x, z, this.oxbow.pts);
       if (oxRes.dist < this.oxbow.halfWidth + 2.8) {
         const oT = 1.0 - N.smoothstep(this.oxbow.halfWidth * 0.52, this.oxbow.halfWidth + 2.4, oxRes.dist);
@@ -552,7 +556,7 @@
     if (!useCh) {
       for (let i = 0; i < this.deltaBranches.length; i++) {
         const br = this.deltaBranches[i];
-        if (x < 50) continue;
+        if (x < 74) continue;
         const res = N.distToPolyline2D(x, z, br.pts);
         const bw = N.lerp(br.startW, br.endW, res.u);
         if (res.dist < bw + 3.2) {
@@ -562,8 +566,8 @@
           inChannel = Math.max(inChannel, bT);
         }
       }
-    } else if (x > 44) {
-      const chZone = N.smootherstep(44, 56, x);
+    } else if (x > 52) {
+      const chZone = N.smootherstep(52, 68, x);
       const coastLocal = this.getCoastlineX(z);
       const inlandMask = 1.0 - N.smoothstep(coastLocal - 6.5, coastLocal - 1.5, x);
 
@@ -674,7 +678,7 @@
       natMeta[i] = sNat;
       natY[i] = sNat.y;
 
-      if (x >= 40) {
+      if (x >= 48) {
         const sCh = this.sampleSurface(x, z, true);
         chMeta[i] = sCh;
         chY[i] = sCh.y;
@@ -767,7 +771,7 @@
       const y = pos.getY(i);
       const z = pos.getZ(i);
       const ny = norm.getY(i);
-      const s = chBlend > 0.5 && x >= 40 ? chMeta[i] : natMeta[i];
+      const s = chBlend > 0.5 && x >= 48 ? chMeta[i] : natMeta[i];
       const sCh = chMeta[i];
 
       const nVar = N.noise2D(x * 0.06, z * 0.06) * 0.5 + 0.5;
@@ -785,7 +789,7 @@
         const localSnowLine = snowLine + (nVar - 0.5) * 6.0 + (1.0 - ny) * 9.5;
         const snowFactor = N.smoothstep(localSnowLine - 2.5, localSnowLine + 5.5, y) * N.smoothstep(0.45, 0.72, ny);
         if (snowFactor > 0.01) {
-          cTmp.lerp(cSnow, snowFactor * N.smoothstep(-30, -68, x));
+          cTmp.lerp(cSnow, snowFactor * N.smoothstep(-70, -104, x));
         }
       } else {
         const meadowBlend = N.smoothstep(0.35, 0.75, nVar);
@@ -796,7 +800,7 @@
         }
       }
 
-      if (ny < 0.74 && x < 28) {
+      if (ny < 0.74 && x < 36) {
         cTmp.lerp(cAlpineRock, N.smoothstep(0.74, 0.52, ny) * 0.65);
       }
 
@@ -817,7 +821,7 @@
       }
 
       // Gekanaliseerde polderkleuren: rechte, verdroogde landbouwpercelen + sloten + dijken!
-      if (chBlend > 0.01 && x >= 44) {
+      if (chBlend > 0.01 && x >= 52) {
         if (sCh.isSubsidedPolder > 0.05) {
           const cellX = Math.floor((x - 50) / 14);
           const cellZ = Math.floor((z + 60) / 16);
@@ -830,7 +834,7 @@
         }
         if (sCh.isArtificialDike > 0.05) {
           // Strakke dijk met stenige oevervoet aan rivierzijde
-          const isRiverSide = sCh.distMain < 6.4;
+          const isRiverSide = sCh.distMain < 6.8;
           cTmp.lerp(isRiverSide ? cConcrete : cDikeGrass, sCh.isArtificialDike * chBlend * 0.92);
         }
       }
@@ -841,7 +845,7 @@
 
       const channelMix = Math.max(s.inChannel, s.inOxbow);
       if (channelMix > 0.05) {
-        const bedCol = x < -35 ? cGravel : (chBlend > 0.5 && x > 45 ? cConcrete : (x > 75 ? cSand : cRiverBed));
+        const bedCol = x < -74 ? cGravel : (chBlend > 0.5 && x > 52 ? cConcrete : (x > 112 ? cSand : cRiverBed));
         cTmp.lerp(bedCol, N.clamp(channelMix * 0.85, 0, 0.9));
       }
 
@@ -1017,16 +1021,49 @@
     this.group.add(skirtGroup);
   };
 
+  // Referentiepunten voor consistente km- & hoogtewaarden (sluit exact aan op Verval & Verhang-oefening)
+  const PROFILE_STATIONS = [
+    { km: 0,    elev: 2345 },
+    { km: 100,  elev: 595  },
+    { km: 380,  elev: 245  },
+    { km: 780,  elev: 45   },
+    { km: 900,  elev: 12   },
+    { km: 1200, elev: 0    },
+    { km: 1233, elev: 0    }
+  ];
+
+  function interpStationElev(km) {
+    if (km <= PROFILE_STATIONS[0].km) return PROFILE_STATIONS[0].elev;
+    for (let i = 0; i < PROFILE_STATIONS.length - 1; i++) {
+      const a = PROFILE_STATIONS[i];
+      const b = PROFILE_STATIONS[i + 1];
+      if (km <= b.km) {
+        const frac = (km - a.km) / (b.km - a.km);
+        return Math.round(N.lerp(a.elev, b.elev, frac));
+      }
+    }
+    return 0;
+  }
+
   /**
    * Geeft realistische meetwaarden langs de Rijn op basis van genormaliseerde positie u (0 = Alpen .. 1 = Noordzee).
    */
   RhineTerrain.prototype.getMetricsAtProgress = function (u, monthFloat) {
     const t = N.clamp(u, 0, 1);
-    const x = N.lerp(X_SOURCE, 112, t);
-    const km = Math.round(t * 1233);
+    const x = N.lerp(X_SOURCE, X_MOUTH, t);
 
-    // Hoogte in echte meters (2.345 m in Alpen -> 0 m bij Noordzee)
-    const elevM = Math.round(2345 * Math.pow(1.0 - t, 3.15));
+    // Stuksgewijs gekoppelde km-afstand zodat 3D-zonegrenzen exact overeenkomen met 380 km en 900 km
+    let km;
+    if (x <= X_BOVEN_END) {
+      km = Math.round(N.lerp(0, 380, (x - X_SOURCE) / (X_BOVEN_END - X_SOURCE)));
+    } else if (x <= X_MIDDEN_END) {
+      km = Math.round(N.lerp(380, 900, (x - X_BOVEN_END) / (X_MIDDEN_END - X_BOVEN_END)));
+    } else {
+      km = Math.round(N.lerp(900, 1233, (x - X_MIDDEN_END) / (X_MOUTH - X_MIDDEN_END)));
+    }
+
+    // Hoogte in echte meters via de vaste meetstations van het hoogteprofiel
+    const elevM = interpStationElev(km);
 
     // Verhang in m/km
     let slopeMPerKm;
@@ -1038,28 +1075,28 @@
     if (x < X_BOVEN_END) {
       zoneName = 'Bovenloop (Alpen)';
       const zt = N.clamp((x - X_SOURCE) / (X_BOVEN_END - X_SOURCE), 0, 1);
-      slopeMPerKm = N.lerp(18.5, 2.2, Math.pow(zt, 0.7));
-      speedMs = N.lerp(3.4, 2.1, zt);
+      slopeMPerKm = N.lerp(17.5, 1.3, Math.pow(zt, 0.65));
+      speedMs = N.lerp(3.4, 2.0, zt);
       processLabel = 'Diepte-erosie';
       sedimentLabel = 'Keien & grof grind';
     } else if (x < X_MIDDEN_END) {
       zoneName = 'Middenloop (Duitsland)';
       const zt = N.clamp((x - X_BOVEN_END) / (X_MIDDEN_END - X_BOVEN_END), 0, 1);
-      slopeMPerKm = N.lerp(0.85, 0.18, zt);
+      slopeMPerKm = N.lerp(0.65, 0.25, zt);
       speedMs = N.lerp(1.9, 1.25, zt);
       processLabel = 'Erosie & sedimentatie';
       sedimentLabel = 'Grind & rivierzand';
     } else {
-      const zt = N.clamp((x - X_MIDDEN_END) / (112 - X_MIDDEN_END), 0, 1);
+      const zt = N.clamp((x - X_MIDDEN_END) / (X_MOUTH - X_MIDDEN_END), 0, 1);
       if (this.channelized) {
         zoneName = 'Benedenloop (Gekanaliseerd)';
-        slopeMPerKm = N.lerp(0.18, 0.08, zt);
+        slopeMPerKm = N.lerp(0.14, 0.08, zt);
         speedMs = N.lerp(1.95, 1.35, zt);
         processLabel = 'Snelle afvoer & erosie';
         sedimentLabel = 'Slib spoelt direct in zee';
       } else {
         zoneName = 'Benedenloop (Nederland)';
-        slopeMPerKm = N.lerp(0.11, 0.02, zt);
+        slopeMPerKm = N.lerp(0.06, 0.02, zt);
         speedMs = N.lerp(1.1, 0.45, zt);
         processLabel = 'Sedimentatie (delta)';
         sedimentLabel = 'Fijn zand, klei & slib';
@@ -1072,7 +1109,7 @@
     const i0 = Math.floor(mf);
     const i1 = (i0 + 1) % 12;
     const baseDischarge = N.lerp(months[i0].discharge, months[i1].discharge, mf - i0);
-    const discharge = Math.round(baseDischarge * N.lerp(0.08, 1.0, Math.pow(t, 0.75)));
+    const discharge = Math.round(baseDischarge * N.lerp(0.08, 1.0, Math.pow(km / 1233, 0.75)));
 
     return {
       x: x,

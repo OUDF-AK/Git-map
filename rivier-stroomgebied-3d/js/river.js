@@ -113,9 +113,10 @@
 
   RhineWaterSystem.prototype._buildMainRiverRibbon = function () {
     const self = this;
-    const steps = 160;
-    const xStart = this.terrain.bounds.X_SOURCE;
-    const xEnd = 112;
+    const b = this.terrain.bounds;
+    const steps = 220;
+    const xStart = b.X_SOURCE;
+    const xEnd = b.X_MOUTH;
 
     const cAlpine = new THREE.Color(0x4ea2c4);  // Fris glaciaal smeltwater in Alpen
     const cMid = new THREE.Color(0x297499);     // Diep Rijnblauw in Duitsland
@@ -128,9 +129,9 @@
         const u = i / steps;
         const x = N.lerp(xStart, xEnd, u);
         const z = self.terrain.getMainRiverZ(x, useCh);
-        const mouthSink = N.smoothstep(104, 112, x) * 0.22;
+        const mouthSink = N.smoothstep(b.X_COAST, b.X_MOUTH, x) * 0.22;
         const y = self.terrain.getRiverWaterY(x, useCh) + 0.04 - mouthSink;
-        const halfW = self.terrain.getMainRiverHalfWidth(x, useCh) + (useCh && x > 48 ? 0.45 : 0.85);
+        const halfW = self.terrain.getMainRiverHalfWidth(x, useCh) + (useCh && x > b.X_MIDDEN_END ? 0.45 : 0.85);
 
         const col = new THREE.Color();
         if (u < 0.42) {
@@ -273,7 +274,7 @@
    */
   RhineWaterSystem.prototype._buildNorthSea = function () {
     const b = this.terrain.bounds;
-    const seaMinX = 96;
+    const seaMinX = b.X_COAST - 8;
     const seaMaxX = b.X_MAX;
     const seaW = seaMaxX - seaMinX;
     const seaD = b.Z_MAX - b.Z_MIN;
@@ -409,7 +410,7 @@
       depthWrite: false
     });
     this.channelSiltJet = new THREE.Mesh(geom, mat);
-    this.channelSiltJet.position.set(123, this.terrain.bounds.SEA_Y + 0.08, 2.0);
+    this.channelSiltJet.position.set(this.terrain.bounds.X_COAST + 19, this.terrain.bounds.SEA_Y + 0.08, 2.0);
     this.channelSiltJet.visible = false;
     this.group.add(this.channelSiltJet);
   };
@@ -421,8 +422,8 @@
     const geom = new THREE.PlaneGeometry(24, 18, 16, 12);
     geom.rotateX(-Math.PI / 2);
 
-    const cx = -126;
-    const cz = this.terrain.getMainRiverZ(-124) - 2;
+    const cx = this.terrain.bounds.X_SOURCE;
+    const cz = this.terrain.getMainRiverZ(cx + 2, false) - 2;
     const pos = geom.attributes.position;
     const cols = new Float32Array(pos.count * 3);
     const cIce = new THREE.Color(0xcce7f5);
@@ -486,8 +487,9 @@
       const activeMesh = this.channelized ? this.channelizedRiverMesh : this.mainRiverMesh;
       const baseYArr = this.channelized ? this._chBaseY : this._mainBaseY;
       const pos = activeMesh.geometry.attributes.position;
+      const b = this.terrain.bounds;
       for (let i = 0; i < baseYArr.length; i++) {
-        const lowWeight = N.smoothstep(-45, 55, this._mainX[i]) * (1.0 - N.smoothstep(98, 112, this._mainX[i]));
+        const lowWeight = N.smoothstep(b.X_BOVEN_END, b.X_MIDDEN_END + 8, this._mainX[i]) * (1.0 - N.smoothstep(b.X_COAST - 6, b.X_MOUTH, this._mainX[i]));
         const newY = baseYArr[i] + this.waterLevelBoost * lowWeight;
         pos.setY(i * 2, newY);
         pos.setY(i * 2 + 1, newY);

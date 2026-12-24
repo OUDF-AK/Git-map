@@ -56,10 +56,10 @@
 
     // Plaats bomen op realistische locaties (scheid benedenloop zodat kanalisatie die kan verbergen)
     let attempts = 0;
-    while ((coniferTransforms.length < 340 || (broadleafMidTransforms.length + broadleafLowTransforms.length) < 180) && attempts < 4500) {
+    while ((coniferTransforms.length < 400 || (broadleafMidTransforms.length + broadleafLowTransforms.length) < 240) && attempts < 6000) {
       attempts++;
-      const x = N.lerp(-118, 92, rng());
-      const z = N.lerp(-84, 84, rng());
+      const x = N.lerp(-148, 144, rng());
+      const z = N.lerp(-96, 96, rng());
       const s = this.terrain.sampleSurface(x, z, false);
 
       // Niet in rivier, hoefijzermeer, zandbank of zee
@@ -72,22 +72,22 @@
       const slope = Math.sqrt(Math.pow((yDx - s.y) / 1.5, 2) + Math.pow((yDz - s.y) / 1.5, 2));
       if (slope > 0.85) continue;
 
-      const isConifer = x < 34 && (x < -28 || rng() < 0.68);
-      if (isConifer && coniferTransforms.length < 340) {
+      const isConifer = x < 40 && (x < -56 || rng() < 0.65);
+      if (isConifer && coniferTransforms.length < 400) {
         const sc = 0.65 + rng() * 0.65;
         dummy.position.set(x, s.y - 0.1, z);
         dummy.rotation.set(0, rng() * Math.PI * 2, 0);
         dummy.scale.set(sc, sc * (0.9 + rng() * 0.35), sc);
         dummy.updateMatrix();
         coniferTransforms.push(dummy.matrix.clone());
-      } else if (!isConifer && x > -25 && (broadleafMidTransforms.length + broadleafLowTransforms.length) < 180) {
-        if (x > 52 && rng() > 0.32) continue;
+      } else if (!isConifer && x > -55 && (broadleafMidTransforms.length + broadleafLowTransforms.length) < 240) {
+        if (x > 82 && rng() > 0.38) continue;
         const sc = 0.65 + rng() * 0.55;
         dummy.position.set(x, s.y - 0.08, z);
         dummy.rotation.set(0, rng() * Math.PI * 2, 0);
         dummy.scale.set(sc, sc, sc);
         dummy.updateMatrix();
-        if (x > 46) {
+        if (x > 54) {
           broadleafLowTransforms.push(dummy.matrix.clone());
         } else {
           broadleafMidTransforms.push(dummy.matrix.clone());
@@ -161,15 +161,15 @@
     const dummy = new THREE.Object3D();
 
     for (let i = 0; i < 85; i++) {
-      // Cluster in het steile V-dal en op de puinwaaier (x = -112 .. -36)
-      const x = N.lerp(-112, -36, rng());
-      const rz = this.terrain.getMainRiverZ(x);
+      // Cluster in het steile V-dal en op de puinwaaier (x = -144 .. -74)
+      const x = N.lerp(-144, -74, rng());
+      const rz = this.terrain.getMainRiverZ(x, false);
       const side = rng() > 0.5 ? 1 : -1;
-      const spread = x > -58 ? 2.5 + rng() * 11.5 : 1.8 + rng() * 6.5;
+      const spread = x > -96 ? 2.5 + rng() * 11.5 : 1.8 + rng() * 6.5;
       const z = rz + side * spread;
-      const y = this.terrain.getElevationAt(x, z);
+      const y = this.terrain.getElevationAt(x, z, false);
 
-      const sc = (x < -60 ? 0.55 : 0.38) + rng() * 0.55;
+      const sc = (x < -98 ? 0.55 : 0.38) + rng() * 0.55;
       dummy.position.set(x, y - 0.12, z);
       dummy.rotation.set(rng() * 3, rng() * 3, rng() * 3);
       dummy.scale.set(sc * 1.25, sc * 0.72, sc);
@@ -203,10 +203,10 @@
     const darkRoofMat = new THREE.MeshStandardMaterial({ color: 0x454c54, roughness: 0.82 });
     const sailMat = new THREE.MeshStandardMaterial({ color: 0xf7f3ea, roughness: 0.7, side: THREE.DoubleSide });
 
-    // 1. Middeleeuwse Rijnburcht op de heuvel bij de middenloop (rond x = -2, z = 14)
-    const castleX = -4;
-    const castleZ = this.terrain.getMainRiverZ(castleX) + 13.5;
-    const castleY = this.terrain.getElevationAt(castleX, castleZ);
+    // 1. Middeleeuwse Rijnburcht op de heuvel bij grote meander 2 (Loreley-stijl)
+    const castleX = -28;
+    const castleZ = this.terrain.getMainRiverZ(castleX, false) + 14.5;
+    const castleY = this.terrain.getElevationAt(castleX, castleZ, false);
     const castle = new THREE.Group();
     castle.position.set(castleX, castleY - 0.2, castleZ);
 
@@ -225,11 +225,12 @@
     castle.add(spire);
     this.group.add(castle);
 
-    // 2. Nederlandse poldermolens in de benedenloop (achter de winterdijken)
+    // 2. Nederlandse poldermolens in de ruime benedenloop (achter de winterdijken)
     const millSpots = [
-      { x: 66, z: 22 },
-      { x: 82, z: -26 },
-      { x: 74, z: 32 }
+      { x: 96, z: 32 },
+      { x: 120, z: -34 },
+      { x: 112, z: 44 },
+      { x: 134, z: -26 }
     ];
 
     for (let i = 0; i < millSpots.length; i++) {
@@ -267,9 +268,9 @@
 
     // 3. Kleine dijkhuizen / stadjes langs de midden- en benedenloop (Keulen / Rotterdam-sfeer)
     const houseClusters = [
-      { x: 26, z: 14, count: 5, lowland: false },
-      { x: 60, z: -12, count: 5, lowland: true },
-      { x: 88, z: 8, count: 6, lowland: true }
+      { x: 38, z: 42, count: 5, lowland: false },
+      { x: 88, z: -22, count: 5, lowland: true },
+      { x: 132, z: 14, count: 6, lowland: true }
     ];
 
     const rng = N.createRNG(9031);
@@ -322,55 +323,55 @@
 
     const canalZ = 2.0;
 
-    // 1. Strakke betonnen kademuren langs beide oevers van de gekanaliseerde Rijn (x = 54 .. 110)
+    // 1. Strakke betonnen kademuren langs beide oevers van de gekanaliseerde Rijn (x = 62 .. 158)
     for (let side = -1; side <= 1; side += 2) {
-      const quayZ = canalZ + side * 4.15;
-      const quayGeom = new THREE.BoxGeometry(56, 2.4, 0.9);
+      const quayZ = canalZ + side * 4.45;
+      const quayGeom = new THREE.BoxGeometry(96, 2.4, 0.9);
       const quay = new THREE.Mesh(quayGeom, concreteMat);
-      quay.position.set(82, 1.35, quayZ);
+      quay.position.set(110, 1.35, quayZ);
       quay.castShadow = true;
       quay.receiveShadow = true;
       grp.add(quay);
 
       // Verlengde havenhoofden / pieren bij de rechte monding in de Noordzee (Nieuwe Waterweg-stijl)
       const pier = new THREE.Mesh(new THREE.BoxGeometry(10, 1.5, 1.2), stoneMat);
-      pier.position.set(113, 0.45, quayZ);
+      pier.position.set(163, 0.45, quayZ);
       pier.castShadow = true;
       grp.add(pier);
     }
 
     // 2. Kribben (groynes) langs beide oevers die het water in het midden versmallen voor diepgang
-    const groyneXs = [58, 64, 70, 82, 88, 94, 100];
+    const groyneXs = [68, 78, 88, 98, 112, 122, 132, 142, 150];
     for (let i = 0; i < groyneXs.length; i++) {
       const gx = groyneXs[i];
       const wy = this.terrain.getRiverWaterY(gx, true);
       for (let side = -1; side <= 1; side += 2) {
-        const groyne = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.85), stoneMat);
-        groyne.position.set(gx, wy - 0.05, canalZ + side * 3.1);
+        const groyne = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.75, 1.95), stoneMat);
+        groyne.position.set(gx, wy - 0.05, canalZ + side * 3.35);
         groyne.castShadow = true;
         grp.add(groyne);
       }
     }
 
-    // 3. Stuw- & sluizencomplex bij x = 76
-    const weirX = 76;
+    // 3. Stuw- & sluizencomplex bij x = 104
+    const weirX = 104;
     const weirY = this.terrain.getRiverWaterY(weirX, true);
     const weirGroup = new THREE.Group();
     weirGroup.position.set(weirX, weirY, canalZ);
 
     // 3 betonnen pijlers + stalen stuwschuiven + brugdek
-    const pierZs = [-3.6, 0.0, 3.6];
+    const pierZs = [-3.9, 0.0, 3.9];
     for (let p = 0; p < pierZs.length; p++) {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 0.9), concreteMat);
       pillar.position.set(0, 1.1, pierZs[p]);
       pillar.castShadow = true;
       weirGroup.add(pillar);
     }
-    const gate = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.2, 6.8), steelMat);
+    const gate = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.2, 7.4), steelMat);
     gate.position.set(0.2, 0.55, 0);
     weirGroup.add(gate);
 
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 9.6), concreteMat);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 10.2), concreteMat);
     bridge.position.set(0, 2.95, 0);
     bridge.castShadow = true;
     weirGroup.add(bridge);
@@ -383,16 +384,17 @@
       opacity: 0.15
     });
     for (let side = -1; side <= 1; side += 2) {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(52, 0.22, 0.55), this.floodRiskMat);
-      strip.position.set(81, 2.85, canalZ + side * 5.2);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(92, 0.22, 0.55), this.floodRiskMat);
+      strip.position.set(109, 2.85, canalZ + side * 5.6);
       grp.add(strip);
     }
 
     // 5. Kassencomplexen (glastuinbouw) & strakke industrie/havenbebouwing op het ingeklonken polderland
     const greenhouses = [
-      { x: 64, z: -20, w: 9.5, d: 6.5 },
-      { x: 78, z: -22, w: 10.5, d: 7.0 },
-      { x: 68, z: 24, w: 9.0, d: 6.0 }
+      { x: 84, z: -24, w: 10.5, d: 6.5 },
+      { x: 108, z: -26, w: 11.0, d: 7.0 },
+      { x: 94, z: 26, w: 9.5, d: 6.5 },
+      { x: 126, z: 28, w: 10.0, d: 6.5 }
     ];
     for (let i = 0; i < greenhouses.length; i++) {
       const gh = greenhouses[i];
@@ -405,12 +407,13 @@
 
     // Strakke haven- en stadsblokken vlak achter de gekanaliseerde dijken (kwetsbaar achter de dijk!)
     const urbanBlocks = [
-      { x: 92, z: -14, w: 6.5, h: 2.2, d: 4.0, mat: wallMat },
-      { x: 94, z: -22, w: 5.5, h: 1.8, d: 3.6, mat: concreteMat },
-      { x: 90, z: 16, w: 7.2, h: 2.4, d: 4.2, mat: wallMat },
-      { x: 82, z: 15, w: 4.8, h: 1.9, d: 3.2, mat: brickMat },
-      { x: 96, z: 24, w: 6.0, h: 1.7, d: 3.8, mat: concreteMat },
-      { x: 62, z: 15, w: 4.4, h: 1.6, d: 3.0, mat: brickMat }
+      { x: 78, z: 16, w: 5.0, h: 1.8, d: 3.4, mat: brickMat },
+      { x: 98, z: -15, w: 6.2, h: 2.0, d: 3.8, mat: wallMat },
+      { x: 118, z: -17, w: 6.5, h: 2.2, d: 4.0, mat: concreteMat },
+      { x: 132, z: -22, w: 6.0, h: 1.9, d: 3.8, mat: wallMat },
+      { x: 124, z: 16, w: 7.2, h: 2.4, d: 4.2, mat: wallMat },
+      { x: 142, z: 17, w: 6.2, h: 2.0, d: 3.6, mat: brickMat },
+      { x: 144, z: -16, w: 5.8, h: 1.8, d: 3.6, mat: concreteMat }
     ];
     for (let i = 0; i < urbanBlocks.length; i++) {
       const ub = urbanBlocks[i];
@@ -460,9 +463,9 @@
     const cabinMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.7 });
 
     const configs = [
-      { u: 0.44, dir: 1, speed: 0.011, offset: 0.8 },
-      { u: 0.64, dir: -1, speed: 0.009, offset: -0.9 },
-      { u: 0.82, dir: 1, speed: 0.010, offset: 1.0 }
+      { u: 0.28, dir: 1, speed: 0.009, offset: 0.9 },
+      { u: 0.52, dir: -1, speed: 0.008, offset: -1.0 },
+      { u: 0.78, dir: 1, speed: 0.009, offset: 1.1 }
     ];
 
     for (let i = 0; i < configs.length; i++) {
@@ -505,10 +508,10 @@
     });
 
     const positions = [
-      { x: -116, y: 74, z: -26, sc: 26 },
-      { x: -94, y: 70, z: 22, sc: 22 },
-      { x: -124, y: 78, z: 10, sc: 24 },
-      { x: -72, y: 66, z: -38, sc: 20 }
+      { x: -146, y: 74, z: -28, sc: 26 },
+      { x: -124, y: 70, z: 24, sc: 22 },
+      { x: -152, y: 78, z: 12, sc: 24 },
+      { x: -104, y: 66, z: -40, sc: 20 }
     ];
 
     for (let i = 0; i < positions.length; i++) {
@@ -535,10 +538,10 @@
       const b = allBoats[i];
       const boost = this.channelized ? 1.35 : 1.0;
       b.u += dt * b.speed * boost * b.dir;
-      if (b.u > 0.95) { b.u = 0.42; }
-      if (b.u < 0.40) { b.u = 0.93; }
+      if (b.u > 0.96) { b.u = 0.22; }
+      if (b.u < 0.22) { b.u = 0.95; }
 
-      const x = N.lerp(-110, 108, b.u);
+      const x = N.lerp(-64, 156, b.u);
       const z = this.terrain.getMainRiverZ(x) + b.offset;
       const y = this.terrain.getRiverWaterY(x) + 0.08;
       const slope = this.terrain.getMainRiverSlopeZ(x);

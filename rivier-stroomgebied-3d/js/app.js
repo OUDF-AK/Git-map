@@ -159,23 +159,23 @@
     scene.background = new THREE.Color(0xebe7dc); // Warm gebroken-wit atlassfeer zoals riviersystemen-maquette
     scene.fog = new THREE.FogExp2(0xebe7dc, 0.00085);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 1200);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 1600);
 
     const hemiLight = new THREE.HemisphereLight(0xedf4fb, 0x736957, 0.72);
     scene.add(hemiLight);
 
     const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.48);
-    sunLight.position.set(-115, 165, 130);
+    sunLight.position.set(-125, 185, 145);
     sunLight.castShadow = true;
     const shadowRes = (window.devicePixelRatio || 1) > 1.5 ? 1024 : 2048;
     sunLight.shadow.mapSize.width = shadowRes;
     sunLight.shadow.mapSize.height = shadowRes;
     sunLight.shadow.camera.near = 40;
-    sunLight.shadow.camera.far = 520;
-    sunLight.shadow.camera.left = -185;
-    sunLight.shadow.camera.right = 185;
-    sunLight.shadow.camera.top = 155;
-    sunLight.shadow.camera.bottom = -155;
+    sunLight.shadow.camera.far = 620;
+    sunLight.shadow.camera.left = -225;
+    sunLight.shadow.camera.right = 225;
+    sunLight.shadow.camera.top = 180;
+    sunLight.shadow.camera.bottom = -180;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
@@ -413,10 +413,11 @@
       dom.metricSediment.textContent = m.sedimentLabel;
       dom.riverZoneReadout.textContent = m.zoneName;
 
-      // Update SVG lengteprofiel-indicator
+      // Update SVG lengteprofiel-indicator (exact gekoppeld aan km en stationhoogtes)
       const t = N.clamp(state.riverProgress, 0, 1);
-      const cx = N.lerp(4, 296, t);
-      const cy = 54 - 46 * Math.pow(1 - t, 3.1);
+      const kmFrac = N.clamp(m.km / 1233, 0, 1);
+      const cx = N.lerp(4, 296, kmFrac);
+      const cy = 54 - (m.elevM / 2345) * 46;
       if (dom.profileCursorLine && dom.profileCursorDot) {
         dom.profileCursorLine.setAttribute('x1', cx.toFixed(1));
         dom.profileCursorLine.setAttribute('x2', cx.toFixed(1));

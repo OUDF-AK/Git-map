@@ -147,7 +147,7 @@
   // 3. Stromende water- en sedimentdeeltjes langs de hele Rijn (sortering!)
   // =========================================================================
   RhineProcesses.prototype._buildSedimentParticles = function () {
-    const count = 340;
+    const count = 420;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const meta = [];
@@ -213,14 +213,19 @@
       }
     }
 
-    // Meander-erosiepijl bij de grote stootoever (x = 10, z = +21.5)
-    this.meanderErosionArrow = createArrow3D(7.5, 0xc96444, 0.85);
-    const mx = 10;
-    const mz = this.terrain.getMainRiverZ(mx, false);
-    const my = this.terrain.getRiverWaterY(mx, false) + 1.8;
-    this.meanderErosionArrow.position.set(mx, my, mz + 3.2);
-    this.meanderErosionArrow.rotation.y = -Math.PI * 0.5;
-    this.zonesGroup.add(this.meanderErosionArrow);
+    // Meander-erosiepijlen bij de twee grote stootoevers (meander 2 op x=-22, meander 3 op x=+12)
+    this.meanderErosionArrows = [
+      { x: -22, side: +1, rotY: -Math.PI * 0.5, mesh: createArrow3D(8.0, 0xc96444, 0.88) },
+      { x: 12,  side: -1, rotY:  Math.PI * 0.5, mesh: createArrow3D(8.0, 0xc96444, 0.88) }
+    ];
+    for (let i = 0; i < this.meanderErosionArrows.length; i++) {
+      const ma = this.meanderErosionArrows[i];
+      const mz = this.terrain.getMainRiverZ(ma.x, false);
+      const my = this.terrain.getRiverWaterY(ma.x, false) + 2.0;
+      ma.mesh.position.set(ma.x, my, mz + ma.side * 3.6);
+      ma.mesh.rotation.y = ma.rotY;
+      this.zonesGroup.add(ma.mesh);
+    }
 
     // Snelle afvoerpijlen in de gekanaliseerde benedenloop (zichtbaar bij kanalisatie)
     this.canalArrows = [];
@@ -290,14 +295,14 @@
 
       if (m.mode === 'main') {
         // Snelheid neemt af richting zee, BEHALVE bij kanalisatie: dan versnelt het water weer!
-        const zoneSpeed = m.u < 0.36 ? 0.085 : (m.u < 0.74 ? 0.052 : (isCh ? 0.072 : 0.028));
+        const zoneSpeed = m.u < 0.24 ? 0.080 : (m.u < 0.66 ? 0.048 : (isCh ? 0.070 : 0.026));
         m.u = (((m.u + dt * zoneSpeed * m.speedScale) % 1.0) + 1.0) % 1.0;
 
-        const maxX = isCh ? 134 : 124;
+        const maxX = isCh ? b.X_MAX - 6 : b.X_COAST + 22;
         const x = N.lerp(b.X_SOURCE + 1, maxX, m.u);
-        const halfW = this.terrain.getMainRiverHalfWidth(Math.min(x, 112));
-        const spread = x > 106 ? (x - 106) * (isCh ? 0.32 : 0.75) : 0;
-        const z = this.terrain.getMainRiverZ(Math.min(x, 112)) + m.lateral * (halfW * 0.65 + spread);
+        const halfW = this.terrain.getMainRiverHalfWidth(Math.min(x, b.X_MOUTH));
+        const spread = x > b.X_COAST + 2 ? (x - (b.X_COAST + 2)) * (isCh ? 0.32 : 0.75) : 0;
+        const z = this.terrain.getMainRiverZ(Math.min(x, b.X_MOUTH)) + m.lateral * (halfW * 0.65 + spread);
         const y = this.terrain.getRiverWaterY(x) + 0.42;
 
         pos[i * 3] = x;
@@ -328,10 +333,10 @@
         col[i * 3] = 0.75; col[i * 3 + 1] = 0.90; col[i * 3 + 2] = 0.96;
       } else if (isCh) {
         // In gekanaliseerde modus stromen delta-deeltjes versneld mee door de rechte hoofdgeul naar zee!
-        m.u = (((m.u + dt * 0.18 * m.speedScale) % 1.0) + 1.0) % 1.0;
-        const x = N.lerp(52, 134, m.u);
-        const spread = x > 108 ? (x - 108) * 0.35 : 0;
-        const z = this.terrain.getMainRiverZ(Math.min(x, 112), true) + m.lateral * (1.8 + spread);
+        m.u = (((m.u + dt * 0.16 * m.speedScale) % 1.0) + 1.0) % 1.0;
+        const x = N.lerp(b.X_MIDDEN_END + 4, b.X_MAX - 6, m.u);
+        const spread = x > b.X_COAST + 4 ? (x - (b.X_COAST + 4)) * 0.35 : 0;
+        const z = this.terrain.getMainRiverZ(Math.min(x, b.X_MOUTH), true) + m.lateral * (1.8 + spread);
         const y = this.terrain.getRiverWaterY(x, true) + 0.42;
 
         pos[i * 3] = x;
@@ -384,12 +389,15 @@
         a.mesh.userData.mat.opacity = 0.85 * fade;
       }
 
-      // Subtiele puls op de meander-erosiepijl
-      const pulse = Math.sin(this.time * 3.2) * 0.8;
-      const mz = this.terrain.getMainRiverZ(10, false);
-      this.meanderErosionArrow.position.z = mz + 3.4 + pulse;
+      // Subtiele puls op beide meander-erosiepijlen
+      const pulse = Math.sin(this.time * 3.2) * 0.85;
       const highlightMeander = this.activeZone === 'middenloop' || this.activeHotspotId === 'meander';
-      this.meanderErosionArrow.userData.mat.opacity = highlightMeander ? 0.95 : 0.48;
+      for (let i = 0; i < this.meanderErosionArrows.length; i++) {
+        const ma = this.meanderErosionArrows[i];
+        const mz = this.terrain.getMainRiverZ(ma.x, false);
+        ma.mesh.position.z = mz + ma.side * (3.8 + pulse);
+        ma.mesh.userData.mat.opacity = highlightMeander ? 0.95 : 0.50;
+      }
     }
 
     // Snelle afvoerpijlen in gekanaliseerde benedenloop
@@ -399,9 +407,9 @@
         const ca = this.canalArrows[i];
         ca.mesh.visible = showCanal;
         if (!showCanal) continue;
-        const u = (((ca.phase + this.time * 0.24) % 1.0) + 1.0) % 1.0;
-        const x = N.lerp(54, 118, u);
-        const y = this.terrain.getRiverWaterY(Math.min(x, 110), true) + 2.2;
+        const u = (((ca.phase + this.time * 0.22) % 1.0) + 1.0) % 1.0;
+        const x = N.lerp(62, 166, u);
+        const y = this.terrain.getRiverWaterY(Math.min(x, b.X_MOUTH - 2), true) + 2.2;
         ca.mesh.position.set(x, y, 2.0);
         ca.mesh.rotation.y = 0;
         ca.mesh.userData.mat.opacity = 0.85 * Math.sin(u * Math.PI);
@@ -411,7 +419,7 @@
     // 3. Update "Volg de Rijn" positiebaken
     this.beaconGroup.visible = !!showBeacon;
     if (this.beaconGroup.visible) {
-      const x = N.lerp(b.X_SOURCE, 112, N.clamp(riverProgress, 0, 1));
+      const x = N.lerp(b.X_SOURCE, b.X_MOUTH, N.clamp(riverProgress, 0, 1));
       const z = this.terrain.getMainRiverZ(x);
       const y = this.terrain.getRiverWaterY(x);
       this.beaconGroup.position.set(x, y, z);

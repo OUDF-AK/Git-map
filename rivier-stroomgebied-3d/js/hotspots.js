@@ -32,60 +32,60 @@
   HotspotManager.prototype._computeWorldPos = function (id, outVec) {
     const t = this.terrain;
     if (id === 'brongebied') {
-      const x = -122;
+      const x = -148;
       const z = t.getMainRiverZ(x, false) - 2;
       outVec.set(x, t.getElevationAt(x, z, false) + 5.5, z);
     } else if (id === 'vdal') {
-      const x = -82;
+      const x = -114;
       const z = t.getMainRiverZ(x, false);
       outVec.set(x, t.getRiverWaterY(x, false) + 6.0, z);
     } else if (id === 'puinwaaier') {
-      const x = -47;
+      const x = -86;
       const z = t.getMainRiverZ(x, false) + 6;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.8, z);
     } else if (id === 'zijrivier-moezel') {
-      const x = -22;
-      const z = -42;
+      const x = -54;
+      const z = -54;
       outVec.set(x, t.getElevationAt(x, z, false) + 4.0, z);
     } else if (id === 'zijrivier-main') {
-      const x = -32;
-      const z = 42;
+      const x = -58;
+      const z = 54;
       outVec.set(x, t.getElevationAt(x, z, false) + 4.0, z);
     } else if (id === 'meander') {
-      const x = 10;
+      const x = -22;
       const z = t.getMainRiverZ(x, false);
-      outVec.set(x, t.getRiverWaterY(x, false) + 3.6, z);
+      outVec.set(x, t.getRiverWaterY(x, false) + 3.8, z);
     } else if (id === 'hoefijzermeer') {
-      const x = 26;
-      const z = -31;
+      const x = 14;
+      const z = -52;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.6, z);
     } else if (id === 'splitsing') {
-      const x = 58;
-      const z = t.getMainRiverZ(x, false) - 3;
+      const x = 84;
+      const z = t.getMainRiverZ(x, false) - 4;
       outVec.set(x, t.getRiverWaterY(x, false) + 3.6, z);
     } else if (id === 'uiterwaard') {
-      const x = 75;
-      const z = t.getMainRiverZ(x, false) + 12;
+      const x = 108;
+      const z = t.getMainRiverZ(x, false) + 14;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.4, z);
     } else if (id === 'delta') {
-      const x = 100;
+      const x = 144;
       const z = -6;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.6, z);
     } else if (id === 'sedimentpluim') {
-      const x = 122;
+      const x = 172;
       const z = 12;
       outVec.set(x, 2.2, z);
     } else if (id === 'kanalisatie-geul') {
-      const x = 76;
+      const x = 104;
       outVec.set(x, t.getRiverWaterY(x, true) + 4.8, 2.0);
     } else if (id === 'kanalisatie-dijk') {
-      const x = 88;
+      const x = 124;
       outVec.set(x, 5.4, 8.2);
     } else if (id === 'kanalisatie-bodem') {
-      const x = 74;
-      outVec.set(x, 3.6, -22);
+      const x = 106;
+      outVec.set(x, 3.6, -26);
     } else if (id === 'kanalisatie-monding') {
-      const x = 114;
+      const x = 162;
       outVec.set(x, 3.2, 2.0);
     }
   };
@@ -137,9 +137,9 @@
     const b = this.terrain.bounds;
 
     const defs = [
-      { key: 'bovenloop',   sectionIdx: 1, label: 'BOVENLOOP',   sub: 'Alpen · V-dal',        x: -76 },
-      { key: 'middenloop',  sectionIdx: 2, label: 'MIDDENLOOP',  sub: 'Duitsland · Meanders', x: 4   },
-      { key: 'benedenloop', sectionIdx: 3, label: 'BENEDENLOOP', sub: 'Nederland · Delta',    x: 92  }
+      { key: 'bovenloop',   sectionIdx: 1, label: 'BOVENLOOP',   sub: 'Alpen · V-dal',        x: -122 },
+      { key: 'middenloop',  sectionIdx: 2, label: 'MIDDENLOOP',  sub: 'Duitsland · Meanders', x: -12  },
+      { key: 'benedenloop', sectionIdx: 3, label: 'BENEDENLOOP', sub: 'Nederland · Delta',    x: 122  }
     ];
 
     for (let i = 0; i < defs.length; i++) {

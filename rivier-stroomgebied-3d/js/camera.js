@@ -27,7 +27,7 @@
     this.minElevation = 0.08;
     this.maxElevation = 1.46;
     this.minDistance = 28;
-    this.maxDistance = 380;
+    this.maxDistance = 480;
 
     // Vrij-vliegen modus
     this.flyMode = false;
@@ -224,8 +224,8 @@
       this.camera.getWorldDirection(dir);
       const dist = 78;
       const focus = this.camera.position.clone().addScaledVector(dir, dist);
-      focus.x = N.clamp(focus.x, -135, 135);
-      focus.z = N.clamp(focus.z, -95, 95);
+      focus.x = N.clamp(focus.x, -175, 205);
+      focus.z = N.clamp(focus.z, -112, 112);
       focus.y = N.clamp(focus.y, 2, 48);
 
       const offset = this.camera.position.clone().sub(focus);
@@ -260,8 +260,8 @@
     const fwdX = -sinA;
     const fwdZ = -cosA;
 
-    this.goalTarget.x = N.clamp(this.goalTarget.x + (-dx * rightX + dy * fwdX) * panScale, -138, 138);
-    this.goalTarget.z = N.clamp(this.goalTarget.z + (-dx * rightZ + dy * fwdZ) * panScale, -96, 96);
+    this.goalTarget.x = N.clamp(this.goalTarget.x + (-dx * rightX + dy * fwdX) * panScale, -175, 205);
+    this.goalTarget.z = N.clamp(this.goalTarget.z + (-dx * rightZ + dy * fwdZ) * panScale, -112, 112);
   };
 
   RhineCamera.prototype._moveFlyBy = function (forward, right, up) {
@@ -276,9 +276,9 @@
     const rx = cosY;
     const rz = -sinY;
 
-    this.goalFlyPos.x = N.clamp(this.goalFlyPos.x + fx * forward + rx * right, -220, 220);
-    this.goalFlyPos.y = N.clamp(this.goalFlyPos.y + fy * forward + up, 4.0, 210);
-    this.goalFlyPos.z = N.clamp(this.goalFlyPos.z + fz * forward + rz * right, -190, 190);
+    this.goalFlyPos.x = N.clamp(this.goalFlyPos.x + fx * forward + rx * right, -260, 280);
+    this.goalFlyPos.y = N.clamp(this.goalFlyPos.y + fy * forward + up, 4.0, 240);
+    this.goalFlyPos.z = N.clamp(this.goalFlyPos.z + fz * forward + rz * right, -210, 210);
   };
 
   RhineCamera.prototype.zoomBy = function (factor) {
@@ -306,10 +306,11 @@
   RhineCamera.prototype.followRiverPoint = function (x, y, z) {
     if (this.flyMode) this.setFlyMode(false);
     this.goalTarget.set(x, y + 3.0, z);
-    this.goalDistance = 96;
-    this.goalElevation = 0.44;
+    this.goalDistance = 108;
+    this.goalElevation = 0.48;
     // Zachte kijkhoek die meedraait van Alpen richting delta
-    const t = N.clamp((x + 126) / 238, 0, 1);
+    const b = this.terrain.bounds;
+    const t = N.clamp((x - b.X_SOURCE) / (b.X_MOUTH - b.X_SOURCE), 0, 1);
     this.goalAzimuth = N.lerp(-0.35, 0.42, t);
   };
 
@@ -348,8 +349,8 @@
       } else {
         const sinA = Math.sin(this.azimuth);
         const cosA = Math.cos(this.azimuth);
-        this.goalTarget.x = N.clamp(this.goalTarget.x + (-sinA * fwd + cosA * str) * speed, -138, 138);
-        this.goalTarget.z = N.clamp(this.goalTarget.z + (-cosA * fwd - sinA * str) * speed, -96, 96);
+        this.goalTarget.x = N.clamp(this.goalTarget.x + (-sinA * fwd + cosA * str) * speed, -175, 205);
+        this.goalTarget.z = N.clamp(this.goalTarget.z + (-cosA * fwd - sinA * str) * speed, -112, 112);
         this.goalTarget.y = N.clamp(this.goalTarget.y + vert * speed * 0.55, 1.0, 56);
       }
     }

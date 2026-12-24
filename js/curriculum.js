@@ -128,7 +128,7 @@ window.CURRICULUM_DATA = [
             title: 'Loop van de rivier 3D (Stroomgebied van de Rijn)',
             url: 'rivier-stroomgebied-3d/index.html',
             type: '3D-model',
-            note: 'Van Alpen tot Noordzee: boven-, midden- en benedenloop, verhang, meanders, natuurlijke delta vs. gekanaliseerd, seizoensregime & oefenvragen'
+            note: 'Van Alpen tot Noordzee: extra ruime midden- en benedenloop met meanders, natuurlijke delta vs. gekanaliseerd, seizoensregime, verval & verhang berekenen en oefenvragen'
           },
           {
             title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',
