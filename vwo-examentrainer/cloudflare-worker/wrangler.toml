@@ -1,0 +1,7 @@
+name = "ak-oudf-examentrainer-ai"
+main = "worker.js"
+compatibility_date = "2025-10-01"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+ALLOWED_ORIGINS = "https://www.ak-oudf.nl,https://ak-oudf.nl"

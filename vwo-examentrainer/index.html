@@ -287,6 +287,31 @@
 
           <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
 
+          <!-- AI-coach: socratische hulpvragen op maat (anti-spoiler) -->
+          <div class="ai-box" id="aiCoachBox" hidden>
+            <div class="ai-box-head">
+              <div class="ai-box-title-group">
+                <span class="ai-pill">AI-coach</span>
+                <h3>Hulpvragen op jouw 1e poging</h3>
+              </div>
+              <span class="ai-sub-badge" id="aiCoachModeBadge">Anti-spoiler</span>
+            </div>
+            <p class="ai-box-desc" id="aiCoachDesc">
+              Wil je gerichte denkvragen op basis van jouw eerste antwoord? De AI-coach verklapt het antwoord niet, maar helpt je ontbrekende stappen zelf te vinden.
+            </p>
+            <div class="ai-code-row" id="aiCoachCodeRow" hidden>
+              <label for="aiCoachCodeInput">Klascode</label>
+              <input type="text" id="aiCoachCodeInput" class="ai-code-input" placeholder="Code van je docent" autocomplete="off" />
+            </div>
+            <div class="ai-action-row">
+              <button type="button" class="btn btn-primary btn-sm" id="aiCoachBtn">
+                Vraag AI-hulpvragen
+              </button>
+              <span class="inline-note" id="aiCoachStatus" aria-live="polite"></span>
+            </div>
+            <div id="aiCoachResult" class="ai-result" aria-live="polite" hidden></div>
+          </div>
+
           <!-- Opstap-hint (verborgen tot de leerling klikt) -->
           <div class="hint-box">
             <button type="button" class="btn btn-outline btn-sm" id="toggleHintBtn" aria-expanded="false" aria-controls="hintContent">
@@ -333,6 +358,7 @@
                 <p id="step3FirstAnswerPreview"></p>
               </div>
               <div class="mini-feedback" id="step3FeedbackSummary"></div>
+              <div class="ai-step3-reminder" id="step3AiQuestions" hidden></div>
               <div class="hint-box hint-box-compact">
                 <button type="button" class="btn btn-outline btn-sm" id="toggleHintStep3Btn" aria-expanded="false" aria-controls="hintContentStep3">
                   Toon formuleerhint
@@ -416,8 +442,35 @@
               </div>
             </div>
 
-            <!-- Rechterkolom: losse scorepunten + voorbeeldantwoord -->
+            <!-- Rechterkolom: AI-nakijkhulp + losse scorepunten + voorbeeldantwoord -->
             <div class="grade-col">
+              <div class="subcard ai-grade-card" id="aiGradeBox" hidden>
+                <div class="subcard-head">
+                  <div class="ai-box-title-group">
+                    <span class="ai-pill">AI-nakijken</span>
+                    <h3>Voorlopig nakijkvoorstel</h3>
+                  </div>
+                  <span class="rubric-note" id="aiGradeModeBadge">jij houdt de eindcontrole</span>
+                </div>
+                <p class="ai-box-desc" id="aiGradeDesc">
+                  Laat AI je definitieve antwoord per scorepunt langs het correctievoorschrift leggen. Controleer het voorstel altijd zelf.
+                </p>
+                <div class="ai-code-row" id="aiGradeCodeRow" hidden>
+                  <label for="aiGradeCodeInput">Klascode</label>
+                  <input type="text" id="aiGradeCodeInput" class="ai-code-input" placeholder="Code van je docent" autocomplete="off" />
+                </div>
+                <div class="ai-action-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="aiGradeBtn">
+                    Laat AI mijn antwoord nakijken
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" id="applyAiScoreBtn" hidden>
+                    Neem AI-vinkjes over
+                  </button>
+                  <span class="inline-note" id="aiGradeStatus" aria-live="polite"></span>
+                </div>
+                <div id="aiGradeSummary" class="ai-grade-summary" aria-live="polite" hidden></div>
+              </div>
+
               <div class="subcard rubric-card">
                 <div class="subcard-head">
                   <h3>Scorepunten correctievoorschrift</h3>

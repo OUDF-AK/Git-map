@@ -16,6 +16,10 @@ vwo-examentrainer/
 ├── app.js             # Formuleerchecks, 4-staps logica, voortgang & modals
 ├── data/
 │   └── examens.js     # Databestand met examenvragen (geladen via <script>-tag)
+├── cloudflare-worker/ # Optionele AI-coach & AI-nakijkhulp (Cloudflare Worker + Gemini API)
+│   ├── worker.js
+│   ├── wrangler.toml
+│   └── README-AI-SETUP.md
 ├── bronnen/           # Bronnenboekje-pagina's & Kaartenkatern-kaarten (2025 TV1, 2026 TV1 & TV2)
 └── README.md          # Deze handleiding
 ```

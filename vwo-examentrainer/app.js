@@ -13,6 +13,14 @@
   // Constanten & didactische referentiedata
   // --------------------------------------------------------------------------
   const STORAGE_KEY = "vwo_ak_examentrainer_progress_v1";
+  const CLASS_CODE_STORAGE_KEY = "vwo_ak_ai_classcode_v1";
+  // Optie 1 — AI-coach & AI-nakijkhulp via Cloudflare Worker + Google Gemini API.
+  // Vul na het aanmaken van de Worker (zie ./cloudflare-worker/README-AI-SETUP.md)
+  // hieronder de Worker-URL in (bijv. "https://ak-oudf-examentrainer-ai.jouwnaam.workers.dev").
+  const AI_CONFIG = {
+    endpoint: "https://bitter-base-f8b4.oudf.workers.dev",
+    requireClassCode: false
+  };
   const DOMEINEN = ["Wereld", "Aarde", "Gebieden", "Leefomgeving"];
   const VRAAGTYPEN = [
     "Verklaar / Leg uit",
@@ -212,7 +220,7 @@
       title: "6. Volg het examenwerkwoord letterlijk",
       text: "Bij 'noem' geef je een kort begrip; bij 'beschrijf' geef je alleen wat je ziet; bij 'verklaar' of 'beredeneer' geef je ook het waarom en de tussenstappen.",
       bad: "Fout: Bij 'beschrijf het patroon' meteen een lange oorzaak uitleggen zonder het patroon te noemen.",
-      good: "Goed: Eerst controleren wat het werkwoord precies vraagt (klik erop in Stap 1!)."
+      good: "Goed: Eerst zelf controleren wat het werkwoord vraagt (na je eerste poging kun je erop klikken voor uitleg)."
     }
   ];
 
@@ -316,7 +324,13 @@
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
-      selfChecks: []
+      selfChecks: [],
+      aiCoach: null,
+      aiCoachForAnswer: "",
+      aiGrade: null,
+      aiGradeForAnswer: "",
+      aiBusy: false,
+      needsClassCode: Boolean(AI_CONFIG.requireClassCode)
     },
     lastFocusedElement: null
   };
@@ -786,6 +800,14 @@
     // Stap 2
     step2FirstAnswerPreview: document.getElementById("step2FirstAnswerPreview"),
     feedbackList: document.getElementById("feedbackList"),
+    aiCoachBox: document.getElementById("aiCoachBox"),
+    aiCoachModeBadge: document.getElementById("aiCoachModeBadge"),
+    aiCoachDesc: document.getElementById("aiCoachDesc"),
+    aiCoachCodeRow: document.getElementById("aiCoachCodeRow"),
+    aiCoachCodeInput: document.getElementById("aiCoachCodeInput"),
+    aiCoachBtn: document.getElementById("aiCoachBtn"),
+    aiCoachStatus: document.getElementById("aiCoachStatus"),
+    aiCoachResult: document.getElementById("aiCoachResult"),
     toggleHintBtn: document.getElementById("toggleHintBtn"),
     hintContent: document.getElementById("hintContent"),
     hintText: document.getElementById("hintText"),
@@ -796,6 +818,7 @@
     // Stap 3
     step3FirstAnswerPreview: document.getElementById("step3FirstAnswerPreview"),
     step3FeedbackSummary: document.getElementById("step3FeedbackSummary"),
+    step3AiQuestions: document.getElementById("step3AiQuestions"),
     toggleHintStep3Btn: document.getElementById("toggleHintStep3Btn"),
     hintContentStep3: document.getElementById("hintContentStep3"),
     hintTextStep3: document.getElementById("hintTextStep3"),
@@ -814,6 +837,15 @@
     step4FirstCompareBox: document.getElementById("step4FirstCompareBox"),
     step4FirstAnswer: document.getElementById("step4FirstAnswer"),
     step4ExamTip: document.getElementById("step4ExamTip"),
+    aiGradeBox: document.getElementById("aiGradeBox"),
+    aiGradeModeBadge: document.getElementById("aiGradeModeBadge"),
+    aiGradeDesc: document.getElementById("aiGradeDesc"),
+    aiGradeCodeRow: document.getElementById("aiGradeCodeRow"),
+    aiGradeCodeInput: document.getElementById("aiGradeCodeInput"),
+    aiGradeBtn: document.getElementById("aiGradeBtn"),
+    applyAiScoreBtn: document.getElementById("applyAiScoreBtn"),
+    aiGradeStatus: document.getElementById("aiGradeStatus"),
+    aiGradeSummary: document.getElementById("aiGradeSummary"),
     rubricAanvulling: document.getElementById("rubricAanvulling"),
     rubricList: document.getElementById("rubricList"),
     step4ModelAnswer: document.getElementById("step4ModelAnswer"),
@@ -1313,7 +1345,13 @@
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
-      selfChecks: []
+      selfChecks: [],
+      aiCoach: null,
+      aiCoachForAnswer: "",
+      aiGrade: null,
+      aiGradeForAnswer: "",
+      aiBusy: false,
+      needsClassCode: Boolean(AI_CONFIG.requireClassCode)
     };
 
     dom.sessionCounter.textContent =
@@ -1340,7 +1378,7 @@
 
     dom.questionTitle.textContent = q.opgaveTitel;
     dom.questionContext.textContent = q.context;
-    renderPromptWithVerbHighlight(q);
+    renderPromptWithVerbHighlight(q, false);
     renderSources(q);
 
     // Formuliervelden & hints resetten
@@ -1367,13 +1405,19 @@
     showStep(1);
   }
 
-  function renderPromptWithVerbHighlight(q) {
+  function renderPromptWithVerbHighlight(q, enableHighlight) {
+    dom.verbTooltip.hidden = true;
     clearNode(dom.questionPromptText);
     clearNode(dom.verbBadgeFallback);
     dom.verbBadgeFallback.hidden = true;
 
-    const verbKey = getVerbKey(q);
     const prompt = String(q.vraagtekst || "");
+    if (!enableHighlight) {
+      dom.questionPromptText.textContent = prompt;
+      return;
+    }
+
+    const verbKey = getVerbKey(q);
     const targetVerb = String(q.examenwerkwoord || "").trim();
 
     if (targetVerb) {
@@ -1946,6 +1990,9 @@
     } else {
       dom.questionCard.hidden = false;
       const curQ = getCurrentQuestion();
+      if (curQ) {
+        renderPromptWithVerbHighlight(curQ, stepKey !== 1);
+      }
       dom.sourcesBox.hidden = !(curQ && Array.isArray(curQ.bronnen) && curQ.bronnen.length > 0);
     }
 
@@ -1971,11 +2018,446 @@
     dom.revisedWordCount.textContent = words + (words === 1 ? " woord" : " woorden");
   }
 
+  // --------------------------------------------------------------------------
+  // AI-coach & AI-nakijkhulp (Optie 1: Cloudflare Worker + Gemini API)
+  // --------------------------------------------------------------------------
+  function getAiMode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("ai") === "demo") return "demo";
+    } catch (_) {
+      // negeer URLSearchParams-fout
+    }
+    if (AI_CONFIG && String(AI_CONFIG.endpoint || "").trim()) {
+      return "live";
+    }
+    try {
+      const proto = window.location.protocol;
+      const host = window.location.hostname;
+      if (proto === "file:" || host === "localhost" || host === "127.0.0.1") {
+        return "local-demo";
+      }
+    } catch (_) {
+      // negeer
+    }
+    return "disabled";
+  }
+
+  function loadClassCode() {
+    try {
+      return window.sessionStorage.getItem(CLASS_CODE_STORAGE_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function saveClassCode(code) {
+    const clean = String(code || "").trim();
+    try {
+      if (clean) window.sessionStorage.setItem(CLASS_CODE_STORAGE_KEY, clean);
+      else window.sessionStorage.removeItem(CLASS_CODE_STORAGE_KEY);
+    } catch (_) {
+      // negeer opslagfout
+    }
+    if (dom.aiCoachCodeInput && dom.aiCoachCodeInput.value !== clean) {
+      dom.aiCoachCodeInput.value = clean;
+    }
+    if (dom.aiGradeCodeInput && dom.aiGradeCodeInput.value !== clean) {
+      dom.aiGradeCodeInput.value = clean;
+    }
+  }
+
+  function buildAiPayload(mode, q, studentAnswer) {
+    const bronnenTekst = Array.isArray(q.bronnen)
+      ? q.bronnen
+          .map(function (b) {
+            const parts = [];
+            if (b.titel) parts.push(b.titel);
+            if (b.omschrijving) parts.push(b.omschrijving);
+            if (b.tekst) parts.push(String(b.tekst).slice(0, 800));
+            return parts.join(" — ");
+          })
+          .join("\n")
+          .slice(0, 1800)
+      : "";
+
+    return {
+      mode: mode,
+      classCode: loadClassCode(),
+      studentAnswer: String(studentAnswer || "").trim().slice(0, 2500),
+      question: {
+        jaar: q.jaar,
+        tijdvak: q.tijdvak,
+        opgaveTitel: q.opgaveTitel,
+        vraagnummer: q.vraagnummer,
+        domein: q.domein,
+        vraagtype: q.vraagtype,
+        punten: q.punten,
+        context: q.context || "",
+        vraagtekst: q.vraagtekst || "",
+        bronnenTekst: bronnenTekst,
+        scorepunten: Array.isArray(q.scorepunten) ? q.scorepunten : [],
+        modelantwoord: q.modelantwoord || "",
+        examentip: q.examentip || "",
+        aanvulling: q.aanvulling || ""
+      }
+    };
+  }
+
+  function generateDemoAiResponse(mode, q, studentAnswer) {
+    const norm = normalizeText(studentAnswer);
+    const analysis = analyzeAnswer(q, studentAnswer);
+
+    if (mode === "coach") {
+      const hasCause = findMatchedSignals(studentAnswer, CAUSE_EFFECT_SIGNALS).length > 0;
+      const hasComp = findMatchedSignals(studentAnswer, COMPARISON_SIGNALS).length > 0;
+      const hasSource = findMatchedSignals(studentAnswer, SOURCE_SIGNALS).length > 0 || /\d/.test(studentAnswer);
+      const hits = [];
+      const totalGroups = Array.isArray(q.kernbegrippen) ? q.kernbegrippen.length : 0;
+      if (totalGroups > 0) {
+        q.kernbegrippen.forEach(function (group) {
+          if (Array.isArray(group) && group.some(function (syn) { return containsTerm(norm, syn); })) {
+            hits.push(true);
+          }
+        });
+      }
+
+      const hulpvragen = [];
+      if (totalGroups > 0 && hits.length < totalGroups) {
+        hulpvragen.push(
+          "Je noemt nog niet alle verwachte deelaspecten (" +
+            hits.length +
+            " van " +
+            totalGroups +
+            " kernpunten herkend). Welk onderdeel van de vraag of welk gedachtestreepje kun je nog verder uitwerken?"
+        );
+      }
+      if ((q.vraagtype === "Verklaar / Leg uit" || q.vraagtype === "Beredeneer") && !hasCause) {
+        hulpvragen.push(
+          "Hoe leidt jouw eerste constatering precies tot het eindgevolg? Welke tussenstap kun je nog met 'doordat' of 'waardoor' verbinden?"
+        );
+      }
+      if (q.vraagtype === "Vergelijk" && !hasComp) {
+        hulpvragen.push(
+          "Staan beide gebieden of situaties direct naast elkaar op hetzelfde kenmerk? Hoe zou je het contrast in één zin kunnen verwoorden?"
+        );
+      }
+      if (q.checks && q.checks.bronverwijzing && !hasSource) {
+        hulpvragen.push(
+          "Welk concreet gegeven, getal of patroon uit de bron onderbouwt jouw redenering?"
+        );
+      }
+      if (hulpvragen.length < 2) {
+        hulpvragen.push(
+          "Welk aardrijkskundig vakbegrip of schaalniveau maakt jouw formulering nog scherper en examengerichter?"
+        );
+      }
+      if (hulpvragen.length < 2) {
+        hulpvragen.push(
+          "Lees de vraagzin nog eens streng na: beantwoord je exact wat het examenwerkwoord vraagt zonder overbodige zijsporen?"
+        );
+      }
+
+      return {
+        isDemo: true,
+        sterkPunt:
+          hits.length > 0
+            ? "Je zet een goede basis neer en raakt al " + hits.length + " van de " + totalGroups + " inhoudelijke kernpunten."
+            : "Je hebt een duidelijke eerste poging gedaan (" + analysis.words + " woorden) om de vraag te beantwoorden.",
+        hulpvragen: hulpvragen.slice(0, 3),
+        formuleertip:
+          q.vraagtype === "Vergelijk"
+            ? "Koppel beide kanten expliciet in één vergelijkende zin (bijv. met 'terwijl' of 'in tegenstelling tot')."
+            : q.vraagtype === "Noem"
+              ? "Houd het kort, overzichtelijk en geef precies het gevraagde aantal punten."
+              : "Bouw je antwoord op als korte keten: oorzaak → mechanisme/proces → gevolg."
+      };
+    }
+
+    // Demo-nakijken: schat per scorepunt op basis van woordoverlap / kernbegrippen
+    const scorepunten = Array.isArray(q.scorepunten) ? q.scorepunten : [];
+    const groups = Array.isArray(q.kernbegrippen) ? q.kernbegrippen : [];
+    let total = 0;
+    const beoordeling = scorepunten.map(function (sp, idx) {
+      let matched = false;
+      let partial = false;
+
+      if (groups[idx] && Array.isArray(groups[idx])) {
+        matched = groups[idx].some(function (syn) { return containsTerm(norm, syn); });
+      }
+      if (!matched) {
+        const words = normalizeText(sp.beschrijving)
+          .split(" ")
+          .filter(function (w) {
+            return w.length >= 6 && !["antwoord", "moet", "blijken", "gelijke", "strekking", "tussen", "waardoor", "worden", "uitspraak"].includes(w);
+          });
+        const unique = Array.from(new Set(words)).slice(0, 8);
+        const hits = unique.filter(function (w) { return norm.includes(w); }).length;
+        if (unique.length > 0 && hits >= 2) matched = true;
+        else if (hits === 1) partial = true;
+      }
+
+      const status = matched ? "behaald" : partial ? "deels" : "gemist";
+      const adviesVink = status === "behaald";
+      if (adviesVink) total += Number(sp.punten) || 0;
+      const toelichting =
+        status === "behaald"
+          ? "(Demo) Dit kernpunt lijkt aanwezig in jouw antwoord; controleer nog even de exacte formulering."
+          : status === "deels"
+            ? "(Demo) Je zit in de richting, maar controleer of de hele tussenstap en het juiste vakbegrip er staan."
+            : "(Demo) Dit scorepunt wordt nog niet duidelijk herkend in jouw antwoord.";
+      return { index: idx, status: status, adviesVink: adviesVink, toelichting: toelichting };
+    });
+
+    const clamped = Math.min(q.punten, total);
+    return {
+      isDemo: true,
+      beoordeling: beoordeling,
+      totaalVoorstel: clamped,
+      samenvatting:
+        "Voorbeeldbeoordeling (DEMO): " +
+        clamped +
+        " van de " +
+        q.punten +
+        " punten herkend. Koppel een Cloudflare Worker om echt met Gemini na te kijken."
+    };
+  }
+
+  async function requestAi(mode, q, studentAnswer) {
+    const aiMode = getAiMode();
+    if (aiMode === "disabled") {
+      throw new Error("AI-koppeling is nog niet geactiveerd.");
+    }
+    if (aiMode === "demo" || aiMode === "local-demo") {
+      await new Promise(function (resolve) { setTimeout(resolve, 250); });
+      return generateDemoAiResponse(mode, q, studentAnswer);
+    }
+
+    const payload = buildAiPayload(mode, q, studentAnswer);
+    const res = await fetch(AI_CONFIG.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (_) {
+      data = null;
+    }
+
+    if (!res.ok) {
+      const err = new Error((data && data.message) || "De AI-dienst gaf een foutmelding (" + res.status + ").");
+      err.code = data && data.error ? data.error : "HTTP_" + res.status;
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function updateAiCoachUI(q) {
+    if (!dom.aiCoachBox) return;
+    const aiMode = getAiMode();
+    if (aiMode === "disabled") {
+      dom.aiCoachBox.hidden = true;
+      return;
+    }
+    dom.aiCoachBox.hidden = false;
+
+    const isDemo = aiMode === "demo" || aiMode === "local-demo";
+    dom.aiCoachModeBadge.textContent = isDemo ? "DEMO · Anti-spoiler" : "Anti-spoiler";
+    dom.aiCoachDesc.textContent = isDemo
+      ? "Voorbeeldmodus (lokaal): probeer hieronder hoe de AI-coach socratische hulpvragen geeft zonder het antwoord te verklappen. Vul in app.js de Worker-URL in om live met Gemini te koppelen."
+      : "Wil je gerichte denkvragen op basis van jouw eerste antwoord? De AI-coach verklapt het antwoord niet, maar helpt je ontbrekende stappen zelf te vinden.";
+
+    const showCode = aiMode === "live" && (state.draft.needsClassCode || Boolean(AI_CONFIG.requireClassCode));
+    dom.aiCoachCodeRow.hidden = !showCode;
+    if (showCode) dom.aiCoachCodeInput.value = loadClassCode();
+
+    dom.aiCoachBtn.disabled = Boolean(state.draft.aiBusy);
+    clearNode(dom.aiCoachResult);
+
+    if (state.draft.aiCoach && state.draft.aiCoachForAnswer === state.draft.firstAnswer) {
+      const data = state.draft.aiCoach;
+      dom.aiCoachResult.hidden = false;
+      dom.aiCoachResult.classList.remove("ai-result-error");
+
+      if (data.sterkPunt) {
+        const strongWrap = el("div", "ai-result-section");
+        strongWrap.appendChild(el("strong", "", "Wat al goed gaat"));
+        strongWrap.appendChild(el("p", "", data.sterkPunt));
+        dom.aiCoachResult.appendChild(strongWrap);
+      }
+
+      if (Array.isArray(data.hulpvragen) && data.hulpvragen.length > 0) {
+        const qWrap = el("div", "ai-result-section");
+        qWrap.appendChild(el("strong", "", "Hulpvragen voor jouw herschrijfronde"));
+        const ol = el("ol", "ai-questions-list");
+        data.hulpvragen.forEach(function (hq) {
+          ol.appendChild(el("li", "", hq));
+        });
+        qWrap.appendChild(ol);
+        dom.aiCoachResult.appendChild(qWrap);
+      }
+
+      if (data.formuleertip) {
+        const tipWrap = el("div", "ai-result-section ai-result-tip");
+        tipWrap.appendChild(el("strong", "", "Formuleertip"));
+        tipWrap.appendChild(el("p", "", data.formuleertip));
+        dom.aiCoachResult.appendChild(tipWrap);
+      }
+      dom.aiCoachBtn.textContent = "Vernieuw AI-hulpvragen";
+    } else {
+      dom.aiCoachResult.hidden = true;
+      dom.aiCoachBtn.textContent = "Vraag AI-hulpvragen";
+    }
+  }
+
+  function renderStep3AiQuestions() {
+    if (!dom.step3AiQuestions) return;
+    clearNode(dom.step3AiQuestions);
+    const data = state.draft.aiCoach;
+    if (!data || !Array.isArray(data.hulpvragen) || data.hulpvragen.length === 0) {
+      dom.step3AiQuestions.hidden = true;
+      return;
+    }
+    dom.step3AiQuestions.hidden = false;
+    dom.step3AiQuestions.appendChild(el("strong", "ai-reminder-title", "AI-hulpvragen bij het herschrijven"));
+    const ol = el("ol", "ai-questions-list");
+    data.hulpvragen.forEach(function (hq) {
+      ol.appendChild(el("li", "", hq));
+    });
+    dom.step3AiQuestions.appendChild(ol);
+  }
+
+  function updateAiGradeUI(q) {
+    if (!dom.aiGradeBox) return;
+    const aiMode = getAiMode();
+    if (aiMode === "disabled") {
+      dom.aiGradeBox.hidden = true;
+      return;
+    }
+    dom.aiGradeBox.hidden = false;
+
+    const isDemo = aiMode === "demo" || aiMode === "local-demo";
+    dom.aiGradeModeBadge.textContent = isDemo ? "DEMO · jij houdt de eindcontrole" : "jij houdt de eindcontrole";
+    dom.aiGradeDesc.textContent = isDemo
+      ? "Voorbeeldmodus (lokaal): bekijk hoe een voorlopige AI-beoordeling per scorepunt verschijnt. Vul in app.js de Worker-URL in om live met Gemini na te kijken."
+      : "Laat AI je definitieve antwoord per scorepunt langs het correctievoorschrift leggen. Controleer het voorstel altijd zelf.";
+
+    const showCode = aiMode === "live" && (state.draft.needsClassCode || Boolean(AI_CONFIG.requireClassCode));
+    dom.aiGradeCodeRow.hidden = !showCode;
+    if (showCode) dom.aiGradeCodeInput.value = loadClassCode();
+
+    dom.aiGradeBtn.disabled = Boolean(state.draft.aiBusy);
+    clearNode(dom.aiGradeSummary);
+
+    if (state.draft.aiGrade && state.draft.aiGradeForAnswer === state.draft.revisedAnswer) {
+      const g = state.draft.aiGrade;
+      dom.aiGradeSummary.hidden = false;
+      dom.aiGradeSummary.classList.remove("ai-result-error");
+      dom.aiGradeSummary.appendChild(
+        el("strong", "", "AI-voorstel: " + g.totaalVoorstel + " / " + q.punten + " punten")
+      );
+      dom.aiGradeSummary.appendChild(el("p", "", g.samenvatting || ""));
+      dom.applyAiScoreBtn.hidden = false;
+      dom.aiGradeBtn.textContent = "Opnieuw laten nakijken";
+    } else {
+      dom.aiGradeSummary.hidden = true;
+      dom.applyAiScoreBtn.hidden = true;
+      dom.aiGradeBtn.textContent = "Laat AI mijn antwoord nakijken";
+    }
+  }
+
+  async function handleAiCoachClick() {
+    const q = getCurrentQuestion();
+    const answer = state.draft.firstAnswer || dom.firstAnswerInput.value.trim();
+    if (!q || answer.length < 3 || state.draft.aiBusy) return;
+
+    state.draft.aiBusy = true;
+    dom.aiCoachBtn.disabled = true;
+    dom.aiCoachStatus.textContent = "AI denkt even mee...";
+    dom.aiCoachResult.classList.remove("ai-result-error");
+
+    try {
+      const result = await requestAi("coach", q, answer);
+      state.draft.aiCoach = result;
+      state.draft.aiCoachForAnswer = answer;
+      dom.aiCoachStatus.textContent = result && result.isDemo ? "Voorbeeldhulpvragen geladen (DEMO)." : "Hulpvragen klaar.";
+      updateAiCoachUI(q);
+    } catch (err) {
+      if (err && err.code === "CLASS_CODE_REQUIRED") {
+        state.draft.needsClassCode = true;
+      }
+      dom.aiCoachStatus.textContent = "";
+      updateAiCoachUI(q);
+      dom.aiCoachResult.hidden = false;
+      dom.aiCoachResult.classList.add("ai-result-error");
+      clearNode(dom.aiCoachResult);
+      dom.aiCoachResult.appendChild(el("p", "", (err && err.message) || "Kon geen AI-hulpvragen ophalen."));
+    } finally {
+      state.draft.aiBusy = false;
+      dom.aiCoachBtn.disabled = false;
+    }
+  }
+
+  async function handleAiGradeClick() {
+    const q = getCurrentQuestion();
+    const answer = state.draft.revisedAnswer || dom.revisedAnswerInput.value.trim() || state.draft.firstAnswer;
+    if (!q || !answer || state.draft.aiBusy) return;
+
+    state.draft.aiBusy = true;
+    dom.aiGradeBtn.disabled = true;
+    dom.aiGradeStatus.textContent = "AI kijkt na...";
+    dom.aiGradeSummary.classList.remove("ai-result-error");
+
+    try {
+      const result = await requestAi("grade", q, answer);
+      state.draft.aiGrade = result;
+      state.draft.aiGradeForAnswer = answer;
+      dom.aiGradeStatus.textContent = result && result.isDemo ? "Voorbeeldbeoordeling geladen (DEMO)." : "Nakijkvoorstel klaar.";
+      updateAiGradeUI(q);
+      renderRubric(q);
+    } catch (err) {
+      if (err && err.code === "CLASS_CODE_REQUIRED") {
+        state.draft.needsClassCode = true;
+      }
+      dom.aiGradeStatus.textContent = "";
+      updateAiGradeUI(q);
+      dom.aiGradeSummary.hidden = false;
+      dom.aiGradeSummary.classList.add("ai-result-error");
+      clearNode(dom.aiGradeSummary);
+      dom.aiGradeSummary.appendChild(el("p", "", (err && err.message) || "Kon antwoord niet laten nakijken."));
+    } finally {
+      state.draft.aiBusy = false;
+      dom.aiGradeBtn.disabled = false;
+    }
+  }
+
+  function applyAiScoreCheckboxes() {
+    const q = getCurrentQuestion();
+    const grade = state.draft.aiGrade;
+    if (!q || !grade || !Array.isArray(grade.beoordeling)) return;
+
+    q.scorepunten.forEach(function (_sp, idx) {
+      const item = grade.beoordeling.find(function (b) { return Number(b.index) === idx; });
+      state.draft.checkedIndices[idx] = Boolean(item && item.adviesVink);
+    });
+    renderRubric(q);
+    persistCurrentQuestionScore(q);
+    dom.aiGradeStatus.textContent = "AI-vinkjes overgenomen — pas gerust aan als je het ergens anders over denkt.";
+  }
+
   function enterStep2() {
     const q = getCurrentQuestion();
     const first = dom.firstAnswerInput.value.trim();
     if (!q || first.length < 3) return;
 
+    if (first !== state.draft.aiCoachForAnswer) {
+      state.draft.aiCoach = null;
+      state.draft.aiCoachForAnswer = "";
+    }
     state.draft.firstAnswer = first;
     state.draft.analysis = analyzeAnswer(q, first);
     if (!state.draft.revisedAnswer) {
@@ -1983,6 +2465,7 @@
     }
 
     dom.step2FirstAnswerPreview.textContent = first;
+    dom.aiCoachStatus.textContent = "";
 
     // Feedbackkaarten
     clearNode(dom.feedbackList);
@@ -1996,6 +2479,8 @@
       card.appendChild(body);
       dom.feedbackList.appendChild(card);
     });
+
+    updateAiCoachUI(q);
 
     // Zelfcheck-vinkjes
     const questions = getSelfCheckQuestions(q);
@@ -2029,6 +2514,7 @@
       });
     }
 
+    renderStep3AiQuestions();
     showStep(3);
   }
 
@@ -2038,7 +2524,13 @@
 
     state.draft.gaveUp = Boolean(gaveUp);
     const revised = dom.revisedAnswerInput.value.trim();
-    state.draft.revisedAnswer = revised || state.draft.firstAnswer;
+    const finalAnswer = revised || state.draft.firstAnswer;
+    if (finalAnswer !== state.draft.aiGradeForAnswer) {
+      state.draft.aiGrade = null;
+      state.draft.aiGradeForAnswer = "";
+    }
+    state.draft.revisedAnswer = finalAnswer;
+    dom.aiGradeStatus.textContent = "";
 
     dom.step4FinalAnswer.textContent = state.draft.gaveUp
       ? state.draft.revisedAnswer + "\n\n(Gekozen om het nakijkmodel direct te bekijken.)"
@@ -2056,6 +2548,7 @@
       });
     }
 
+    updateAiGradeUI(q);
     renderRubric(q);
     renderModelAnswer(dom.step4ModelAnswer, q.modelantwoord);
     dom.step4ExamTip.textContent = q.examentip || "";
@@ -2079,6 +2572,13 @@
         dom.rubricAanvulling.hidden = true;
       }
     }
+    const aiAssessments =
+      state.draft.aiGrade &&
+      state.draft.aiGradeForAnswer === state.draft.revisedAnswer &&
+      Array.isArray(state.draft.aiGrade.beoordeling)
+        ? state.draft.aiGrade.beoordeling
+        : null;
+
     clearNode(dom.rubricList);
     q.scorepunten.forEach(function (sp, idx) {
       const isChecked = Boolean(state.draft.checkedIndices[idx]);
@@ -2095,6 +2595,22 @@
       const textWrap = el("div", "rubric-item-text");
       textWrap.appendChild(el("span", "rubric-pts", "+" + sp.punten + " pt"));
       textWrap.appendChild(document.createTextNode(sp.beschrijving));
+
+      if (aiAssessments) {
+        const aiItem = aiAssessments.find(function (b) { return Number(b.index) === idx; });
+        if (aiItem) {
+          const note = el("div", "rubric-ai-note");
+          const badgeLabel =
+            aiItem.status === "behaald"
+              ? "AI: Behaald"
+              : aiItem.status === "deels"
+                ? "AI: Deels (0 pt)"
+                : "AI: Gemist";
+          note.appendChild(el("span", "ai-status-badge " + aiItem.status, badgeLabel));
+          note.appendChild(document.createTextNode(" " + (aiItem.toelichting || "")));
+          textWrap.appendChild(note);
+        }
+      }
 
       label.appendChild(checkbox);
       label.appendChild(textWrap);
@@ -2426,6 +2942,26 @@
 
     dom.firstAnswerInput.addEventListener("input", updateFirstAnswerControls);
     dom.toStep2Btn.addEventListener("click", enterStep2);
+
+    if (dom.aiCoachBtn) {
+      dom.aiCoachBtn.addEventListener("click", handleAiCoachClick);
+    }
+    if (dom.aiGradeBtn) {
+      dom.aiGradeBtn.addEventListener("click", handleAiGradeClick);
+    }
+    if (dom.applyAiScoreBtn) {
+      dom.applyAiScoreBtn.addEventListener("click", applyAiScoreCheckboxes);
+    }
+    if (dom.aiCoachCodeInput) {
+      dom.aiCoachCodeInput.addEventListener("input", function () {
+        saveClassCode(dom.aiCoachCodeInput.value);
+      });
+    }
+    if (dom.aiGradeCodeInput) {
+      dom.aiGradeCodeInput.addEventListener("input", function () {
+        saveClassCode(dom.aiGradeCodeInput.value);
+      });
+    }
 
     dom.toggleHintBtn.addEventListener("click", function () {
       const open = dom.hintContent.hidden;

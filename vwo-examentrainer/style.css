@@ -2147,6 +2147,211 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   AI-coach & AI-nakijkhulp (Optie 1: Cloudflare Worker + Gemini API)
+   ========================================================================== */
+
+.ai-box,
+.ai-grade-card {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.ai-grade-card {
+  margin-top: 0;
+}
+
+.ai-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
+}
+
+.ai-box-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ai-box-title-group h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink-primary);
+}
+
+.ai-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ai-sub-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ai-box-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.ai-code-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.ai-code-row label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.ai-code-input {
+  width: 220px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.ai-action-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ai-result,
+.ai-grade-summary {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  background: var(--bg-surface);
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.ai-result-error {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ai-result-section + .ai-result-section {
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.ai-result-section strong,
+.ai-grade-summary strong,
+.ai-reminder-title {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+}
+
+.ai-result-section p,
+.ai-grade-summary p {
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+.ai-questions-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ai-result-tip {
+  background: var(--warn-bg);
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-xs);
+  border-top: 0 !important;
+  border: 1px solid var(--warn-border);
+}
+
+.ai-result-tip strong {
+  color: var(--warn-ink);
+}
+
+.ai-step3-reminder {
+  margin-bottom: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  font-size: 0.86rem;
+}
+
+.rubric-ai-note {
+  margin-top: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.ai-status-badge {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.ai-status-badge.behaald {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border: 1px solid var(--ok-border);
+}
+
+.ai-status-badge.deels {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+}
+
+.ai-status-badge.gemist {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+/* ==========================================================================
    Responsive (Chromebook, tablet, telefoon)
    ========================================================================== */
 
@@ -2255,5 +2460,19 @@ textarea:focus {
 
   .step-actions-split .btn-link-subtle {
     text-align: center;
+  }
+
+  .ai-action-row,
+  .ai-code-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ai-code-input {
+    width: 100%;
+  }
+
+  .ai-action-row .btn {
+    width: 100%;
   }
 }
