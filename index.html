@@ -90,6 +90,48 @@
 
         <!-- 4. Accordeon-hoofdstukken (gevuld vanuit js/curriculum.js) -->
         <section class="chapters-region" id="chaptersContainer" aria-live="polite"></section>
+
+        <!-- 5. Inklapbaar infopunt over de docent en het doel van deze website -->
+        <details class="about-card" id="over-deze-website">
+          <summary class="about-summary" aria-labelledby="aboutHeading">
+            <div class="about-header">
+              <span class="about-badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </span>
+              <div>
+                <p class="about-kicker">Over de website &amp; docent</p>
+                <h2 class="about-title" id="aboutHeading">Aardrijkskunde visueel en tastbaar maken</h2>
+              </div>
+            </div>
+            <svg class="about-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+
+          <div class="about-panel">
+            <div class="about-body">
+              <p>
+                Welkom op mijn aardrijkskundewebsite! Ik ben aardrijkskundedocent (<strong>meneer vd Oudenaller</strong>)
+                en geef vooral les aan de <strong>onderbouw van havo en vwo</strong> (klas 1 t/m 3).
+              </p>
+              <p>
+                De 3D-modellen, animaties, interactieve kaarten en oefeningen op deze website heb ik zelf ontworpen en
+                gebouwd met behulp van <strong>AI</strong>. Mijn doel is om aardrijkskundige processen en begrippen — van
+                platentektoniek en seizoenen tot de gesteentekringloop en kaartvaardigheden — veel <strong>visueler</strong>
+                te maken, zodat je ze zelf kunt bekijken, draaien en beter begrijpt.
+              </p>
+            </div>
+
+            <ul class="about-highlights" aria-label="Kenmerken van deze website">
+              <li><span class="highlight-dot highlight-dot-green" aria-hidden="true"></span>Onderbouw havo/vwo (klas 1–3)</li>
+              <li><span class="highlight-dot highlight-dot-amber" aria-hidden="true"></span>Gemaakt met AI voor de les</li>
+            </ul>
+          </div>
+        </details>
       </div>
     </main>
   </div>
