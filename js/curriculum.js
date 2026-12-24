@@ -125,6 +125,12 @@ window.CURRICULUM_DATA = [
             note: 'Van V-dal naar U-dal, firnbekken, morenen en terugtrekking'
           },
           {
+            title: 'Loop van de rivier 3D (Stroomgebied van de Rijn)',
+            url: 'rivier-stroomgebied-3d/index.html',
+            type: '3D-model',
+            note: 'Van Alpen tot Noordzee: boven-, midden- en benedenloop, verhang, meanders, natuurlijke delta vs. gekanaliseerd, seizoensregime & oefenvragen'
+          },
+          {
             title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',
             url: 'modellen/soorten-kusten-3d.html',
             type: '3D-model',
