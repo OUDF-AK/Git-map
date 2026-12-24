@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Landen cijfers vergelijken · Meneer vd Oudenaller</title>
+  <meta name="description" content="Vergelijk bevolkings- en demografiecijfers van ~217 landen van 1960 tot heden: geboorte- en sterftecijfer (demografisch transitiemodel), levensverwachting, vruchtbaarheid, verstedelijking en bevolkingsdichtheid op basis van open Wereldbank-data." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css?v=2" />
+</head>
+<body>
+  <!-- =====================================================================
+       1. COMPACTE BOVENBALK (HUISSTIJL AK-OUDF.NL)
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand-wrap">
+        <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
+        <div class="brand-text">
+          <h1 class="brand-title">Landen cijfers vergelijken</h1>
+          <span class="brand-sub">Bevolking &amp; demografie (1960–heden) · Open data: Wereldbank</span>
+        </div>
+      </div>
+
+      <nav class="section-pills" aria-label="Onderdelen op deze pagina">
+        <a href="#vergelijken" class="section-pill is-active">Landen vergelijken</a>
+        <a href="#bevolkingsdiagram" class="section-pill">Bevolkingsdiagram</a>
+        <a href="#landentabel" class="section-pill">Landentabel</a>
+        <a href="#opdrachten" class="section-pill">Oefenen &amp; begrippen</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="sync-badge is-loading" id="syncBadge" aria-live="polite">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="syncText">Data laden…</span>
+        </span>
+        <a href="../index.html?klas=landen-vergelijken" class="back-link" aria-label="Terug naar startpagina">
+          <span aria-hidden="true">&larr;</span> Startpagina
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- =====================================================================
+         2. SECTIE 1: LANDENVERGELIJKER (PROFIEL + 8 KPI'S + GRAFIEK 1960–HEDEN)
+         ===================================================================== -->
+    <section class="shell module-section" id="vergelijken" aria-labelledby="compareHeading">
+      <div class="section-intro">
+        <div>
+          <p class="section-kicker">Interactieve landenanalyse · 1960–heden</p>
+          <h2 class="section-title" id="compareHeading">Demografische ontwikkeling per land</h2>
+          <p class="section-lead">
+            Kies één of twee landen om bevolkingsgroei, geboorte- en sterftecijfer (demografisch transitiemodel),
+            levensverwachting en verstedelijking naast elkaar te bekijken.
+          </p>
+        </div>
+      </div>
+
+      <!-- Snelkeuze-rij + wisselknop -->
+      <div class="quick-bar">
+        <div class="quick-bar-left">
+          <span class="quick-label">Snelkeuze:</span>
+          <div class="quick-picks" id="quickPicks" role="group" aria-label="Snelkeuzelanden instellen als hoofdland"></div>
+        </div>
+        <button type="button" class="swap-btn" id="btnSwapCountries" title="Wissel hoofdland en vergelijkingsland om">
+          <span aria-hidden="true">&#8644;</span> Wissel landen
+        </button>
+      </div>
+
+      <!-- Twee-koloms hoofdlayout -->
+      <div class="compare-grid">
+        <!-- Linkerkolom: Keuzemenu's, 8 KPI-kaarten en DTM-duiding -->
+        <aside class="card profile-card" aria-label="Landenprofiel en kerncijfers">
+          <div class="selector-row">
+            <div class="selector-field">
+              <label for="selectPrimary" class="field-label">
+                <span class="label-dot label-dot-primary" aria-hidden="true"></span>
+                Hoofdland
+              </label>
+              <select id="selectPrimary" class="country-select"></select>
+            </div>
+            <div class="selector-field">
+              <label for="selectCompare" class="field-label">
+                <span class="label-dot label-dot-compare" aria-hidden="true"></span>
+                Vergelijk met (optioneel)
+              </label>
+              <select id="selectCompare" class="country-select"></select>
+            </div>
+          </div>
+
+          <div class="profile-head" id="profileHead">
+            <div class="profile-meta-line" id="profileMetaLine">Regio · ISO</div>
+            <div class="profile-names">
+              <h3 class="profile-name" id="profilePrimaryName">Nederland</h3>
+              <span class="profile-vs-pill" id="profileCompareBadge" hidden></span>
+            </div>
+          </div>
+
+          <!-- 2×4 raster met alle 8 indicatoren -->
+          <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+          <!-- Dynamische duiding van het demografisch transitiemodel -->
+          <div class="dtm-note" id="dtmNote" aria-live="polite"></div>
+        </aside>
+
+        <!-- Rechterkolom: Interactieve tijdreeksgrafiek -->
+        <div class="card chart-card" id="chartCard" aria-label="Tijdreeksgrafiek vanaf 1960">
+          <div class="chart-top">
+            <div class="chart-tabs" id="chartTabs" role="tablist" aria-label="Kies grafiekonderwerp">
+              <button type="button" class="chart-tab is-active" role="tab" aria-selected="true" data-tab="pop">Bevolkingsverloop</button>
+              <button type="button" class="chart-tab" role="tab" aria-selected="false" data-tab="vital">Geboorte- &amp; sterftecijfer</button>
+              <button type="button" class="chart-tab" role="tab" aria-selected="false" data-tab="life">Levensverwachting</button>
+              <button type="button" class="chart-tab" role="tab" aria-selected="false" data-tab="urban">Verstedelijking</button>
+            </div>
+
+            <label class="vital-compare-toggle" id="vitalCompareToggleWrap" hidden>
+              <input type="checkbox" id="toggleCompareVital" />
+              <span>Ook vergelijkingsland tonen</span>
+            </label>
+          </div>
+
+          <div class="chart-legend-row">
+            <div class="chart-legend" id="chartLegend"></div>
+          </div>
+
+          <div class="chart-stage">
+            <div class="chart-loading" id="chartLoading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Gegevens ophalen bij Wereldbank…</span>
+            </div>
+            <svg
+              id="popChartSvg"
+              class="pop-chart-svg"
+              viewBox="0 0 680 330"
+              role="img"
+              tabindex="0"
+              aria-label="Interactieve lijngrafiek van 1960 tot heden. Beweeg de muis over de grafiek of gebruik de pijltjestoetsen om een jaar vast te pinnen."
+            ></svg>
+          </div>
+
+          <div class="chart-readout-bar" id="chartReadoutBar">
+            <div class="readout-content" id="chartReadoutContent">
+              <span class="readout-muted">Beweeg over de grafiek om cijfers per jaar af te lezen.</span>
+            </div>
+            <button type="button" class="unpin-btn" id="btnChartUnpin" hidden>
+              Losmaken <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="chart-footer">
+            <span class="chart-hint">Tip: klik op de grafiek (of gebruik &larr; / &rarr;) om een jaar vast te pinnen en rustig te vergelijken.</span>
+            <span class="chart-source-code" id="chartSourceCode">World Bank · SP.POP.TOTL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2b. SECTIE 2: BEVOLKINGSDIAGRAM (LEEFTIJDSOPBOUW 1960–HEDEN)
+         ===================================================================== -->
+    <section class="shell module-section" id="bevolkingsdiagram" aria-labelledby="pyramidHeading">
+      <div class="card pyramid-card-shell">
+        <div class="pyramid-head">
+          <div>
+            <p class="section-kicker">Leeftijdsopbouw per geslacht · 1960–heden</p>
+            <h2 class="section-title pyramid-title" id="pyramidHeading">Bevolkingsdiagram</h2>
+            <p class="pyramid-lead">
+              Bekijk hoe de leeftijdsopbouw zich ontwikkelt van <strong>piramidevorm</strong> (jong, sterke groei)
+              via <strong>granaatvorm</strong> naar <strong>urnvorm</strong> (vergrijzing). Sleep over de tijdbalk of druk op afspelen.
+            </p>
+          </div>
+          <div class="pyramid-legend" aria-label="Legenda bevolkingsdiagram">
+            <span class="pyramid-legend-item">
+              <span class="pyr-swatch pyr-swatch-male" aria-hidden="true"></span>Mannen
+            </span>
+            <span class="pyramid-legend-item">
+              <span class="pyr-swatch pyr-swatch-female" aria-hidden="true"></span>Vrouwen
+            </span>
+          </div>
+        </div>
+
+        <div class="pyramid-controls" aria-label="Jaarkeuze en animatie bevolkingsdiagram">
+          <button type="button" class="pyr-play-btn" id="btnPyramidPlay" aria-pressed="false">
+            <span id="pyramidPlayIcon" aria-hidden="true">&#9654;</span>
+            <span id="pyramidPlayLabel">Afspelen</span>
+          </button>
+
+          <div class="pyr-slider-group">
+            <label for="pyramidYearSlider" class="sr-only">Jaar van het bevolkingsdiagram</label>
+            <input
+              type="range"
+              id="pyramidYearSlider"
+              class="pyramid-slider"
+              min="1960"
+              max="2025"
+              step="1"
+              value="2025"
+            />
+            <span class="pyramid-year-badge" id="pyramidYearBadge">2025</span>
+          </div>
+
+          <div class="pyr-year-presets" id="pyramidYearPresets" role="group" aria-label="Snelle jaarkeuzes">
+            <button type="button" class="pyr-preset-btn" data-pyr-year="1960">1960</button>
+            <button type="button" class="pyr-preset-btn" data-pyr-year="1980">1980</button>
+            <button type="button" class="pyr-preset-btn" data-pyr-year="2000">2000</button>
+            <button type="button" class="pyr-preset-btn is-active" data-pyr-year="latest">Nieuwst</button>
+          </div>
+        </div>
+
+        <div class="pyramid-grid is-dual" id="pyramidGrid" aria-live="polite">
+          <!-- Gevuld door js/app.js (1 kaart of 2 kaarten naast elkaar op gelijke schaal) -->
+        </div>
+
+        <div class="pyramid-footer">
+          <span class="pyramid-source-note">
+            Bron: World Bank Open Data / UN Population Division (World Population Prospects, CC BY 4.0).
+            Bij twee landen gebruiken beide diagrammen dezelfde horizontale %‑schaal voor een eerlijke vergelijking.
+          </span>
+          <span class="pyramid-scale-note" id="pyramidScaleNote">Gelijke schaal · % van totale bevolking</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. SECTIE 2: DOORZOEKBARE & SORTEERBARE LANDENTABEL (~217 LANDEN)
+         ===================================================================== -->
+    <section class="shell module-section" id="landentabel" aria-labelledby="tableHeading">
+      <div class="card table-card">
+        <div class="table-header">
+          <div>
+            <p class="section-kicker">Volledig overzicht</p>
+            <h2 class="section-title table-title" id="tableHeading">Alle landen op een rij</h2>
+          </div>
+          <span class="table-count-badge" id="tableCountBadge">Laden…</span>
+        </div>
+
+        <div class="table-controls">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="tableSearch"
+              class="table-search"
+              placeholder="Zoek op landnaam of ISO-code (bijv. Nigeria, NLD, Japan)…"
+              aria-label="Zoek een land in de tabel"
+            />
+          </div>
+
+          <div class="region-pills" id="regionPills" role="group" aria-label="Filter op wereldregio"></div>
+        </div>
+
+        <div class="table-legend-bar">
+          <span class="tbl-legend-item">
+            <span class="label-dot label-dot-primary" aria-hidden="true"></span>
+            Klik op een rij = stel in als <strong>Hoofdland</strong>
+          </span>
+          <span class="tbl-legend-item">
+            <span class="label-dot label-dot-compare" aria-hidden="true"></span>
+            Klik op <strong>Vergelijk</strong> = zet naast het huidige hoofdland
+          </span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="countriesTable">
+            <thead>
+              <tr>
+                <th scope="col" class="col-country">
+                  <button type="button" class="sort-btn" data-sort="nameNl">Land <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="pop">Bevolking <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="growth">Groei/jr <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="birth">Geboorte <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="death">Sterfte <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="life">Levensverw. <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="fertility">Vruchtb. <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="urban">Stedelijk <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-num">
+                  <button type="button" class="sort-btn" data-sort="density">Dichtheid <span class="sort-arrow" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" class="col-action">Vergelijk</th>
+              </tr>
+            </thead>
+            <tbody id="countriesTableBody">
+              <tr>
+                <td colspan="10" class="table-empty-cell">Landencijfers ophalen bij de Wereldbank…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECTIE 3: ONDERZOEKSOPDRACHTEN & BEGRIPPEN
+         ===================================================================== -->
+    <section class="shell module-section" id="opdrachten" aria-labelledby="quizHeading">
+      <div class="bottom-grid">
+        <div class="card quiz-card">
+          <div class="panel-header">
+            <p class="section-kicker">Zelf onderzoeken</p>
+            <h2 class="panel-title" id="quizHeading">Onderzoeksopdrachten met de grafieken</h2>
+            <p class="panel-sub">
+              Laad eerst het landenpaar in de grafiek hierboven en kies daarna het best passende antwoord.
+            </p>
+          </div>
+          <div class="quiz-list" id="quizList"></div>
+        </div>
+
+        <div class="card glossary-card">
+          <div class="panel-header">
+            <p class="section-kicker">Uitleg &amp; bron</p>
+            <h2 class="panel-title">Kernbegrippen</h2>
+            <p class="panel-sub">Klik op een begrip om de uitleg open of dicht te klappen.</p>
+          </div>
+          <div class="glossary-list" id="glossaryList"></div>
+
+          <div class="source-box">
+            <strong>Bronvermelding &amp; toelichting</strong>
+            <p>
+              Alle cijfers worden waar mogelijk live opgehaald uit de open database van de
+              <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noopener noreferrer">World Bank Open Data (World Development Indicators, CC BY 4.0)</a>,
+              inclusief leeftijdsopbouw uit <em>UN World Population Prospects</em> (VN-bevolkingsdivisie).
+              Sommige indicatoren lopen een jaar achter op het totale bevolkingscijfer omdat landen cijfers niet op exact hetzelfde moment aanleveren.
+            </p>
+            <p class="source-note" id="fallbackNotice" hidden>
+              Let op: de live verbinding met de Wereldbank is op dit moment niet bereikbaar. Je ziet daarom een compacte offline voorbeelddataset voor 11 kernlanden.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde onderbouw HAVO/VWO · Open data: World Bank WDI (CC BY 4.0)</span>
+      <span class="mono-footer" id="footerSyncInfo">Landen cijfers vergelijken</span>
+    </div>
+  </footer>
+
+  <script src="js/countries-nl.js?v=2"></script>
+  <script src="js/wb-api.js?v=3"></script>
+  <script src="js/chart.js?v=2"></script>
+  <script src="js/pyramid.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>

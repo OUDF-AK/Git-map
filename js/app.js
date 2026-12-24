@@ -16,6 +16,7 @@
       '2',
       '3',
       'kaarten',
+      'landen-vergelijken',
       'handige-links',
       ...curriculum.map((g) => String(g && g.klas ? g.klas : '').trim().toLowerCase()).filter(Boolean)
     ])
@@ -75,6 +76,7 @@
     const cleaned = String(raw).trim().toLowerCase().replace(/^klas\s*/, '');
     if (cleaned === 'all' || cleaned === 'alle') return 'alles';
     if (cleaned === 'algemeen') return 'handige-links';
+    if (cleaned === 'landen' || cleaned === 'landen-cijfers-vergelijken') return 'landen-vergelijken';
     return VALID_GRADES.includes(cleaned) ? cleaned : null;
   }
 
@@ -119,7 +121,7 @@
     if (t.includes('3d')) return 'type-badge type-3d';
     if (t.includes('animatie')) return 'type-badge type-animatie';
     if (t.includes('opdracht')) return 'type-badge type-opdracht';
-    if (t.includes('kaart') || t.includes('gis')) return 'type-badge type-link';
+    if (t.includes('kaart') || t.includes('gis') || t.includes('data')) return 'type-badge type-link';
     return 'type-badge type-uitleg';
   }
 

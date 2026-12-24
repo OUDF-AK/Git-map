@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaartvaardigheden · Klas 1 havo/vwo · Meneer vd Oudenaller</title>
+  <meta name="description" content="Eigen, auteursrechtvrije interactieve leermodule kaartvaardigheden voor 1 havo/vwo: kaartelementen, kaartsoorten, twee kaarten vergelijken, schaal en liniaal, atlaszoekingangen, begrippenkaarten en Kaart-Challenge." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Sticky bovenbalk (ak-oudf.nl huisstijl: geen Digibord-modus-knop) -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
+        <div class="brand-text">
+          <h1 class="brand-title">Kaartvaardigheden</h1>
+          <span class="brand-sub">Klas 1 havo/vwo · Kaartlezen, schaal &amp; kaartanalyse</span>
+        </div>
+      </div>
+
+      <div class="topbar-right" aria-live="polite">
+        <div class="stat-pill stat-pill-hide-sm" title="Verkende onderdelen">
+          <span>Ontdekt</span>
+          <strong id="headerExplored">0 / 4</strong>
+        </div>
+        <div class="stat-pill stat-pill-amber" title="Beste score op de Kaart-Challenge">
+          <span>Quizscore</span>
+          <strong id="headerQuizScore">0 / 9</strong>
+        </div>
+        <a href="../index.html?klas=1" id="backHomeLink" class="back-link" aria-label="Terug naar startpagina">
+          <span aria-hidden="true">&larr;</span> Startpagina
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 6-tabbladenbalk -->
+  <nav class="tabbar" aria-label="Onderdelen van Kaartvaardigheden">
+    <div class="shell tabbar-inner">
+      <div class="tablist" id="mainTabList" role="tablist" aria-label="Kies een onderdeel">
+        <button type="button" class="tab-btn" role="tab" id="tab-inspector" data-tab="inspector" aria-selected="true" aria-controls="panel-inspector">
+          <span class="tab-num">1</span> Kaart-Inspector <span class="tab-badge" id="badgeInspector">0/4</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-compare" data-tab="compare" aria-selected="false" aria-controls="panel-compare">
+          <span class="tab-num">2</span> Verbanden-Legger
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-scale" data-tab="scale" aria-selected="false" aria-controls="panel-scale">
+          <span class="tab-num">3</span> Schaal &amp; Liniaal
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-atlas" data-tab="atlas" aria-selected="false" aria-controls="panel-atlas">
+          <span class="tab-num">4</span> Atlas &amp; Zoekvak
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-concepts" data-tab="concepts" aria-selected="false" aria-controls="panel-concepts">
+          <span class="tab-num">5</span> Begrippen <span class="tab-badge" id="badgeConcepts">0/12</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-quiz" data-tab="quiz" aria-selected="false" aria-controls="panel-quiz">
+          <span class="tab-num">6</span> Kaart-Challenge <span class="tab-badge" id="badgeQuiz">0/9</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <div class="shell">
+
+      <!-- =================================================================
+           TAB 1: KAART-INSPECTOR (4 kaartelementen & kaartsoorten)
+           ================================================================= -->
+      <section id="panel-inspector" role="tabpanel" aria-labelledby="tab-inspector">
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 1 · Kaartlezen</p>
+            <h2 class="section-title">Kaart-Inspector (X-Ray)</h2>
+            <p class="section-desc">
+              Elke goede kaart heeft vier vaste onderdelen. Kies een kaart en klik op een kaartonderdeel
+              (op de kaart of in het zijpaneel) om alleen dat onderdeel uit te lichten.
+            </p>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="map-toolbar">
+              <div class="btn-row" id="inspectorMapBtns" role="group" aria-label="Kies een inspectiekaart"></div>
+              <button type="button" class="btn btn-sm" id="inspectorResetBtn">Toon hele kaart</button>
+            </div>
+            <div class="inspector-stage">
+              <div class="inspector-svg-wrap" id="inspectorSvgWrap"></div>
+              <div class="map-hover-bar" id="inspectorHoverBar" aria-live="polite">
+                <span>Tip: klik op <strong>titel</strong>, <strong>legenda</strong>, <strong>schaalbalk</strong> of <strong>noordpijl</strong>.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card card-pad" aria-label="Uitleg kaartelement">
+            <p class="eyebrow">De 4 verplichte kaartelementen</p>
+            <div class="element-grid" id="inspectorElementBtns"></div>
+
+            <div class="detail-block" id="inspectorDetail" aria-live="polite"></div>
+
+            <div class="callout callout-green" id="inspectorMapInfo"></div>
+          </aside>
+        </div>
+
+        <div class="map-types-strip" aria-label="Soorten kaarten">
+          <article class="type-card">
+            <h3>Overzichtskaart</h3>
+            <p>Geeft algemeen overzicht van een gebied: natuurkundig (reliëf, rivieren) of staatkundig (landen, grenzen, hoofdsteden).</p>
+          </article>
+          <article class="type-card">
+            <h3>Thematische kaart</h3>
+            <p>Laat één thema zien, zoals klimaat, neerslag of bevolkingsdichtheid. Een choropleet gebruikt altijd relatieve cijfers (per km² of %).</p>
+          </article>
+          <article class="type-card">
+            <h3>Topografische detailkaart</h3>
+            <p>Grootschalige kaart met veel herkenbare details: losse gebouwen, straten, sloten, fietspaden en hoogtelijnen.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: VERBANDEN-LEGGER (twee kaarten vergelijken)
+           ================================================================= -->
+      <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 2 · Kaartanalyse</p>
+            <h2 class="section-title">Verbanden-Legger</h2>
+            <p class="section-desc">
+              Vergelijk twee thematische kaarten met exact dezelfde schaal en uitsnede. Sleep de scheidingslijn
+              of schakel over naar transparantie om patronen over elkaar te leggen.
+            </p>
+          </div>
+          <div class="btn-row" id="compareModeBtns" role="group" aria-label="Kijkstand">
+            <button type="button" class="chip-btn is-active" data-compare-mode="split" aria-pressed="true">Schuifbalk</button>
+            <button type="button" class="chip-btn" data-compare-mode="opacity" aria-pressed="false">Transparantie</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card card-pad">
+            <div class="btn-row" id="comparePairBtns" style="margin-bottom: 12px;" role="group" aria-label="Kies een kaartenpaar"></div>
+
+            <div class="compare-viewport" id="compareViewport">
+              <div class="compare-layer" id="compareLayerBottom"></div>
+              <div class="compare-layer compare-layer-top" id="compareLayerTop"></div>
+              <span class="compare-tag compare-tag-left" id="compareTagLeft">Kaart A</span>
+              <span class="compare-tag compare-tag-right" id="compareTagRight">Kaart B</span>
+              <div class="compare-divider" id="compareDivider" role="separator" aria-orientation="vertical" aria-label="Sleep om kaarten te vergelijken">
+                <div class="compare-handle" aria-hidden="true">&harr;</div>
+              </div>
+            </div>
+
+            <div class="compare-slider-bar">
+              <label for="compareRange" id="compareRangeLabel">Verdeling:</label>
+              <input type="range" id="compareRange" min="0" max="100" value="50" />
+              <strong id="compareRangeValue" style="font-family: var(--font-mono); min-width: 42px; text-align: right;">50%</strong>
+            </div>
+
+            <div class="compare-legends" id="compareLegends"></div>
+          </div>
+
+          <aside class="card card-pad" aria-label="Begeleide kaartanalyse">
+            <p class="eyebrow" id="compareMeta">Gelijke schaal · gelijke uitsnede</p>
+            <h3 class="card-title">In 3 stappen verbanden onderzoeken</h3>
+            <div class="step-cards" id="compareSteps"></div>
+
+            <div class="callout callout-amber" style="margin-bottom: 12px;">
+              <strong>Gouden regel:</strong> Kaarten tonen samenvallende patronen, maar geven zelf géén verklaring.
+              Die haal je uit je aardrijkskundige kennis en andere bronnen.
+            </div>
+
+            <div class="scenario-box" id="compareQuestionBox" style="margin-top: 0;"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: SCHAAL & LINIAAL
+           ================================================================= -->
+      <section id="panel-scale" role="tabpanel" aria-labelledby="tab-scale" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 3 · Schaal &amp; Meten</p>
+            <h2 class="section-title">Schaal &amp; Liniaal</h2>
+            <p class="section-desc">
+              Ontdek via breuken wat grootschalig en kleinschalig betekent, reken afstanden om met de traptabel
+              en meet zelf afstanden op de kaart met de digitale liniaal.
+            </p>
+          </div>
+        </div>
+
+        <p class="eyebrow">Breuken-vergelijker: grootschalig ↔ kleinschalig</p>
+        <div class="scale-top-grid" id="scaleCompareGrid"></div>
+
+        <div class="split-grid">
+          <!-- Links: Interactieve Liniaal-oefening -->
+          <div class="card card-pad">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+              <div>
+                <p class="eyebrow" style="margin-bottom: 2px;">Interactieve liniaal-oefening</p>
+                <h3 class="card-title" style="margin: 0;" id="rulerTaskTitle">Meet twee punten</h3>
+              </div>
+              <div class="btn-row" id="rulerTaskBtns"></div>
+            </div>
+
+            <p id="rulerTaskPrompt" style="margin: 0 0 10px; color: var(--muted); font-size: 0.92rem;"></p>
+
+            <div class="ruler-svg-wrap" id="rulerSvgWrap"></div>
+
+            <div class="map-hover-bar" id="rulerStatusBar" aria-live="polite">
+              <span>Klik eerst op <strong>punt A</strong> en daarna op <strong>punt B</strong> op de kaart.</span>
+              <button type="button" class="btn btn-sm" id="rulerClearBtn">Wis meting</button>
+            </div>
+
+            <div class="ruler-answer-row">
+              <label for="rulerAnswerInput" style="font-weight: 700; font-size: 0.88rem;">Werkelijke afstand:</label>
+              <input type="text" id="rulerAnswerInput" inputmode="decimal" placeholder="bijv. 750" />
+              <span id="rulerAnswerUnit" style="font-family: var(--font-mono); font-weight: 700;">m</span>
+              <button type="button" class="btn btn-primary btn-sm" id="rulerCheckBtn">Controleer</button>
+              <button type="button" class="btn btn-sm" id="rulerHintBtn">Tip</button>
+            </div>
+
+            <div id="rulerFeedback" style="margin-top: 10px;" aria-live="polite"></div>
+          </div>
+
+          <!-- Rechts: Traptabel & Schaal-Rekenmachine -->
+          <aside class="card card-pad" aria-label="Traptabel en schaal-rekenmachine">
+            <p class="eyebrow">Hulpmiddel · Traptabel</p>
+            <h3 class="card-title">Schaal-Rekenmachine</h3>
+            <p style="margin: 0 0 10px; font-size: 0.87rem; color: var(--muted);">
+              Elke stap naar rechts op de traptabel is <strong>÷ 10</strong> (komma naar links).
+              Van <strong>cm</strong> naar <strong>km</strong> zijn 5 stappen (<strong>÷ 100.000</strong>).
+            </p>
+
+            <div class="traptabel" id="traptabelGrid" aria-label="Lengtematen van centimeter tot kilometer">
+              <div class="trap-step" data-unit="cm">cm<small>kaart</small></div>
+              <div class="trap-step" data-unit="dm">dm<small>÷ 10</small></div>
+              <div class="trap-step" data-unit="m">m<small>÷ 100</small></div>
+              <div class="trap-step" data-unit="dam">dam<small>÷ 1.000</small></div>
+              <div class="trap-step" data-unit="hm">hm<small>÷ 10.000</small></div>
+              <div class="trap-step" data-unit="km">km<small>÷ 100.000</small></div>
+            </div>
+
+            <div class="btn-row" id="calcPresetBtns" style="margin-bottom: 12px;">
+              <button type="button" class="chip-btn" data-scale-preset="25000">1 : 25.000</button>
+              <button type="button" class="chip-btn" data-scale-preset="50000">1 : 50.000</button>
+              <button type="button" class="chip-btn is-active" data-scale-preset="100000">1 : 100.000</button>
+              <button type="button" class="chip-btn" data-scale-preset="2500000">1 : 2.500.000</button>
+            </div>
+
+            <div class="calc-row">
+              <div class="field">
+                <label for="calcScaleInput">Schaal (1 : …)</label>
+                <input type="text" id="calcScaleInput" inputmode="numeric" value="100000" />
+              </div>
+              <div class="field">
+                <label for="calcDirection">Richting</label>
+                <select id="calcDirection">
+                  <option value="mapToReal">Kaart (cm) &rarr; Echt</option>
+                  <option value="realToMap">Echt (km) &rarr; Kaart (cm)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 12px;">
+              <label for="calcValueInput" id="calcValueLabel">Afstand op de kaart (in cm)</label>
+              <input type="text" id="calcValueInput" inputmode="decimal" value="4" />
+            </div>
+
+            <div class="calc-output" aria-live="polite">
+              <p class="calc-big" id="calcResultBig">4 km in het echt</p>
+              <p class="calc-steps" id="calcResultSteps"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: ATLAS & ZOEKVAK
+           ================================================================= -->
+      <section id="panel-atlas" role="tabpanel" aria-labelledby="tab-atlas" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 4 · Kaartselectie</p>
+            <h2 class="section-title">Atlas &amp; Zoekvak</h2>
+            <p class="section-desc">
+              Leer de vier zoekingangen van een atlas kennen en oefen met het vinden van steden via een
+              naamregister en zoekraster (A–F &times; 1–4).
+            </p>
+          </div>
+        </div>
+
+        <div class="atlas-entries-grid" id="atlasEntriesGrid"></div>
+        <div class="callout callout-green" id="atlasEntryDetail" style="margin-bottom: 18px;" aria-live="polite"></div>
+
+        <div class="split-grid">
+          <div class="card card-pad">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+              <div>
+                <p class="eyebrow" style="margin-bottom: 2px;">Interactieve Zoekvak-trainer</p>
+                <h3 class="card-title" style="margin: 0;">Vind het juiste zoekvak</h3>
+              </div>
+              <span class="stat-pill" id="gridProgressPill">Opdracht <strong>1 / 4</strong></span>
+            </div>
+
+            <div class="register-box" id="miniRegisterBox" aria-label="Voorbeeld uit het naamregister"></div>
+
+            <div class="zoeker-wrap" id="searchGridWrap"></div>
+
+            <div id="gridFeedback" style="margin-top: 10px;" aria-live="polite"></div>
+          </div>
+
+          <aside class="card card-pad" aria-label="Scenario-opdrachten en eigen atlas">
+            <p class="eyebrow">Welke zoekingang kies je?</p>
+            <div id="atlasScenarioBox"></div>
+
+            <div class="detail-block" style="margin-top: 16px; margin-bottom: 0;">
+              <span class="detail-badge detail-badge-amber">Eigen atlas</span>
+              <h3 class="card-title" style="font-size: 1.02rem;">Probeer het ook in je eigen atlas</h3>
+              <ul id="ownAtlasList" style="margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; color: var(--muted);"></ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 5: BEGRIPPEN & WELK WOORD WEG?
+           ================================================================= -->
+      <section id="panel-concepts" role="tabpanel" aria-labelledby="tab-concepts" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 5 · Begrippen oefenen</p>
+            <h2 class="section-title">Begrippenkaarten &amp; Welk woord weg?</h2>
+            <p class="section-desc">
+              Klik op een kaartje om de uitleg te zien en vink aan welke begrippen je al kent.
+              Daaronder test je je kennis met drie denk-rondes.
+            </p>
+          </div>
+          <div class="btn-row" id="conceptFilterBtns" role="group" aria-label="Filter begrippen"></div>
+        </div>
+
+        <div class="concepts-grid" id="conceptsGrid"></div>
+
+        <p class="eyebrow" style="margin-top: 8px;">Denkwerkvorm · Welk woord hoort er niet bij?</p>
+        <div class="odd-grid" id="oddOneOutGrid"></div>
+      </section>
+
+      <!-- =================================================================
+           TAB 6: KAART-CHALLENGE
+           ================================================================= -->
+      <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 6 · Test jezelf</p>
+            <h2 class="section-title">Kaart-Challenge (9 vragen)</h2>
+            <p class="section-desc">
+              Drie niveaus: van kaartlezen (Niveau 1) via schaalrekenen (Niveau 2) naar kaartanalyse en
+              kaartinterpretatie (Niveau 3). Je krijgt bij elke vraag direct uitleg.
+            </p>
+          </div>
+        </div>
+
+        <div class="quiz-shell">
+          <div class="quiz-progress-row">
+            <span class="level-badge" id="quizLevelBadge">Niveau 1 · Kennis</span>
+            <div class="progress-track" aria-label="Voortgang quiz">
+              <div class="progress-fill" id="quizProgressFill" style="width: 11%;"></div>
+            </div>
+            <strong id="quizCounter" style="font-family: var(--font-mono); font-size: 0.85rem;">Vraag 1 / 9</strong>
+          </div>
+
+          <div class="quiz-card" id="quizStage" aria-live="polite"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde Klas 1 havo/vwo · Eigen lesmateriaal</span>
+      <span>Open kaartdata: Natural Earth (Public Domain), CBS-richtwaarden &amp; eigen vectorcartografie</span>
+    </div>
+  </footer>
+
+  <script src="../wereldkaart/js/world-geo.js"></script>
+  <script src="js/maps-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

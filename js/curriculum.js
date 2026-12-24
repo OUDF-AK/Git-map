@@ -58,6 +58,12 @@ window.CURRICULUM_DATA = [
             note: '6 kaartlagen (landschap & reliëf, vegetatie & natuurzones, neerslag, bevolkingsdichtheid, oorspronkelijke bevolking, coördinatenraster), schaalvergelijking NL/Europa, 11 plekken met landschapsfoto & 4 analysevragen'
           },
           {
+            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
+            url: 'kaartvaardigheden/index.html',
+            type: 'Interactieve kaart',
+            note: 'Interactieve Kaart-Inspector (4 kaartelementen & 4 open-data kaarten), Verbanden-Legger met schuifbalk, Schaal & Liniaal met traptabel, Atlas-zoekvaktrainer, 12 begrippenkaarten & Kaart-Challenge'
+          },
+          {
             title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
             url: 'australie-h1/index.html',
             type: 'Opdracht',
@@ -254,6 +260,39 @@ window.CURRICULUM_DATA = [
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
             note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
+          }
+        ]
+      },
+      {
+        id: 'kaarten-vaardigheden',
+        title: 'Kaartvaardigheden (Klas 1)',
+        description: '',
+        links: [
+          {
+            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
+            url: 'kaartvaardigheden/index.html?from=kaarten',
+            type: 'Interactieve kaart',
+            note: 'Oefen de 4 kaartelementen, kaartsoorten, 2 kaarten vergelijken (Canada, Australië & Nederland), schaal omrekenen met traptabel & liniaal, atlaszoekingangen en de Kaart-Challenge'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    klas: 'landen-vergelijken',
+    label: 'Landen cijfers vergelijken',
+    emptyText: 'Binnenkort nieuwe landendata en grafieken',
+    chapters: [
+      {
+        id: 'landen-demografie',
+        title: 'Landen cijfers vergelijken',
+        description: '',
+        links: [
+          {
+            title: 'Demografische cijfers per land vergelijken (1960–heden)',
+            url: 'landen-vergelijken/index.html',
+            type: 'Interactieve data',
+            note: 'Vergelijk twee landen op bevolkingsgroei, geboorte- en sterftecijfer (demografisch transitiemodel), levensverwachting, vruchtbaarheid, verstedelijking, bevolkingsdichtheid en bevolkingsdiagram (leeftijdsopbouw) — met live Wereldbank-cijfers en een doorzoekbare tabel van ~217 landen'
           }
         ]
       }
