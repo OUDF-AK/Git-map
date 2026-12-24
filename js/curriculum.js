@@ -109,14 +109,8 @@ window.CURRICULUM_DATA = [
           {
             title: 'De gesteentekringloop',
             url: 'gesteentekringloop/index.html',
-            type: 'Animatie',
-            note: 'Stappenplan met 2D-doorsnede, animatie per proces, kringloop-puzzel en 6 denkvragen'
-          },
-          {
-            title: 'De gesteentekringloop (basisschema)',
-            url: 'gesteentekringloop-schema/index.html',
-            type: 'Schema & quiz',
-            note: 'Eenvoudig cirkelschema met 3 gesteentesoorten, voorbeelden (graniet t/m marmer), korte/lange routes en oefeningen'
+            type: 'Animatie & schema',
+            note: 'Basisschema én 2D-dwarsdoorsnede, animatie per proces, voorbeeldfoto’s per gesteente, sorteerspel en denkvragen'
           },
           {
             title: 'Grand Canyon: Ontstaan van een V-dal',

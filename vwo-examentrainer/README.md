@@ -45,9 +45,9 @@ Open `index.html` direct in een moderne browser (Chrome, Edge, Firefox of Safari
   - **CE 2026 Tijdvak 1 (`VW-0131-a-26-1`)**: 33 vragen, 68 punten (7 opgaven), inclusief de officiële **Aanvulling op het correctievoorschrift 2026-1** (`VW-0131-a-26-1-c-A1`) bij **vraag 21a** (zichtbaar in Stap 4) en letterlijke teksten uit het Bronnenboekje.
   - **CE 2026 Tijdvak 2 (`VW-0131-a-26-2`)**: 34 vragen, 66 punten (8 opgaven), met verwijzingen naar het officiële Bronnenboekje en Kaartenkatern 2026 tijdvak 2.
   - **CE 2025 Tijdvak 1 (`VW-0131-a-25-1`)**: 32 vragen, 67 punten (7 opgaven), inclusief letterlijke teksten en tabellen uit het Bronnenboekje 2025 tijdvak 1.
-  - **Automatische bronnen-fallback (lokaal vs. GitHub Pages):**
-    - *Lokaal / besloten (met `./bronnen/` aanwezig):* alle **Bronnenboekje-pagina’s** en **Kaartenkatern-kaarten** (2025 TV1, 2026 TV1 & TV2) zijn als geoptimaliseerde lokale JPEGs opgenomen in `./bronnen/` en direct te openen, door te bladeren en in te zoomen (tot 300% + slepen) via de ingebouwde viewer.
-    - *Publiek op GitHub Pages (`ak-oudf.nl`):* via de root `.gitignore` blijft `vwo-examentrainer/bronnen/` buiten de openbare repository (i.v.m. auteursrechten van derden zoals Bosatlas en fotobureaus). De app detecteert automatisch dat `./bronnen/` ontbreekt en schakelt dan zonder foutmeldingen over naar directe links naar de officiële **Examenblad.nl**-pagina’s met de juiste documentcodes (bijv. `VW-0131-a-26-1-b` en `VW-0131-a-26-1-k`). Test dit lokaal met `?bronnen=extern` achter de URL.
+  - **Directe bronnen- en kaartenweergave op de pagina:**
+    - Alle **86 Bronnenboekje-pagina’s en Kaartenkatern-kaarten** (2025 TV1, 2026 TV1 & TV2) staan als geoptimaliseerde JPEGs in `./bronnen/` en worden **direct groot onder het antwoordveld** weergegeven (met directe selectie van de meest relevante kaart, knop om alle kaarten uit het katern te tonen, en klik-om-in-te-zoomen tot 300% + slepen in de viewer).
+    - De automatische **Examenblad.nl-fallback** blijft als vangnet actief wanneer afbeeldingen ontbreken of wanneer je `?bronnen=extern` achter de URL zet.
   - De **Spiekkaart** sluit aan op de **Syllabus CE 2025 Aardrijkskunde VWO (versie 2)** met de 6 gouden formuleerregels, examenwerkwoorden en een 3e tab met de 6 geografische werkwijzen.
 - **Verder uitbreiden:**
   - Extra examens (bijv. 2025 TV2 of 2024 TV1/TV2) kunnen op hetzelfde schema worden toegevoegd aan `window.EXAMEN_DATA` en `window.KAARTENKATERN_DATA` in `data/examens.js`, met afbeeldingen in `./bronnen/<jaar>-tv<n>/`.

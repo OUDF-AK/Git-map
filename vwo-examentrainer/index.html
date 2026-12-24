@@ -235,12 +235,6 @@
               <p class="verb-tooltip-signals" id="verbTooltipSignals"></p>
             </div>
           </div>
-
-          <!-- Bronnenpaneel -->
-          <div class="sources-box" id="sourcesBox">
-            <h2 class="sources-title">Benodigde bron(nen)</h2>
-            <div id="sourcesList" class="sources-list"></div>
-          </div>
         </article>
 
         <!-- STAP 1: Eerste antwoord typen -->
@@ -457,6 +451,15 @@
             </button>
           </div>
         </div>
+
+        <!-- Bronnen & kaarten (altijd direct onder het antwoord-/werkdeel tijdens stappen 1–4) -->
+        <section class="card sources-card" id="sourcesBox" aria-labelledby="sourcesHeading" hidden>
+          <div class="sources-card-head">
+            <h2 class="sources-title" id="sourcesHeading">Bronnen &amp; kaarten bij deze vraag</h2>
+            <span class="sources-hint">Klik op een bron of kaart om extra in te zoomen</span>
+          </div>
+          <div id="sourcesList" class="sources-list"></div>
+        </section>
 
         <!-- Sessie-eindscherm -->
         <div class="card step-panel" id="step-summary" hidden>

@@ -991,124 +991,199 @@ textarea:focus {
   color: var(--ink-secondary);
 }
 
-/* Bronnen */
-.sources-box {
-  margin-top: 1rem;
-  padding-top: 0.95rem;
-  border-top: 1px solid var(--border-light);
+/* Bronnen & kaarten (losse kaart direct onder het antwoord-/werkdeel) */
+.sources-card {
+  margin-bottom: 1.5rem;
+}
+
+.sources-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
 }
 
 .sources-title {
-  margin: 0 0 0.55rem;
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-secondary);
+  margin: 0;
+  font-size: 1.05rem;
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+}
+
+.sources-hint {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
 }
 
 .sources-list {
-  display: grid;
-  gap: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .source-item {
   display: flex;
-  gap: 0.9rem;
-  align-items: flex-start;
-  padding: 0.75rem 0.9rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
   border-radius: var(--radius-sm);
   background: var(--bg-page);
   border: 1px solid var(--border-light);
 }
 
-.source-item-body {
-  flex: 1;
-  font-size: 0.9rem;
+.source-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
 }
 
-.source-item-body strong {
+.source-item-meta {
+  flex: 1;
+  min-width: 220px;
+  font-size: 0.92rem;
+}
+
+.source-item-meta strong {
   display: block;
   margin-bottom: 0.15rem;
   color: var(--ink-primary);
 }
 
-.source-item-body p {
+.source-item-meta p {
   margin: 0;
   color: var(--ink-secondary);
-}
-
-.source-item-body a {
-  display: inline-block;
-  margin-top: 0.35rem;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.source-thumb-group {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.source-thumb-btn {
-  position: relative;
-  padding: 0;
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-xs);
-  background: #ffffff;
-  overflow: hidden;
-  cursor: zoom-in;
-  flex-shrink: 0;
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.source-thumb-btn:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
-}
-
-.source-thumb-btn img {
-  display: block;
-  width: 144px;
-  height: 102px;
-  object-fit: cover;
-  object-position: top center;
-}
-
-.source-thumb-badge {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 6px;
-  border-radius: var(--radius-xs);
-  background: rgba(31, 69, 57, 0.88);
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 600;
 }
 
 .source-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.5rem;
+  align-items: center;
 }
 
-.source-item-body .source-actions a.btn {
+.source-actions a.btn {
   display: inline-flex;
   align-items: center;
   margin-top: 0;
   text-decoration: none;
 }
 
-.source-item-body .source-actions a.btn-primary {
+.source-actions a.btn-primary {
   color: #ffffff;
 }
 
-.source-item-body .source-actions a.btn-outline {
+.source-actions a.btn-outline {
   color: var(--accent);
+}
+
+.source-media-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.source-inline-figure {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.source-inline-caption {
+  padding: 0.4rem 0.75rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.source-inline-img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #ffffff;
+  cursor: zoom-in;
+  text-align: center;
+}
+
+.source-inline-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* Inline kaartenkatern */
+.kk-inline-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.kk-inline-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kk-inline-select {
+  flex: 1;
+  min-width: 180px;
+  min-height: 38px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.kk-page-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kk-page-pill {
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.kk-page-pill:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.kk-page-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.kk-all-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.source-ext-link {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .sources-external-notice {
@@ -2120,18 +2195,22 @@ textarea:focus {
     padding: 1.3rem 1.15rem;
   }
 
-  .source-item {
+  .source-item-head {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .source-thumb-group {
-    width: 100%;
+  .source-item-meta {
+    min-width: 0;
   }
 
-  .source-thumb-btn img {
+  .kk-inline-bar {
+    flex-wrap: wrap;
+  }
+
+  .kk-inline-select {
     width: 100%;
-    height: auto;
-    max-height: 180px;
+    order: -1;
   }
 
   .image-modal-toolbar {
