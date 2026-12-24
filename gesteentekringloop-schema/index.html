@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De gesteentekringloop (basisschema) — Klas 2 • H2 Van de bergen naar de zee</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f4539'/%3E%3Ccircle cx='32' cy='21' r='9' fill='%23ff5a52'/%3E%3Ccircle cx='19' cy='41' r='7' fill='%232f3437'/%3E%3Ccircle cx='45' cy='41' r='7' fill='%239b8f83'/%3E%3Cpath d='M25 26 L21 33 M39 26 L43 33 M27 42 H37' stroke='%239dc2b1' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f3efe6;
+      --surface: #fcfaf5;
+      --card: #ffffff;
+      --fg: #162521;
+      --muted: #485c56;
+      --line: rgba(22, 39, 34, 0.14);
+      --line-strong: rgba(22, 39, 34, 0.26);
+
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-soft: #e5f0eb;
+      --accent-ink: #ffffff;
+
+      --amber: #d97706;
+      --amber-deep: #c85a11;
+      --amber-soft: #fef3e2;
+      --amber-ink: #8a3b08;
+
+      --sage: #8bb4a2;
+      --sage-dark: #577d6d;
+      --outer-arrow: #1e2d34;
+      --magma: #ff5d55;
+
+      --chip: rgba(22, 39, 34, 0.06);
+      --chip-hover: rgba(22, 39, 34, 0.11);
+      --shadow: 0 8px 24px rgba(19, 33, 42, 0.08);
+      --shadow-sm: 0 2px 8px rgba(19, 33, 42, 0.06);
+      --radius: 16px;
+      --topbar-h: 54px;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Topbar ---------------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(252, 250, 245, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(19, 33, 42, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.18;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      background: var(--chip-hover);
+      color: var(--fg);
+    }
+
+    .mode-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--chip-hover);
+      border-color: var(--line-strong);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Workspace ---------------- */
+    .workspace {
+      height: calc(100vh - var(--topbar-h));
+      min-height: 620px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 58%) minmax(340px, 42%);
+      gap: 14px;
+      max-width: 1620px;
+      margin: 0 auto;
+    }
+
+    body.digibord-mode .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    body.digibord-mode .side-panel {
+      display: none;
+    }
+
+    /* ---------------- Left Stage Card ---------------- */
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+    }
+
+    .svg-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      background: #ffffff;
+      position: relative;
+    }
+
+    #schemaSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Interactive SVG styles */
+    .schema-node, .schema-arrow {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .schema-node {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .schema-node:hover {
+      transform: scale(1.03);
+    }
+
+    .schema-node.is-active {
+      filter: drop-shadow(0 0 12px rgba(200, 90, 17, 0.45));
+    }
+
+    .schema-node .active-ring {
+      fill: none;
+      stroke: var(--amber-deep);
+      stroke-width: 0;
+      stroke-dasharray: 8 5;
+      opacity: 0;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .schema-node.is-active .active-ring {
+      opacity: 0.95;
+      stroke-width: 3.5;
+    }
+
+    .schema-node.is-quiz-highlight .active-ring {
+      stroke: var(--accent);
+      opacity: 1;
+      stroke-width: 4;
+      stroke-dasharray: none;
+    }
+
+    .node-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      fill: #1b2824;
+      text-anchor: middle;
+    }
+
+    .node-sub {
+      font-family: var(--font-body);
+      font-size: 11px;
+      fill: #5a6d67;
+      text-anchor: middle;
+    }
+
+    /* Outer & Inner Arrows */
+    .arrow-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 24;
+      stroke-linecap: round;
+    }
+
+    .arrow-line-outer {
+      fill: none;
+      stroke: var(--outer-arrow);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .arrow-line-inner {
+      fill: none;
+      stroke: var(--sage);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.25s ease;
+    }
+
+    .arrow-flow {
+      fill: none;
+      stroke: #fff7e6;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 10 18;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .schema-arrow:hover .arrow-line-outer {
+      stroke: var(--accent);
+    }
+
+    .schema-arrow:hover .arrow-line-inner {
+      stroke: var(--sage-dark);
+    }
+
+    .schema-arrow.is-active .arrow-line-outer,
+    .schema-arrow.is-active .arrow-line-inner {
+      stroke: var(--amber-deep);
+    }
+
+    .schema-arrow.is-active .arrow-flow {
+      opacity: 0.95;
+      animation: dashMove 1.15s linear infinite;
+    }
+
+    @keyframes dashMove {
+      from { stroke-dashoffset: 56; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .arrow-label {
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 700;
+      fill: #1b2824;
+      text-anchor: middle;
+      dominant-baseline: central;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 6px;
+      stroke-linejoin: round;
+      transition: fill 0.2s ease;
+    }
+
+    .arrow-label.is-inner {
+      font-size: 13.5px;
+      fill: #2f4b41;
+      stroke-width: 5px;
+    }
+
+    .schema-arrow.is-active .arrow-label {
+      fill: var(--amber-ink);
+    }
+
+    #schemaSvg.hide-shortcuts .is-shortcut {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #schemaSvg.dim-others .schema-node:not(.is-active):not(.is-quiz-highlight),
+    #schemaSvg.dim-others .schema-arrow:not(.is-active) {
+      opacity: 0.36;
+    }
+
+    /* Bottom Stage Control Bar */
+    .stage-bar {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+
+    .stage-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 5px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .goals-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .goals-btn:hover,
+    .goals-btn[aria-expanded="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .goals-popover {
+      position: absolute;
+      right: 12px;
+      bottom: 52px;
+      max-width: 430px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: 0 12px 30px rgba(19, 33, 42, 0.16);
+      font-size: 0.85rem;
+      line-height: 1.46;
+      z-index: 25;
+    }
+
+    .goals-popover strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .goals-popover ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Digibord floating bar */
+    .digibord-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #fcfaf5;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    body.digibord-mode .digibord-bar {
+      display: flex;
+    }
+
+    .digi-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .digi-summary {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .digi-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Switch ---------------- */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--fg);
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(22, 39, 34, 0.22);
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+      transition: transform 0.18s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent);
+    }
+
+    .switch-input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Right Side Panel ---------------- */
+    .side-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Quick-jump pills for the 3 hoofdgroepen */
+    .group-jump {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #f5f1e7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .group-jump-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .jump-pill {
+      border: 1px solid var(--line-strong);
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .jump-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .jump-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel-head {
+      padding: 13px 18px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #faf7ef;
+      flex-shrink: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .type-badge.is-rock {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(31, 69, 57, 0.25);
+    }
+
+    .type-badge.is-process {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .type-badge.is-shortcut {
+      background: #e9f2ee;
+      color: #2f5748;
+      border: 1px solid rgba(87, 125, 109, 0.4);
+    }
+
+    .step-counter {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      line-height: 1.18;
+      color: var(--fg);
+    }
+
+    .panel-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+
+    .info-card.is-examples {
+      background: #fdf9ee;
+      border-color: rgba(217, 119, 6, 0.32);
+      border-left: 4px solid var(--amber);
+    }
+
+    .info-card.is-transform {
+      background: #f4f8f6;
+      border-color: rgba(31, 69, 57, 0.22);
+    }
+
+    .info-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .info-card.is-examples .info-label {
+      color: var(--amber-ink);
+    }
+
+    .info-text {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.48;
+      color: var(--fg);
+    }
+
+    .example-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .example-item {
+      background: #ffffff;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.84rem;
+      line-height: 1.3;
+    }
+
+    .example-item strong {
+      color: var(--fg);
+    }
+
+    .example-item span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    /* Metamorfose / sedimentatie table */
+    .transform-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .transform-table th,
+    .transform-table td {
+      padding: 5px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(22, 39, 34, 0.1);
+    }
+
+    .transform-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .transform-table th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .transform-table .arrow-cell {
+      color: var(--amber-ink);
+      font-weight: 700;
+      text-align: center;
+      width: 18px;
+      padding: 5px 2px;
+    }
+
+    .panel-foot {
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--line);
+      background: #faf7ef;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--chip-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 0.79rem;
+      border-radius: 8px;
+    }
+
+    /* ---------------- Practice Panel ---------------- */
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #f5f1e7;
+      flex-shrink: 0;
+    }
+
+    .subtab {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.22;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .subtab:hover {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+
+    .subtab[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sort-card {
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sort-rock-name {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin: 4px 0 4px;
+    }
+
+    .sort-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sort-choice {
+      border: 1.5px solid var(--line-strong);
+      background: var(--card);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .sort-choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f5f9f7;
+    }
+
+    .sort-choice:disabled {
+      cursor: default;
+    }
+
+    .sort-choice.is-correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #122d24;
+    }
+
+    .sort-choice.is-wrong {
+      background: var(--amber-soft);
+      border-color: var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      line-height: 1.46;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .feedback-box.is-good {
+      background: var(--accent-soft);
+      border-color: rgba(31, 69, 57, 0.4);
+      border-left: 4px solid var(--accent);
+      color: #122d24;
+    }
+
+    .feedback-box.is-retry {
+      background: var(--amber-soft);
+      border-color: rgba(217, 119, 6, 0.45);
+      border-left: 4px solid var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .feedback-box strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .quiz-progress-bar {
+      height: 6px;
+      background: var(--chip);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-question {
+      margin: 0;
+      font-size: 0.99rem;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--fg);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1.5px solid var(--line-strong);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.38;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f5f9f7;
+    }
+
+    .quiz-opt:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--fg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #122d24;
+    }
+
+    .quiz-opt.is-correct .quiz-opt-letter {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--amber-soft);
+      border-color: var(--amber-deep);
+      color: #5c2604;
+    }
+
+    .quiz-opt.is-wrong .quiz-opt-letter {
+      background: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .summary-card {
+      text-align: center;
+      padding: 16px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .summary-score {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+      margin: 4px 0 8px;
+    }
+
+    .muted-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.38;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1120px) {
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 0;
+      }
+
+      .svg-wrap {
+        aspect-ratio: 700 / 620;
+      }
+
+      .goals-popover {
+        position: static;
+        max-width: none;
+        margin-top: 6px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .mode-pills {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .mode-pill {
+        flex: 1 1 50%;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .schema-arrow.is-active .arrow-flow {
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="8.5" r="5" fill="#ff5d55" />
+          <circle cx="8" cy="22.5" r="4.5" fill="#fcfaf5" />
+          <circle cx="24" cy="22.5" r="4.5" fill="#c7bfb4" />
+          <path d="M12.5 13 L10 17.5 M19.5 13 L22 17.5 M13.5 22.5 H18.5" stroke="#9dc2b1" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>De gesteentekringloop</h1>
+        <span class="brand-sub">Basisschema • Klas 2 • H2 Van de bergen naar de zee</span>
+      </div>
+    </div>
+
+    <div class="mode-pills" role="group" aria-label="Modus kiezen">
+      <button type="button" class="mode-pill" id="modeExploreBtn" aria-pressed="true">Schema &amp; uitleg</button>
+      <button type="button" class="mode-pill" id="modePracticeBtn" aria-pressed="false">Oefenen</button>
+    </div>
+
+    <div class="top-tools">
+      <button type="button" class="tool-btn" id="digibordBtn" aria-pressed="false" title="Klap het zijpaneel in voor klassikale uitleg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8M12 17v4"></path>
+        </svg>
+        <span>Digibord-modus</span>
+      </button>
+      <a class="tool-btn" href="../index.html?klas=2">
+        <span aria-hidden="true">←</span>
+        <span>Overzicht</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LINKS: Eenvoudig cirkelschema -->
+    <section class="stage-card" aria-label="Cirkelschema van de gesteentekringloop">
+      <div class="svg-wrap">
+        <svg id="schemaSvg" viewBox="0 0 700 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Eenvoudig cirkelschema van de gesteentekringloop met Magma, Stollingsgesteente, Sediment, Sedimentgesteente en Metamorf gesteente">
+          <defs>
+            <radialGradient id="magmaCircleGrad" cx="38%" cy="32%" r="72%">
+              <stop offset="0%" stop-color="#ff8578" />
+              <stop offset="55%" stop-color="#ff5d55" />
+              <stop offset="100%" stop-color="#e33e36" />
+            </radialGradient>
+            <linearGradient id="sedRockGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b4a799" />
+              <stop offset="100%" stop-color="#938477" />
+            </linearGradient>
+
+            <marker id="headOuter" markerWidth="4.6" markerHeight="4.6" refX="3.1" refY="2.3" orient="auto">
+              <path d="M0.3,0.4 L4.1,2.3 L0.3,4.2 Z" fill="#1e2d34" />
+            </marker>
+            <marker id="headInner" markerWidth="5" markerHeight="5" refX="3.3" refY="2.5" orient="auto">
+              <path d="M0.3,0.4 L4.4,2.5 L0.3,4.6 Z" fill="#8bb4a2" />
+            </marker>
+            <marker id="headActive" markerWidth="4.6" markerHeight="4.6" refX="3.1" refY="2.3" orient="auto">
+              <path d="M0.3,0.4 L4.1,2.3 L0.3,4.2 Z" fill="#c85a11" />
+            </marker>
+          </defs>
+
+          <!-- Laag 1: Pijlen (eerst de binnenste korte routes, dan de donkere hoofdring) -->
+          <g id="innerArrowsLayer"></g>
+          <g id="outerArrowsLayer"></g>
+
+          <!-- Laag 2: 5 toestanden / gesteentegroepen (zelfgetekende illustraties) -->
+          <!-- 1. Magma -->
+          <g class="schema-node" data-item-id="magma" role="button" tabindex="0" aria-label="Magma">
+            <circle class="active-ring" cx="350" cy="96" r="67" />
+            <circle cx="350" cy="96" r="59" fill="url(#magmaCircleGrad)" />
+            <path d="M300 108 Q320 132 350 136 Q388 134 402 102 Q390 120 350 116 Q320 112 300 108 Z" fill="#d9322a" opacity="0.34" />
+            <ellipse cx="326" cy="64" rx="18" ry="8" fill="#ffffff" opacity="0.28" transform="rotate(-24 326 64)" />
+            <text x="350" y="102" font-size="25" font-weight="700" fill="#1b2421" text-anchor="middle">Magma</text>
+          </g>
+
+          <!-- 2. Stollingsgesteente -->
+          <g class="schema-node" data-item-id="stollingsgesteente" role="button" tabindex="0" aria-label="Stollingsgesteente">
+            <ellipse class="active-ring" cx="122" cy="264" rx="84" ry="62" />
+            <path d="M46 286 Q44 252 68 232 Q88 202 124 202 Q154 204 172 228 Q198 248 194 282 Q188 308 156 312 Q122 318 82 310 Q52 306 46 286 Z" fill="#2c3135" />
+            <!-- Subtiele poriën / mineralen -->
+            <g fill="#191d20" opacity="0.72">
+              <circle cx="88" cy="252" r="6" />
+              <circle cx="118" cy="228" r="5" />
+              <circle cx="144" cy="258" r="6.5" />
+              <circle cx="106" cy="284" r="5.5" />
+              <circle cx="164" cy="284" r="4.5" />
+              <circle cx="72" cy="282" r="4" />
+              <circle cx="132" cy="296" r="4.2" />
+            </g>
+            <g fill="#4b5358" opacity="0.48">
+              <circle cx="100" cy="238" r="3" />
+              <circle cx="152" cy="236" r="3.5" />
+              <circle cx="124" cy="272" r="3" />
+              <circle cx="80" cy="262" r="2.8" />
+            </g>
+            <text class="node-title" x="122" y="335" font-size="18.5">Stollingsgesteente</text>
+          </g>
+
+          <!-- 3. Sediment -->
+          <g class="schema-node" data-item-id="sediment" role="button" tabindex="0" aria-label="Sediment">
+            <ellipse class="active-ring" cx="188" cy="488" rx="76" ry="56" />
+            <g>
+              <path d="M132 464 Q142 452 158 456 Q168 468 156 478 Q138 480 132 464 Z" fill="#888e92" />
+              <path d="M168 446 Q182 436 196 446 Q198 460 184 466 Q166 462 168 446 Z" fill="#2e3336" />
+              <path d="M206 456 Q220 446 232 458 Q232 472 216 476 Q202 470 206 456 Z" fill="#6f7579" />
+              <path d="M118 492 Q128 480 144 486 Q150 500 138 510 Q120 508 118 492 Z" fill="#62686b" />
+              <path d="M158 484 Q174 472 188 486 Q190 502 174 508 Q154 502 158 484 Z" fill="#3a4044" />
+              <path d="M198 488 Q210 478 220 488 Q220 500 206 502 Q194 498 198 488 Z" fill="#7d8488" />
+              <path d="M226 484 Q240 478 248 492 Q244 504 230 502 Q222 496 226 484 Z" fill="#52585c" />
+              <path d="M138 516 Q150 506 164 514 Q166 526 150 530 Q134 526 138 516 Z" fill="#7f8589" />
+              <path d="M174 516 Q188 508 200 518 Q198 532 182 534 Q170 526 174 516 Z" fill="#33393d" />
+              <path d="M208 514 Q224 506 238 518 Q236 534 218 534 Q202 528 208 514 Z" fill="#4f5559" />
+            </g>
+            <text class="node-title" x="188" y="558" font-size="19.5">Sediment</text>
+          </g>
+
+          <!-- 4. Sedimentgesteente -->
+          <g class="schema-node" data-item-id="sedimentgesteente" role="button" tabindex="0" aria-label="Sedimentgesteente">
+            <ellipse class="active-ring" cx="512" cy="482" rx="92" ry="56" />
+            <clipPath id="sedBlockClip">
+              <path d="M432 456 Q444 434 492 434 Q544 434 576 446 Q596 462 592 492 Q584 522 544 526 Q486 530 442 520 Q426 502 432 456 Z" />
+            </clipPath>
+            <g clip-path="url(#sedBlockClip)">
+              <rect x="424" y="428" width="176" height="106" fill="url(#sedRockGrad)" />
+              <rect x="424" y="454" width="176" height="15" fill="#8b7c6e" opacity="0.58" />
+              <rect x="424" y="482" width="176" height="18" fill="#7c6d5f" opacity="0.58" />
+              <rect x="424" y="510" width="176" height="18" fill="#9c8d7f" opacity="0.65" />
+              <!-- Korrels & schelpresten -->
+              <g fill="#cfc5b9" opacity="0.7">
+                <ellipse cx="464" cy="462" rx="6" ry="3.5" />
+                <ellipse cx="516" cy="450" rx="5" ry="3" />
+                <ellipse cx="554" cy="468" rx="6.5" ry="3.5" />
+                <ellipse cx="486" cy="492" rx="7" ry="4" />
+                <ellipse cx="536" cy="500" rx="5.5" ry="3.5" />
+                <ellipse cx="458" cy="512" rx="5" ry="3" />
+              </g>
+            </g>
+            <text class="node-title" x="512" y="550" font-size="18.5">Sedimentgesteente</text>
+          </g>
+
+          <!-- 5. Metamorf gesteente -->
+          <g class="schema-node" data-item-id="metamorfgesteente" role="button" tabindex="0" aria-label="Metamorf gesteente">
+            <ellipse class="active-ring" cx="572" cy="256" rx="88" ry="60" />
+            <clipPath id="metaBlockClip">
+              <path d="M500 264 Q504 226 534 210 Q568 196 606 212 Q642 232 646 270 Q644 300 612 308 Q568 314 522 304 Q498 292 500 264 Z" />
+            </clipPath>
+            <g clip-path="url(#metaBlockClip)">
+              <rect x="492" y="194" width="164" height="126" fill="#464b4e" />
+              <g fill="none" stroke="#c3c8ca" stroke-width="6.5" stroke-linecap="round" opacity="0.88">
+                <path d="M492 222 Q536 206 574 222 T656 216" />
+                <path d="M492 246 Q538 232 580 248 T656 240" />
+                <path d="M492 270 Q538 258 584 272 T656 264" />
+                <path d="M492 294 Q540 282 586 296 T656 288" />
+              </g>
+            </g>
+            <text class="node-title" x="572" y="328" font-size="18">Metamorf</text>
+            <text class="node-title" x="572" y="348" font-size="18">gesteente</text>
+          </g>
+        </svg>
+
+        <!-- Popover Leerdoelen -->
+        <div class="goals-popover" id="goalsPopover" role="region" aria-label="Leerdoelen van deze module" hidden>
+          <strong>Leerdoelen</strong>
+          <ul>
+            <li>Je kunt uitleggen hoe stollingsgesteente, sedimentgesteente en metamorfgesteente ontstaan en waar deze ontstaan.</li>
+            <li>Je kunt voorbeelden noemen van stollingsgesteente, sedimentgesteente en metamorfgesteente.</li>
+            <li>Je kunt uitleggen hoe de gesteentekringloop werkt.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Compacte Digibord-balk -->
+      <div class="digibord-bar" id="digibordBar">
+        <div class="digi-info">
+          <span class="type-badge is-rock" id="digiBadge">Hoofdgroep</span>
+          <strong id="digiTitle">Magma</strong>
+          <p class="digi-summary" id="digiSummary"></p>
+        </div>
+        <div class="digi-controls">
+          <button type="button" class="btn btn-sm" id="digiPrevBtn">← Vorige</button>
+          <button type="button" class="btn btn-primary btn-sm" id="digiPlayBtn">Afspelen</button>
+          <button type="button" class="btn btn-sm" id="digiNextBtn">Volgende →</button>
+        </div>
+      </div>
+
+      <!-- Onderbalk schema: korte routes toggle + legenda + leerdoelen -->
+      <div class="stage-bar">
+        <div class="stage-bar-left">
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="shortcutsToggle" checked />
+            <span class="switch-track"></span>
+            <span>Korte routes tonen</span>
+          </label>
+          <div class="legend-inline" aria-hidden="true">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background:#1e2d34;"></span>
+              Hoofdring
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch" style="background:#8bb4a2;"></span>
+              Korte routes
+            </span>
+          </div>
+        </div>
+        <button type="button" class="goals-btn" id="goalsBtn" aria-expanded="false" aria-controls="goalsPopover">
+          <span aria-hidden="true">◎</span>
+          <span>Leerdoelen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RECHTS: Uitleg- of oefenpaneel -->
+    <aside class="side-panel" aria-label="Achtergrondinformatie en oefeningen">
+      <!-- Modus 1: Schema & uitleg -->
+      <div class="panel-pane" id="explorePane">
+        <div class="group-jump" role="group" aria-label="Drie hoofdgroepen gesteenten">
+          <span class="group-jump-label">3 groepen:</span>
+          <button type="button" class="jump-pill" data-jump-id="stollingsgesteente" aria-pressed="false">Stollings</button>
+          <button type="button" class="jump-pill" data-jump-id="sedimentgesteente" aria-pressed="false">Sediment</button>
+          <button type="button" class="jump-pill" data-jump-id="metamorfgesteente" aria-pressed="false">Metamorf</button>
+        </div>
+
+        <div class="panel-head">
+          <div class="badge-row">
+            <span class="type-badge is-rock" id="itemBadge">Uitgangsmateriaal</span>
+            <span class="step-counter" id="itemCounter">Hoofdring 1 / 10</span>
+          </div>
+          <h2 class="panel-title" id="itemTitle">Magma</h2>
+        </div>
+
+        <div class="panel-body">
+          <div class="info-card">
+            <span class="info-label" id="howLabel">Hoe ontstaat het?</span>
+            <p class="info-text" id="itemHow"></p>
+          </div>
+
+          <div class="info-card" id="whereCard">
+            <span class="info-label">Waar ontstaat het?</span>
+            <p class="info-text" id="itemWhere"></p>
+          </div>
+
+          <div class="info-card is-examples" id="examplesCard" hidden>
+            <span class="info-label">Voorbeelden</span>
+            <div class="example-list" id="itemExamples"></div>
+          </div>
+
+          <div class="info-card is-transform" id="transformCard" hidden>
+            <span class="info-label">Van los materiaal → sedimentgesteente → metamorf</span>
+            <table class="transform-table">
+              <thead>
+                <tr>
+                  <th>Los materiaal</th>
+                  <th></th>
+                  <th>Sedimentgesteente</th>
+                  <th></th>
+                  <th>Metamorf</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>zand</td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>zandsteen</strong></td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>kwartsiet</strong></td>
+                </tr>
+                <tr>
+                  <td>klei</td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>schalie</strong></td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>leisteen</strong></td>
+                </tr>
+                <tr>
+                  <td>schelpen &amp; diertjes</td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>kalksteen</strong></td>
+                  <td class="arrow-cell">→</td>
+                  <td><strong>marmer</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="muted-note">
+            Tip: klik op elk gesteente of elke pijl in het schema (ook de groene korte routes!).
+          </p>
+        </div>
+
+        <div class="panel-foot">
+          <div class="nav-row">
+            <button type="button" class="btn" id="prevBtn">← Vorige</button>
+            <button type="button" class="btn btn-primary" id="playBtn">Afspelen</button>
+            <button type="button" class="btn" id="nextBtn">Volgende →</button>
+          </div>
+          <p class="muted-note" style="text-align:center;">
+            Gebruik ← / → om langs de hoofdring te lopen of klik direct in het schema.
+          </p>
+        </div>
+      </div>
+
+      <!-- Modus 2: Oefenen -->
+      <div class="panel-pane" id="practicePane" hidden>
+        <div class="subtabs" role="group" aria-label="Oefenonderdeel kiezen">
+          <button type="button" class="subtab" id="subtabSortBtn" aria-pressed="true">A. Voorbeelden sorteren</button>
+          <button type="button" class="subtab" id="subtabQuizBtn" aria-pressed="false">B. 6 Denkvragen</button>
+        </div>
+
+        <!-- Sub-tab A: Voorbeelden sorteren (Leerdoel 2) -->
+        <div class="panel-pane" id="sortPane">
+          <div class="panel-head">
+            <div class="badge-row">
+              <span class="type-badge is-rock">Leerdoel 2</span>
+              <span class="step-counter" id="sortCounter">1 / 8 • 0 goed</span>
+            </div>
+            <div class="quiz-progress-bar" aria-hidden="true">
+              <div class="quiz-progress-fill" id="sortProgressFill" style="width:12.5%;"></div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div id="sortActiveArea">
+              <p class="muted-note" style="margin-bottom:8px;">Bij welke van de drie hoofdgroepen hoort dit gesteente?</p>
+              <div class="sort-card">
+                <span class="info-label" style="text-align:center;">Gesteente</span>
+                <div class="sort-rock-name" id="sortRockName">graniet</div>
+              </div>
+
+              <div class="sort-buttons" id="sortButtons" style="margin-top:11px;"></div>
+              <div class="feedback-box" id="sortFeedback" style="margin-top:10px;" hidden></div>
+            </div>
+
+            <div class="summary-card" id="sortSummary" hidden>
+              <span class="info-label" style="text-align:center;">Alle 8 voorbeelden gesorteerd!</span>
+              <div class="summary-score" id="sortScoreNum">0 / 8</div>
+              <p class="info-text" id="sortSummaryText"></p>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="sortRestartBtn">Opnieuw schudden</button>
+                <button type="button" class="btn btn-sm" id="sortToQuizBtn">Naar 6 denkvragen →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-foot" id="sortFoot">
+            <div class="options-row" style="width:100%;">
+              <button type="button" class="btn btn-sm" id="sortShuffleBtn">Opnieuw schudden</button>
+              <button type="button" class="btn btn-primary btn-sm" id="sortNextBtn" disabled>Volgend gesteente →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab B: 6 Denkvragen (Leerdoelen 1, 2 & 3) -->
+        <div class="panel-pane" id="quizPane" hidden>
+          <div class="panel-head">
+            <div class="badge-row">
+              <span class="type-badge is-rock" id="quizLevelBadge">Kennis</span>
+              <span class="step-counter" id="quizCounter">Vraag 1 van 6</span>
+            </div>
+            <div class="quiz-progress-bar" aria-hidden="true">
+              <div class="quiz-progress-fill" id="quizProgressFill" style="width:16.6%;"></div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <p class="quiz-question" id="quizQuestion"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="feedback-box" id="quizFeedback" hidden></div>
+
+            <div class="summary-card" id="quizSummary" hidden>
+              <span class="info-label" style="text-align:center;">Klaar! Goed geoefend</span>
+              <div class="summary-score" id="quizScoreNum">0 / 6</div>
+              <p class="info-text" id="quizSummaryText"></p>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="quizRestartBtn">Opnieuw proberen</button>
+                <button type="button" class="btn btn-sm" id="quizToExploreBtn">Terug naar schema</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-foot" id="quizFoot">
+            <div class="options-row" style="width:100%;">
+              <button type="button" class="btn btn-sm" id="quizPrevBtn">← Vorige</button>
+              <button type="button" class="btn btn-primary btn-sm" id="quizNextBtn" disabled>Volgende vraag →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. Gegevens (uit achtergrondtekst docent) ================= */
+      const ITEMS = {
+        magma: {
+          id: 'magma',
+          kind: 'rock',
+          badge: 'Uitgangsmateriaal',
+          title: 'Magma',
+          howLabel: 'Wat is magma?',
+          how: 'Magma is heet, vloeibaar gesteente diep in de aarde. Zodra magma tijdens een vulkaanuitbarsting aan de oppervlakte stroomt, noemen we het lava.',
+          where: 'Diep onder de aardkorst (en bij vulkaanuitbarstingen aan het aardoppervlak als lava).',
+          examples: [],
+          showTransform: false
+        },
+        stollen: {
+          id: 'stollen',
+          kind: 'process',
+          badge: 'Hoofdring • Proces',
+          title: 'Afkoelen / stollen',
+          howLabel: 'Wat gebeurt er?',
+          how: 'Wanneer vloeibaar magma of lava afkoelt en hard wordt, ontstaat vast stollingsgesteente. Dit proces heet stollen.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 284 106 Q 214 132 162 194',
+          label: 'afkoelen / stollen',
+          lx: 190, ly: 120, rotate: 0, isShortcut: false
+        },
+        stollingsgesteente: {
+          id: 'stollingsgesteente',
+          kind: 'rock',
+          badge: 'Hoofdgroep 1 van 3',
+          title: 'Stollingsgesteente',
+          howLabel: 'Hoe ontstaat het?',
+          how: 'Stollingsgesteente ontstaat wanneer vloeibaar gesteente (magma of lava) afkoelt en hard wordt. Dit proces heet stollen.',
+          where: 'Vaak bij vulkanen: lava die uitbarst, koelt af en verandert in een hard gesteente. Magma kan ook dieper in de aardkorst langzaam stollen.',
+          examples: [
+            { name: 'graniet', detail: 'langzaam afgekoeld magma' },
+            { name: 'basalt', detail: 'snel afgekoelde lava' }
+          ],
+          showTransform: false
+        },
+        verwering_hoofd: {
+          id: 'verwering_hoofd',
+          kind: 'process',
+          badge: 'Hoofdring • Proces',
+          title: 'Verwering & erosie',
+          howLabel: 'Wat gebeurt er?',
+          how: 'Ligt gesteente lange tijd aan de buitenkant van de aarde, dan breekt het door verwering en erosie in kleine stukjes. Wind, water of ijs voeren deze losse stukjes (sediment) mee.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 118 346 Q 124 396 150 434',
+          label: 'verwering & erosie',
+          lx: 74, ly: 396, rotate: 0, isShortcut: false
+        },
+        sediment: {
+          id: 'sediment',
+          kind: 'rock',
+          badge: 'Los materiaal',
+          title: 'Sediment',
+          howLabel: 'Hoe ontstaat het?',
+          how: 'Sediment bestaat uit losse stukjes gesteente die ontstaan door verwering en erosie. Wind, water of ijs voeren deze deeltjes mee naar lagere gebieden.',
+          where: 'Op plekken waar de rivier langzamer stroomt (zoals een delta of ondiepe zee), legt het water de deeltjes neer: dit heet sedimentatie.',
+          examples: [
+            { name: 'zand', detail: 'fijne losse korrels' },
+            { name: 'klei', detail: 'heel fijne deeltjes' },
+            { name: 'schelpen & diertjes', detail: 'resten in zee' }
+          ],
+          showTransform: false
+        },
+        sedimentatie: {
+          id: 'sedimentatie',
+          kind: 'process',
+          badge: 'Hoofdring • Proces',
+          title: 'Sedimentatie & samenpersen',
+          howLabel: 'Wat gebeurt er?',
+          how: 'Waar de rivier langzamer stroomt, bezinken de stukjes (sedimentatie). Steeds nieuwe laagjes stapelen op elkaar en de druk van de bovenste lagen perst de onderste lagen samen tot hard sedimentgesteente.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 258 534 Q 346 552 426 536',
+          label: 'sedimentatie & samenpersen',
+          lx: 344, ly: 576, rotate: 0, isShortcut: false
+        },
+        sedimentgesteente: {
+          id: 'sedimentgesteente',
+          kind: 'rock',
+          badge: 'Hoofdgroep 2 van 3',
+          title: 'Sedimentgesteente',
+          howLabel: 'Hoe ontstaat het?',
+          how: 'Als steeds nieuwe laagjes sediment op elkaar komen, ontstaat een dik pakket. Door de druk van de lagen erboven worden de onderste lagen samengeperst tot hard sedimentgesteente.',
+          where: 'Op plekken waar een rivier langzamer stroomt, zoals in meren, riviermondingen en op de bodem van zeeën.',
+          examples: [
+            { name: 'zandsteen', detail: 'uit samengeperst zand' },
+            { name: 'schalie', detail: 'uit samengeperste klei' },
+            { name: 'kalksteen', detail: 'uit schelpen en resten van diertjes' }
+          ],
+          showTransform: true
+        },
+        metamorfose: {
+          id: 'metamorfose',
+          kind: 'process',
+          badge: 'Hoofdring • Proces',
+          title: 'Druk & hitte (metamorfose)',
+          howLabel: 'Wat gebeurt er?',
+          how: 'Als gesteenten diep in de aarde terechtkomen, nemen de druk en temperatuur toe. Daardoor verandert het gesteente van samenstelling (metamorfose), zonder dat het smelt.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 556 426 Q 574 384 576 348',
+          label: 'druk & hitte',
+          lx: 626, ly: 394, rotate: 0, isShortcut: false
+        },
+        metamorfgesteente: {
+          id: 'metamorfgesteente',
+          kind: 'rock',
+          badge: 'Hoofdgroep 3 van 3',
+          title: 'Metamorf gesteente',
+          howLabel: 'Hoe ontstaat het?',
+          how: 'Metamorf gesteente ontstaat wanneer bestaand gesteente door hoge druk en temperatuur van samenstelling verandert. Dit proces heet metamorfose.',
+          where: 'Diep in de aarde, waar de druk van bovenliggende aardlagen en de temperatuur heel hoog zijn.',
+          examples: [
+            { name: 'kwartsiet', detail: 'uit zandsteen' },
+            { name: 'leisteen', detail: 'uit schalie' },
+            { name: 'marmer', detail: 'uit kalksteen' }
+          ],
+          showTransform: true
+        },
+        smelten_hoofd: {
+          id: 'smelten_hoofd',
+          kind: 'process',
+          badge: 'Hoofdring • Proces',
+          title: 'Smelten',
+          howLabel: 'Wat gebeurt er?',
+          how: 'Komt metamorf gesteente nog dieper en heter terecht, dan smelt het weer tot vloeibaar magma. Zo is de gesteentekringloop weer terug bij het begin.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 538 192 Q 486 134 422 106',
+          label: 'smelten',
+          lx: 512, ly: 120, rotate: 0, isShortcut: false
+        },
+
+        /* Korte routes (binnenpijlen) */
+        kort_stol_smelt: {
+          id: 'kort_stol_smelt',
+          kind: 'shortcut',
+          badge: 'Korte route',
+          title: 'Stollingsgesteente → smelten → magma',
+          howLabel: 'Korte kringloop',
+          how: 'De kringloop kan kort of lang zijn! Stollingsgesteente hoeft niet eerst af te breken: het kan ook direct weer smelten tot magma.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 186 226 Q 238 196 286 150',
+          label: 'smelten',
+          lx: 224, ly: 180, rotate: -36, isShortcut: true
+        },
+        kort_stol_meta: {
+          id: 'kort_stol_meta',
+          kind: 'shortcut',
+          badge: 'Korte route',
+          title: 'Stollingsgesteente → druk & hitte → metamorf',
+          howLabel: 'Korte kringloop',
+          how: 'Stollingsgesteente kan ook zonder verwering of sedimentatie veranderen: diep in de aarde wordt het door hoge druk en temperatuur direct metamorf gesteente.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 196 276 Q 345 304 494 252',
+          label: 'druk & hitte',
+          lx: 312, ly: 274, rotate: 0, isShortcut: true
+        },
+        kort_sed_smelt: {
+          id: 'kort_sed_smelt',
+          kind: 'shortcut',
+          badge: 'Korte route',
+          title: 'Sedimentgesteente → smelten → magma',
+          howLabel: 'Korte kringloop',
+          how: 'Zakt sedimentgesteente snel naar een heel hete zone diep in de aarde, dan kan het smelten en weer vloeibaar magma vormen.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 456 426 Q 444 290 368 166',
+          label: 'smelten',
+          lx: 428, ly: 214, rotate: 68, isShortcut: true
+        },
+        kort_meta_verw: {
+          id: 'kort_meta_verw',
+          kind: 'shortcut',
+          badge: 'Korte route',
+          title: 'Metamorf gesteente → verwering & erosie → sediment',
+          howLabel: 'Korte kringloop',
+          how: 'Komt metamorf gesteente aan het aardoppervlak te liggen (bijvoorbeeld in een gebergte), dan breken weer, wind en water het af tot los sediment.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 494 316 Q 368 356 254 434',
+          label: 'verwering & erosie',
+          lx: 332, ly: 368, rotate: -26, isShortcut: true
+        },
+        kort_sed_verw: {
+          id: 'kort_sed_verw',
+          kind: 'shortcut',
+          badge: 'Korte route',
+          title: 'Sedimentgesteente → verwering & erosie → sediment',
+          howLabel: 'Korte kringloop',
+          how: 'Als sedimentgesteente weer aan de buitenkant van de aarde komt te liggen, kan het opnieuw verweren en eroderen tot los sediment.',
+          where: '',
+          examples: [],
+          showTransform: false,
+          d: 'M 426 474 Q 346 474 268 474',
+          label: 'verwering & erosie',
+          lx: 348, ly: 454, rotate: 0, isShortcut: true
+        }
+      };
+
+      const OUTER_ORDER = [
+        'magma',
+        'stollen',
+        'stollingsgesteente',
+        'verwering_hoofd',
+        'sediment',
+        'sedimentatie',
+        'sedimentgesteente',
+        'metamorfose',
+        'metamorfgesteente',
+        'smelten_hoofd'
+      ];
+
+      const ARROW_IDS = [
+        'stollen', 'verwering_hoofd', 'sedimentatie', 'metamorfose', 'smelten_hoofd',
+        'kort_stol_smelt', 'kort_stol_meta', 'kort_sed_smelt', 'kort_meta_verw', 'kort_sed_verw'
+      ];
+
+      /* Oefening A: Voorbeelden sorteren (alle 8 voorbeelden uit de achtergrondtekst) */
+      const SORT_EXAMPLES = [
+        { rock: 'graniet', group: 'stollingsgesteente', info: 'Graniet ontstaat uit vloeibaar magma dat langzaam afkoelt en stolt.' },
+        { rock: 'basalt', group: 'stollingsgesteente', info: 'Basalt ontstaat uit lava die bij een vulkaan afkoelt en stolt.' },
+        { rock: 'zandsteen', group: 'sedimentgesteente', info: 'Zandsteen ontstaat uit samengeperst zand.' },
+        { rock: 'schalie', group: 'sedimentgesteente', info: 'Schalie ontstaat uit samengeperste klei.' },
+        { rock: 'kalksteen', group: 'sedimentgesteente', info: 'Kalksteen ontstaat uit samengeperste schelpen en resten van diertjes.' },
+        { rock: 'kwartsiet', group: 'metamorfgesteente', info: 'Kwartsiet ontstaat door metamorfose (hoge druk en temperatuur) uit zandsteen.' },
+        { rock: 'leisteen', group: 'metamorfgesteente', info: 'Leisteen ontstaat door metamorfose (hoge druk en temperatuur) uit schalie.' },
+        { rock: 'marmer', group: 'metamorfgesteente', info: 'Marmer ontstaat door metamorfose (hoge druk en temperatuur) uit kalksteen.' }
+      ];
+
+      const GROUP_CHOICES = [
+        { id: 'stollingsgesteente', label: 'Stollingsgesteente' },
+        { id: 'sedimentgesteente', label: 'Sedimentgesteente' },
+        { id: 'metamorfgesteente', label: 'Metamorf gesteente' }
+      ];
+
+      /* Oefening B: 6 meerkeuzevragen (3 opties, kennis -> inzicht -> toepassing) */
+      const QUIZ_QUESTIONS = [
+        {
+          level: 'Kennis',
+          prompt: 'Hoe heet het proces waarbij vloeibaar magma of lava afkoelt en hard wordt?',
+          revealId: 'stollen',
+          options: [
+            {
+              text: 'Stollen',
+              correct: true,
+              feedback: 'Klopt! Wanneer magma of lava afkoelt en hard wordt, heet dat stollen. Er ontstaat stollingsgesteente.'
+            },
+            {
+              text: 'Sedimentatie',
+              correct: false,
+              feedback: 'Sedimentatie is het neerleggen van losse stukjes gesteente waar een rivier langzamer stroomt.'
+            },
+            {
+              text: 'Metamorfose',
+              correct: false,
+              feedback: 'Metamorfose is het veranderen van gesteente door hoge druk en temperatuur diep in de aarde.'
+            }
+          ]
+        },
+        {
+          level: 'Kennis',
+          prompt: 'Op welke plek vindt sedimentatie vooral plaats?',
+          revealId: 'sedimentatie',
+          options: [
+            {
+              text: 'In de hete magmakamer onder een vulkaan',
+              correct: false,
+              feedback: 'In de magmakamer is het gesteente juist vloeibaar; daar bezinkt geen sediment.'
+            },
+            {
+              text: 'Op plekken waar de rivier langzamer stroomt',
+              correct: true,
+              feedback: 'Precies! Als het water langzamer stroomt, kan het de losse deeltjes niet meer meenemen en legt het ze laag op laag neer.'
+            },
+            {
+              text: 'Diep in de aarde onder extreem hoge druk',
+              correct: false,
+              feedback: 'Diep in de aarde vindt juist metamorfose of smelten plaats, geen sedimentatie door water.'
+            }
+          ]
+        },
+        {
+          level: 'Kennis',
+          prompt: 'Waaruit ontstaat kalksteen?',
+          revealId: 'sedimentgesteente',
+          options: [
+            {
+              text: 'Uit afgekoelde lava van een vulkaan',
+              correct: false,
+              feedback: 'Uit afgekoelde lava ontstaat stollingsgesteente, zoals basalt.'
+            },
+            {
+              text: 'Uit samengeperst zand',
+              correct: false,
+              feedback: 'Uit samengeperst zand ontstaat zandsteen, niet kalksteen.'
+            },
+            {
+              text: 'Uit samengeperste schelpen en resten van diertjes',
+              correct: true,
+              feedback: 'Goed onthouden! Kalksteen is een sedimentgesteente dat ontstaat uit samengeperste schelpen en resten van diertjes.'
+            }
+          ]
+        },
+        {
+          level: 'Inzicht',
+          prompt: 'Een laag schalie komt diep in de aarde terecht onder hoge druk en temperatuur (metamorfose). Welk gesteente ontstaat er?',
+          revealId: 'metamorfgesteente',
+          options: [
+            {
+              text: 'Leisteen',
+              correct: true,
+              feedback: 'Helemaal goed! Schalie verandert door metamorfose in het metamorfgesteente leisteen.'
+            },
+            {
+              text: 'Marmer',
+              correct: false,
+              feedback: 'Marmer ontstaat door metamorfose uit kalksteen, niet uit schalie.'
+            },
+            {
+              text: 'Kwartsiet',
+              correct: false,
+              feedback: 'Kwartsiet ontstaat door metamorfose uit zandsteen, niet uit schalie.'
+            }
+          ]
+        },
+        {
+          level: 'Inzicht',
+          prompt: 'Waarom kan de gesteentekringloop zowel kort als lang zijn?',
+          revealId: 'kort_stol_meta',
+          options: [
+            {
+              text: 'Omdat elk gesteente altijd precies alle vijf stappen moet doorlopen.',
+              correct: false,
+              feedback: 'Als elk gesteente altijd alle vijf stappen moest doorlopen, zou er geen korte route bestaan.'
+            },
+            {
+              text: 'Omdat gesteenten stappen kunnen overslaan: stollingsgesteente kan bijvoorbeeld direct smelten of metamorf worden.',
+              correct: true,
+              feedback: 'Precies! De groene binnenpijlen in het schema laten deze korte routes zien.'
+            },
+            {
+              text: 'Omdat rivieren soms omhoog stromen richting vulkanen.',
+              correct: false,
+              feedback: 'Water stroomt altijd van hoog naar laag. De korte routes ontstaan door druk, hitte of smelten in de aarde.'
+            }
+          ]
+        },
+        {
+          level: 'Toepassing',
+          prompt: 'Los zand wordt eerst door de druk van lagen erboven samengeperst tot hard gesteente. Miljoenen jaren later komt dat gesteente diep in de aarde onder hoge druk en temperatuur. Welke reeks klopt?',
+          revealId: 'metamorfose',
+          options: [
+            {
+              text: 'Zand → kalksteen → marmer',
+              correct: false,
+              feedback: 'Kalksteen (en daarna marmer) ontstaat uit schelpen en resten van diertjes, niet uit zand.'
+            },
+            {
+              text: 'Zand → schalie → leisteen',
+              correct: false,
+              feedback: 'Schalie (en daarna leisteen) ontstaat uit samengeperste klei, niet uit zand.'
+            },
+            {
+              text: 'Zand → zandsteen → kwartsiet',
+              correct: true,
+              feedback: 'Top! Eerst vormt samengeperst zand het sedimentgesteente zandsteen, daarna vormt metamorfose kwartsiet.'
+            }
+          ]
+        }
+      ];
+
+      /* ================= 2. State ================= */
+      const state = {
+        mode: 'explore',          // 'explore' | 'practice'
+        practiceTab: 'sort',      // 'sort' | 'quiz'
+        selectedId: 'stollingsgesteente',
+        showShortcuts: true,
+        digibord: false,
+        playing: false,
+        playTimer: null,
+
+        // Sort state
+        sortDeck: [],
+        sortIndex: 0,
+        sortAnswers: {},          // { idx: { chosen, correct } }
+        sortDone: false,
+
+        // Quiz state
+        quizIndex: 0,
+        quizAnswers: {},          // { idx: { chosenIdx, correct } }
+        quizDone: false
+      };
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ================= 3. DOM refs ================= */
+      const el = {
+        modeExploreBtn: document.getElementById('modeExploreBtn'),
+        modePracticeBtn: document.getElementById('modePracticeBtn'),
+        digibordBtn: document.getElementById('digibordBtn'),
+
+        schemaSvg: document.getElementById('schemaSvg'),
+        innerArrowsLayer: document.getElementById('innerArrowsLayer'),
+        outerArrowsLayer: document.getElementById('outerArrowsLayer'),
+        shortcutsToggle: document.getElementById('shortcutsToggle'),
+        goalsBtn: document.getElementById('goalsBtn'),
+        goalsPopover: document.getElementById('goalsPopover'),
+
+        digiBadge: document.getElementById('digiBadge'),
+        digiTitle: document.getElementById('digiTitle'),
+        digiSummary: document.getElementById('digiSummary'),
+        digiPrevBtn: document.getElementById('digiPrevBtn'),
+        digiPlayBtn: document.getElementById('digiPlayBtn'),
+        digiNextBtn: document.getElementById('digiNextBtn'),
+
+        explorePane: document.getElementById('explorePane'),
+        practicePane: document.getElementById('practicePane'),
+        itemBadge: document.getElementById('itemBadge'),
+        itemCounter: document.getElementById('itemCounter'),
+        itemTitle: document.getElementById('itemTitle'),
+        howLabel: document.getElementById('howLabel'),
+        itemHow: document.getElementById('itemHow'),
+        whereCard: document.getElementById('whereCard'),
+        itemWhere: document.getElementById('itemWhere'),
+        examplesCard: document.getElementById('examplesCard'),
+        itemExamples: document.getElementById('itemExamples'),
+        transformCard: document.getElementById('transformCard'),
+        prevBtn: document.getElementById('prevBtn'),
+        playBtn: document.getElementById('playBtn'),
+        nextBtn: document.getElementById('nextBtn'),
+
+        subtabSortBtn: document.getElementById('subtabSortBtn'),
+        subtabQuizBtn: document.getElementById('subtabQuizBtn'),
+        sortPane: document.getElementById('sortPane'),
+        quizPane: document.getElementById('quizPane'),
+
+        sortCounter: document.getElementById('sortCounter'),
+        sortProgressFill: document.getElementById('sortProgressFill'),
+        sortActiveArea: document.getElementById('sortActiveArea'),
+        sortRockName: document.getElementById('sortRockName'),
+        sortButtons: document.getElementById('sortButtons'),
+        sortFeedback: document.getElementById('sortFeedback'),
+        sortSummary: document.getElementById('sortSummary'),
+        sortScoreNum: document.getElementById('sortScoreNum'),
+        sortSummaryText: document.getElementById('sortSummaryText'),
+        sortRestartBtn: document.getElementById('sortRestartBtn'),
+        sortToQuizBtn: document.getElementById('sortToQuizBtn'),
+        sortShuffleBtn: document.getElementById('sortShuffleBtn'),
+        sortNextBtn: document.getElementById('sortNextBtn'),
+        sortFoot: document.getElementById('sortFoot'),
+
+        quizLevelBadge: document.getElementById('quizLevelBadge'),
+        quizCounter: document.getElementById('quizCounter'),
+        quizProgressFill: document.getElementById('quizProgressFill'),
+        quizQuestion: document.getElementById('quizQuestion'),
+        quizOptions: document.getElementById('quizOptions'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        quizSummary: document.getElementById('quizSummary'),
+        quizScoreNum: document.getElementById('quizScoreNum'),
+        quizSummaryText: document.getElementById('quizSummaryText'),
+        quizRestartBtn: document.getElementById('quizRestartBtn'),
+        quizToExploreBtn: document.getElementById('quizToExploreBtn'),
+        quizPrevBtn: document.getElementById('quizPrevBtn'),
+        quizNextBtn: document.getElementById('quizNextBtn'),
+        quizFoot: document.getElementById('quizFoot')
+      };
+
+      const arrowEls = {};
+      const nodeEls = {};
+
+      function makeSvgEl(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        return node;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /* ================= 4. Build SVG Arrows & Bind Nodes ================= */
+      function buildDiagram() {
+        el.innerArrowsLayer.innerHTML = '';
+        el.outerArrowsLayer.innerHTML = '';
+
+        ARROW_IDS.forEach(id => {
+          const item = ITEMS[id];
+          const g = makeSvgEl('g', {
+            class: `schema-arrow${item.isShortcut ? ' is-shortcut' : ''}`,
+            'data-item-id': id,
+            role: 'button',
+            tabindex: '0',
+            'aria-label': item.title
+          });
+
+          const hit = makeSvgEl('path', { d: item.d, class: 'arrow-hit' });
+          const line = makeSvgEl('path', {
+            d: item.d,
+            class: item.isShortcut ? 'arrow-line-inner' : 'arrow-line-outer',
+            'marker-end': item.isShortcut ? 'url(#headInner)' : 'url(#headOuter)'
+          });
+          const flow = makeSvgEl('path', { d: item.d, class: 'arrow-flow' });
+
+          const label = makeSvgEl('text', {
+            class: `arrow-label${item.isShortcut ? ' is-inner' : ''}`,
+            x: item.lx,
+            y: item.ly
+          });
+          if (item.rotate) {
+            label.setAttribute('transform', `rotate(${item.rotate} ${item.lx} ${item.ly})`);
+          }
+          label.textContent = item.label;
+
+          g.append(hit, line, flow, label);
+          bindItemClick(g, id);
+          if (item.isShortcut) {
+            el.innerArrowsLayer.appendChild(g);
+          } else {
+            el.outerArrowsLayer.appendChild(g);
+          }
+          arrowEls[id] = { group: g, line, isShortcut: item.isShortcut };
+        });
+
+        document.querySelectorAll('.schema-node').forEach(node => {
+          const id = node.getAttribute('data-item-id');
+          nodeEls[id] = node;
+          bindItemClick(node, id);
+        });
+      }
+
+      function bindItemClick(target, id) {
+        target.addEventListener('click', () => {
+          if (state.mode !== 'explore') return;
+          stopPlay();
+          state.selectedId = id;
+          render();
+        });
+        target.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (state.mode !== 'explore') return;
+            stopPlay();
+            state.selectedId = id;
+            render();
+          }
+        });
+      }
+
+      /* ================= 5. Sync SVG Visuals ================= */
+      function syncSvgVisuals() {
+        el.schemaSvg.classList.toggle('hide-shortcuts', !state.showShortcuts);
+
+        let activeId = null;
+        let quizHighlightRock = null;
+
+        if (state.mode === 'explore') {
+          activeId = state.selectedId;
+          el.schemaSvg.classList.add('dim-others');
+        } else if (state.practiceTab === 'sort') {
+          el.schemaSvg.classList.remove('dim-others');
+          const ans = state.sortAnswers[state.sortIndex];
+          if (ans && !state.sortDone) {
+            quizHighlightRock = state.sortDeck[state.sortIndex].group;
+          }
+        } else {
+          el.schemaSvg.classList.remove('dim-others');
+          const ans = state.quizAnswers[state.quizIndex];
+          if (ans && !state.quizDone) {
+            const revealId = QUIZ_QUESTIONS[state.quizIndex].revealId;
+            if (ITEMS[revealId] && ITEMS[revealId].kind === 'rock') {
+              quizHighlightRock = revealId;
+            } else {
+              activeId = revealId;
+            }
+          }
+        }
+
+        Object.entries(nodeEls).forEach(([id, node]) => {
+          node.classList.toggle('is-active', id === activeId);
+          node.classList.toggle('is-quiz-highlight', id === quizHighlightRock);
+        });
+
+        Object.entries(arrowEls).forEach(([id, refs]) => {
+          const isAct = id === activeId;
+          refs.group.classList.toggle('is-active', isAct);
+          refs.line.setAttribute(
+            'marker-end',
+            isAct ? 'url(#headActive)' : (refs.isShortcut ? 'url(#headInner)' : 'url(#headOuter)')
+          );
+        });
+      }
+
+      /* ================= 6. Render Explore Mode ================= */
+      function renderExplore() {
+        const item = ITEMS[state.selectedId];
+        const outerIdx = OUTER_ORDER.indexOf(item.id);
+
+        el.itemBadge.textContent = item.badge;
+        el.itemBadge.className = `type-badge ${
+          item.kind === 'rock' ? 'is-rock' : (item.kind === 'shortcut' ? 'is-shortcut' : 'is-process')
+        }`;
+        el.itemCounter.textContent = outerIdx >= 0
+          ? `Hoofdring ${outerIdx + 1} / ${OUTER_ORDER.length}`
+          : 'Korte route';
+
+        el.itemTitle.textContent = item.title;
+        el.howLabel.textContent = item.howLabel;
+        el.itemHow.textContent = item.how;
+
+        if (item.where) {
+          el.whereCard.hidden = false;
+          el.itemWhere.textContent = item.where;
+        } else {
+          el.whereCard.hidden = true;
+        }
+
+        if (item.examples && item.examples.length > 0) {
+          el.examplesCard.hidden = false;
+          el.itemExamples.innerHTML = '';
+          item.examples.forEach(ex => {
+            const chip = document.createElement('div');
+            chip.className = 'example-item';
+            chip.innerHTML = `<strong>${ex.name}</strong> <span>(${ex.detail})</span>`;
+            el.itemExamples.appendChild(chip);
+          });
+        } else {
+          el.examplesCard.hidden = true;
+        }
+
+        el.transformCard.hidden = !item.showTransform;
+
+        document.querySelectorAll('.jump-pill').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.jumpId === item.id));
+        });
+
+        const playLbl = state.playing ? 'Pauzeren' : 'Afspelen';
+        el.playBtn.textContent = playLbl;
+        el.digiPlayBtn.textContent = playLbl;
+
+        // Digibord info
+        el.digiBadge.textContent = item.badge;
+        el.digiBadge.className = el.itemBadge.className;
+        el.digiTitle.textContent = item.title;
+        el.digiSummary.textContent = item.how;
+      }
+
+      /* ================= 7. Render Practice A: Voorbeelden sorteren ================= */
+      function resetSort() {
+        state.sortDeck = shuffle(SORT_EXAMPLES);
+        state.sortIndex = 0;
+        state.sortAnswers = {};
+        state.sortDone = false;
+        render();
+      }
+
+      function renderSort() {
+        el.sortActiveArea.hidden = state.sortDone;
+        el.sortSummary.hidden = !state.sortDone;
+        el.sortFoot.hidden = state.sortDone;
+
+        const total = state.sortDeck.length;
+        const rightCount = Object.values(state.sortAnswers).filter(a => a.correct).length;
+
+        if (state.sortDone) {
+          el.sortCounter.textContent = 'Afgerond';
+          el.sortProgressFill.style.width = '100%';
+          el.sortScoreNum.textContent = `${rightCount} / ${total}`;
+          el.sortSummaryText.textContent = rightCount === total
+            ? 'Geweldig! Je kent alle 8 voorbeelden van stollings-, sediment- en metamorfgesteente.'
+            : rightCount >= 5
+              ? 'Mooi gedaan! Bekijk eventueel nog even de koppeling zand→zandsteen→kwartsiet, klei→schalie→leisteen en kalksteen→marmer.'
+              : 'Goed geoefend! Klik de 3 groepen nog één keer open in het schema en probeer het daarna opnieuw.';
+          return;
+        }
+
+        const current = state.sortDeck[state.sortIndex];
+        const answer = state.sortAnswers[state.sortIndex];
+
+        el.sortCounter.textContent = `${state.sortIndex + 1} / ${total} • ${rightCount} goed`;
+        el.sortProgressFill.style.width = `${((state.sortIndex + 1) / total) * 100}%`;
+        el.sortRockName.textContent = current.rock;
+
+        el.sortButtons.innerHTML = '';
+        GROUP_CHOICES.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sort-choice';
+          let mark = '';
+          if (answer) {
+            btn.disabled = true;
+            if (choice.id === current.group) {
+              btn.classList.add('is-correct');
+              mark = '✓';
+            } else if (choice.id === answer.chosen) {
+              btn.classList.add('is-wrong');
+              mark = '↺';
+            }
+          }
+          btn.innerHTML = `<span>${choice.label}</span><span>${mark}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.sortAnswers[state.sortIndex]) return;
+            state.sortAnswers[state.sortIndex] = {
+              chosen: choice.id,
+              correct: choice.id === current.group
+            };
+            render();
+          });
+          el.sortButtons.appendChild(btn);
+        });
+
+        if (answer) {
+          el.sortFeedback.hidden = false;
+          el.sortFeedback.className = `feedback-box ${answer.correct ? 'is-good' : 'is-retry'}`;
+          el.sortFeedback.innerHTML = `<strong>${answer.correct ? '✓ Goed!' : `↺ Dit is ${ITEMS[current.group].title.toLowerCase()}`}</strong>${current.info}`;
+        } else {
+          el.sortFeedback.hidden = true;
+        }
+
+        el.sortNextBtn.disabled = !answer;
+        el.sortNextBtn.textContent = state.sortIndex === total - 1 ? 'Bekijk overzicht →' : 'Volgend gesteente →';
+      }
+
+      /* ================= 8. Render Practice B: 6 Denkvragen ================= */
+      function renderQuiz() {
+        el.quizSummary.hidden = !state.quizDone;
+        el.quizQuestion.hidden = state.quizDone;
+        el.quizOptions.hidden = state.quizDone;
+        el.quizFoot.hidden = state.quizDone;
+
+        if (state.quizDone) {
+          el.quizFeedback.hidden = true;
+          const total = QUIZ_QUESTIONS.length;
+          const score = Object.values(state.quizAnswers).filter(a => a.correct).length;
+          el.quizLevelBadge.textContent = 'Overzicht';
+          el.quizLevelBadge.className = 'type-badge is-rock';
+          el.quizCounter.textContent = 'Afgerond';
+          el.quizProgressFill.style.width = '100%';
+          el.quizScoreNum.textContent = `${score} / ${total}`;
+          el.quizSummaryText.textContent = score === total
+            ? 'Top! Je beheerst het ontstaan, de voorbeelden én de korte en lange routes van de gesteentekringloop.'
+            : score >= 4
+              ? 'Knap gedaan! Loop de gemiste stap nog even rustig na in het cirkelschema.'
+              : 'Goed geoefend — daar leer je van! Bekijk het schema nog eens en probeer de vragen opnieuw.';
+          return;
+        }
+
+        const q = QUIZ_QUESTIONS[state.quizIndex];
+        const answer = state.quizAnswers[state.quizIndex];
+        const letters = ['A', 'B', 'C'];
+
+        el.quizLevelBadge.textContent = q.level;
+        el.quizLevelBadge.className = `type-badge ${q.level === 'Kennis' ? 'is-rock' : 'is-process'}`;
+        el.quizCounter.textContent = `Vraag ${state.quizIndex + 1} van ${QUIZ_QUESTIONS.length}`;
+        el.quizProgressFill.style.width = `${((state.quizIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+        el.quizQuestion.textContent = q.prompt;
+
+        el.quizOptions.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          if (answer) {
+            btn.disabled = true;
+            if (opt.correct) btn.classList.add('is-correct');
+            else if (answer.chosenIdx === idx) btn.classList.add('is-wrong');
+          }
+          btn.innerHTML = `<span class="quiz-opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.quizAnswers[state.quizIndex]) return;
+            state.quizAnswers[state.quizIndex] = {
+              chosenIdx: idx,
+              correct: opt.correct
+            };
+            render();
+          });
+          el.quizOptions.appendChild(btn);
+        });
+
+        if (answer) {
+          const chosen = q.options[answer.chosenIdx];
+          el.quizFeedback.hidden = false;
+          el.quizFeedback.className = `feedback-box ${chosen.correct ? 'is-good' : 'is-retry'}`;
+          el.quizFeedback.innerHTML = `<strong>${chosen.correct ? '✓ Goed!' : '↺ Kijk nog eens mee'}</strong>${chosen.feedback}`;
+        } else {
+          el.quizFeedback.hidden = true;
+        }
+
+        el.quizPrevBtn.disabled = state.quizIndex === 0;
+        el.quizNextBtn.disabled = !answer;
+        el.quizNextBtn.textContent = state.quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Bekijk overzicht →' : 'Volgende vraag →';
+      }
+
+      /* ================= 9. Navigation & Playback ================= */
+      function stepOuter(delta) {
+        stopPlay();
+        const cur = OUTER_ORDER.indexOf(state.selectedId);
+        const nextIdx = cur >= 0
+          ? (cur + delta + OUTER_ORDER.length) % OUTER_ORDER.length
+          : 0;
+        state.selectedId = OUTER_ORDER[nextIdx];
+        render();
+      }
+
+      function startPlay() {
+        if (state.mode !== 'explore') return;
+        state.playing = true;
+        if (OUTER_ORDER.indexOf(state.selectedId) < 0) {
+          state.selectedId = OUTER_ORDER[0];
+        }
+        render();
+        scheduleNext();
+      }
+
+      function stopPlay() {
+        state.playing = false;
+        if (state.playTimer) {
+          clearTimeout(state.playTimer);
+          state.playTimer = null;
+        }
+        renderExplore();
+      }
+
+      function scheduleNext() {
+        if (state.playTimer) clearTimeout(state.playTimer);
+        if (!state.playing) return;
+        state.playTimer = setTimeout(() => {
+          const cur = OUTER_ORDER.indexOf(state.selectedId);
+          state.selectedId = OUTER_ORDER[(cur + 1) % OUTER_ORDER.length];
+          render();
+          scheduleNext();
+        }, 3600);
+      }
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        if (nextMode !== 'explore') stopPlay();
+        el.modeExploreBtn.setAttribute('aria-pressed', String(nextMode === 'explore'));
+        el.modePracticeBtn.setAttribute('aria-pressed', String(nextMode === 'practice'));
+        el.explorePane.hidden = nextMode !== 'explore';
+        el.practicePane.hidden = nextMode !== 'practice';
+        if (nextMode === 'practice' && state.digibord) {
+          setDigibord(false);
+        }
+        render();
+      }
+
+      function setPracticeTab(tab) {
+        state.practiceTab = tab;
+        el.subtabSortBtn.setAttribute('aria-pressed', String(tab === 'sort'));
+        el.subtabQuizBtn.setAttribute('aria-pressed', String(tab === 'quiz'));
+        el.sortPane.hidden = tab !== 'sort';
+        el.quizPane.hidden = tab !== 'quiz';
+        render();
+      }
+
+      function setDigibord(enabled) {
+        state.digibord = enabled;
+        document.body.classList.toggle('digibord-mode', enabled);
+        el.digibordBtn.setAttribute('aria-pressed', String(enabled));
+        if (enabled && state.mode !== 'explore') {
+          setMode('explore');
+        }
+      }
+
+      function render() {
+        if (state.mode === 'explore') {
+          renderExplore();
+        } else if (state.practiceTab === 'sort') {
+          renderSort();
+        } else {
+          renderQuiz();
+        }
+        syncSvgVisuals();
+      }
+
+      /* ================= 10. Event Bindings ================= */
+      el.modeExploreBtn.addEventListener('click', () => setMode('explore'));
+      el.modePracticeBtn.addEventListener('click', () => setMode('practice'));
+      el.digibordBtn.addEventListener('click', () => setDigibord(!state.digibord));
+
+      el.shortcutsToggle.addEventListener('change', (e) => {
+        state.showShortcuts = e.target.checked;
+        if (!state.showShortcuts && ITEMS[state.selectedId].kind === 'shortcut') {
+          state.selectedId = 'stollingsgesteente';
+        }
+        render();
+      });
+
+      el.goalsBtn.addEventListener('click', () => {
+        const open = el.goalsPopover.hidden;
+        el.goalsPopover.hidden = !open;
+        el.goalsBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      document.querySelectorAll('.jump-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPlay();
+          state.selectedId = btn.dataset.jumpId;
+          render();
+        });
+      });
+
+      el.prevBtn.addEventListener('click', () => stepOuter(-1));
+      el.nextBtn.addEventListener('click', () => stepOuter(1));
+      el.playBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
+
+      el.digiPrevBtn.addEventListener('click', () => stepOuter(-1));
+      el.digiNextBtn.addEventListener('click', () => stepOuter(1));
+      el.digiPlayBtn.addEventListener('click', () => state.playing ? stopPlay() : startPlay());
+
+      el.subtabSortBtn.addEventListener('click', () => setPracticeTab('sort'));
+      el.subtabQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));
+
+      el.sortShuffleBtn.addEventListener('click', resetSort);
+      el.sortRestartBtn.addEventListener('click', resetSort);
+      el.sortToQuizBtn.addEventListener('click', () => setPracticeTab('quiz'));
+      el.sortNextBtn.addEventListener('click', () => {
+        if (state.sortIndex < state.sortDeck.length - 1) {
+          state.sortIndex++;
+        } else {
+          state.sortDone = true;
+        }
+        render();
+      });
+
+      el.quizPrevBtn.addEventListener('click', () => {
+        if (state.quizIndex > 0) {
+          state.quizIndex--;
+          render();
+        }
+      });
+      el.quizNextBtn.addEventListener('click', () => {
+        if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+          state.quizIndex++;
+        } else {
+          state.quizDone = true;
+        }
+        render();
+      });
+      el.quizRestartBtn.addEventListener('click', () => {
+        state.quizIndex = 0;
+        state.quizAnswers = {};
+        state.quizDone = false;
+        render();
+      });
+      el.quizToExploreBtn.addEventListener('click', () => setMode('explore'));
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'Escape' && !el.goalsPopover.hidden) {
+          el.goalsPopover.hidden = true;
+          el.goalsBtn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (state.mode !== 'explore') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepOuter(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepOuter(-1);
+        } else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') {
+          e.preventDefault();
+          state.playing ? stopPlay() : startPlay();
+        }
+      });
+
+      /* ================= 11. Init ================= */
+      buildDiagram();
+      state.sortDeck = shuffle(SORT_EXAMPLES);
+      render();
+    })();
+  </script>
+</body>
+</html>

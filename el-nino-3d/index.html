@@ -1,0 +1,4264 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>El Niño &amp; de Grote Oceaan — Klas 3 • ak-oudf.nl</title>
+  <meta name="description" content="Interactieve 3D-animatie, gekoppelde zeewatertemperatuurkaart, vergelijkingstabel en quiz over El Niño voor Klas 3 HAVO/VWO (H3 Chili)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231f4539'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23faf7f0' stroke-width='3'/%3E%3Cpath d='M16 32c5-6 10 6 16 0s11 6 16 0' fill='none' stroke='%23f59e0b' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M18 40c5-4 10 4 14 0s9 4 14 0' fill='none' stroke='%2360a5fa' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       AK-OUDF.NL HUISSTIJL — El Niño & de Grote Oceaan (Klas 3 HAVO/VWO)
+       ===================================================================== */
+    :root {
+      --bg-deep: #06101b;
+      --bg-stage: #0b1b2b;
+      --bg-shell: #0a1624;
+      --cream: #FAF7F0;
+      --cream-2: #f2ede2;
+      --card: #ffffff;
+      --ink: #13212a;
+      --muted: #4b5f6b;
+      --line: rgba(19, 33, 42, 0.14);
+      --line-strong: rgba(19, 33, 42, 0.25);
+
+      --green: #1f4539;
+      --green-hover: #16332a;
+      --green-soft: #e3efe9;
+      --green-ink: #143329;
+
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-warm: #ea580c;
+      --amber-soft: #fef2e0;
+      --amber-ink: #8a3806;
+
+      /* Kleurblindvriendelijke SST-kleuren (blauw <-> neutraal <-> amber/vermiljoen) */
+      --sst-cold-deep: #1e40af;
+      --sst-cold: #2563eb;
+      --sst-cool: #60a5fa;
+      --sst-neutral: #dbeafe;
+      --sst-warm: #f59e0b;
+      --sst-hot: #ea580c;
+      --sst-hot-deep: #b9380b;
+
+      --chip: rgba(19, 33, 42, 0.06);
+      --chip-hover: rgba(19, 33, 42, 0.11);
+      --shadow-sm: 0 2px 8px rgba(4, 12, 22, 0.18);
+      --shadow-md: 0 10px 28px rgba(3, 10, 18, 0.34);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --topbar-h: 52px;
+
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-shell);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, select, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2.5px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Topbar ---------------- */
+    .topbar {
+      position: relative;
+      z-index: 40;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: rgba(250, 247, 240, 0.98);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 2px 14px rgba(3, 10, 18, 0.28);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(31, 69, 57, 0.28);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 10.8px;
+      color: var(--muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .mode-pill:hover {
+      background: var(--chip-hover);
+      color: var(--ink);
+    }
+
+    .mode-pill.active,
+    .mode-pill[aria-pressed="true"] {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.28);
+    }
+
+    .mode-pill.quiz-tab-pill {
+      position: relative;
+      margin-left: 2px;
+      color: var(--amber-ink);
+      background: rgba(217, 119, 6, 0.11);
+    }
+
+    .mode-pill.quiz-tab-pill:hover {
+      background: rgba(217, 119, 6, 0.20);
+      color: var(--amber-ink);
+    }
+
+    .mode-pill.quiz-tab-pill.active {
+      background: var(--amber);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.30);
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 11.8px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--chip-hover);
+      border-color: var(--line-strong);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .tool-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Main Workspace Grid ---------------- */
+    .workspace {
+      height: calc(100vh - var(--topbar-h));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      gap: 8px;
+      padding: 8px;
+      background:
+        radial-gradient(ellipse 90% 60% at 38% 18%, rgba(28, 72, 110, 0.30) 0%, transparent 65%),
+        linear-gradient(180deg, #07121e 0%, #091727 100%);
+    }
+
+    body.digibord-mode .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.digibord-mode .sidebar,
+    body.digibord-mode .bottom-dock,
+    body.digibord-mode .stage-dock {
+      display: none;
+    }
+
+    /* ---------------- Left Column (3D + Bottom Map/Table) ---------------- */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* ---------------- 3D Stage ---------------- */
+    .stage-3d {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 290px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 42%, #132e4a 0%, #0a1b2d 52%, #050d17 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-md);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #webgl-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #webgl-container:active {
+      cursor: grabbing;
+    }
+
+    #webgl-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+    }
+
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      background: rgba(9, 19, 31, 0.84);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.6px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.2s ease, transform 0.14s ease;
+    }
+
+    .label-3d:hover {
+      background: var(--green);
+      border-color: var(--amber-bright);
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 12;
+    }
+
+    .label-3d.accent-eq {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      font-style: italic;
+      font-size: 10px;
+      padding: 1px 7px;
+      pointer-events: none;
+    }
+
+    .label-3d.accent-ocean {
+      background: rgba(10, 34, 58, 0.72);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #bae6fd;
+      font-size: 10.5px;
+    }
+
+    .label-3d.accent-thermo {
+      background: rgba(127, 29, 29, 0.86);
+      border-color: rgba(252, 165, 165, 0.65);
+      color: #fef2f2;
+      font-size: 10.2px;
+    }
+
+    .label-3d.accent-hl {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .hl-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .hl-circle.is-low {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .hl-circle.is-high {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .hl-circle.is-mid {
+      background: #475569;
+      color: #f8fafc;
+    }
+
+    .hl-sub {
+      background: rgba(9, 19, 31, 0.88);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9.6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .hl-sub.is-wet {
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.45);
+    }
+
+    .hl-sub.is-dry {
+      color: #fcd34d;
+      border-color: rgba(252, 211, 77, 0.45);
+    }
+
+    /* Depth & sea-level HUD markers anchored on front cross-section */
+    .label-3d.depth-tick {
+      background: rgba(6, 16, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      font-size: 9.4px;
+      padding: 1px 5px;
+      color: #e2e8f0;
+      pointer-events: none;
+    }
+
+    .label-3d.wind-tag {
+      background: rgba(15, 29, 46, 0.78);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      color: #e0f2fe;
+      font-size: 9.6px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .label-3d.fish-tag {
+      background: rgba(12, 42, 46, 0.86);
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      color: #ccfbf1;
+      font-size: 9.6px;
+      padding: 1px 6px;
+    }
+
+    .label-3d.fish-tag.warn {
+      background: rgba(88, 28, 12, 0.88);
+      border-color: rgba(251, 146, 60, 0.6);
+      color: #ffedd5;
+    }
+
+    /* Floating Stage HUD (top-left badges) */
+    .stage-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(250, 247, 240, 0.96);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.6px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .state-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2563eb;
+      transition: background 0.25s ease;
+    }
+
+    .info-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(11, 27, 43, 0.78);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .info-pill-btn:hover,
+    .info-pill-btn[aria-expanded="true"] {
+      background: var(--cream);
+      color: var(--ink);
+      border-color: var(--amber);
+    }
+
+    /* Info Popover inside stage */
+    .stage-popover {
+      position: absolute;
+      top: 46px;
+      left: 10px;
+      width: min(330px, calc(100% - 20px));
+      z-index: 25;
+      background: var(--cream);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-md);
+      font-size: 12.2px;
+    }
+
+    .stage-popover.right-pop {
+      left: auto;
+      right: 10px;
+    }
+
+    .popover-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .popover-head strong {
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .popover-close {
+      border: 0;
+      background: var(--chip);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .popover-close:hover {
+      background: var(--chip-hover);
+    }
+
+    /* Clicked 3D region tooltip card */
+    .region-toast {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      width: min(295px, calc(100% - 20px));
+      z-index: 22;
+      background: rgba(250, 247, 240, 0.97);
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--green);
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      pointer-events: auto;
+    }
+
+    .region-toast-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+    }
+
+    .region-toast h3 {
+      font-family: var(--font-display);
+      font-size: 13.8px;
+      margin: 1px 0 4px;
+    }
+
+    .region-toast p {
+      color: var(--ink);
+      font-size: 11.8px;
+      line-height: 1.38;
+    }
+
+    /* Bottom Floating Slider Dock inside 3D stage */
+    .stage-dock {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .slider-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: min(640px, 100%);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(250, 247, 240, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .play-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--green);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .play-btn:hover {
+      background: var(--green-hover);
+      transform: scale(1.05);
+    }
+
+    .slider-end-label {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .slider-end-label.norm {
+      color: #1e40af;
+    }
+
+    .slider-end-label.elnino {
+      color: #b9380b;
+    }
+
+    .elnino-slider {
+      flex: 1 1 auto;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #60a5fa 32%, #cbd5e1 50%, #f59e0b 72%, #c2410c 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .elnino-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .elnino-slider::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .slider-pct {
+      min-width: 38px;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .canvas-hint {
+      font-size: 10.6px;
+      color: rgba(241, 245, 249, 0.86);
+      background: rgba(6, 16, 27, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      letter-spacing: 0.01em;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: #f8fafc;
+      background: #0b1b2b;
+      z-index: 30;
+    }
+
+    .webgl-fallback-card {
+      max-width: 420px;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ---------------- Bottom Dock (2D Map + Comparison Table) ---------------- */
+    .bottom-dock {
+      height: 266px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 57%) minmax(0, 43%);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .cream-card {
+      background: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(242, 237, 226, 0.65);
+      flex-shrink: 0;
+    }
+
+    .card-title-group {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 12.6px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+
+    .card-sub {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 2.5px 8px;
+      font-size: 10.6px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mini-pill:hover {
+      background: var(--chip-hover);
+    }
+
+    .mini-pill.active,
+    .mini-pill[aria-pressed="true"] {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .mini-pill.amber-active {
+      background: var(--amber);
+      color: #ffffff;
+      border-color: var(--amber);
+    }
+
+    /* ---------------- 2D SST Map Card ---------------- */
+    .map-stage {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      background: #cfe3f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.14s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-pin:hover {
+      transform: scale(1.22);
+    }
+
+    .map-impact-popup {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      background: rgba(250, 247, 240, 0.97);
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 11px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .map-impact-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .map-impact-head strong {
+      font-family: var(--font-display);
+      font-size: 11.8px;
+      color: var(--ink);
+    }
+
+    .map-legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 10px;
+      border-top: 1px solid var(--line);
+      background: var(--cream);
+      font-size: 9.8px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .legend-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-gradient {
+      width: 92px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(19, 33, 42, 0.22);
+      background: linear-gradient(90deg, #1d4ed8 0%, #60a5fa 28%, #e2eef6 50%, #f59e0b 74%, #c2410c 100%);
+    }
+
+    .legend-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .leg-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ---------------- Comparison Table Card ---------------- */
+    .table-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px 6px;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 2px;
+      font-size: 10.6px;
+      table-layout: fixed;
+    }
+
+    .comp-table th {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      padding: 1px 4px 2px;
+      border-bottom: 1px solid var(--line);
+      line-height: 1.12;
+    }
+
+    .comp-table th:first-child {
+      text-align: left;
+      width: 34%;
+    }
+
+    .comp-table td {
+      padding: 1px 2.5px;
+      vertical-align: middle;
+    }
+
+    .comp-table td.row-label {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 10.3px;
+      padding-left: 2px;
+      line-height: 1.12;
+    }
+
+    .cell-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      min-height: 25px;
+      border-radius: 7px;
+      padding: 2px 5px;
+      font-size: 10.2px;
+      font-weight: 700;
+      line-height: 1.1;
+      border: 1.5px solid transparent;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .cell-pill.tone-cold {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+
+    .cell-pill.tone-warm {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
+    .cell-pill.tone-mid {
+      background: #e2e8f0;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .cell-pill.tone-empty {
+      background: var(--card);
+      color: var(--muted);
+      border: 1.5px dashed var(--line-strong);
+    }
+
+    .cell-pill.is-clickable {
+      cursor: pointer;
+    }
+
+    .cell-pill.is-clickable:hover {
+      border-color: var(--green);
+      transform: translateY(-1px);
+    }
+
+    .cell-pill.grade-ok {
+      border-color: #15803d !important;
+      box-shadow: inset 0 0 0 1px #15803d;
+    }
+
+    .cell-pill.grade-wrong {
+      border-color: #b91c1c !important;
+      box-shadow: inset 0 0 0 1px #b91c1c;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 2px;
+      font-size: 10.3px;
+      color: var(--muted);
+    }
+
+    .table-check-msg {
+      flex: 1 1 auto;
+      font-weight: 700;
+      line-height: 1.18;
+    }
+
+    .table-check-msg.ok {
+      color: #166534;
+    }
+
+    .table-check-msg.warn {
+      color: #9a3412;
+    }
+
+    .chain-banner {
+      background: var(--green-soft);
+      border: 1px solid rgba(31, 69, 57, 0.22);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 9.5px;
+      color: var(--green-ink);
+      line-height: 1.18;
+      font-weight: 700;
+    }
+
+    /* ---------------- Right Sidebar ---------------- */
+    .sidebar {
+      background: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(242, 237, 226, 0.8);
+      flex-shrink: 0;
+    }
+
+    .side-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .side-tab:hover {
+      background: var(--chip);
+      color: var(--ink);
+    }
+
+    .side-tab.active {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.25);
+    }
+
+    .side-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .side-tab:not(.active) .side-badge {
+      background: rgba(217, 119, 6, 0.16);
+      color: var(--amber-ink);
+    }
+
+    .side-scroll {
+      flex: 1 1 0;
+      overflow-y: auto;
+      padding: 8px 11px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(19, 33, 42, 0.25) transparent;
+    }
+
+    .sec-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sec-heading {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Live readouts grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+
+    .metric-label {
+      font-size: 9.8px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.18;
+      margin-top: 1px;
+    }
+
+    .metric-sub {
+      font-size: 9.8px;
+      color: var(--muted);
+      line-height: 1.18;
+    }
+
+    /* Layer Toggle Switches */
+    .toggles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .toggle-row:hover {
+      border-color: var(--line-strong);
+      background: #ffffff;
+    }
+
+    .toggle-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toggle-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .toggle-desc {
+      font-size: 10.1px;
+      color: var(--muted);
+      line-height: 1.15;
+    }
+
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(19, 33, 42, 0.22);
+      transition: background 0.18s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--green);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    /* Camera presets 2x2 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11.4px;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--chip-hover);
+      border-color: var(--line-strong);
+    }
+
+    .preset-btn.active {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11.4px;
+      line-height: 1.34;
+    }
+
+    .summary-card h3 {
+      font-family: var(--font-display);
+      font-size: 12.4px;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+
+    .concept-note {
+      background: var(--green-soft);
+      border: 1px solid rgba(31, 69, 57, 0.20);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 10.9px;
+      color: var(--green-ink);
+      line-height: 1.32;
+    }
+
+    /* ---------------- Quiz & Assignments Panel ---------------- */
+    .mystery-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.30);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11.8px;
+      line-height: 1.4;
+      color: #4a2305;
+    }
+
+    .mystery-kicker {
+      font-size: 9.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-ink);
+      margin-bottom: 2px;
+    }
+
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .step-chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 4px;
+      font-size: 10.8px;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .step-chip.active {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .step-chip.done:not(.active) {
+      background: var(--green-soft);
+      color: var(--green-ink);
+      border-color: rgba(31, 69, 57, 0.35);
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-card h3 {
+      font-family: var(--font-display);
+      font-size: 13.6px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .step-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+    }
+
+    .step-card p {
+      font-size: 11.8px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.6px;
+      font-weight: 700;
+      transition: background 0.14s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--green-hover);
+    }
+
+    .action-btn.secondary {
+      background: var(--cream);
+      color: var(--green-ink);
+      border-color: rgba(31, 69, 57, 0.35);
+    }
+
+    .action-btn.secondary:hover {
+      background: var(--green-soft);
+    }
+
+    .action-btn.amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    .action-btn.amber:hover {
+      background: var(--amber-warm);
+    }
+
+    .action-btn.small {
+      padding: 4px 8px;
+      font-size: 10.6px;
+      border-radius: 7px;
+    }
+
+    .q-box {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .q-box:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .q-meta {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 9.6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+    }
+
+    .q-stem {
+      font-size: 11.9px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .q-quote {
+      background: var(--cream-2);
+      border-left: 3px solid var(--amber);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11.4px;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mc-btn {
+      text-align: left;
+      border: 1.5px solid var(--line);
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.4px;
+      line-height: 1.3;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .mc-btn.is-correct {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .mc-btn.is-wrong {
+      background: #fee2e2;
+      border-color: #b91c1c;
+      color: #7f1d1d;
+    }
+
+    .feedback-box {
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.2px;
+      line-height: 1.36;
+    }
+
+    .feedback-box.ok {
+      background: #dcfce7;
+      border: 1px solid rgba(21, 128, 61, 0.35);
+      color: #14532d;
+    }
+
+    .feedback-box.info {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #6b2d06;
+    }
+
+    .score-banner {
+      background: var(--green);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    /* ---------------- Expanded 2D Map Modal ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 12, 22, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-card {
+      width: min(1080px, 100%);
+      max-height: 90vh;
+      background: var(--cream);
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-map-wrap {
+      position: relative;
+      background: #cfe3f2;
+      aspect-ratio: 1000 / 395;
+      width: 100%;
+      max-height: 62vh;
+    }
+
+    .modal-impacts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background: var(--cream);
+      border-top: 1px solid var(--line);
+    }
+
+    .impact-mini-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--green);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11px;
+      line-height: 1.32;
+      cursor: pointer;
+    }
+
+    .impact-mini-card.selected {
+      border-top-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .impact-mini-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 11.8px;
+      margin-bottom: 2px;
+    }
+
+    /* ---------------- Digibord Floating Bar ---------------- */
+    .digibord-bar {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      align-items: center;
+      gap: 8px;
+      background: rgba(250, 247, 240, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 999px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-md);
+      max-width: 94vw;
+    }
+
+    body.digibord-mode .digibord-bar {
+      display: flex;
+    }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 1220px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 338px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .mode-pill {
+        padding: 4px 9px;
+        font-size: 11.4px;
+      }
+    }
+
+    @media (max-width: 1060px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 7px 12px;
+      }
+      .workspace {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+      .stage-3d {
+        height: 440px;
+        flex: none;
+      }
+      .bottom-dock {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+      .map-stage {
+        height: 240px;
+        flex: none;
+      }
+      .sidebar {
+        max-height: none;
+      }
+      .side-scroll {
+        overflow: visible;
+      }
+      .modal-impacts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage-3d {
+        height: 360px;
+      }
+      .slider-end-label {
+        display: none;
+      }
+      .modal-impacts-grid {
+        grid-template-columns: 1fr;
+      }
+      .legend-arrows {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       VASTE BOVENBALK (ak-oudf.nl)
+       ===================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#faf7f0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.8 11.5c2.2-2.6 4.4 2.6 6.6 0s4.4 2.6 6.6 0 2.6-1 3.2 0" stroke="#fbbf24" stroke-width="2" />
+          <path d="M5 15.8c2-1.8 4 1.8 6 0s4 1.8 6 0" stroke="#93c5fd" stroke-width="1.7" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>El Niño &amp; de Grote Oceaan</h1>
+        <span class="brand-sub">Klas 3 &bull; Zeewater, luchtdruk &amp; wereldwijde gevolgen</span>
+      </div>
+    </div>
+
+    <nav class="mode-pills" aria-label="Hoofdstanden en opdrachten">
+      <button type="button" class="mode-pill active" id="btnModeNormal" aria-pressed="true">Normaal jaar</button>
+      <button type="button" class="mode-pill" id="btnModeElNino" aria-pressed="false">El Niño</button>
+      <button type="button" class="mode-pill" id="btnModeSmooth" aria-pressed="false">Vloeiende overgang</button>
+      <button type="button" class="mode-pill quiz-tab-pill" id="btnTopQuiz" aria-pressed="false">Opdrachten &amp; Quiz</button>
+    </nav>
+
+    <div class="top-tools">
+      <button type="button" class="tool-btn" id="btnDigibord" aria-pressed="false" title="Klap panelen in voor klassikale uitleg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+        <span>Digibord-modus</span>
+      </button>
+      <a href="../index.html?klas=3" class="tool-btn" title="Terug naar overzicht Klas 3">
+        <span aria-hidden="true">&larr;</span>
+        <span>Overzicht</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HOOFDWERKRUIMTE
+       ===================================================================== -->
+  <main class="workspace">
+    <!-- LINKERKOLOM: 3D-BLOKDIAGRAM + ONDERBALK (2D-KAART & TABEL) -->
+    <section class="left-col" aria-label="3D-simulatie en gekoppelde kaart">
+      <!-- HOOFDONDERDEEL A: 3D-BLOKDIAGRAM -->
+      <div class="stage-3d" id="stage3d">
+        <div id="webgl-container" aria-label="Interactief 3D-blokdiagram van de Grote Oceaan rond de evenaar"></div>
+        <div id="labels-layer" aria-hidden="false"></div>
+
+        <!-- Zwevende badges linksboven & rechtsboven -->
+        <div class="stage-hud-top">
+          <div class="hud-group">
+            <div class="state-badge" id="stateBadge">
+              <span class="state-dot" id="stateDot"></span>
+              <span id="stateBadgeText">Normaal jaar (0%)</span>
+            </div>
+            <button type="button" class="info-pill-btn" id="btnScaleNote" aria-expanded="false">
+              &#9432; Schaalnotitie
+            </button>
+            <button type="button" class="info-pill-btn" id="btnNameNote" aria-expanded="false">
+              &#9432; Wat betekent de naam?
+            </button>
+          </div>
+          <div class="hud-group">
+            <button type="button" class="info-pill-btn" id="btnQuickLabels" aria-pressed="true">
+              Labels aan
+            </button>
+          </div>
+        </div>
+
+        <!-- Popover: Schaalnotitie -->
+        <div class="stage-popover" id="popScaleNote" hidden>
+          <div class="popover-head">
+            <strong>&#9432; Schaalnotitie (eerlijke weergave)</strong>
+            <button type="button" class="popover-close" data-close-pop="popScaleNote" aria-label="Sluit">&times;</button>
+          </div>
+          <p>
+            De Grote Oceaan is rond de evenaar ruim <strong>15.000 km breed</strong>, terwijl de warme bovenlaag slechts ca. <strong>200 m diep</strong> is en het zeespiegelverschil maar <strong>50 cm</strong> bedraagt. In dit 3D-blok zijn die diepte en dat hoogteverschil dus sterk uitvergroot om ze goed zichtbaar te maken.
+          </p>
+        </div>
+
+        <!-- Popover: Wat betekent de naam? -->
+        <div class="stage-popover" id="popNameNote" hidden>
+          <div class="popover-head">
+            <strong>&#9432; Waar komt de naam El Niño vandaan?</strong>
+            <button type="button" class="popover-close" data-close-pop="popNameNote" aria-label="Sluit">&times;</button>
+          </div>
+          <p>
+            El Niño treedt gemiddeld eens in de <strong>2 tot 7 jaar</strong> op, blijft vaak <strong>1,5 tot 2,5 jaar</strong> merkbaar en piekt meestal rond <strong>december/Kerst</strong>. Zuid-Amerikaanse vissers gaven het daarom de Spaanse naam <em>El Niño</em> (&lsquo;het jongetje&rsquo;).
+          </p>
+        </div>
+
+        <!-- Klik-uitleg voor gebieden in 3D -->
+        <div class="region-toast" id="regionToast" hidden>
+          <div class="popover-head">
+            <span class="region-toast-kicker" id="regionToastKicker">Gebied</span>
+            <button type="button" class="popover-close" id="btnCloseRegion" aria-label="Sluit uitleg">&times;</button>
+          </div>
+          <h3 id="regionToastTitle">Peru &amp; Chili</h3>
+          <p id="regionToastText"></p>
+        </div>
+
+        <!-- Onderaan zwevende schuifregelaar + bedieningshint -->
+        <div class="stage-dock">
+          <div class="slider-bar">
+            <button type="button" class="play-btn" id="btnPlayPause" title="Vloeiende overgang afspelen of pauzeren" aria-label="Afspelen">
+              <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </button>
+            <span class="slider-end-label norm">Normaal (0%)</span>
+            <input type="range" class="elnino-slider" id="elNinoSlider" min="0" max="100" step="1" value="0" aria-label="Schuifregelaar van Normaal jaar naar El Niño" />
+            <span class="slider-end-label elnino">El Niño (100%)</span>
+            <span class="slider-pct" id="sliderPct">0%</span>
+          </div>
+          <div class="canvas-hint">Sleep = draaien &bull; Scroll = zoomen &bull; Klik op een gebied voor uitleg</div>
+        </div>
+
+        <!-- WebGL fallback -->
+        <div class="webgl-fallback" id="webglFallback" hidden>
+          <div class="webgl-fallback-card">
+            <h2 style="font-family:var(--font-display);font-size:17px;margin-bottom:6px;">3D-weergave niet beschikbaar</h2>
+            <p style="font-size:12.5px;color:var(--muted);">
+              Three.js of WebGL kon niet worden gestart (controleer internetverbinding of browserinstellingen). De gekoppelde 2D-zeewatertemperatuurkaart, vergelijkingstabel en quiz werken wel gewoon verder!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONDERSTE RIJ: 2D-KAART + VERGELIJKINGSTABEL -->
+      <div class="bottom-dock">
+        <!-- HOOFDONDERDEEL B: 2D ZEEWATERTEMPERATUURKAART -->
+        <article class="cream-card" aria-label="Gekoppelde 2D-zeewatertemperatuurkaart">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2 class="card-title" id="mapTitle">Grote Oceaan: zeewater &amp; stroming — Normaal jaar</h2>
+              <span class="card-sub">Bron kustlijnen: Natural Earth (open data) &bull; Grote Oceaan centraal</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-pill" id="btnToggleImpacts" aria-pressed="false">Wereldwijde gevolgen</button>
+              <button type="button" class="mini-pill" id="btnExpandMap" title="Kaart vergroot bekijken">&#10530; Vergroot</button>
+            </div>
+          </div>
+
+          <div class="map-stage" id="inlineMapStage">
+            <svg class="map-svg" id="sstMapInline" viewBox="0 42 1000 395" role="img" aria-label="Wereldkaart gecentreerd op de Grote Oceaan met zeewatertemperatuur en zeestromingen"></svg>
+            <div class="map-impact-popup" id="inlineImpactPopup" hidden>
+              <div class="map-impact-head">
+                <strong id="impactTitle">Peru &amp; Noord-Chili</strong>
+                <button type="button" class="popover-close" id="btnCloseImpact" aria-label="Sluit gevolg">&times;</button>
+              </div>
+              <div id="impactBody"></div>
+            </div>
+          </div>
+
+          <div class="map-legend-strip">
+            <div class="legend-bar-wrap">
+              <strong>18 °C</strong>
+              <span class="legend-gradient" aria-hidden="true"></span>
+              <strong>30 °C</strong>
+              <span>(koud &rarr; warm)</span>
+            </div>
+            <div class="legend-arrows">
+              <span class="leg-dot"><span style="color:#c2410c;">&#10140;</span> Warme stroom</span>
+              <span class="leg-dot"><span style="color:#1e40af;">&#10140;</span> Koude Humboldtstroom</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- HOOFDONDERDEEL C: LIVE VERGELIJKINGSTABEL -->
+        <article class="cream-card" aria-label="Vergelijkingstabel Zuid-Amerika versus Australië en Indonesië">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2 class="card-title">Vergelijkingstabel</h2>
+              <span class="card-sub" id="tableSub">Live mee-volgen met de schuifregelaar</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-pill active" id="btnTableLive" aria-pressed="true">Live</button>
+              <button type="button" class="mini-pill" id="btnTablePredict" aria-pressed="false">Zelf voorspellen</button>
+            </div>
+          </div>
+
+          <div class="table-body">
+            <table class="comp-table" aria-label="Oorzaak-gevolgketen">
+              <thead>
+                <tr>
+                  <th>Onderdeel</th>
+                  <th>Zuid-Amerika<br /><span style="font-weight:400;">(Peru / Chili)</span></th>
+                  <th>Australië /<br /><span style="font-weight:400;">Indonesië</span></th>
+                </tr>
+              </thead>
+              <tbody id="compTableBody"></tbody>
+            </table>
+
+            <div class="chain-banner" id="chainBanner" hidden>
+              El Niño-keten: passaatwinden verzwakken &rarr; warm water naar oost &rarr; thermocline vlakt af &rarr; L &amp; stijgende lucht bij Peru &rarr; veel regen!
+            </div>
+
+            <div class="table-footer">
+              <span class="table-check-msg" id="tableCheckMsg">Schuif tussen 0% en 100% om de omkering te volgen.</span>
+              <button type="button" class="action-btn small" id="btnCheckTable" hidden>Controleer voorspelling</button>
+              <button type="button" class="mini-pill" id="btnResetTable" hidden>Opnieuw</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- RECHTER ZIJPANEEL: BEDIENING & UITLEG / OPDRACHTEN & QUIZ -->
+    <aside class="sidebar" id="sidebar" aria-label="Bediening, uitleg, opdrachten en quiz">
+      <div class="side-tabs" role="tablist">
+        <button type="button" class="side-tab active" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls">
+          Bediening &amp; Uitleg
+        </button>
+        <button type="button" class="side-tab" role="tab" id="tabQuiz" aria-selected="false" aria-controls="panelQuiz">
+          Opdrachten &amp; Quiz
+          <span class="side-badge" id="quizProgressBadge">0/4</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: BEDIENING & UITLEG -->
+      <div class="side-scroll" id="panelControls" role="tabpanel" aria-labelledby="tabControls">
+        <div class="summary-card">
+          <h3 id="summaryTitle">Wat gebeurt er in een normaal jaar?</h3>
+          <p id="summaryBody">
+            Sterke passaatwinden stuwen warm oppervlaktewater naar Indonesië en Australië. Daar stijgt lucht op (<strong>L</strong>) en regent het veel. Voor Peru en Chili welt koud, voedselrijk water op (<strong>H</strong>, droog).
+          </p>
+        </div>
+
+        <div class="sec-block">
+          <div class="sec-heading"><span>Live meetwaarden (vereenvoudigd)</span></div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Zeewater Peru / Chili</div>
+              <div class="metric-val" id="mSstEast">18,5 °C</div>
+              <div class="metric-sub" id="mSstEastSub">Koud (opwelling)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Zeewater Indonesië</div>
+              <div class="metric-val" id="mSstWest">29,5 °C</div>
+              <div class="metric-sub" id="mSstWestSub">Warm (opstuwing)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Passaatwinden</div>
+              <div class="metric-val" id="mWind">Oost &rarr; West</div>
+              <div class="metric-sub" id="mWindSub">Krachtig</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Zeespiegelverschil</div>
+              <div class="metric-val" id="mSeaLevel">+50 cm west</div>
+              <div class="metric-sub" id="mThermoSub">Thermocline: 200 m west</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <div class="sec-heading"><span>Lagen in het 3D-model</span></div>
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <span class="toggle-name">Wind &amp; luchtdruk (H/L)</span>
+                <span class="toggle-desc">Walker-circulatie, passaatwinden en H/L</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="chkWind" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <span class="toggle-name">Wolken &amp; neerslag</span>
+                <span class="toggle-desc">3D-stapelwolken en regenbuien</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="chkClouds" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <span class="toggle-name">Thermocline &amp; opwelling</span>
+                <span class="toggle-desc">Rode grenslaag &amp; koude Humboldtstroom</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="chkThermo" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <span class="toggle-name">Visserij &amp; voedingsstoffen</span>
+                <span class="toggle-desc">Ansjovis/sardines vs. kwallen &amp; haaien</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="chkFish" />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <div class="sec-heading"><span>Camerastandpunt</span></div>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn active" data-cam="overview">Overzicht</button>
+            <button type="button" class="preset-btn" data-cam="cross">Dwarsdoorsnede</button>
+            <button type="button" class="preset-btn" data-cam="peru">Kust Peru/Chili</button>
+            <button type="button" class="preset-btn" data-cam="west">Indonesië/Australië</button>
+          </div>
+        </div>
+
+        <div class="concept-note">
+          <strong>Tip voor de toets:</strong> Kijk niet alleen <em>waar</em> het water warm of koud is, maar leg steeds de keten uit:
+          <strong>wind &rarr; zeewater &rarr; thermocline/opwelling &rarr; luchtdruk &rarr; luchtbeweging &rarr; neerslag &amp; mens.</strong>
+        </div>
+      </div>
+
+      <!-- TAB 2: OPDRACHTEN & QUIZ -->
+      <div class="side-scroll" id="panelQuiz" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+        <div class="mystery-box">
+          <div class="mystery-kicker">Mysterie &bull; Kust van Peru (december)</div>
+          In december vangen vissers voor de kust van Peru plotseling <strong>70 tot 80% minder ansjovis</strong> en zien ze vooral kwallen en haaien. Tegelijkertijd regent het zo hard langs de normaal kurkdroge kust dat wegen wegspoelen. <em>Hoe hangen de oceaan en het weer hier met elkaar samen?</em>
+        </div>
+
+        <div class="step-nav" role="tablist" aria-label="Stappen in de ontdekroute">
+          <button type="button" class="step-chip active" data-step="1">Stap 1</button>
+          <button type="button" class="step-chip" data-step="2">Stap 2</button>
+          <button type="button" class="step-chip" data-step="3">Stap 3</button>
+          <button type="button" class="step-chip" data-step="4">Toets</button>
+        </div>
+
+        <div id="stepContent"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Zwevende mini-bediening in Digibord-modus -->
+  <div class="digibord-bar" aria-label="Compacte bediening digibord">
+    <button type="button" class="mini-pill active" id="dgNormal">Normaal</button>
+    <button type="button" class="mini-pill" id="dgElNino">El Niño</button>
+    <button type="button" class="mini-pill" id="dgPlay">Afspelen</button>
+    <input type="range" class="elnino-slider" id="dgSlider" min="0" max="100" step="1" value="0" style="width:170px;" aria-label="El Niño sterkte" />
+    <button type="button" class="mini-pill" id="dgExit">Sluit digibord</button>
+  </div>
+
+  <!-- Vergrote 2D-kaart Modal -->
+  <div class="modal-backdrop" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalMapTitle">
+    <div class="modal-card">
+      <div class="card-head" style="padding:10px 14px;">
+        <div class="card-title-group">
+          <h2 class="card-title" id="modalMapTitle" style="font-size:15px;">Grote Oceaan: zeewatertemperatuur &amp; wereldwijde gevolgen</h2>
+          <span class="card-sub">Klik op een gebiedspeld op de kaart of op een kaartje hieronder voor de koppeling natuur &harr; mens</span>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="mini-pill" id="btnModalImpacts" aria-pressed="true">Gevolgen aan</button>
+          <button type="button" class="popover-close" id="btnCloseModal" aria-label="Sluit vergrote kaart">&times;</button>
+        </div>
+      </div>
+      <div class="modal-map-wrap">
+        <svg class="map-svg" id="sstMapModal" viewBox="0 42 1000 395" role="img" aria-label="Vergrote zeewatertemperatuurkaart Grote Oceaan"></svg>
+      </div>
+      <div class="map-legend-strip" style="padding:6px 14px;font-size:11px;">
+        <div class="legend-bar-wrap">
+          <strong>18 °C (koud)</strong>
+          <span class="legend-gradient" style="width:140px;height:10px;"></span>
+          <strong>30 °C (warm)</strong>
+          <span>&bull; Schaalbalk op de evenaar in de kaart</span>
+        </div>
+        <div class="legend-arrows" style="display:flex;">
+          <span class="leg-dot"><span style="color:#c2410c;">&#10140;</span> Warme stroming</span>
+          <span class="leg-dot"><span style="color:#1e40af;">&#10140;</span> Koude Humboldtstroom</span>
+        </div>
+      </div>
+      <div class="modal-impacts-grid" id="modalImpactsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Natural Earth 110m open geodata uit wereldkaart/js/world-geo.js -->
+  <script src="../wereldkaart/js/world-geo.js"></script>
+
+  <!-- Three.js r147 UMD met multi-CDN fallback (zelfde aanpak als hotspot-hawai.html) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    (function loadThreeFallback() {
+      if (window.THREE) return;
+      const urls = [
+        "https://unpkg.com/three@0.147.0/build/three.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/r147/three.min.js"
+      ];
+      let idx = 0;
+      function tryNext() {
+        if (window.THREE || idx >= urls.length) {
+          if (typeof window.__bootElNino3D === "function") window.__bootElNino3D();
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = urls[idx++];
+        s.onload = function () {
+          if (window.THREE && typeof window.__bootElNino3D === "function") window.__bootElNino3D();
+          else tryNext();
+        };
+        s.onerror = tryNext;
+        document.head.appendChild(s);
+      }
+      tryNext();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. CENTRALE TOESTAND & HULPFUNCTIES
+         ===================================================================== */
+      const state = {
+        t: 0,              // 0 = Normaal jaar, 1 = El Niño
+        targetT: null,     // gebruikt bij vloeiende knop-overgangen
+        playing: false,    // vloeiende lus Normaal <-> El Niño
+        playDir: 1,
+        labelsOn: true,
+        layers: {
+          wind: true,
+          clouds: true,
+          thermo: true,
+          fish: false
+        },
+        camPreset: "overview",
+        showImpacts: false,
+        modalImpacts: true,
+        selectedImpact: null,
+        tableMode: "live", // 'live' | 'predict'
+        tablePred: {},     // key: `${rowId}_${side}` -> valueId
+        tableGraded: false,
+        digibord: false,
+        activeSideTab: "controls",
+        currentStep: 1,
+        completedSteps: new Set(),
+        stepAnswers: {},   // answers for step 1 & step 3 checks
+        quizAnswers: {}    // answers for step 4 (4 MC questions)
+      };
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, u) => a + (b - a) * u;
+      const smooth = (u) => {
+        const c = clamp(u, 0, 1);
+        return c * c * (3 - 2 * c);
+      };
+
+      /* Kleurblindvriendelijke SST-kleur (blauw -> licht neutraal -> amber -> vermiljoen) */
+      function sstRgb(tempNorm) {
+        // tempNorm: 0 (koud, 18°C) .. 0.5 (24°C) .. 1 (warm, 30°C)
+        const u = clamp(tempNorm, 0, 1);
+        const stops = [
+          { p: 0.00, r: 24,  g: 74,  b: 170 },
+          { p: 0.25, r: 58,  g: 138, b: 222 },
+          { p: 0.48, r: 196, g: 224, b: 244 },
+          { p: 0.65, r: 251, g: 204, b: 92  },
+          { p: 0.84, r: 238, g: 118, b: 36  },
+          { p: 1.00, r: 185, g: 52,  b: 14  }
+        ];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const a = stops[i], b = stops[i + 1];
+          if (u >= a.p && u <= b.p) {
+            const f = (u - a.p) / (b.p - a.p);
+            return [
+              lerp(a.r, b.r, f) / 255,
+              lerp(a.g, b.g, f) / 255,
+              lerp(a.b, b.b, f) / 255
+            ];
+          }
+        }
+        return [0.72, 0.2, 0.05];
+      }
+
+      /* =====================================================================
+         2. DATA: GEBIEDEN, WERELDWIJDE GEVOLGEN, TABEL & OPDRACHTEN
+         ===================================================================== */
+      const REGIONS = {
+        peru: {
+          kicker: "Oostelijke Grote Oceaan",
+          title: "Peru & Noord-Chili",
+          normal: "Sterke passaatwinden blazen warm water weg. Koud, voedselrijk diepzeewater welt op (Humboldtstroom): veel ansjovis en sardines. Boven het koude water ontstaat hogedruk (H), dalende lucht en een droge kustwoestijn.",
+          elnino: "Warm zeewater stroomt tegen de kust en blokkeert het opwellen van koud water. De visvangst zakt sterk in en kwallen/haaien verschijnen. Door verdamping ontstaat lagedruk (L) met stijgende lucht, zware regen en modderstromen."
+        },
+        chili: {
+          kicker: "Westkust Zuid-Amerika",
+          title: "Chili & de Andes",
+          normal: "Langs de kust van Noord-Chili stroomt de koude Humboldtstroom noordwaarts. De lucht blijft droog en koel, terwijl het Andesgebergte als steile muur achter de kust omhoogrijst.",
+          elnino: "Warm water bereikt het noorden van Chili en brengt meer verdamping en buien. Op de hellingen van de Andes kunnen zware regenbuien modderstromen (aardverschuivingen) veroorzaken."
+        },
+        indonesia: {
+          kicker: "Westelijke Grote Oceaan",
+          title: "Indonesië",
+          normal: "Passaatwinden duwen warm zeewater op tot ~50 cm hoger dan bij Peru. Boven het warme water stijgt veel vochtige lucht op: lagedruk (L) met zware stapelwolken en tropische regen.",
+          elnino: "Het warme water zakt weg richting het oosten en het oppervlak wordt hier koeler. De luchtdruk stijgt (H), lucht daalt en er valt veel minder regen — met risico op droogte, watertekort en natuurbranden."
+        },
+        australia: {
+          kicker: "Zuidwestelijke Grote Oceaan",
+          title: "Australië",
+          normal: "Warmer zeewater langs de noord- en oostkust zorgt in een normaal jaar voor stijgende lucht (L) en voldoende neerslag voor landbouw en natuur.",
+          elnino: "Bij een sterker hogedrukgebied (H) daalt droge lucht. In Oost- en Noord-Australië komen dan hittegolven, oogstschade en grote bosbranden veel vaker voor."
+        },
+        china: {
+          kicker: "Oost-Azië",
+          title: "China & Zuidoost-Azië",
+          normal: "De warme westelijke oceaan voedt de vochtige luchtcirculatie richting Zuidoost-Azië en Zuid-China.",
+          elnino: "Doordat het warme water opschuift naar het oosten, raakt de normale neerslagverdeling verstoord: delen van Zuidoost-Azië krijgen te maken met droogte en mislukte rijstoogsten."
+        },
+        tahiti: {
+          kicker: "Midden van de Grote Oceaan",
+          title: "Tahiti (oriëntatiepunt)",
+          normal: "Meteorologen meten het luchtdrukverschil tussen Darwin (Australië) en Tahiti. In een normaal jaar is de luchtdruk bij Tahiti hoger dan in het westen.",
+          elnino: "Tijdens El Niño daalt de luchtdruk bij Tahiti terwijl die bij Darwin stijgt: het drukverschil klapt om. Dat verzwakt de passaatwinden verder."
+        },
+        thermo: {
+          kicker: "Dwarsdoorsnede oceaan",
+          title: "Thermocline (grenslaag)",
+          normal: "De rode stippellijn scheidt warm oppervlaktewater van koud diepzeewater. In het westen ligt hij ~200 m diep; voor Peru bijna aan het oppervlak zodat koud voedselrijk water makkelijk omhoog kan.",
+          elnino: "De thermocline vlakt af naar ~100 m diepte over de hele breedte. De dikke warme laag voor Peru houdt het koude, voedselrijke diepzeewater tegen."
+        },
+        ocean: {
+          kicker: "Centrale band rond de evenaar",
+          title: "Grote Oceaan & Walker-circulatie",
+          normal: "Samen vormen de passaatwinden, het warme water in het westen, de stijgende lucht (L), bovenstroming en dalende lucht (H) bij Peru één grote kringloop: de Walker-circulatie.",
+          elnino: "Zodra de passaatwinden verzwakken, schuift het warme water oostwaarts. Oceaan en atmosfeer versterken elkaar: de hele Walker-circulatie verzwakt of draait om."
+        }
+      };
+
+      const IMPACTS = [
+        {
+          id: "peru",
+          name: "Peru & Noord-Chili",
+          x: 842, y: 294,
+          normal: "Koud, voedselrijk water (Humboldtstroom): rijke ansjovis- en sardinevisserij. Droog kustklimaat.",
+          elnino: "Zware regenval, overstromingen, modderstromen/aardverschuivingen, mislukte oogsten en ~70–80% minder visvangst (meer kwallen & haaien)."
+        },
+        {
+          id: "indo",
+          name: "Indonesië & Australië",
+          x: 422, y: 288,
+          normal: "Warm zeewater en lagedruk (L) zorgen voor regelmatige tropische neerslag en groene regenwouden.",
+          elnino: "Aanhoudende droogte, watertekort, oogstschade en sterk grotere kans op grote natuurbranden."
+        },
+        {
+          id: "india",
+          name: "India & Zuidoost-Azië",
+          x: 298, y: 218,
+          normal: "Stabiele luchtcirculatie ondersteunt de natte zomermoesson en de landbouw.",
+          elnino: "Zwakke moessonregens, droogte, watertekort en risico op lagere rijst- en graanoogsten."
+        },
+        {
+          id: "usa",
+          name: "Verenigde Staten",
+          x: 742, y: 158,
+          normal: "Normale straalstroom en gemiddeld winterweer in de VS en het Atlantisch orkaanseizoen.",
+          elnino: "Meer neerslag aan de westkust, vaak zachtere winters in het noorden en gemiddeld minder Atlantische orkanen."
+        }
+      ];
+
+      const TABLE_ROWS = [
+        {
+          id: "temp",
+          label: "Temperatuur zeewater",
+          normal: { za: "cold", au: "warm" },
+          elnino: { za: "warm", au: "cold" },
+          options: [
+            { id: "cold", text: "Koud", tone: "tone-cold" },
+            { id: "warm", text: "Warm", tone: "tone-warm" }
+          ]
+        },
+        {
+          id: "press",
+          label: "Luchtdruk",
+          normal: { za: "high", au: "low" },
+          elnino: { za: "low", au: "high" },
+          options: [
+            { id: "high", text: "Hogedruk (H)", tone: "tone-warm" },
+            { id: "low",  text: "Lagedruk (L)", tone: "tone-cold" }
+          ]
+        },
+        {
+          id: "air",
+          label: "Stijgende / dalende lucht",
+          normal: { za: "sink", au: "rise" },
+          elnino: { za: "rise", au: "sink" },
+          options: [
+            { id: "sink", text: "Dalende lucht", tone: "tone-warm" },
+            { id: "rise", text: "Stijgende lucht", tone: "tone-cold" }
+          ]
+        },
+        {
+          id: "rain",
+          label: "Neerslag",
+          normal: { za: "dry", au: "wet" },
+          elnino: { za: "wet", au: "dry" },
+          options: [
+            { id: "dry", text: "Weinig", tone: "tone-warm" },
+            { id: "wet", text: "Veel",   tone: "tone-cold" }
+          ]
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: "q1",
+          tag: "Vraag 1 / 4 • Inzicht (oceaan)",
+          stem: "Waarom stort de ansjovisvangst voor de kust van Peru tijdens El Niño sterk in?",
+          options: [
+            "De warme waterlaag wordt dikker, waardoor koud voedselrijk water niet meer omhoog komt.",
+            "De passaatwinden worden veel sterker en blazen alle visscholen richting Australië.",
+            "De thermocline stijgt tot vlak onder de zeespiegel, waardoor het water te koud wordt."
+          ],
+          correct: 0,
+          ok: "Precies! Keten: passaatwinden verzwakken → warm water hoopt op voor Peru → thermocline zakt (~100 m) → geen opwelling van koud, voedselrijk diepzeewater → veel minder plankton en ansjovis.",
+          retry: "Kijk nog eens naar de rode stippellijn (thermocline) met de laag Visserij aan. Tijdens El Niño ligt er een dikke warme laag voor Peru die het opwellen van koud, voedselrijk water blokkeert."
+        },
+        {
+          id: "q2",
+          tag: "Vraag 2 / 4 • Kaartinterpretatie",
+          stem: "Op de 2D-zeewatertemperatuurkaart zie je bij El Niño een oranje tong tot aan Peru. Welke verklaring maakt van dat kaartpatroon een complete redenering voor overstromingen op het land?",
+          options: [
+            "De oranje kleur bewijst vanzelf dat de kust van Peru door zeestromingen overstroomt.",
+            "Warm water geeft extra verdamping, een lagedrukgebied en stijgende lucht met zware regen.",
+            "De rode pijl op de kaart duwt regenwolken rechtstreeks vanuit China naar het oosten."
+          ],
+          correct: 1,
+          ok: "Heel goed! Een kaart laat alleen een patroon zien, geen verklaring. Je verklaart de regen pas door warm water te koppelen aan verdamping → lagedruk (L) → stijgende lucht → afkoeling en condensatie → zware buien.",
+          retry: "Let op de gouden kaartregel: een kleur of pijl op een kaart is nog geen verklaring. Koppel het warme zeewater aan verdamping, luchtdruk (L) en stijgende lucht."
+        },
+        {
+          id: "q3",
+          tag: "Vraag 3 / 4 • Toepassing (ander gebied)",
+          stem: "Wat is tijdens een sterke El Niño het meest waarschijnlijke gevolg voor landbouw en natuur in Indonesië en India?",
+          options: [
+            "Zware overstromingen en meer oogsten door een sterker lagedrukgebied boven zee.",
+            "Strengere vorst aan de kust doordat de koude Humboldtstroom richting Azië stroomt.",
+            "Aanhoudende droogte, watertekort en meer natuurbranden door dalende lucht (H)."
+          ],
+          correct: 2,
+          ok: "Klopt! Transfer naar andere gebieden: in het westen daalt de zeewatertemperatuur relatief → hogedruk (H) → dalende lucht → weinig regen. In Indonesië en India geeft dat droogte en oogstschade; in de VS geeft El Niño juist vaak nattere westkustwinters en minder Atlantische orkanen.",
+          retry: "Zet de schuif eens op El Niño en bekijk het westen van de 3D-animatie én de pin Indonesië/India op de kaart. Daar ontstaat hogedruk (H) en dalende lucht: dat betekent droogte."
+        },
+        {
+          id: "q4",
+          tag: "Vraag 4 / 4 • Haal de fout uit de redenering",
+          quote: "“Tijdens El Niño waaien de passaatwinden harder naar het westen. Daarom verzamelt warm water zich bij Peru en daalt de lucht daar, met veel regen.”",
+          stem: "Welke verbetering haalt de fouten uit deze redenering?",
+          options: [
+            "De passaatwinden verzwakken (of draaien om); bij Peru stijgt lucht boven warm water.",
+            "De passaatwinden waaien harder naar het westen; daardoor zakt de thermocline bij Peru.",
+            "Boven koud water stijgt lucht het sterkst; bij Peru daalt lucht dus alleen bij droogte."
+          ],
+          correct: 0,
+          ok: "Sterk herkend! Er zaten twee omgedraaide stappen in: (1) de passaatwinden verzwakken juist (of slaan lokaal om naar westenwinden), en (2) regen komt niet door dalende maar door stijgende lucht boven het warme water (lagedruk L).",
+          retry: "Controleer twee stappen in het citaat: (1) welke kant op/hoe sterk waaien de passaatwinden bij El Niño? En (2) hoort veel regen bij dalende of bij stijgende lucht?"
+        }
+      ];
+
+      /* =====================================================================
+         3. 2D-KAART: NATURAL EARTH + PACIFIC CENTERING
+         ===================================================================== */
+      // Fallback-contouren mocht het bestand ooit los van de repo worden geopend
+      const FALLBACK_CONTINENTS = {
+        azie: ["M260,180L310,120L450,80L640,70L790,90L870,120L940,115L965,140L915,180L875,205L850,235L810,255L775,245L745,270L710,275L695,235L650,210L610,220L575,240L520,230L490,260L450,255L405,230L355,220Z"],
+        oceanie: ["M810,305L870,295L925,315L930,360L895,380L840,375L805,345Z", "M955,385L975,375L985,392L962,404Z"],
+        "noord-amerika": ["M60,95L160,70L270,85L320,120L300,165L255,200L235,235L210,245L190,210L160,180L115,155L75,130Z"],
+        "zuid-amerika": ["M265,245L310,250L350,275L345,315L325,355L305,402L292,402L285,355L268,310L258,270Z"]
+      };
+
+      function getGeoContinents() {
+        if (window.GEO_WORLD_PATHS && typeof window.GEO_WORLD_PATHS === "object") {
+          return window.GEO_WORLD_PATHS;
+        }
+        return FALLBACK_CONTINENTS;
+      }
+
+      function buildMapMarkup(svgEl, isModal) {
+        const paths = getGeoContinents();
+        const prefix = isModal ? "m" : "i";
+        const landOrder = ["afrika", "europa", "azie", "oceanie", "noord-amerika", "zuid-amerika"];
+        const focusSet = new Set(["azie", "oceanie", "noord-amerika", "zuid-amerika"]);
+
+        let landLeft = "";
+        let landRight = "";
+        landOrder.forEach((key) => {
+          const list = paths[key] || [];
+          const isFocus = focusSet.has(key);
+          const fill = isFocus ? "#5e7d70" : "#8fa198";
+          const stroke = isFocus ? "#334d43" : "#6c7f77";
+          const op = isFocus ? "1" : "0.78";
+          const joined = list.join(" ");
+          if (!joined) return;
+          const el = `<path d="${joined}" fill="${fill}" stroke="${stroke}" stroke-width="0.65" opacity="${op}" stroke-linejoin="round"/>`;
+          landLeft += el;
+          landRight += el;
+        });
+
+        // Bouw de 2 verschoven kopieën zodat 20°W (midden Atlantische Oceaan) op x=0/1000 ligt
+        // x_new = ((lon + 20) mod 360) / 360 * 1000 -> shift -444.444 en +555.556
+        svgEl.innerHTML = `
+          <defs>
+            <linearGradient id="${prefix}-oceanBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b9d4e8"/>
+              <stop offset="50%" stop-color="#cbe2f2"/>
+              <stop offset="100%" stop-color="#b5d1e6"/>
+            </linearGradient>
+            <radialGradient id="${prefix}-warmWest" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#c2410c" stop-opacity="0.92"/>
+              <stop offset="42%" stop-color="#ea580c" stop-opacity="0.72"/>
+              <stop offset="72%" stop-color="#f59e0b" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="${prefix}-warmTongue" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#b9380b" stop-opacity="0.94"/>
+              <stop offset="46%" stop-color="#ea580c" stop-opacity="0.76"/>
+              <stop offset="78%" stop-color="#f59e0b" stop-opacity="0.36"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="${prefix}-coldEast" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1e40af" stop-opacity="0.86"/>
+              <stop offset="52%" stop-color="#2563eb" stop-opacity="0.54"/>
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="${prefix}-coldWest" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.56"/>
+              <stop offset="60%" stop-color="#60a5fa" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="${prefix}-usWarm" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ea580c" stop-opacity="0.56"/>
+              <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="${prefix}-mapClip">
+              <rect x="0" y="42" width="1000" height="395"/>
+            </clipPath>
+            <marker id="${prefix}-arrWarm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#9a3412"/>
+            </marker>
+            <marker id="${prefix}-arrCold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#1e3a8a"/>
+            </marker>
+            <marker id="${prefix}-arrGyre" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+              <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#ffffff" fill-opacity="0.9"/>
+            </marker>
+          </defs>
+
+          <g clip-path="url(#${prefix}-mapClip)">
+            <rect x="0" y="42" width="1000" height="395" fill="url(#${prefix}-oceanBg)"/>
+
+            <!-- Subtiel gradennet -->
+            <line x1="0" y1="184.7" x2="1000" y2="184.7" stroke="rgba(19,33,42,0.14)" stroke-width="0.7" stroke-dasharray="4 4"/>
+            <line x1="0" y1="315.3" x2="1000" y2="315.3" stroke="rgba(19,33,42,0.14)" stroke-width="0.7" stroke-dasharray="4 4"/>
+            <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(19,33,42,0.42)" stroke-width="1.1" stroke-dasharray="7 5"/>
+
+            <!-- Dynamische zeewatertemperatuur-vlekken -->
+            <ellipse id="${prefix}-blobWarmWest" cx="485" cy="256" rx="116" ry="56" fill="url(#${prefix}-warmWest)" opacity="0.95"/>
+            <ellipse id="${prefix}-blobColdEast" cx="818" cy="296" rx="34" ry="70" fill="url(#${prefix}-coldEast)" opacity="0.92"/>
+            <ellipse id="${prefix}-blobWarmTongue" cx="698" cy="254" rx="146" ry="44" fill="url(#${prefix}-warmTongue)" opacity="0"/>
+            <ellipse id="${prefix}-blobWarmEastPool" cx="806" cy="272" rx="68" ry="56" fill="url(#${prefix}-warmTongue)" opacity="0"/>
+            <ellipse id="${prefix}-blobColdWest" cx="492" cy="258" rx="92" ry="46" fill="url(#${prefix}-coldWest)" opacity="0"/>
+            <ellipse id="${prefix}-blobUsWarm" cx="762" cy="148" rx="54" ry="38" fill="url(#${prefix}-usWarm)" opacity="0"/>
+
+            <!-- Continenten (Natural Earth 110m, Grote Oceaan centraal) -->
+            <g transform="translate(-444.444, 0)">${landLeft}</g>
+            <g transform="translate(555.556, 0)">${landRight}</g>
+
+            <!-- Tahiti oriëntatiepunt -->
+            <circle cx="642" cy="298.6" r="3.4" fill="#fef08a" stroke="#13212a" stroke-width="1"/>
+            <text x="642" y="311" text-anchor="middle" font-size="9.5" font-weight="700" fill="#13212a" paint-order="stroke" stroke="rgba(255,255,255,0.85)" stroke-width="2.5">Tahiti</text>
+
+            <!-- Zuid-Pacifische kringloop (subtiele stippellijn) -->
+            <path d="M552,332 Q665,368 784,330" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="2.1" stroke-dasharray="4 4" marker-end="url(#${prefix}-arrGyre)"/>
+            <path d="M778,236 Q665,204 548,228" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2.1" stroke-dasharray="4 4" marker-end="url(#${prefix}-arrGyre)"/>
+            <text x="662" y="213" text-anchor="middle" font-size="9" font-weight="700" fill="#1e3a5f" opacity="0.88">Zuid-equatoriale stroom</text>
+
+            <!-- Normale zeestroompijlen (E -> W + koude Humboldtstroom) -->
+            <g id="${prefix}-arrowsNormal">
+              <line x1="744" y1="252" x2="692" y2="252" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <line x1="680" y1="252" x2="628" y2="252" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <line x1="616" y1="252" x2="564" y2="252" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <path d="M830,350 Q806,306 814,258" fill="none" stroke="#1e3a8a" stroke-width="2.8" stroke-dasharray="4 3" marker-end="url(#${prefix}-arrCold)"/>
+            </g>
+
+            <!-- El Niño zeestroompijlen (W -> E) -->
+            <g id="${prefix}-arrowsElNino" opacity="0">
+              <line x1="548" y1="252" x2="608" y2="252" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <line x1="622" y1="252" x2="682" y2="252" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <line x1="696" y1="252" x2="758" y2="252" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <path d="M770,256 L798,274" fill="none" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+              <path d="M770,248 L792,228" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round" marker-end="url(#${prefix}-arrWarm)"/>
+            </g>
+
+            <!-- Topografische basislabels (kunst van het weglaten) -->
+            <text x="645" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#183a56" letter-spacing="0.06em" opacity="0.88">GROTE OCEAAN</text>
+            <text x="16" y="245" font-size="9" font-weight="700" fill="#13212a" opacity="0.72">Evenaar 0°</text>
+            <text x="415" y="346" text-anchor="middle" font-size="10.2" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">Australië</text>
+            <text x="380" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">Indonesië</text>
+            <text x="352" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">China</text>
+            <text x="274" y="198" text-anchor="middle" font-size="9.3" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">India</text>
+            <text x="774" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">VS</text>
+            <text x="866" y="286" text-anchor="middle" font-size="9.8" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">Peru</text>
+            <text x="875" y="352" text-anchor="middle" font-size="9.8" font-weight="700" fill="#faf7f0" paint-order="stroke" stroke="#263f36" stroke-width="2.4">Chili</text>
+
+            <!-- Compact label voor US winter in El Niño -->
+            <g id="${prefix}-usBadge" opacity="0">
+              <rect x="706" y="102" width="118" height="20" rx="10" fill="rgba(250,247,240,0.92)" stroke="#ea580c" stroke-width="1"/>
+              <text x="765" y="115.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9a3412">Zachtere winter / nat</text>
+            </g>
+
+            <!-- Noordpijl (verplicht kaartelement) -->
+            <g transform="translate(954, 78)">
+              <circle cx="0" cy="0" r="16" fill="rgba(250,247,240,0.90)" stroke="#13212a" stroke-width="1"/>
+              <polygon points="0,-11 4.5,4 0,1 -4.5,4" fill="#1f4539"/>
+              <polygon points="0,11 4.5,4 0,1 -4.5,4" fill="#cbd5e1"/>
+              <text x="0" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#13212a">N</text>
+            </g>
+
+            <!-- Schaalbalk op de evenaar (verplicht kaartelement): 100 px = 4008 km -->
+            <g transform="translate(22, 404)">
+              <rect x="-6" y="-14" width="128" height="27" rx="6" fill="rgba(250,247,240,0.88)" stroke="rgba(19,33,42,0.22)" stroke-width="0.9"/>
+              <rect x="0" y="0" width="49.9" height="5" fill="#13212a"/>
+              <rect x="49.9" y="0" width="49.9" height="5" fill="#ffffff" stroke="#13212a" stroke-width="0.9"/>
+              <text x="0" y="-4" font-size="8.5" font-weight="700" fill="#13212a">0</text>
+              <text x="49.9" y="-4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#13212a">2.000</text>
+              <text x="99.8" y="-4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#13212a">4.000 km</text>
+              <text x="114" y="5" font-size="7.2" fill="#4b5f6b"></text>
+            </g>
+
+            <!-- Schakelbare laag: Wereldwijde gevolgen -->
+            <g id="${prefix}-impactsLayer" opacity="0" pointer-events="none">
+              ${IMPACTS.map((imp) => `
+                <g class="map-pin" data-impact="${imp.id}" transform="translate(${imp.x}, ${imp.y})">
+                  <circle r="${isModal ? 13 : 12}" fill="#d97706" stroke="#faf7f0" stroke-width="2.4"/>
+                  <text y="4" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">!</text>
+                </g>
+              `).join("")}
+            </g>
+          </g>
+        `;
+
+        svgEl.querySelectorAll(".map-pin").forEach((pin) => {
+          pin.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectImpact(pin.getAttribute("data-impact"));
+          });
+        });
+      }
+
+      function updateMapVisuals(prefix, t, showPins) {
+        const s = smooth(t);
+        const setOp = (id, v) => {
+          const el = document.getElementById(`${prefix}-${id}`);
+          if (el) el.setAttribute("opacity", clamp(v, 0, 1).toFixed(3));
+        };
+        setOp("blobWarmWest", 1 - s * 0.85);
+        setOp("blobColdEast", 1 - s * 1.15);
+        setOp("blobWarmTongue", s * 0.96);
+        setOp("blobWarmEastPool", s * 0.92);
+        setOp("blobColdWest", s * 0.88);
+        setOp("blobUsWarm", smooth((s - 0.35) / 0.65) * 0.95);
+        setOp("usBadge", smooth((s - 0.5) / 0.5));
+        setOp("arrowsNormal", 1 - smooth((s - 0.1) / 0.55));
+        setOp("arrowsElNino", smooth((s - 0.35) / 0.55));
+
+        const impLayer = document.getElementById(`${prefix}-impactsLayer`);
+        if (impLayer) {
+          impLayer.setAttribute("opacity", showPins ? "1" : "0");
+          impLayer.setAttribute("pointer-events", showPins ? "auto" : "none");
+        }
+      }
+
+      function selectImpact(id) {
+        const imp = IMPACTS.find((x) => x.id === id);
+        if (!imp) return;
+        state.selectedImpact = id;
+        const isEl = state.t >= 0.45;
+        document.getElementById("impactTitle").textContent = `${imp.name} (${isEl ? "El Niño" : "Normaal jaar"})`;
+        document.getElementById("impactBody").textContent = isEl ? imp.elnino : imp.normal;
+        document.getElementById("inlineImpactPopup").hidden = false;
+        renderModalImpacts();
+      }
+
+      function renderModalImpacts() {
+        const grid = document.getElementById("modalImpactsGrid");
+        if (!grid) return;
+        const isEl = state.t >= 0.45;
+        grid.innerHTML = IMPACTS.map((imp) => `
+          <div class="impact-mini-card ${state.selectedImpact === imp.id ? "selected" : ""}" data-mimpact="${imp.id}">
+            <strong>${imp.name}</strong>
+            <span>${isEl ? imp.elnino : imp.normal}</span>
+          </div>
+        `).join("");
+        grid.querySelectorAll("[data-mimpact]").forEach((el) => {
+          el.addEventListener("click", () => selectImpact(el.getAttribute("data-mimpact")));
+        });
+      }
+
+      /* =====================================================================
+         4. HOOFDONDERDEEL C: LIVE VERGELIJKINGSTABEL
+         ===================================================================== */
+      function renderComparisonTable() {
+        const tbody = document.getElementById("compTableBody");
+        const isEl = state.t >= 0.5;
+        const isMid = state.t > 0.2 && state.t < 0.8;
+        const sub = document.getElementById("tableSub");
+        const checkBtn = document.getElementById("btnCheckTable");
+        const resetBtn = document.getElementById("btnResetTable");
+        const chainBanner = document.getElementById("chainBanner");
+        const msg = document.getElementById("tableCheckMsg");
+
+        document.getElementById("btnTableLive").classList.toggle("active", state.tableMode === "live");
+        document.getElementById("btnTableLive").setAttribute("aria-pressed", String(state.tableMode === "live"));
+        document.getElementById("btnTablePredict").classList.toggle("active", state.tableMode === "predict");
+        document.getElementById("btnTablePredict").setAttribute("aria-pressed", String(state.tableMode === "predict"));
+
+        if (state.tableMode === "live") {
+          sub.textContent = isMid
+            ? "Overgangsfase — oceaan en luchtdruk draaien om"
+            : isEl
+              ? "Live stand: El Niño-situatie"
+              : "Live stand: Normale situatie";
+          checkBtn.hidden = true;
+          resetBtn.hidden = true;
+          chainBanner.hidden = !isEl;
+          msg.textContent = isEl
+            ? "Let op: elke cel is omgeklapt t.o.v. een normaal jaar."
+            : "Schuif naar El Niño om de hele keten te zien omklappen.";
+          msg.className = "table-check-msg";
+        } else {
+          sub.textContent = "Klik op elke cel om El Niño te voorspellen";
+          checkBtn.hidden = false;
+          resetBtn.hidden = false;
+          chainBanner.hidden = !state.tableGraded;
+        }
+
+        tbody.innerHTML = TABLE_ROWS.map((row) => {
+          const sides = ["za", "au"];
+          const cells = sides.map((side) => {
+            if (state.tableMode === "live") {
+              const targetVal = isEl ? row.elnino[side] : row.normal[side];
+              const opt = row.options.find((o) => o.id === targetVal);
+              return `<td><div class="cell-pill ${isMid ? "tone-mid" : opt.tone}">${isMid ? "Draait om…" : opt.text}</div></td>`;
+            } else {
+              const chosenId = state.tablePred[`${row.id}_${side}`];
+              const opt = row.options.find((o) => o.id === chosenId);
+              let gradeClass = "";
+              if (state.tableGraded) {
+                gradeClass = chosenId === row.elnino[side] ? "grade-ok" : "grade-wrong";
+              }
+              return `<td>
+                <button type="button" class="cell-pill is-clickable ${opt ? opt.tone : "tone-empty"} ${gradeClass}" data-row="${row.id}" data-side="${side}">
+                  ${opt ? opt.text : "Kies…"}
+                </button>
+              </td>`;
+            }
+          }).join("");
+          return `<tr><td class="row-label">${row.label}</td>${cells}</tr>`;
+        }).join("");
+
+        if (state.tableMode === "predict") {
+          tbody.querySelectorAll(".cell-pill.is-clickable").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const rId = btn.getAttribute("data-row");
+              const side = btn.getAttribute("data-side");
+              const key = `${rId}_${side}`;
+              const row = TABLE_ROWS.find((r) => r.id === rId);
+              const cur = state.tablePred[key];
+              state.tablePred[key] = cur === row.options[0].id ? row.options[1].id : row.options[0].id;
+              state.tableGraded = false;
+              renderComparisonTable();
+            });
+          });
+        }
+      }
+
+      function checkTablePrediction() {
+        let filled = 0, correct = 0;
+        TABLE_ROWS.forEach((row) => {
+          ["za", "au"].forEach((side) => {
+            const v = state.tablePred[`${row.id}_${side}`];
+            if (v) filled++;
+            if (v === row.elnino[side]) correct++;
+          });
+        });
+        const msg = document.getElementById("tableCheckMsg");
+        if (filled < 8) {
+          msg.textContent = `Vul eerst alle 8 vakjes in (${filled}/8 gekozen).`;
+          msg.className = "table-check-msg warn";
+          return;
+        }
+        state.tableGraded = true;
+        if (correct === 8) {
+          msg.textContent = "8/8 goed! Bekijk de animatie naar El Niño.";
+          msg.className = "table-check-msg ok";
+          state.completedSteps.add(2);
+          updateQuizBadge();
+        } else {
+          msg.textContent = `${correct}/8 goed. Rood omlijnde cellen zijn bij El Niño andersom — vergelijk met 3D!`;
+          msg.className = "table-check-msg warn";
+        }
+        renderComparisonTable();
+        // Animeer naar El Niño zodat de leerling direct visuele bevestiging ziet
+        animateTo(1);
+        if (state.activeSideTab === "quiz" && state.currentStep === 2) {
+          renderQuizStep();
+        }
+      }
+
+      /* =====================================================================
+         5. OPDRACHTEN & QUIZ (Klas 3 HAVO/VWO)
+         ===================================================================== */
+      function updateQuizBadge() {
+        const badge = document.getElementById("quizProgressBadge");
+        if (badge) badge.textContent = `${state.completedSteps.size}/4`;
+      }
+
+      function renderQuizStep() {
+        const container = document.getElementById("stepContent");
+        document.querySelectorAll(".step-chip").forEach((ch) => {
+          const n = Number(ch.getAttribute("data-step"));
+          ch.classList.toggle("active", n === state.currentStep);
+          ch.classList.toggle("done", state.completedSteps.has(n));
+        });
+
+        if (state.currentStep === 1) {
+          const a1 = state.stepAnswers.s1_warm;
+          const a2 = state.stepAnswers.s1_wind;
+          container.innerHTML = `
+            <div class="step-card">
+              <span class="step-kicker">Stap 1 van 4 &bull; Lokaliseren &amp; beschrijven</span>
+              <h3>Lees de normale situatie af</h3>
+              <p>Zet het model op <strong>Normaal jaar</strong> en bekijk zowel het 3D-blok als de zeewatertemperatuurkaart.</p>
+              <button type="button" class="action-btn secondary small" id="s1SetNormal">Zet model op Normaal jaar (0%)</button>
+
+              <div class="q-box">
+                <span class="q-stem">1a. Waar is het zeewater in een normaal jaar het warmst?</span>
+                <div class="mc-options">
+                  ${[
+                    "In het westen, bij Indonesië en Australië",
+                    "In het oosten, voor de kust van Peru en Chili",
+                    "Overal rond de evenaar precies even warm"
+                  ].map((txt, idx) => `
+                    <button type="button" class="mc-btn ${a1 === idx ? (idx === 0 ? "is-correct" : "is-wrong") : ""}" data-s1="s1_warm" data-idx="${idx}">${txt}</button>
+                  `).join("")}
+                </div>
+                ${a1 !== undefined ? `<div class="feedback-box ${a1 === 0 ? "ok" : "info"}">${
+                  a1 === 0
+                    ? "Goed gezien! In het westen kleurt het water oranje/rood (~29,5 °C). Door opstuwing ligt de zeespiegel daar ook ~50 cm hoger."
+                    : "Kijk nog eens links in het 3D-model (Indonesië/Australië): daar ligt de oranje warme watermassa."
+                }</div>` : ""}
+              </div>
+
+              <div class="q-box">
+                <span class="q-stem">1b. Welke richting waaien de passaatwinden laag boven zee?</span>
+                <div class="mc-options">
+                  ${[
+                    "Van west naar oost (Indonesië &rarr; Peru)",
+                    "Van oost naar west (Peru &rarr; Indonesië)",
+                    "Recht van zuid naar noord richting de evenaar"
+                  ].map((txt, idx) => `
+                    <button type="button" class="mc-btn ${a2 === idx ? (idx === 1 ? "is-correct" : "is-wrong") : ""}" data-s1="s1_wind" data-idx="${idx}">${txt}</button>
+                  `).join("")}
+                </div>
+                ${a2 !== undefined ? `<div class="feedback-box ${a2 === 1 ? "ok" : "info"}">${
+                  a2 === 1
+                    ? "Juist! De krachtige passaatwinden waaien van oost (H bij Peru) naar west (L bij Indonesië) en duwen zo het warme oppervlaktewater mee."
+                    : "Volg de lage windpijlen boven het zeeoppervlak in een normaal jaar: ze stromen vanaf Peru/Chili (H) naar Indonesië (L)."
+                }</div>` : ""}
+              </div>
+
+              <div class="step-pager">
+                <span></span>
+                <button type="button" class="action-btn small" data-go-step="2">Volgende: Voorspellen &rarr;</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("s1SetNormal").addEventListener("click", () => animateTo(0));
+          container.querySelectorAll("[data-s1]").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.stepAnswers[b.getAttribute("data-s1")] = Number(b.getAttribute("data-idx"));
+              if (state.stepAnswers.s1_warm === 0 && state.stepAnswers.s1_wind === 1) {
+                state.completedSteps.add(1);
+                updateQuizBadge();
+              }
+              renderQuizStep();
+            });
+          });
+        } else if (state.currentStep === 2) {
+          container.innerHTML = `
+            <div class="step-card">
+              <span class="step-kicker">Stap 2 van 4 &bull; Voorspellen (inductief)</span>
+              <h3>Voorspel zelf een El Niño-jaar</h3>
+              <p>Beweeg de schuifregelaar <strong>nog niet</strong>! Klik in de <strong>Vergelijkingstabel</strong> (linksonder) eerst alle 8 cellen aan voor een <strong>El Niño-jaar</strong>, en druk daarna op <em>Controleer voorspelling</em>.</p>
+              <button type="button" class="action-btn amber small" id="s2OpenPredict">Start voorspelmodus in tabel</button>
+              <div class="feedback-box ${state.completedSteps.has(2) ? "ok" : "info"}">
+                ${state.completedSteps.has(2)
+                  ? "Knap gedaan! Je hele oorzaak-gevolgketen klopt (8/8). Kijk in het 3D-blok hoe de animatie jouw voorspelling bevestigt."
+                  : "Redeneer stap voor stap per kolom: verandert de temperatuur &rarr; wat doet dat met de luchtdruk (H/L) &rarr; stijgt of daalt de lucht &rarr; valt er veel of weinig regen?"}
+              </div>
+              <div class="step-pager">
+                <button type="button" class="action-btn secondary small" data-go-step="1">&larr; Stap 1</button>
+                <button type="button" class="action-btn small" data-go-step="3">Volgende: Verklaren &rarr;</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("s2OpenPredict").addEventListener("click", () => {
+            state.tableMode = "predict";
+            state.tableGraded = false;
+            renderComparisonTable();
+            document.getElementById("compTableBody").scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        } else if (state.currentStep === 3) {
+          const a1 = state.stepAnswers.s3_fish;
+          const a2 = state.stepAnswers.s3_flood;
+          container.innerHTML = `
+            <div class="step-card">
+              <span class="step-kicker">Stap 3 van 4 &bull; Verklaren (natuur &amp; mens)</span>
+              <h3>Van oceaan naar visserij &amp; overstroming</h3>
+              <p>Schakel <strong>Thermocline &amp; opwelling</strong> en <strong>Visserij &amp; voedingsstoffen</strong> in en bekijk de kust van Peru bij El Niño.</p>
+              <button type="button" class="action-btn small" id="s3SetupView">Activeer lagen + zoom op Peru</button>
+
+              <div class="q-box">
+                <span class="q-stem">3a. Waarom raakt warmer zeewater de vissers in Peru?</span>
+                <div class="mc-options">
+                  ${[
+                    "Geen opwelling van koud, voedselrijk water → minder ansjovis, meer kwallen",
+                    "Warm water verdampt te snel → de zee rond Peru wordt ondiep voor boten",
+                    "De Andes blokkeert de passaatwind → voedingsstoffen vallen op het land"
+                  ].map((txt, idx) => `
+                    <button type="button" class="mc-btn ${a1 === idx ? (idx === 0 ? "is-correct" : "is-wrong") : ""}" data-s3="s3_fish" data-idx="${idx}">${txt}</button>
+                  `).join("")}
+                </div>
+                ${a1 !== undefined ? `<div class="feedback-box ${a1 === 0 ? "ok" : "info"}">${
+                  a1 === 0
+                    ? "Precies! De dikke warme laag drukt de thermocline omlaag (~100 m), zodat koud zuurstof- en voedselrijk water de oppervlakte niet bereikt."
+                    : "Zet 'Visserij & voedingsstoffen' aan en schuif van 0% naar 100%: zie je hoe de blauwe opwellingspijlen en visscholen verdwijnen?"
+                }</div>` : ""}
+              </div>
+
+              <div class="q-box">
+                <span class="q-stem">3b. Hoe zorgt datzelfde warme water voor overstromingen op het land?</span>
+                <div class="mc-options">
+                  ${[
+                    "Warm water geeft extra verdamping, lagedruk (L) en stijgende lucht met buien",
+                    "Hogedruk boven warm water trekt droge woestijnlucht weg naar zee",
+                    "De 50 cm hogere zeespiegel spoelt de snelwegen langs de Andes weg"
+                  ].map((txt, idx) => `
+                    <button type="button" class="mc-btn ${a2 === idx ? (idx === 0 ? "is-correct" : "is-wrong") : ""}" data-s3="s3_flood" data-idx="${idx}">${txt}</button>
+                  `).join("")}
+                </div>
+                ${a2 !== undefined ? `<div class="feedback-box ${a2 === 0 ? "ok" : "info"}">${
+                  a2 === 0
+                    ? "Mysterie opgelost! Eén oorzaak (warm zeewater bij Peru) verklaart zowel de lege visnetten als de zware regen en modderstromen op de normaal droge kust."
+                    : "Let op de badge boven Peru in El Niño: er verschijnt een L (lagedruk) met stijgende lucht en dikke regenwolken."
+                }</div>` : ""}
+              </div>
+
+              <div class="step-pager">
+                <button type="button" class="action-btn secondary small" data-go-step="2">&larr; Stap 2</button>
+                <button type="button" class="action-btn amber small" data-go-step="4">Naar Kennistoets &rarr;</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("s3SetupView").addEventListener("click", () => {
+            state.layers.thermo = true;
+            state.layers.fish = true;
+            document.getElementById("chkThermo").checked = true;
+            document.getElementById("chkFish").checked = true;
+            setCamPreset("peru");
+            animateTo(1);
+          });
+          container.querySelectorAll("[data-s3]").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.stepAnswers[b.getAttribute("data-s3")] = Number(b.getAttribute("data-idx"));
+              if (state.stepAnswers.s3_fish === 0 && state.stepAnswers.s3_flood === 0) {
+                state.completedSteps.add(3);
+                updateQuizBadge();
+              }
+              renderQuizStep();
+            });
+          });
+        } else {
+          let score = 0, answered = 0;
+          QUIZ_QUESTIONS.forEach((q) => {
+            const ans = state.quizAnswers[q.id];
+            if (ans !== undefined) {
+              answered++;
+              if (ans === q.correct) score++;
+            }
+          });
+          if (answered === QUIZ_QUESTIONS.length) {
+            state.completedSteps.add(4);
+            updateQuizBadge();
+          }
+
+          container.innerHTML = `
+            <div class="score-banner">
+              <span><strong>Kennistoets</strong> &bull; ${answered}/4 beantwoord</span>
+              <strong>Score: ${score}/4</strong>
+            </div>
+            <div class="step-card">
+              ${QUIZ_QUESTIONS.map((q) => {
+                const ans = state.quizAnswers[q.id];
+                return `
+                  <div class="q-box">
+                    <span class="q-meta">${q.tag}</span>
+                    ${q.quote ? `<div class="q-quote">${q.quote}</div>` : ""}
+                    <span class="q-stem">${q.stem}</span>
+                    <div class="mc-options">
+                      ${q.options.map((opt, idx) => {
+                        let cls = "";
+                        if (ans !== undefined) {
+                          if (idx === q.correct) cls = "is-correct";
+                          else if (idx === ans) cls = "is-wrong";
+                        }
+                        return `<button type="button" class="mc-btn ${cls}" data-qid="${q.id}" data-idx="${idx}">${opt}</button>`;
+                      }).join("")}
+                    </div>
+                    ${ans !== undefined ? `<div class="feedback-box ${ans === q.correct ? "ok" : "info"}">${ans === q.correct ? q.ok : q.retry}</div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+              <div class="step-pager">
+                <button type="button" class="action-btn secondary small" data-go-step="3">&larr; Stap 3</button>
+                <button type="button" class="mini-pill" id="btnResetQuiz">Toets opnieuw</button>
+              </div>
+            </div>
+          `;
+          container.querySelectorAll("[data-qid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.quizAnswers[btn.getAttribute("data-qid")] = Number(btn.getAttribute("data-idx"));
+              renderQuizStep();
+            });
+          });
+          document.getElementById("btnResetQuiz").addEventListener("click", () => {
+            state.quizAnswers = {};
+            state.completedSteps.delete(4);
+            updateQuizBadge();
+            renderQuizStep();
+          });
+        }
+
+        container.querySelectorAll("[data-go-step]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.currentStep = Number(btn.getAttribute("data-go-step"));
+            renderQuizStep();
+          });
+        });
+      }
+
+      /* =====================================================================
+         6. UI SYNCHRONISATIE (SCHUIFREGELAAR, READOUTS, TABBLADEN, MODES)
+         ===================================================================== */
+      function setSideTab(tab) {
+        state.activeSideTab = tab;
+        const isQuiz = tab === "quiz";
+        document.getElementById("tabControls").classList.toggle("active", !isQuiz);
+        document.getElementById("tabControls").setAttribute("aria-selected", String(!isQuiz));
+        document.getElementById("tabQuiz").classList.toggle("active", isQuiz);
+        document.getElementById("tabQuiz").setAttribute("aria-selected", String(isQuiz));
+        document.getElementById("panelControls").hidden = isQuiz;
+        document.getElementById("panelQuiz").hidden = !isQuiz;
+        document.getElementById("btnTopQuiz").classList.toggle("active", isQuiz);
+        document.getElementById("btnTopQuiz").setAttribute("aria-pressed", String(isQuiz));
+        if (isQuiz) renderQuizStep();
+      }
+
+      function animateTo(target) {
+        state.playing = false;
+        state.targetT = clamp(target, 0, 1);
+        updatePlayIcons();
+      }
+
+      function updatePlayIcons() {
+        const icon = document.getElementById("playIcon");
+        const dgPlay = document.getElementById("dgPlay");
+        if (state.playing) {
+          icon.innerHTML = `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`;
+          dgPlay.textContent = "Pauze";
+        } else {
+          icon.innerHTML = `<polygon points="6,4 20,12 6,20"></polygon>`;
+          dgPlay.textContent = "Afspelen";
+        }
+        document.getElementById("btnModeSmooth").classList.toggle("active", state.playing);
+        document.getElementById("btnModeSmooth").setAttribute("aria-pressed", String(state.playing));
+      }
+
+      function syncUI() {
+        const t = state.t;
+        const pct = Math.round(t * 100);
+        document.getElementById("elNinoSlider").value = pct;
+        document.getElementById("dgSlider").value = pct;
+        document.getElementById("sliderPct").textContent = `${pct}%`;
+
+        const isNorm = t < 0.2;
+        const isEl = t > 0.8;
+        const label = isNorm ? "Normaal jaar" : isEl ? "El Niño" : "Overgangsfase";
+        document.getElementById("stateBadgeText").textContent = `${label} (${pct}%)`;
+        document.getElementById("stateDot").style.background = isNorm ? "#2563eb" : isEl ? "#ea580c" : "#d97706";
+        document.getElementById("mapTitle").textContent = `Grote Oceaan: zeewater & stroming — ${label}`;
+
+        document.getElementById("btnModeNormal").classList.toggle("active", !state.playing && isNorm);
+        document.getElementById("btnModeNormal").setAttribute("aria-pressed", String(!state.playing && isNorm));
+        document.getElementById("btnModeElNino").classList.toggle("active", !state.playing && isEl);
+        document.getElementById("btnModeElNino").setAttribute("aria-pressed", String(!state.playing && isEl));
+        document.getElementById("dgNormal").classList.toggle("active", isNorm);
+        document.getElementById("dgElNino").classList.toggle("active", isEl);
+
+        // Live readouts
+        const sstEast = lerp(18.5, 27.8, t).toFixed(1).replace(".", ",");
+        const sstWest = lerp(29.5, 25.8, t).toFixed(1).replace(".", ",");
+        document.getElementById("mSstEast").textContent = `${sstEast} °C`;
+        document.getElementById("mSstEastSub").textContent = t < 0.35 ? "Koud (opwelling)" : t > 0.65 ? "Warm (geen opwelling)" : "Warmt sterk op";
+        document.getElementById("mSstWest").textContent = `${sstWest} °C`;
+        document.getElementById("mSstWestSub").textContent = t < 0.35 ? "Warm (opstuwing)" : t > 0.65 ? "Relatief koeler" : "Koelt iets af";
+        document.getElementById("mWind").innerHTML = t < 0.42 ? "Oost &rarr; West" : t > 0.62 ? "West &rarr; Oost" : "Zeer zwak";
+        document.getElementById("mWindSub").textContent = t < 0.3 ? "Krachtige passaat" : t > 0.7 ? "Omgeslagen / zwak" : "Passaat valt stil";
+        const cmWest = Math.round(lerp(50, 0, t));
+        const thWest = Math.round(lerp(200, 100, t));
+        document.getElementById("mSeaLevel").textContent = cmWest > 4 ? `+${cmWest} cm west` : "Vlak (0 cm)";
+        document.getElementById("mThermoSub").textContent = `Thermocline: ~${thWest} m west`;
+
+        // Summary card
+        const sumTitle = document.getElementById("summaryTitle");
+        const sumBody = document.getElementById("summaryBody");
+        if (t < 0.3) {
+          sumTitle.textContent = "Wat gebeurt er in een normaal jaar?";
+          sumBody.innerHTML = "Sterke passaatwinden stuwen warm water naar Indonesië en Australië (+50 cm). Daar stijgt lucht op (<strong>L</strong>) en regent het veel. Voor Peru en Chili welt koud, voedselrijk water op (<strong>H</strong>, droog).";
+        } else if (t > 0.7) {
+          sumTitle.textContent = "Wat gebeurt er tijdens El Niño?";
+          sumBody.innerHTML = "De passaatwinden verzwakken en het warme water stroomt naar Peru en Chili. De thermocline vlakt af (~100 m), het opwellen stopt (visvangst zakt in) en bij Peru stijgt warme vochtige lucht (<strong>L</strong>, zware regen), terwijl Indonesië en Australië droog worden (<strong>H</strong>).";
+        } else {
+          sumTitle.textContent = "Overgang: oceaan & lucht draaien om";
+          sumBody.innerHTML = "De passaatwinden verliezen kracht. Het opgestuwde warme water vloeit terug naar het oosten, de thermocline vlakt af en de druksystemen <strong>H</strong> en <strong>L</strong> schuiven langzaam om.";
+        }
+
+        // Update 2D kaarten
+        updateMapVisuals("i", t, state.showImpacts);
+        updateMapVisuals("m", t, state.modalImpacts);
+        if (state.tableMode === "live") renderComparisonTable();
+        if (state.selectedImpact && !document.getElementById("inlineImpactPopup").hidden) {
+          const imp = IMPACTS.find((x) => x.id === state.selectedImpact);
+          if (imp) {
+            const isElNow = t >= 0.45;
+            document.getElementById("impactTitle").textContent = `${imp.name} (${isElNow ? "El Niño" : "Normaal jaar"})`;
+            document.getElementById("impactBody").textContent = isElNow ? imp.elnino : imp.normal;
+          }
+        }
+        if (!document.getElementById("mapModal").hidden) {
+          renderModalImpacts();
+        }
+      }
+
+      /* =====================================================================
+         7. 3D-BLOKDIAGRAM (Three.js r147)
+         ===================================================================== */
+      const CAM_PRESETS = {
+        overview: { theta: 0.06, phi: 0.42, radius: 22.0, tx: 0, ty: -0.35, tz: 0.1 },
+        cross:    { theta: 0.00, phi: 0.07, radius: 18.8, tx: 0, ty: -0.82, tz: 0.5 },
+        peru:     { theta: 0.58, phi: 0.34, radius: 11.4, tx: 5.4, ty: -0.35, tz: 0.6 },
+        west:     { theta: -0.58, phi: 0.34, radius: 11.6, tx: -5.3, ty: -0.1, tz: 0.4 }
+      };
+
+      const camState = {
+        theta: CAM_PRESETS.overview.theta,
+        phi: CAM_PRESETS.overview.phi,
+        radius: CAM_PRESETS.overview.radius,
+        tx: CAM_PRESETS.overview.tx,
+        ty: CAM_PRESETS.overview.ty,
+        tz: CAM_PRESETS.overview.tz,
+        target: null
+      };
+
+      function setCamPreset(key) {
+        const p = CAM_PRESETS[key];
+        if (!p) return;
+        state.camPreset = key;
+        camState.target = { ...p };
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-cam") === key);
+        });
+      }
+
+      window.__bootElNino3D = function () {
+        if (window.__elNinoStarted) return;
+        const container = document.getElementById("webgl-container");
+        if (!window.THREE) {
+          document.getElementById("webglFallback").hidden = false;
+          return;
+        }
+        window.__elNinoStarted = true;
+        const THREE = window.THREE;
+
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        } catch (err) {
+          document.getElementById("webglFallback").hidden = false;
+          return;
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth || 800, container.clientHeight || 430);
+        if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(
+          36,
+          Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+          0.1,
+          120
+        );
+
+        // Belichting
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x2b3c46, 0.92);
+        scene.add(hemi);
+        const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.05);
+        dirLight.position.set(-7, 14, 11);
+        scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.42);
+        rimLight.position.set(10, 6, -9);
+        scene.add(rimLight);
+
+        // Blokdimensies
+        const W = 15.6;         // X: -7.8 .. +7.8
+        const HALF_W = W / 2;
+        const D = 7.4;          // Z: -3.7 .. +3.7
+        const HALF_D = D / 2;
+        const BED_Y = -2.65;
+        const WEST_SHELF_X = -5.75;
+        const EAST_SHELF_X = 5.55;
+
+        // Zeeniveau en thermocline functies
+        function getSeaLevelY(x, t, time) {
+          const u = clamp((x - (-HALF_W)) / W, 0, 1); // 0 = west, 1 = oost
+          const slope = lerp(0.32, 0.0, t) * (1 - u) + lerp(0.0, 0.08, t) * u;
+          const wave = (Math.sin(x * 1.15 - time * 1.7 * (1 - t * 1.6)) * 0.025 + Math.cos(x * 0.72 + time * 1.1) * 0.015);
+          return 0.04 + slope + wave;
+        }
+
+        function getThermoY(x, t) {
+          const u = clamp((x - WEST_SHELF_X) / (EAST_SHELF_X - WEST_SHELF_X), 0, 1);
+          // Normaal: ~200m diep in west (-1.85), ondiep in oost (-0.42)
+          const normalY = lerp(-1.82, -0.34, Math.pow(u, 1.15));
+          // El Niño: vlak ~100m (-1.08) over de hele breedte
+          const elNinoY = -1.08;
+          return lerp(normalY, elNinoY, t);
+        }
+
+        function getSurfaceTempNorm(x, z, t) {
+          // 0 = koud (18°C), 1 = warm (30°C)
+          const u = clamp((x - WEST_SHELF_X) / (EAST_SHELF_X - WEST_SHELF_X), 0, 1);
+          const eqBoost = Math.exp(-Math.pow((z + 0.35) / 2.25, 2)); // piek rond de evenaar
+          const normTemp = lerp(0.95, 0.08, Math.pow(u, 0.92)) * (0.72 + 0.28 * eqBoost) + 0.06;
+          const elTemp = (0.58 + 0.36 * u) * (0.72 + 0.28 * eqBoost) - (1 - u) * 0.20;
+          return clamp(lerp(normTemp, elTemp, t), 0, 1);
+        }
+
+        /* ----- A. Subtiele sterren-achtergrond ----- */
+        const starCount = 260;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+          const r = 34 + Math.random() * 26;
+          const a = Math.random() * Math.PI * 2;
+          const e = (Math.random() - 0.15) * 0.9;
+          starPos[i * 3] = Math.cos(a) * Math.cos(e) * r;
+          starPos[i * 3 + 1] = Math.sin(e) * r + 4;
+          starPos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r;
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcbe0f8, size: 0.14, transparent: true, opacity: 0.55 })));
+
+        /* ----- B. Zeebodem & aardblok-onderkant ----- */
+        const blockBaseMat = new THREE.MeshStandardMaterial({ color: 0xd9d2b0, roughness: 0.92, metalness: 0.02 });
+        const seabedMat = new THREE.MeshStandardMaterial({ color: 0x3b4d5a, roughness: 0.95, metalness: 0.05 });
+
+        const seabed = new THREE.Mesh(new THREE.BoxGeometry(W, 0.28, D), seabedMat);
+        seabed.position.set(0, BED_Y - 0.14, 0);
+        scene.add(seabed);
+
+        // Dun frame om de glazen voorwand van het blok
+        const frameEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(W, Math.abs(BED_Y) + 0.35, D)),
+          new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 })
+        );
+        frameEdges.position.set(0, BED_Y / 2 + 0.15, 0);
+        scene.add(frameEdges);
+
+        /* ----- C. Continenten & reliëf (west & oost) ----- */
+        function buildWestLandmass() {
+          const g = new THREE.Group();
+          // Continentale sokkel west (doorsnede)
+          const westShape = new THREE.Shape();
+          westShape.moveTo(-HALF_W, BED_Y);
+          westShape.lineTo(WEST_SHELF_X + 0.35, BED_Y);
+          westShape.quadraticCurveTo(WEST_SHELF_X + 0.05, BED_Y + 0.9, WEST_SHELF_X - 0.4, -0.35);
+          westShape.lineTo(WEST_SHELF_X - 0.85, 0.44);
+          westShape.lineTo(-HALF_W, 0.44);
+          westShape.closePath();
+          const westGeo = new THREE.ExtrudeGeometry(westShape, { depth: D, bevelEnabled: false });
+          westGeo.translate(0, 0, -HALF_D);
+          g.add(new THREE.Mesh(westGeo, blockBaseMat));
+
+          // China / Zuidoost-Azië (noordwest)
+          const chinaShape = new THREE.Shape();
+          chinaShape.moveTo(-7.8, -3.7);
+          chinaShape.lineTo(-4.7, -3.7);
+          chinaShape.lineTo(-4.9, -2.1);
+          chinaShape.lineTo(-5.8, -1.6);
+          chinaShape.lineTo(-6.2, -0.9);
+          chinaShape.lineTo(-7.8, -0.7);
+          chinaShape.closePath();
+          const chinaGeo = new THREE.ExtrudeGeometry(chinaShape, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 });
+          chinaGeo.rotateX(Math.PI / 2);
+          chinaGeo.translate(0, 0.72, 0);
+          g.add(new THREE.Mesh(chinaGeo, new THREE.MeshStandardMaterial({ color: 0x739365, roughness: 0.88 })));
+
+          // Australië (zuidwest, oker binnenland + groene oostkust)
+          const ausShape = new THREE.Shape();
+          ausShape.moveTo(-7.75, 1.0);
+          ausShape.lineTo(-5.95, 1.05);
+          ausShape.lineTo(-5.1, 1.85);
+          ausShape.lineTo(-5.2, 3.05);
+          ausShape.lineTo(-6.05, 3.58);
+          ausShape.lineTo(-7.75, 3.45);
+          ausShape.closePath();
+          const ausGeo = new THREE.ExtrudeGeometry(ausShape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2 });
+          ausGeo.rotateX(Math.PI / 2);
+          ausGeo.translate(0, 0.70, 0);
+          g.add(new THREE.Mesh(ausGeo, new THREE.MeshStandardMaterial({ color: 0xc29861, roughness: 0.90 })));
+
+          // Indonesische eilandboog (rond evenaar)
+          const islandMat = new THREE.MeshStandardMaterial({ color: 0x558458, roughness: 0.85 });
+          const islands = [
+            [-6.4, -0.25, 0.42, 0.14],
+            [-5.6, -0.05, 0.46, 0.16],
+            [-4.85, 0.10, 0.34, 0.12],
+            [-4.25, 0.25, 0.26, 0.11],
+            [-5.2, -0.58, 0.36, 0.13]
+          ];
+          islands.forEach(([x, z, rx, h]) => {
+            const m = new THREE.Mesh(new THREE.ConeGeometry(rx, h + 0.34, 12), islandMat);
+            m.scale.set(1.35, 1, 0.72);
+            m.position.set(x, 0.42 + h * 0.22, z);
+            g.add(m);
+          });
+
+          // Tag voor picking
+          g.traverse((o) => {
+            if (o.isMesh) {
+              o.userData.region = o.position.z < -0.9 ? "china" : o.position.z > 0.8 ? "australia" : "indonesia";
+            }
+          });
+          return g;
+        }
+
+        function buildEastLandmass() {
+          const g = new THREE.Group();
+          // Continentale sokkel oost (Zuid-Amerika)
+          const eastShape = new THREE.Shape();
+          eastShape.moveTo(HALF_W, BED_Y);
+          eastShape.lineTo(EAST_SHELF_X - 0.35, BED_Y);
+          eastShape.quadraticCurveTo(EAST_SHELF_X - 0.05, BED_Y + 0.9, EAST_SHELF_X + 0.42, -0.3);
+          eastShape.lineTo(EAST_SHELF_X + 0.72, 0.36);
+          eastShape.lineTo(HALF_W, 0.36);
+          eastShape.closePath();
+          const eastGeo = new THREE.ExtrudeGeometry(eastShape, { depth: D, bevelEnabled: false });
+          eastGeo.translate(0, 0, -HALF_D);
+          g.add(new THREE.Mesh(eastGeo, blockBaseMat));
+
+          // Midden- & Zuid-Amerika landvorm
+          const saShape = new THREE.Shape();
+          saShape.moveTo(HALF_W, -3.7);
+          saShape.lineTo(5.1, -3.7);
+          saShape.lineTo(5.45, -2.5);
+          saShape.lineTo(6.15, -1.6);
+          saShape.lineTo(5.95, -0.8);
+          saShape.lineTo(5.65, 0.25);
+          saShape.lineTo(5.95, 1.4);
+          saShape.lineTo(6.25, 2.7);
+          saShape.lineTo(6.40, 3.7);
+          saShape.lineTo(HALF_W, 3.7);
+          saShape.closePath();
+          const saGeo = new THREE.ExtrudeGeometry(saShape, { depth: 0.30, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 });
+          saGeo.rotateX(Math.PI / 2);
+          saGeo.translate(0, 0.62, 0);
+          g.add(new THREE.Mesh(saGeo, new THREE.MeshStandardMaterial({ color: 0xb99d6b, roughness: 0.92 })));
+
+          // Subtiel Andes-gebergte langs Peru & Chili
+          const andesMat = new THREE.MeshStandardMaterial({ color: 0x7c6f64, roughness: 0.94 });
+          const snowMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+          const peaks = [
+            [6.65, -0.1, 0.65, 0.95],
+            [6.85, 0.75, 0.72, 1.15],
+            [6.92, 1.65, 0.66, 1.05],
+            [7.02, 2.55, 0.60, 0.92],
+            [7.10, 3.22, 0.55, 0.80]
+          ];
+          peaks.forEach(([x, z, r, h]) => {
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), andesMat);
+            cone.position.set(x, 0.60 + h * 0.42, z);
+            g.add(cone);
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.34, h * 0.32, 7), snowMat);
+            cap.position.set(x, 0.60 + h * 0.76, z);
+            g.add(cap);
+          });
+
+          g.traverse((o) => {
+            if (o.isMesh) {
+              o.userData.region = o.position.z > 2.1 ? "chili" : "peru";
+            }
+          });
+          return g;
+        }
+
+        const westLand = buildWestLandmass();
+        const eastLand = buildEastLandmass();
+        scene.add(westLand);
+        scene.add(eastLand);
+
+        // Tahiti eilandje + lagunering midden in de oceaan
+        const tahitiGroup = new THREE.Group();
+        const lagoon = new THREE.Mesh(
+          new THREE.RingGeometry(0.24, 0.42, 24),
+          new THREE.MeshBasicMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+        );
+        lagoon.rotation.x = -Math.PI / 2;
+        tahitiGroup.add(lagoon);
+        const tahitiPeak = new THREE.Mesh(
+          new THREE.ConeGeometry(0.24, 0.32, 12),
+          new THREE.MeshStandardMaterial({ color: 0x4d8052, roughness: 0.85 })
+        );
+        tahitiPeak.position.y = 0.08;
+        tahitiPeak.userData.region = "tahiti";
+        tahitiGroup.add(tahitiPeak);
+        tahitiGroup.position.set(-0.35, 0.25, 1.35);
+        scene.add(tahitiGroup);
+
+        /* ----- D. Dynamisch oceaanoppervlak (72x32) ----- */
+        const surfSegX = 72, surfSegZ = 30;
+        const surfGeo = new THREE.PlaneGeometry(W - 0.1, D - 0.04, surfSegX, surfSegZ);
+        surfGeo.rotateX(-Math.PI / 2);
+        const surfColors = new Float32Array(surfGeo.attributes.position.count * 3);
+        surfGeo.setAttribute("color", new THREE.BufferAttribute(surfColors, 3));
+        const surfMat = new THREE.MeshPhongMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.88,
+          shininess: 78,
+          specular: 0x4f7fa0,
+          side: THREE.DoubleSide
+        });
+        const surfMesh = new THREE.Mesh(surfGeo, surfMat);
+        surfMesh.userData.region = "ocean";
+        scene.add(surfMesh);
+
+        // Evenaar-stippellijn op het oceaanoppervlak
+        const eqPoints = [];
+        for (let i = 0; i <= 48; i++) {
+          eqPoints.push(new THREE.Vector3(-HALF_W + (i / 48) * W, 0.36, -0.35));
+        }
+        const eqGeo = new THREE.BufferGeometry().setFromPoints(eqPoints);
+        const eqLine = new THREE.Line(eqGeo, new THREE.LineDashedMaterial({ color: 0xfde047, dashSize: 0.38, gapSize: 0.26, transparent: true, opacity: 0.86 }));
+        eqLine.computeLineDistances();
+        scene.add(eqLine);
+
+        /* ----- E. Transparante dwarsdoorsnede voorzijde (72x20) ----- */
+        const cutSegX = 72, cutSegY = 20;
+        const cutGeo = new THREE.PlaneGeometry(W - 0.1, 1, cutSegX, cutSegY);
+        const cutColors = new Float32Array(cutGeo.attributes.position.count * 3);
+        cutGeo.setAttribute("color", new THREE.BufferAttribute(cutColors, 3));
+        const cutMat = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.84,
+          side: THREE.DoubleSide
+        });
+        const cutMesh = new THREE.Mesh(cutGeo, cutMat);
+        cutMesh.position.z = HALF_D + 0.01;
+        cutMesh.userData.region = "thermo";
+        scene.add(cutMesh);
+
+        // Achterwand watervolume (gedempt, voor mooi dieptegevoel)
+        const backCutGeo = cutGeo.clone();
+        const backCutMat = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.48,
+          side: THREE.DoubleSide
+        });
+        const backCutMesh = new THREE.Mesh(backCutGeo, backCutMat);
+        backCutMesh.position.z = -HALF_D - 0.01;
+        scene.add(backCutMesh);
+
+        /* ----- F. Rode stippellijn: Thermocline ----- */
+        const thermoGroup = new THREE.Group();
+        const thermoPoints = [];
+        for (let i = 0; i <= 54; i++) {
+          thermoPoints.push(new THREE.Vector3(lerp(WEST_SHELF_X + 0.15, EAST_SHELF_X - 0.15, i / 54), -1.0, HALF_D + 0.07));
+        }
+        const thermoGeo = new THREE.BufferGeometry().setFromPoints(thermoPoints);
+        const thermoLine = new THREE.Line(
+          thermoGeo,
+          new THREE.LineDashedMaterial({ color: 0xef4444, dashSize: 0.34, gapSize: 0.22, linewidth: 2 })
+        );
+        thermoLine.computeLineDistances();
+        thermoGroup.add(thermoLine);
+
+        // Duidelijke 3D-kralen op de stippellijn (zodat hij in WebGL altijd dik en scherp is!)
+        const thermoDots = [];
+        const dotGeo = new THREE.BoxGeometry(0.32, 0.068, 0.068);
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        for (let i = 0; i < 19; i++) {
+          const d = new THREE.Mesh(dotGeo, dotMat);
+          d.userData.region = "thermo";
+          thermoGroup.add(d);
+          thermoDots.push(d);
+        }
+        scene.add(thermoGroup);
+
+        /* ----- G. Hulpfunctie voor 3D-pijlen ----- */
+        function make3DArrow(color, shaftR, shaftLen, headR, headLen) {
+          const g = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.22, roughness: 0.4, transparent: true, opacity: 0.95 });
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftR, shaftR, shaftLen, 10), mat);
+          shaft.rotation.z = -Math.PI / 2;
+          shaft.position.x = -headLen * 0.4;
+          const head = new THREE.Mesh(new THREE.ConeGeometry(headR, headLen, 12), mat);
+          head.rotation.z = -Math.PI / 2;
+          head.position.x = shaftLen * 0.5;
+          g.add(shaft, head);
+          g.userData.mat = mat;
+          return g;
+        }
+
+        /* ----- H. Zeestroming & opwelling (Thermocline-laag) ----- */
+        const oceanCurrentsGroup = new THREE.Group();
+        const surfCurrentArrows = [];
+        for (let i = 0; i < 4; i++) {
+          const arr = make3DArrow(0xfaf7f0, 0.06, 0.95, 0.14, 0.34);
+          oceanCurrentsGroup.add(arr);
+          surfCurrentArrows.push(arr);
+        }
+        // Opwellende koude Humboldtpijlen aan de oostkant
+        const upwellingArrows = [];
+        for (let i = 0; i < 3; i++) {
+          const arr = make3DArrow(0x60a5fa, 0.065, 0.72, 0.15, 0.32);
+          oceanCurrentsGroup.add(arr);
+          upwellingArrows.push(arr);
+        }
+        scene.add(oceanCurrentsGroup);
+
+        /* ----- I. Visserij & voedingsstoffen (schakelbaar) ----- */
+        const fishGroup = new THREE.Group();
+        // Voedingsdeeltjes die met opwelling omhoog komen
+        const nutCount = 90;
+        const nutPos = new Float32Array(nutCount * 3);
+        const nutSeed = [];
+        for (let i = 0; i < nutCount; i++) {
+          nutSeed.push({
+            x: 3.3 + Math.random() * 2.1,
+            yOff: Math.random(),
+            z: -0.9 + Math.random() * 4.4,
+            spd: 0.25 + Math.random() * 0.25
+          });
+        }
+        const nutGeo = new THREE.BufferGeometry();
+        nutGeo.setAttribute("position", new THREE.BufferAttribute(nutPos, 3));
+        const nutMat = new THREE.PointsMaterial({ color: 0x34d399, size: 0.11, transparent: true, opacity: 0.85 });
+        const nutrients = new THREE.Points(nutGeo, nutMat);
+        fishGroup.add(nutrients);
+
+        // Scholen ansjovis/sardines
+        const anchovies = [];
+        const fishBodyGeo = new THREE.ConeGeometry(0.06, 0.28, 7);
+        fishBodyGeo.rotateZ(Math.PI / 2);
+        const fishMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x67e8f9, emissiveIntensity: 0.25, roughness: 0.3, transparent: true, opacity: 0.96 });
+        for (let i = 0; i < 26; i++) {
+          const m = new THREE.Mesh(fishBodyGeo, fishMat);
+          m.userData = {
+            baseX: 2.9 + Math.random() * 2.35,
+            baseY: -0.25 - Math.random() * 0.72,
+            baseZ: 0.8 + Math.random() * 2.75,
+            phase: Math.random() * Math.PI * 2,
+            spd: 0.7 + Math.random() * 0.6
+          };
+          fishGroup.add(m);
+          anchovies.push(m);
+        }
+
+        // Kwallen (verschijnen bij El Niño)
+        const jellies = [];
+        const jellyMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xf97316, emissiveIntensity: 0.45, transparent: true, opacity: 0 });
+        for (let i = 0; i < 6; i++) {
+          const j = new THREE.Group();
+          const bell = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), jellyMat);
+          j.add(bell);
+          for (let k = -1; k <= 1; k++) {
+            const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.008, 0.34, 5), jellyMat);
+            tent.position.set(k * 0.06, -0.18, 0);
+            j.add(tent);
+          }
+          j.userData = { baseX: 3.1 + i * 0.42, baseY: -0.28 - (i % 3) * 0.26, baseZ: 1.4 + (i % 2) * 1.45, phase: i * 1.3 };
+          fishGroup.add(j);
+          jellies.push(j);
+        }
+
+        // Eenvoudige haaien-silhouetten (verschijnen bij El Niño)
+        const sharks = [];
+        const sharkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0x1e293b, emissiveIntensity: 0.2, roughness: 0.45, transparent: true, opacity: 0 });
+        for (let i = 0; i < 2; i++) {
+          const sh = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.85, 8), sharkMat);
+          body.rotation.z = Math.PI / 2;
+          const fin = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 4), sharkMat);
+          fin.position.set(0.05, 0.14, 0);
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 4), sharkMat);
+          tail.rotation.z = -Math.PI / 2;
+          tail.position.set(0.45, 0, 0);
+          sh.add(body, fin, tail);
+          sh.userData = { baseY: -0.32 - i * 0.32, baseZ: 1.85 + i * 1.1, phase: i * 2.4 };
+          fishGroup.add(sh);
+          sharks.push(sh);
+        }
+        fishGroup.visible = state.layers.fish;
+        scene.add(fishGroup);
+
+        /* ----- J. Walker-circulatie: Windpijlen ----- */
+        const windGroup = new THREE.Group();
+        const lowWindArrows = [];
+        const highWindArrows = [];
+        for (let i = 0; i < 3; i++) {
+          const lw = make3DArrow(0x38bdf8, 0.085, 1.35, 0.20, 0.42);
+          windGroup.add(lw);
+          lowWindArrows.push(lw);
+          const hw = make3DArrow(0x7dd3fc, 0.075, 1.25, 0.18, 0.38);
+          windGroup.add(hw);
+          highWindArrows.push(hw);
+        }
+        const vertWestArrows = [make3DArrow(0x38bdf8, 0.08, 1.15, 0.19, 0.38), make3DArrow(0x38bdf8, 0.08, 1.15, 0.19, 0.38)];
+        const vertEastArrows = [make3DArrow(0x38bdf8, 0.08, 1.15, 0.19, 0.38), make3DArrow(0x38bdf8, 0.08, 1.15, 0.19, 0.38)];
+        vertWestArrows.forEach((a) => windGroup.add(a));
+        vertEastArrows.forEach((a) => windGroup.add(a));
+        scene.add(windGroup);
+
+        /* ----- K. 3D-stapelwolken & geanimeerde regen ----- */
+        const cloudsGroup = new THREE.Group();
+        function buildCloudCluster(xCenter, yCenter, zCenter) {
+          const grp = new THREE.Group();
+          const puffMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.92, metalness: 0.0, transparent: true, opacity: 0.95 });
+          const puffs = [
+            [0, 0.08, 0, 0.62],
+            [-0.58, -0.05, 0.12, 0.48],
+            [0.58, -0.06, -0.10, 0.50],
+            [-0.28, 0.36, -0.12, 0.44],
+            [0.32, 0.30, 0.16, 0.42],
+            [0.05, -0.12, 0.36, 0.40]
+          ];
+          puffs.forEach(([x, y, z, r]) => {
+            const p = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), puffMat);
+            p.position.set(x, y, z);
+            p.scale.set(1.15, 0.84, 0.96);
+            grp.add(p);
+          });
+          // Regenstrepen onder de wolk
+          const rainCount = 46;
+          const rainPos = new Float32Array(rainCount * 6);
+          const rainSeeds = [];
+          for (let i = 0; i < rainCount; i++) {
+            rainSeeds.push({
+              x: (Math.random() - 0.5) * 1.65,
+              z: (Math.random() - 0.5) * 1.05,
+              yOff: Math.random()
+            });
+          }
+          const rainGeo = new THREE.BufferGeometry();
+          rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+          const rainMat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.82 });
+          const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+          grp.add(rainLines);
+
+          grp.position.set(xCenter, yCenter, zCenter);
+          grp.userData = { puffMat, rainGeo, rainMat, rainSeeds };
+          return grp;
+        }
+        const westCloud = buildCloudCluster(-4.65, 2.75, 0.35);
+        const eastCloud = buildCloudCluster(4.75, 2.75, 0.45);
+        cloudsGroup.add(westCloud, eastCloud);
+        scene.add(cloudsGroup);
+
+        /* ----- L. Geprojecteerde 3D-capsule-labels & H/L-badges ----- */
+        const labelsLayer = document.getElementById("labels-layer");
+        const labelDefs = [
+          { id: "eq",     text: "Evenaar",      pos: new THREE.Vector3(2.35, 0.44, -0.35), cls: "accent-eq" },
+          { id: "ocean",  text: "Grote Oceaan", pos: new THREE.Vector3(2.25, 0.35, 1.95), cls: "accent-ocean", region: "ocean" },
+          { id: "china",  text: "China",        pos: new THREE.Vector3(-6.45, 1.08, -2.35), region: "china" },
+          { id: "indo",   text: "Indonesië",    pos: new THREE.Vector3(-5.95, 0.85, -0.15), region: "indonesia" },
+          { id: "aus",    text: "Australië",    pos: new THREE.Vector3(-6.45, 1.02, 2.35), region: "australia" },
+          { id: "tahiti", text: "Tahiti",       pos: new THREE.Vector3(-0.35, 0.62, 1.55), region: "tahiti" },
+          { id: "peru",   text: "Peru",         pos: new THREE.Vector3(6.55, 1.42, 0.55),  region: "peru" },
+          { id: "chili",  text: "Chili",        pos: new THREE.Vector3(6.92, 1.25, 2.95),  region: "chili" },
+          { id: "thermo", text: "Thermocline",  pos: new THREE.Vector3(-1.5, -1.2, HALF_D + 0.2), cls: "accent-thermo", region: "thermo", thermoFollow: true },
+          { id: "d200",   text: "200 m",        pos: new THREE.Vector3(-HALF_W + 0.55, -1.85, HALF_D + 0.12), cls: "depth-tick", depth: true },
+          { id: "d100",   text: "100 m",        pos: new THREE.Vector3(-HALF_W + 0.55, -1.08, HALF_D + 0.12), cls: "depth-tick", depth: true },
+          { id: "sl50",   text: "+50 cm hoger", pos: new THREE.Vector3(-5.3, 0.66, HALF_D + 0.15), cls: "depth-tick", seaLevelTag: true },
+          { id: "windLbl", text: "passaatwinden", pos: new THREE.Vector3(-0.2, 1.62, 0.55), cls: "wind-tag", windOnly: true },
+          { id: "hlWest", pos: new THREE.Vector3(-3.35, 1.72, 1.05), cls: "accent-hl", hl: "west", windOnly: true },
+          { id: "hlEast", pos: new THREE.Vector3(4.25, 1.72, 1.05),  cls: "accent-hl", hl: "east", windOnly: true },
+          { id: "fishTag", text: "Ansjovis & sardines", pos: new THREE.Vector3(4.15, -0.58, 2.6), cls: "fish-tag", fishOnly: true, region: "peru" }
+        ];
+
+        const labelEls = labelDefs.map((def) => {
+          const el = document.createElement("div");
+          el.className = `label-3d ${def.cls || ""}`;
+          if (def.hl) {
+            el.innerHTML = `<span class="hl-circle is-low">L</span><span class="hl-sub is-wet">NAT</span>`;
+          } else {
+            el.textContent = def.text;
+          }
+          if (def.region) {
+            el.style.cursor = "pointer";
+            el.addEventListener("click", (e) => {
+              e.stopPropagation();
+              showRegionExplanation(def.region);
+            });
+          }
+          labelsLayer.appendChild(el);
+          return { def, el };
+        });
+
+        /* ----- M. Orbit/Zoom & Click Picking ----- */
+        let isDragging = false, movedDist = 0, lastX = 0, lastY = 0;
+        const raycaster = new THREE.Raycaster();
+        const pointerNdc = new THREE.Vector2();
+        const dom = renderer.domElement;
+
+        dom.addEventListener("pointerdown", (e) => {
+          isDragging = true;
+          movedDist = 0;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          camState.target = null;
+          dom.setPointerCapture(e.pointerId);
+        });
+        dom.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          movedDist += Math.hypot(dx, dy);
+          camState.theta = clamp(camState.theta - dx * 0.0068, -1.25, 1.25);
+          camState.phi = clamp(camState.phi + dy * 0.0058, 0.04, 1.22);
+        });
+        dom.addEventListener("pointerup", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (movedDist < 6) {
+            const rect = dom.getBoundingClientRect();
+            pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointerNdc, camera);
+            const hits = raycaster.intersectObjects([westLand, eastLand, tahitiGroup, surfMesh, cutMesh], true);
+            for (const h of hits) {
+              if (h.object.userData && h.object.userData.region) {
+                showRegionExplanation(h.object.userData.region);
+                break;
+              }
+            }
+          }
+        });
+        dom.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          camState.target = null;
+          camState.radius = clamp(camState.radius + e.deltaY * 0.014, 9.0, 29.0);
+        }, { passive: false });
+
+        function resizeRenderer() {
+          const w = Math.max(1, container.clientWidth);
+          const h = Math.max(1, container.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        window.addEventListener("resize", resizeRenderer);
+        const ro = new ResizeObserver(resizeRenderer);
+        ro.observe(container);
+
+        /* ----- N. Hoofdanimeerlus (60 fps) ----- */
+        const projVec = new THREE.Vector3();
+        let prevTime = performance.now();
+
+        function tick(now) {
+          requestAnimationFrame(tick);
+          const dt = Math.min(0.05, (now - prevTime) / 1000);
+          prevTime = now;
+          const elapsed = now * 0.001;
+
+          // Update El Niño overgang
+          let changed = false;
+          if (state.playing) {
+            state.t += state.playDir * dt * 0.22;
+            if (state.t >= 1) { state.t = 1; state.playDir = -1; }
+            if (state.t <= 0) { state.t = 0; state.playDir = 1; }
+            changed = true;
+          } else if (state.targetT !== null) {
+            const diff = state.targetT - state.t;
+            if (Math.abs(diff) < 0.004) {
+              state.t = state.targetT;
+              state.targetT = null;
+            } else {
+              state.t += diff * Math.min(1, dt * 4.5);
+            }
+            changed = true;
+          }
+          if (changed) syncUI();
+
+          const t = state.t;
+
+          // Vloeiende camera-interpolatie bij preset-wissel
+          if (camState.target) {
+            const f = Math.min(1, dt * 5.2);
+            camState.theta = lerp(camState.theta, camState.target.theta, f);
+            camState.phi = lerp(camState.phi, camState.target.phi, f);
+            camState.radius = lerp(camState.radius, camState.target.radius, f);
+            camState.tx = lerp(camState.tx, camState.target.tx, f);
+            camState.ty = lerp(camState.ty, camState.target.ty, f);
+            camState.tz = lerp(camState.tz, camState.target.tz, f);
+          }
+          const cx = camState.tx + Math.sin(camState.theta) * Math.cos(camState.phi) * camState.radius;
+          const cy = camState.ty + Math.sin(camState.phi) * camState.radius;
+          const cz = camState.tz + Math.cos(camState.theta) * Math.cos(camState.phi) * camState.radius;
+          camera.position.set(cx, cy, cz);
+          camera.lookAt(camState.tx, camState.ty, camState.tz);
+
+          // 1) Update oceaanoppervlak (hoogte + SST-vertexkleur)
+          const sp = surfGeo.attributes.position;
+          const sc = surfGeo.attributes.color;
+          for (let i = 0; i < sp.count; i++) {
+            const x = sp.getX(i), z = sp.getZ(i);
+            sp.setY(i, getSeaLevelY(x, t, elapsed));
+            const [r, g, b] = sstRgb(getSurfaceTempNorm(x, z, t));
+            sc.setXYZ(i, r, g, b);
+          }
+          sp.needsUpdate = true;
+          sc.needsUpdate = true;
+          surfGeo.computeVertexNormals();
+
+          // 2) Update voor- en achterdwarsdoorsnede (warme laag boven thermocline, koud diepwater onder)
+          const cp = cutGeo.attributes.position;
+          const cc = cutGeo.attributes.color;
+          const bp = backCutGeo.attributes.position;
+          const bc = backCutGeo.attributes.color;
+          for (let i = 0; i < cp.count; i++) {
+            const ix = i % (cutSegX + 1);
+            const iy = Math.floor(i / (cutSegX + 1));
+            const x = lerp(-HALF_W + 0.05, HALF_W - 0.05, ix / cutSegX);
+            const vFrac = 1 - iy / cutSegY; // 1 = oppervlak, 0 = bodem
+            const topY = getSeaLevelY(x, t, elapsed);
+            const y = lerp(BED_Y, topY, vFrac);
+            cp.setXYZ(i, x, y, 0);
+            bp.setXYZ(i, x, y, 0);
+
+            const yTh = getThermoY(x, t);
+            const surfTN = getSurfaceTempNorm(x, HALF_D * 0.4, t);
+            // Hoe ver boven of onder de thermocline?
+            const rel = clamp((y - yTh) / 0.42, -1, 1);
+            const blendWarm = smooth((rel + 1) * 0.5);
+            const deepTN = lerp(0.06, 0.24, vFrac);
+            const tn = lerp(deepTN, Math.max(0.55, surfTN), blendWarm);
+            const [r, g, b] = sstRgb(tn);
+            cc.setXYZ(i, r, g, b);
+            bc.setXYZ(i, r * 0.85, g * 0.85, b * 0.9);
+          }
+          cp.needsUpdate = true;
+          cc.needsUpdate = true;
+          bp.needsUpdate = true;
+          bc.needsUpdate = true;
+
+          // 3) Update thermocline stippellijn
+          thermoGroup.visible = state.layers.thermo;
+          const tp = thermoGeo.attributes.position;
+          for (let i = 0; i <= 54; i++) {
+            const x = tp.getX(i);
+            tp.setY(i, getThermoY(x, t));
+          }
+          tp.needsUpdate = true;
+          thermoDots.forEach((d, idx) => {
+            const x = lerp(WEST_SHELF_X + 0.3, EAST_SHELF_X - 0.3, idx / (thermoDots.length - 1));
+            const xNext = x + 0.2;
+            const y = getThermoY(x, t);
+            const yNext = getThermoY(xNext, t);
+            d.position.set(x, y, HALF_D + 0.08);
+            d.rotation.z = Math.atan2(yNext - y, xNext - x);
+          });
+
+          // 4) Update zeestroming & Humboldtopwelling
+          oceanCurrentsGroup.visible = state.layers.thermo;
+          const curDir = t < 0.45 ? -1 : 1; // E->W in normaal, W->E in El Niño
+          const curSpeed = t < 0.45 ? lerp(1.15, 0.25, t / 0.45) : lerp(0.25, 0.95, (t - 0.45) / 0.55);
+          surfCurrentArrows.forEach((arr, idx) => {
+            const travel = ((elapsed * curSpeed + idx * 0.25) % 1);
+            const x = curDir < 0 ? lerp(4.8, -4.4, travel) : lerp(-4.4, 4.8, travel);
+            arr.position.set(x, -0.22 + Math.sin(elapsed * 2 + idx) * 0.02, HALF_D + 0.14);
+            arr.rotation.set(0, curDir < 0 ? Math.PI : 0, 0);
+            arr.userData.mat.opacity = 0.25 + 0.72 * Math.sin(travel * Math.PI);
+          });
+
+          const upStrength = clamp(1 - t * 1.45, 0, 1);
+          upwellingArrows.forEach((arr, idx) => {
+            arr.visible = upStrength > 0.06;
+            const p = (elapsed * 0.65 + idx * 0.33) % 1;
+            const x = lerp(4.95 - idx * 0.28, 4.45 - idx * 0.28, p);
+            const y = lerp(-2.25, -0.22, p);
+            arr.position.set(x, y, HALF_D + 0.14);
+            arr.rotation.set(0, 0, Math.PI * 0.58);
+            arr.userData.mat.opacity = upStrength * Math.sin(p * Math.PI) * 0.95;
+          });
+
+          // 5) Update visserij & voedingsstoffen
+          fishGroup.visible = state.layers.fish;
+          if (state.layers.fish) {
+            const np = nutGeo.attributes.position;
+            const nutStrength = clamp(1 - t * 1.15, 0.08, 1);
+            nutMat.opacity = nutStrength * 0.9;
+            for (let i = 0; i < nutCount; i++) {
+              const s = nutSeed[i];
+              const p = (elapsed * s.spd * (0.25 + nutStrength) + s.yOff) % 1;
+              np.setXYZ(i, s.x + Math.sin(elapsed + i) * 0.12, lerp(-2.35, -0.15, p), s.z);
+            }
+            np.needsUpdate = true;
+
+            // Ansjovis/sardines nemen sterk af (80% weg) tijdens El Niño
+            const fishKeepRatio = lerp(1.0, 0.18, smooth(t));
+            anchovies.forEach((m, idx) => {
+              const alive = (idx / anchovies.length) <= fishKeepRatio;
+              m.visible = alive;
+              if (alive) {
+                const u = m.userData;
+                m.position.set(
+                  u.baseX + Math.sin(elapsed * u.spd + u.phase) * 0.38,
+                  u.baseY + Math.cos(elapsed * u.spd * 1.4 + u.phase) * 0.10,
+                  u.baseZ + Math.cos(elapsed * u.spd * 0.8 + u.phase) * 0.25
+                );
+                m.rotation.y = Math.cos(elapsed * u.spd + u.phase) * 0.25;
+              }
+            });
+
+            // Kwallen & haaien verschijnen bij warm El Niño-water
+            const warmBioOp = smooth((t - 0.38) / 0.52);
+            jellyMat.opacity = warmBioOp * 0.92;
+            sharkMat.opacity = warmBioOp * 0.95;
+            jellies.forEach((j) => {
+              j.visible = warmBioOp > 0.04;
+              const u = j.userData;
+              j.position.set(
+                u.baseX + Math.sin(elapsed * 0.7 + u.phase) * 0.22,
+                u.baseY + Math.sin(elapsed * 1.5 + u.phase) * 0.14,
+                u.baseZ
+              );
+              const pulse = 1 + Math.sin(elapsed * 2.8 + u.phase) * 0.12;
+              j.scale.set(pulse, 1 / pulse, pulse);
+            });
+            sharks.forEach((sh) => {
+              sh.visible = warmBioOp > 0.08;
+              const u = sh.userData;
+              const sx = 3.6 + Math.sin(elapsed * 0.55 + u.phase) * 1.35;
+              const dx = Math.cos(elapsed * 0.55 + u.phase);
+              sh.position.set(sx, u.baseY, u.baseZ);
+              sh.rotation.y = dx > 0 ? Math.PI : 0;
+            });
+          }
+
+          // 6) Update Walker-circulatie windpijlen
+          windGroup.visible = state.layers.wind;
+          const wDir = t < 0.45 ? -1 : 1; // E->W normaal, W->E El Niño
+          const wStrength = t < 0.45 ? lerp(1.0, 0.28, t / 0.45) : lerp(0.28, 0.85, (t - 0.45) / 0.55);
+          lowWindArrows.forEach((a, i) => {
+            const p = (elapsed * 0.45 * (0.45 + wStrength * 0.7) + i / 3) % 1;
+            const x = wDir < 0 ? lerp(3.8, -3.8, p) : lerp(-3.8, 3.8, p);
+            a.position.set(x, 1.02, 0.55);
+            a.rotation.set(0, wDir < 0 ? Math.PI : 0, 0);
+            a.userData.mat.opacity = 0.2 + 0.78 * Math.sin(p * Math.PI);
+          });
+          highWindArrows.forEach((a, i) => {
+            const p = (elapsed * 0.42 * (0.45 + wStrength * 0.7) + i / 3) % 1;
+            const x = wDir < 0 ? lerp(-3.8, 3.8, p) : lerp(3.8, -3.8, p);
+            a.position.set(x, 3.15, 0.15);
+            a.rotation.set(0, wDir < 0 ? 0 : Math.PI, 0);
+            a.userData.mat.opacity = 0.2 + 0.78 * Math.sin(p * Math.PI);
+          });
+          // Verticale luchtbeweging: West stijgt bij normaal, daalt bij El Niño
+          const westUp = t < 0.5;
+          vertWestArrows.forEach((a, i) => {
+            const p = (elapsed * 0.55 + i * 0.5) % 1;
+            const y = westUp ? lerp(1.05, 2.95, p) : lerp(2.95, 1.05, p);
+            a.position.set(-4.95 + i * 0.82, y, 0.45);
+            a.rotation.set(0, 0, westUp ? Math.PI / 2 : -Math.PI / 2);
+            a.userData.mat.opacity = (0.2 + 0.8 * Math.sin(p * Math.PI)) * (Math.abs(t - 0.5) > 0.08 ? 1 : 0.35);
+          });
+          vertEastArrows.forEach((a, i) => {
+            const p = (elapsed * 0.55 + i * 0.5) % 1;
+            const y = !westUp ? lerp(1.05, 2.95, p) : lerp(2.95, 1.05, p);
+            a.position.set(4.25 + i * 0.82, y, 0.45);
+            a.rotation.set(0, 0, !westUp ? Math.PI / 2 : -Math.PI / 2);
+            a.userData.mat.opacity = (0.2 + 0.8 * Math.sin(p * Math.PI)) * (Math.abs(t - 0.5) > 0.08 ? 1 : 0.35);
+          });
+
+          // 7) Update 3D wolken & regen
+          cloudsGroup.visible = state.layers.clouds;
+          const westWet = clamp(1 - t * 1.35, 0, 1);
+          const eastWet = clamp((t - 0.22) * 1.35, 0, 1);
+          function updateCloud(cl, strength) {
+            cl.visible = strength > 0.05;
+            if (!cl.visible) return;
+            cl.userData.puffMat.opacity = 0.22 + strength * 0.74;
+            cl.userData.rainMat.opacity = strength * 0.85;
+            const scale = 0.72 + strength * 0.35;
+            cl.scale.set(scale, scale, scale);
+            const rp = cl.userData.rainGeo.attributes.position;
+            const seeds = cl.userData.rainSeeds;
+            for (let i = 0; i < seeds.length; i++) {
+              const s = seeds[i];
+              const p = (elapsed * 2.1 + s.yOff) % 1;
+              const yTop = lerp(-0.18, -1.95, p);
+              rp.setXYZ(i * 2,     s.x, yTop, s.z);
+              rp.setXYZ(i * 2 + 1, s.x - 0.06, yTop - 0.24, s.z);
+            }
+            rp.needsUpdate = true;
+          }
+          updateCloud(westCloud, westWet);
+          updateCloud(eastCloud, eastWet);
+
+          // Render
+          renderer.render(scene, camera);
+
+          // 8) Projecteer 2D labels
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+          labelsLayer.style.display = state.labelsOn ? "block" : "none";
+          if (state.labelsOn) {
+            labelEls.forEach(({ def, el }) => {
+              let show = true;
+              if (def.windOnly && !state.layers.wind) show = false;
+              if (def.depth && !state.layers.thermo) show = false;
+              if (def.seaLevelTag && (!state.layers.thermo || t > 0.55)) show = false;
+              if (def.thermoFollow && !state.layers.thermo) show = false;
+              if (def.fishOnly && !state.layers.fish) show = false;
+              if (!show) { el.style.display = "none"; return; }
+
+              projVec.copy(def.pos);
+              if (def.thermoFollow) projVec.y = getThermoY(def.pos.x, t) - 0.12;
+              if (def.fishOnly) {
+                el.textContent = t < 0.45 ? "Ansjovis & sardines" : "Kwallen & haaien (weinig vis)";
+                el.classList.toggle("warn", t >= 0.45);
+              }
+              if (def.windLbl || def.id === "windLbl") {
+                el.textContent = t < 0.42 ? "passaatwinden (O→W)" : t > 0.62 ? "westenwinden (W→O)" : "zwakke passaatwind";
+              }
+              if (def.hl) {
+                const isLow = def.hl === "west" ? t < 0.5 : t >= 0.5;
+                const isMid = Math.abs(t - 0.5) < 0.12;
+                const circ = el.querySelector(".hl-circle");
+                const sub = el.querySelector(".hl-sub");
+                if (isMid) {
+                  circ.textContent = "~";
+                  circ.className = "hl-circle is-mid";
+                  sub.textContent = "OMKERING";
+                  sub.className = "hl-sub";
+                } else if (isLow) {
+                  circ.textContent = "L";
+                  circ.className = "hl-circle is-low";
+                  sub.textContent = "NAT";
+                  sub.className = "hl-sub is-wet";
+                } else {
+                  circ.textContent = "H";
+                  circ.className = "hl-circle is-high";
+                  sub.textContent = "DROOG";
+                  sub.className = "hl-sub is-dry";
+                }
+              }
+
+              projVec.project(camera);
+              if (projVec.z > 1 || projVec.z < -1) { el.style.display = "none"; return; }
+              const sx = (projVec.x * 0.5 + 0.5) * cw;
+              const sy = (-projVec.y * 0.5 + 0.5) * ch;
+              if (sx < -20 || sx > cw + 20 || sy < 36 || sy > ch - 50) {
+                el.style.display = "none";
+                return;
+              }
+              el.style.display = def.hl ? "inline-flex" : "block";
+              el.style.left = `${sx}px`;
+              el.style.top = `${sy}px`;
+            });
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+
+      function showRegionExplanation(regionKey) {
+        const info = REGIONS[regionKey];
+        if (!info) return;
+        const isEl = state.t >= 0.48;
+        document.getElementById("regionToastKicker").textContent = `${info.kicker} • ${isEl ? "El Niño" : "Normaal jaar"}`;
+        document.getElementById("regionToastTitle").textContent = info.title;
+        document.getElementById("regionToastText").textContent = isEl ? info.elnino : info.normal;
+        document.getElementById("regionToast").hidden = false;
+        // Sluit eventuele info-popovers zodat niets elkaar overlapt
+        document.getElementById("popScaleNote").hidden = true;
+        document.getElementById("popNameNote").hidden = true;
+        document.getElementById("btnScaleNote").setAttribute("aria-expanded", "false");
+        document.getElementById("btnNameNote").setAttribute("aria-expanded", "false");
+      }
+
+      /* =====================================================================
+         8. EVENT LISTENERS
+         ===================================================================== */
+      function initEvents() {
+        // Topbar hoofdstanden
+        document.getElementById("btnModeNormal").addEventListener("click", () => animateTo(0));
+        document.getElementById("btnModeElNino").addEventListener("click", () => animateTo(1));
+        document.getElementById("btnModeSmooth").addEventListener("click", () => {
+          state.playing = !state.playing;
+          state.targetT = null;
+          updatePlayIcons();
+        });
+        document.getElementById("btnTopQuiz").addEventListener("click", () => {
+          if (state.digibord) toggleDigibord(false);
+          setSideTab(state.activeSideTab === "quiz" ? "controls" : "quiz");
+        });
+
+        // Play/pause & sliders
+        const togglePlay = () => {
+          state.playing = !state.playing;
+          state.targetT = null;
+          updatePlayIcons();
+        };
+        document.getElementById("btnPlayPause").addEventListener("click", togglePlay);
+        document.getElementById("dgPlay").addEventListener("click", togglePlay);
+        document.getElementById("dgNormal").addEventListener("click", () => animateTo(0));
+        document.getElementById("dgElNino").addEventListener("click", () => animateTo(1));
+
+        const onSlide = (val) => {
+          state.playing = false;
+          state.targetT = null;
+          state.t = clamp(Number(val) / 100, 0, 1);
+          updatePlayIcons();
+          syncUI();
+        };
+        document.getElementById("elNinoSlider").addEventListener("input", (e) => onSlide(e.target.value));
+        document.getElementById("dgSlider").addEventListener("input", (e) => onSlide(e.target.value));
+
+        // Digibord-modus
+        function toggleDigibord(force) {
+          state.digibord = typeof force === "boolean" ? force : !state.digibord;
+          document.body.classList.toggle("digibord-mode", state.digibord);
+          document.getElementById("btnDigibord").setAttribute("aria-pressed", String(state.digibord));
+        }
+        document.getElementById("btnDigibord").addEventListener("click", () => toggleDigibord());
+        document.getElementById("dgExit").addEventListener("click", () => toggleDigibord(false));
+
+        // Labels toggle
+        document.getElementById("btnQuickLabels").addEventListener("click", (e) => {
+          state.labelsOn = !state.labelsOn;
+          e.currentTarget.setAttribute("aria-pressed", String(state.labelsOn));
+          e.currentTarget.textContent = state.labelsOn ? "Labels aan" : "Labels uit";
+        });
+
+        // Info popovers
+        function togglePop(popId, btnId) {
+          const pop = document.getElementById(popId);
+          const willShow = pop.hidden;
+          document.getElementById("popScaleNote").hidden = true;
+          document.getElementById("popNameNote").hidden = true;
+          document.getElementById("regionToast").hidden = true;
+          document.getElementById("btnScaleNote").setAttribute("aria-expanded", "false");
+          document.getElementById("btnNameNote").setAttribute("aria-expanded", "false");
+          if (willShow) {
+            pop.hidden = false;
+            document.getElementById(btnId).setAttribute("aria-expanded", "true");
+          }
+        }
+        document.getElementById("btnScaleNote").addEventListener("click", () => togglePop("popScaleNote", "btnScaleNote"));
+        document.getElementById("btnNameNote").addEventListener("click", () => togglePop("popNameNote", "btnNameNote"));
+        document.querySelectorAll("[data-close-pop]").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.getElementById(b.getAttribute("data-close-pop")).hidden = true;
+            document.getElementById("btnScaleNote").setAttribute("aria-expanded", "false");
+            document.getElementById("btnNameNote").setAttribute("aria-expanded", "false");
+          });
+        });
+        document.getElementById("btnCloseRegion").addEventListener("click", () => {
+          document.getElementById("regionToast").hidden = true;
+        });
+
+        // Right sidebar tabs
+        document.getElementById("tabControls").addEventListener("click", () => setSideTab("controls"));
+        document.getElementById("tabQuiz").addEventListener("click", () => setSideTab("quiz"));
+
+        // Layer toggles
+        document.getElementById("chkWind").addEventListener("change", (e) => { state.layers.wind = e.target.checked; });
+        document.getElementById("chkClouds").addEventListener("change", (e) => { state.layers.clouds = e.target.checked; });
+        document.getElementById("chkThermo").addEventListener("change", (e) => { state.layers.thermo = e.target.checked; });
+        document.getElementById("chkFish").addEventListener("change", (e) => { state.layers.fish = e.target.checked; });
+
+        // Camera presets
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.addEventListener("click", () => setCamPreset(b.getAttribute("data-cam")));
+        });
+
+        // 2D kaart toggles & modal
+        document.getElementById("btnToggleImpacts").addEventListener("click", (e) => {
+          state.showImpacts = !state.showImpacts;
+          e.currentTarget.setAttribute("aria-pressed", String(state.showImpacts));
+          e.currentTarget.classList.toggle("amber-active", state.showImpacts);
+          if (!state.showImpacts) document.getElementById("inlineImpactPopup").hidden = true;
+          updateMapVisuals("i", state.t, state.showImpacts);
+        });
+        document.getElementById("btnCloseImpact").addEventListener("click", () => {
+          document.getElementById("inlineImpactPopup").hidden = true;
+        });
+        document.getElementById("btnExpandMap").addEventListener("click", () => {
+          document.getElementById("mapModal").hidden = false;
+          updateMapVisuals("m", state.t, state.modalImpacts);
+          renderModalImpacts();
+        });
+        document.getElementById("btnCloseModal").addEventListener("click", () => {
+          document.getElementById("mapModal").hidden = true;
+        });
+        document.getElementById("mapModal").addEventListener("click", (e) => {
+          if (e.target.id === "mapModal") document.getElementById("mapModal").hidden = true;
+        });
+        document.getElementById("btnModalImpacts").addEventListener("click", (e) => {
+          state.modalImpacts = !state.modalImpacts;
+          e.currentTarget.setAttribute("aria-pressed", String(state.modalImpacts));
+          e.currentTarget.textContent = state.modalImpacts ? "Gevolgen aan" : "Gevolgen uit";
+          updateMapVisuals("m", state.t, state.modalImpacts);
+        });
+
+        // Comparison table buttons
+        document.getElementById("btnTableLive").addEventListener("click", () => {
+          state.tableMode = "live";
+          renderComparisonTable();
+        });
+        document.getElementById("btnTablePredict").addEventListener("click", () => {
+          state.tableMode = "predict";
+          state.tableGraded = false;
+          renderComparisonTable();
+        });
+        document.getElementById("btnCheckTable").addEventListener("click", checkTablePrediction);
+        document.getElementById("btnResetTable").addEventListener("click", () => {
+          state.tablePred = {};
+          state.tableGraded = false;
+          document.getElementById("tableCheckMsg").textContent = "Kies per vakje wat er bij El Niño gebeurt.";
+          document.getElementById("tableCheckMsg").className = "table-check-msg";
+          renderComparisonTable();
+        });
+
+        // Step chips inside Quiz
+        document.querySelectorAll(".step-chip").forEach((ch) => {
+          ch.addEventListener("click", () => {
+            state.currentStep = Number(ch.getAttribute("data-step"));
+            renderQuizStep();
+          });
+        });
+
+        // Escape closes popovers & modal
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            document.getElementById("mapModal").hidden = true;
+            document.getElementById("popScaleNote").hidden = true;
+            document.getElementById("popNameNote").hidden = true;
+            document.getElementById("regionToast").hidden = true;
+          }
+        });
+      }
+
+      /* =====================================================================
+         9. OPSTARTEN
+         ===================================================================== */
+      buildMapMarkup(document.getElementById("sstMapInline"), false);
+      buildMapMarkup(document.getElementById("sstMapModal"), true);
+      initEvents();
+      renderComparisonTable();
+      renderQuizStep();
+      syncUI();
+      if (window.THREE) {
+        window.__bootElNino3D();
+      }
+    })();
+  </script>
+</body>
+</html>

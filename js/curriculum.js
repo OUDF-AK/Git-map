@@ -113,6 +113,12 @@ window.CURRICULUM_DATA = [
             note: 'Stappenplan met 2D-doorsnede, animatie per proces, kringloop-puzzel en 6 denkvragen'
           },
           {
+            title: 'De gesteentekringloop (basisschema)',
+            url: 'gesteentekringloop-schema/index.html',
+            type: 'Schema & quiz',
+            note: 'Eenvoudig cirkelschema met 3 gesteentesoorten, voorbeelden (graniet t/m marmer), korte/lange routes en oefeningen'
+          },
+          {
             title: 'Grand Canyon: Ontstaan van een V-dal',
             url: 'modellen/grand-canyon-vdal.html',
             type: 'Animatie',
@@ -186,6 +192,12 @@ window.CURRICULUM_DATA = [
         title: 'H3 Chili: het land waar de aarde ophoudt',
         description: '',
         links: [
+          {
+            title: 'El Niño & de Grote Oceaan (3D & kaart)',
+            url: 'el-nino-3d/index.html',
+            type: '3D-model',
+            note: 'Interactief 3D-blokdiagram (thermocline, passaatwinden, Walker-circulatie & visserij), gekoppelde 2D-zeewatertemperatuurkaart, vergelijkingstabel met voorspelstand en 4-stappen quiz'
+          },
           {
             title: 'Hoe ontstaat stuwingsneerslag?',
             url: 'stuwingsneerslag/index.html',
