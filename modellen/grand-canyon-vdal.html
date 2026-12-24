@@ -386,7 +386,7 @@
     }
 
     .photo-modal {
-      width: min(96%, 760px);
+      width: min(96%, 680px);
       max-height: 96%;
       background: #ffffff;
       border-radius: 14px;
@@ -447,8 +447,6 @@
     .photo-stage img {
       width: 100%;
       height: auto;
-      max-height: 360px;
-      object-fit: cover;
       display: block;
     }
 
@@ -1242,36 +1240,37 @@
                 </div>
               </div>
               <div class="photo-stage">
-                <img src="../images/grand-canyon.jpg" alt="Panoramafoto van de Grand Canyon met de Colorado-rivier diep onderin het V-dal en horizontale gekleurde gesteentelagen" />
-                <svg id="photoAnnotations" class="photo-annotations" viewBox="0 0 1000 395" preserveAspectRatio="none" aria-hidden="true">
+                <img src="../images/grand-canyon.jpg" alt="Foto van het westelijk deel van de Grand Canyon met Diamond Peak, steile dalwanden met horizontale gesteentelagen en de Colorado-rivier diep onderin het V-dal" />
+                <svg id="photoAnnotations" class="photo-annotations" viewBox="0 0 1100 732" preserveAspectRatio="none" aria-hidden="true">
                   <!-- Subtle V-shape profile over the real canyon -->
-                  <polyline points="260,118 486,372 722,126" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10"/>
-                  <polyline points="260,118 486,372 722,126" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10"/>
+                  <polyline points="125,140 505,565 955,190" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10"/>
+                  <polyline points="125,140 505,565 955,190" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10"/>
 
-                  <!-- Label 1: Vlak Colorado-plateau -->
-                  <line x1="848" y1="126" x2="848" y2="74" stroke="#ffffff" stroke-width="3.2"/>
-                  <line x1="848" y1="126" x2="848" y2="74" stroke="#7c3aed" stroke-width="1.8"/>
-                  <circle cx="848" cy="126" r="5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
-                  <rect x="742" y="44" width="212" height="30" rx="15" fill="rgba(124,58,237,0.92)"/>
-                  <text x="848" y="63" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Vlak Colorado-plateau</text>
+                  <!-- Label 1: Steile dalranden (V-dal) -->
+                  <line x1="940" y1="168" x2="831" y2="72" stroke="#ffffff" stroke-width="3.6"/>
+                  <line x1="940" y1="168" x2="831" y2="72" stroke="#7c3aed" stroke-width="2"/>
+                  <circle cx="940" cy="168" r="6" fill="#7c3aed" stroke="#ffffff" stroke-width="2.2"/>
+                  <rect x="705" y="38" width="252" height="34" rx="17" fill="rgba(124,58,237,0.92)"/>
+                  <text x="831" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Steile dalranden (V-dal)</text>
 
-                  <!-- Label 2: Trapsgewijze gesteentelagen -->
-                  <line x1="258" y1="226" x2="178" y2="296" stroke="#ffffff" stroke-width="3.2"/>
-                  <line x1="258" y1="226" x2="178" y2="296" stroke="#d97706" stroke-width="1.8"/>
-                  <circle cx="258" cy="226" r="5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
-                  <rect x="36" y="294" width="256" height="30" rx="15" fill="rgba(180,83,9,0.92)"/>
-                  <text x="164" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Trapsgewijze gesteentelagen</text>
+                  <!-- Label 2: Horizontale gesteentelagen -->
+                  <line x1="585" y1="165" x2="405" y2="68" stroke="#ffffff" stroke-width="3.6"/>
+                  <line x1="585" y1="165" x2="405" y2="68" stroke="#d97706" stroke-width="2"/>
+                  <circle cx="585" cy="165" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2.2"/>
+                  <rect x="118" y="48" width="290" height="34" rx="17" fill="rgba(180,83,9,0.92)"/>
+                  <text x="263" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Horizontale gesteentelagen</text>
 
                   <!-- Label 3: Colorado-rivier (V-dal bodem) -->
-                  <line x1="490" y1="334" x2="646" y2="334" stroke="#ffffff" stroke-width="3.2"/>
-                  <line x1="490" y1="334" x2="646" y2="334" stroke="#0284c7" stroke-width="1.8"/>
-                  <circle cx="490" cy="334" r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
-                  <rect x="646" y="318" width="254" height="32" rx="16" fill="rgba(3,105,161,0.94)"/>
-                  <text x="773" y="339" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Colorado-rivier (erosie · V-dal)</text>
+                  <line x1="480" y1="495" x2="640" y2="495" stroke="#ffffff" stroke-width="3.6"/>
+                  <line x1="480" y1="495" x2="640" y2="495" stroke="#0284c7" stroke-width="2"/>
+                  <circle cx="480" cy="495" r="6.5" fill="#0284c7" stroke="#ffffff" stroke-width="2.2"/>
+                  <rect x="640" y="476" width="295" height="36" rx="18" fill="rgba(3,105,161,0.94)"/>
+                  <text x="787" y="499" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">Colorado-rivier (erosie · V-dal)</text>
                 </svg>
               </div>
               <div class="photo-modal-foot">
-                <strong>Herken het model in het echt:</strong> bovenop ligt het vlakke <strong>Colorado-plateau</strong>, langs de wanden zie je de horizontale, <strong>trapsgewijze gesteentelagen</strong> en helemaal onderin stroomt de <strong>Colorado-rivier</strong> op de smalle bodem van dit diepe <strong>V-dal</strong>.
+                <strong>Herken het model in het echt:</strong> in de steile wanden en <strong>Diamond Peak</strong> zie je de <strong>horizontale gesteentelagen</strong> die zijn doorgesneden, en helemaal onderin stroomt de <strong>Colorado-rivier</strong> op de smalle bodem van dit diepe <strong>V-dal</strong>.
+                <br /><span style="font-size:11.2px;color:var(--ink-muted)">Foto: USGS / George Billingsley · Publiek domein via <a href="https://commons.wikimedia.org/wiki/File:Diamond_Peak,_west_Grand_Canyon.jpg" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Wikimedia Commons</a></span>
               </div>
             </div>
           </div>
