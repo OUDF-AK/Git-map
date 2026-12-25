@@ -514,25 +514,29 @@ select:focus-visible,
 
 .inspector-stage {
   position: relative;
-  padding: 14px;
+  padding: 10px 12px;
   background: #ece6d9;
   border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .inspector-svg-wrap {
   width: 100%;
-  background: #ffffff;
+  background: #fcfaf5;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
   overflow: hidden;
   box-shadow: 0 6px 20px rgba(19, 33, 42, 0.08);
   position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .inspector-svg-wrap svg {
   display: block;
   width: 100%;
   height: auto;
+  max-height: min(540px, calc(100vh - 255px));
 }
 
 .inspector-svg-wrap .map-el {
@@ -540,7 +544,12 @@ select:focus-visible,
   transition: opacity 0.22s ease, filter 0.22s ease;
 }
 
+.inspector-svg-wrap .map-el:hover {
+  filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.45));
+}
+
 .inspector-svg-wrap.has-spotlight .map-base-layer,
+.inspector-svg-wrap.has-spotlight .map-neatline-labels,
 .inspector-svg-wrap.has-spotlight .map-el:not(.is-spotlight) {
   opacity: 0.28;
   filter: grayscale(0.28);
@@ -548,7 +557,44 @@ select:focus-visible,
 
 .inspector-svg-wrap .map-el.is-spotlight {
   opacity: 1;
-  filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.65));
+  filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.68));
+}
+
+.map-mtn-label {
+  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  fill: #4f2f16;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.68);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-sea-label {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  fill: #2d5d7e;
+  pointer-events: none;
+}
+
+.map-city-label {
+  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-weight: 700;
+  fill: #162521;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.88);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ruler-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(500px, calc(100vh - 280px));
 }
 
 .inspector-svg-wrap .spotlight-ring {

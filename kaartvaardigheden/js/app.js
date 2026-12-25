@@ -208,6 +208,25 @@
   }
 
   // --------------------------------------------------------------------------
+  // TEGEL-FALLBACK VOOR AMERSFOORT (PDOK BRT -> OpenStreetMap -> Vector)
+  // --------------------------------------------------------------------------
+  function attachTileFallbacks(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('image.tile-img').forEach(function (img) {
+      img.addEventListener('error', function () {
+        const triedOsm = img.getAttribute('data-osm-tried') === '1';
+        const osmUrl = img.getAttribute('data-osm-src');
+        if (!triedOsm && osmUrl) {
+          img.setAttribute('data-osm-tried', '1');
+          img.setAttribute('href', osmUrl);
+        } else {
+          img.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // TAB 1: KAART-INSPECTOR
   // --------------------------------------------------------------------------
   function getCurrentInspectorMap() {
@@ -235,6 +254,7 @@
     }).join('');
 
     svgWrap.innerHTML = currentMap.svg();
+    attachTileFallbacks(svgWrap);
     applyInspectorSpotlight();
 
     const elKeys = ['titel', 'legenda', 'schaal', 'noordpijl'];
@@ -333,23 +353,39 @@
 
     if (active) {
       const target = svg.querySelector('.map-el[data-element="' + active + '"]');
-      if (target && typeof target.getBBox === 'function') {
-        try {
-          const bb = target.getBBox();
-          const ctm = target.getCTM();
-          const svgCtm = svg.getCTM();
-          if (ctm && svgCtm) {
-            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            rect.setAttribute('class', 'spotlight-ring');
-            rect.setAttribute('x', (bb.x - 5).toFixed(1));
-            rect.setAttribute('y', (bb.y - 5).toFixed(1));
-            rect.setAttribute('width', (bb.width + 10).toFixed(1));
-            rect.setAttribute('height', (bb.height + 10).toFixed(1));
-            rect.setAttribute('rx', '10');
-            target.appendChild(rect);
+      if (target) {
+        let bx = null;
+        let by = null;
+        let bw = null;
+        let bh = null;
+        const rawBox = target.getAttribute('data-bbox');
+        if (rawBox) {
+          const parts = rawBox.split(',').map(Number);
+          if (parts.length === 4 && parts.every(isFinite)) {
+            bx = parts[0];
+            by = parts[1];
+            bw = parts[2];
+            bh = parts[3];
           }
-        } catch (e) {
-          // BBox is soms nog niet klaar bij verborgen SVG
+        }
+        if (bx === null && typeof target.getBBox === 'function') {
+          try {
+            const bb = target.getBBox();
+            bx = bb.x;
+            by = bb.y;
+            bw = bb.width;
+            bh = bb.height;
+          } catch (e) {}
+        }
+        if (bx !== null) {
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('class', 'spotlight-ring');
+          rect.setAttribute('x', (bx - 4).toFixed(1));
+          rect.setAttribute('y', (by - 4).toFixed(1));
+          rect.setAttribute('width', (bw + 8).toFixed(1));
+          rect.setAttribute('height', (bh + 8).toFixed(1));
+          rect.setAttribute('rx', '10');
+          target.appendChild(rect);
         }
       }
     }
@@ -670,11 +706,17 @@
     });
   }
 
+  function getRulerTasksList() {
+    return typeof DATA.getRulerTasks === 'function' ? DATA.getRulerTasks() : [];
+  }
+
   function getCurrentRulerTask() {
-    return DATA.RULER_TASKS[state.rulerTaskIndex] || DATA.RULER_TASKS[0];
+    const list = getRulerTasksList();
+    return list[state.rulerTaskIndex] || list[0];
   }
 
   function renderRulerTask() {
+    const tasks = getRulerTasksList();
     const task = getCurrentRulerTask();
     const btns = document.getElementById('rulerTaskBtns');
     const title = document.getElementById('rulerTaskTitle');
@@ -683,9 +725,9 @@
     const unit = document.getElementById('rulerAnswerUnit');
     const input = document.getElementById('rulerAnswerInput');
     const fb = document.getElementById('rulerFeedback');
-    if (!btns || !title || !prompt || !wrap || !unit || !input || !fb) return;
+    if (!task || !btns || !title || !prompt || !wrap || !unit || !input || !fb) return;
 
-    btns.innerHTML = DATA.RULER_TASKS.map(function (t, i) {
+    btns.innerHTML = tasks.map(function (t, i) {
       const done = !!state.rulerSolved[t.id];
       const active = i === state.rulerTaskIndex;
       return (
@@ -701,6 +743,7 @@
     fb.innerHTML = '';
 
     wrap.innerHTML = DATA.buildRulerMapSVG(task);
+    attachTileFallbacks(wrap);
     const svg = wrap.querySelector('#rulerSvg');
     if (svg) {
       svg.addEventListener('click', function (ev) {
@@ -828,7 +871,7 @@
   function renderRulerTaskButtonsOnly() {
     const btns = document.getElementById('rulerTaskBtns');
     if (!btns) return;
-    btns.innerHTML = DATA.RULER_TASKS.map(function (t, i) {
+    btns.innerHTML = getRulerTasksList().map(function (t, i) {
       const done = !!state.rulerSolved[t.id];
       const active = i === state.rulerTaskIndex;
       return (
@@ -1322,6 +1365,18 @@
     initConcepts();
     renderQuiz();
     updateBadges();
+
+    if (typeof DATA.ensureGeoDataLoaded === 'function') {
+      DATA.ensureGeoDataLoaded(function () {
+        renderInspector();
+        renderCompare();
+        renderGridTrainer();
+        const rulerInput = document.getElementById('rulerAnswerInput');
+        if (!state.rulerPtA && (!rulerInput || !rulerInput.value.trim())) {
+          renderRulerTask();
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
