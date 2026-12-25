@@ -113,6 +113,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Ontstaan van de Alpen (plooiingsgebergte & platentektoniek)',
+            url: 'alpen-ontstaan/index.html',
+            type: 'Animatie',
+            note: 'Vloeiende tijdlijn in 4 fasen (150 mln j.g. → heden): Tethysoceaan, subductie, plooiing & dekbladen, opheffing vs. erosie, fossiel-spoor, Zoek & Klik en quiz (6 vragen)'
+          },
+          {
             title: 'De gesteentekringloop',
             url: 'gesteentekringloop/index.html',
             type: 'Animatie & schema',
