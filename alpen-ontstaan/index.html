@@ -1,0 +1,3846 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontstaan van de Alpen — Klas 2 · H2 Van de bergen naar de zee</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231f4539'/%3E%3Cpath d='M8 48 L24 21 L34 36 L43 24 L56 48 Z' fill='%23fcfaf5'/%3E%3Cpath d='M24 21 L29 29 L23 31 L19 28 Z' fill='%23d97706'/%3E%3Cpath d='M43 24 L47 31 L42 32 L39 29 Z' fill='%23d97706'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f3efe6;
+      --surface: #fcfaf5;
+      --card: #ffffff;
+      --subtle: #eae4d6;
+      --border: rgba(22, 39, 34, 0.14);
+      --border-strong: rgba(22, 39, 34, 0.24);
+
+      --fg: #162521;
+      --muted: #485c56;
+
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-soft: #e5f0eb;
+      --accent-border: #bdd4c9;
+      --accent-ink: #ffffff;
+
+      --amber: #d97706;
+      --amber-deep: #b45309;
+      --amber-soft: #fef3e2;
+      --amber-border: #f3cd87;
+
+      --good: #157347;
+      --good-soft: #e8f7ef;
+      --good-border: #a7dfc1;
+      --bad: #b42318;
+      --bad-soft: #fef0ef;
+      --bad-border: #f7c2be;
+
+      --endo-ink: #8a3b08;
+      --endo-soft: #fef3e2;
+      --endo-border: #f3cd87;
+      --exo-ink: #0e5a7d;
+      --exo-soft: #e6f3fa;
+      --exo-border: #b3daf0;
+
+      --shadow-sm: 0 2px 8px rgba(22, 39, 34, 0.06);
+      --shadow-md: 0 10px 26px rgba(22, 39, 34, 0.10);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --topbar-h: 54px;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      line-height: 1.46;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      background: rgba(252, 250, 245, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(22, 39, 34, 0.05);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.22);
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.15;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      color: var(--fg);
+      background: rgba(22, 39, 34, 0.06);
+    }
+
+    .mode-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tool-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .back-link {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .back-link:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ================= WORKSPACE ================= */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px 12px;
+      overflow: hidden;
+    }
+
+    /* Left stage (~62%) */
+    .stage-col {
+      flex: 1 1 62%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scene-card {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 300px;
+      background: #dbe8f3;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #alpsCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #alpsOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #alpsOverlay.interactive-labels .ov-label-group {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #alpsOverlay .hotspot-area {
+      pointer-events: none;
+      fill: transparent;
+      stroke: transparent;
+    }
+
+    #alpsOverlay.search-active .hotspot-area {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    #alpsOverlay.search-active .hotspot-area:hover {
+      fill: rgba(217, 119, 6, 0.14);
+      stroke: rgba(217, 119, 6, 0.72);
+      stroke-width: 2.2;
+      stroke-dasharray: 6 4;
+    }
+
+    .scene-time-badge {
+      position: absolute;
+      top: 11px;
+      left: 12px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(252, 250, 245, 0.94);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .scene-phase-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .scene-time-main {
+      font-weight: 700;
+      font-size: 0.83rem;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .scene-time-sep {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .scene-time-sub {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .scene-prompt-pill {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      z-index: 6;
+      max-width: 48%;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(31, 69, 57, 0.93);
+      color: #fff;
+      font-size: 0.79rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      pointer-events: none;
+    }
+
+    .scene-callout {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 7;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(252, 250, 245, 0.96);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .scene-callout-title {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .scene-callout-text {
+      font-size: 0.83rem;
+      color: var(--fg);
+      line-height: 1.4;
+    }
+
+    .callout-close {
+      border: 0;
+      background: var(--subtle);
+      color: var(--fg);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .callout-close:hover {
+      background: var(--border-strong);
+    }
+
+    /* Timeline deck beneath canvas */
+    .timeline-card {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tl-row-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .tl-btn {
+      height: 33px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tl-btn:hover {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+
+    .tl-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      min-width: 104px;
+      justify-content: center;
+    }
+
+    .tl-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .tl-btn.icon-only {
+      padding: 0 9px;
+    }
+
+    .tl-btn.fossil-toggle[aria-pressed="true"] {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber-deep);
+    }
+
+    .tl-slider-wrap {
+      flex: 1 1 200px;
+      min-width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tl-slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tl-slider-meta strong {
+      font-size: 0.8rem;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].tl-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--fill, 0%), #ddd6c7 var(--fill, 0%), #ddd6c7 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].tl-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(22, 39, 34, 0.32);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].tl-range::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"].tl-range::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(22, 39, 34, 0.32);
+      cursor: grab;
+    }
+
+    .phase-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .phase-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .phase-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .phase-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 9px rgba(31, 69, 57, 0.22);
+    }
+
+    .phase-btn-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.18;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phase-btn-age {
+      font-size: 0.69rem;
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= RIGHT PANEL (~38%) ================= */
+    .side-col {
+      flex: 0 0 38%;
+      min-width: 345px;
+      max-width: 490px;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow-y: auto;
+      padding: 13px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .side-col::-webkit-scrollbar {
+      width: 7px;
+    }
+    .side-col::-webkit-scrollbar-thumb {
+      background: rgba(22, 39, 34, 0.18);
+      border-radius: 999px;
+    }
+
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* Hook card (cognitief conflict) */
+    .hook-card {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hook-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hook-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-deep);
+    }
+
+    .hook-collapse-btn {
+      border: 0;
+      background: transparent;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--amber-deep);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .hook-collapse-btn:hover {
+      background: rgba(180, 83, 9, 0.1);
+    }
+
+    .hook-question {
+      font-family: var(--font-display);
+      font-size: 0.99rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #3d2104;
+      margin: 0;
+    }
+
+    .hook-hint {
+      font-size: 0.8rem;
+      color: #6b3d0b;
+      margin: 0;
+    }
+
+    .hook-answer-btn {
+      align-self: flex-start;
+      border: 1px solid var(--amber-deep);
+      background: #fff;
+      color: var(--amber-deep);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .hook-answer-btn:hover {
+      background: var(--amber-deep);
+      color: #fff;
+    }
+
+    .hook-answer {
+      margin-top: 2px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(180, 83, 9, 0.35);
+      font-size: 0.83rem;
+      color: #3d2104;
+      line-height: 1.44;
+    }
+
+    /* Phase explanation card */
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-green {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber-deep);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-blue {
+      background: var(--exo-soft);
+      color: var(--exo-ink);
+      border: 1px solid var(--exo-border);
+    }
+
+    .phase-age-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .info-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--fg);
+    }
+
+    .info-body {
+      margin: 0;
+      font-size: 0.89rem;
+      line-height: 1.5;
+      color: #22352f;
+    }
+
+    .info-points {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: #22352f;
+    }
+
+    .phase-nav-row {
+      display: flex;
+      gap: 7px;
+      padding-top: 4px;
+    }
+
+    .mini-nav-btn {
+      flex: 1;
+      height: 33px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mini-nav-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mini-nav-btn.next {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .mini-nav-btn.next:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .mini-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Concept chips */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .term-chip {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .term-chip:hover,
+    .term-chip[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .term-def-box {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--fg);
+      line-height: 1.44;
+    }
+
+    /* Analogy card (tablecloth) */
+    .analogy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .analogy-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      color: var(--fg);
+    }
+
+    .analogy-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #2c3f39;
+      line-height: 1.44;
+    }
+
+    .analogy-limit {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.79rem;
+      color: #4f2b06;
+      line-height: 1.4;
+    }
+
+    /* Endogene / Exogene comparison */
+    .force-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .force-box {
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 0.79rem;
+      line-height: 1.38;
+    }
+
+    .force-box.endo {
+      background: var(--endo-soft);
+      border: 1px solid var(--endo-border);
+      color: #4a2305;
+    }
+
+    .force-box.exo {
+      background: var(--exo-soft);
+      border: 1px solid var(--exo-border);
+      color: #0b3950;
+    }
+
+    .force-box strong {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 3px;
+    }
+
+    .scale-note {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .scale-note strong {
+      color: var(--fg);
+    }
+
+    /* ================= PRACTICE PANEL ================= */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 4px;
+      background: var(--subtle);
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .sub-tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-bar-wrap {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-question {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--fg);
+    }
+
+    .task-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #2a3e38;
+      line-height: 1.44;
+    }
+
+    .step-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .step-chip.ok {
+      background: var(--good-soft);
+      color: var(--good);
+      border-color: var(--good-border);
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.83rem;
+      line-height: 1.44;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .feedback-box.ok {
+      background: var(--good-soft);
+      border-color: var(--good-border);
+      color: #0e4c2e;
+    }
+
+    .feedback-box.bad {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+      color: #7d1912;
+    }
+
+    .feedback-box.hint {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #5d3206;
+    }
+
+    /* Order exercise */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .order-item {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--fg);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .order-item:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .order-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .order-item.selected .order-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .order-item.correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+    }
+
+    .order-item.correct .order-num {
+      background: var(--good);
+      color: #fff;
+    }
+
+    .order-item.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+    }
+
+    .order-item.wrong .order-num {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    /* Quiz options */
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      line-height: 1.38;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .quiz-opt-letter {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--subtle);
+      color: var(--fg);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: #0e4c2e;
+    }
+
+    .quiz-opt.is-correct .quiz-opt-letter {
+      background: var(--good);
+      color: #fff;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #7d1912;
+    }
+
+    .quiz-opt.is-wrong .quiz-opt-letter {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    .quiz-opt.is-dim {
+      opacity: 0.62;
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+
+    .score-summary {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-big {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1020px) {
+      html, body {
+        height: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+        padding: 10px;
+      }
+      .stage-col {
+        flex: none;
+        width: 100%;
+      }
+      .scene-card {
+        aspect-ratio: 1000 / 600;
+        flex: none;
+        min-height: 240px;
+      }
+      .side-col {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .phase-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .force-grid {
+        grid-template-columns: 1fr;
+      }
+      .scene-prompt-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========== TOPBAR ========== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M2 19L8.5 7.5L13 14.5L16.5 9.5L22 19H2Z" fill="#fcfaf5" />
+            <path d="M8.5 7.5L10.6 10.9L8.2 11.7L6.7 10.5L8.5 7.5Z" fill="#d97706" />
+            <path d="M16.5 9.5L18.2 12.2L16.3 12.8L15 11.7L16.5 9.5Z" fill="#d97706" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Ontstaan van de Alpen</h1>
+          <span class="brand-sub">Klas 2 · H2 Van de bergen naar de zee</span>
+        </div>
+      </div>
+
+      <nav class="mode-pills" aria-label="Module-onderdelen">
+        <button type="button" class="mode-pill" id="tabOntdekken" aria-pressed="true">Ontdekken</button>
+        <button type="button" class="mode-pill" id="tabOefenen" aria-pressed="false">Oefenen</button>
+      </nav>
+
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="btnLabels" aria-pressed="true" title="Labels en pijlen aan of uit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <circle cx="7" cy="7" r="1.4" fill="currentColor" stroke="none"></circle>
+          </svg>
+          Labels
+        </button>
+        <a class="tool-btn back-link" href="../index.html?klas=2">← Startpagina</a>
+      </div>
+    </header>
+
+    <!-- ========== MAIN WORKSPACE ========== -->
+    <main class="workspace">
+      <!-- LEFT STAGE (~62%) -->
+      <section class="stage-col" aria-label="Interactieve dwarsdoorsnede van de Alpen">
+        <div class="scene-card">
+          <div class="scene-inner" id="sceneInner">
+            <canvas id="alpsCanvas" width="1000" height="600"></canvas>
+            <svg id="alpsOverlay" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
+              <defs>
+                <filter id="pillShadow" x="-15%" y="-25%" width="130%" height="160%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#162521" flood-opacity="0.18" />
+                </filter>
+                <marker id="arrowWhite" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M1 1.5L10.5 6L1 10.5L3.2 6Z" fill="#ffffff" stroke="#162521" stroke-width="0.9" stroke-linejoin="round" />
+                </marker>
+                <marker id="arrowAmber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M1 1.5L10.5 6L1 10.5L3.2 6Z" fill="#fbbf24" stroke="#5a2b04" stroke-width="0.9" stroke-linejoin="round" />
+                </marker>
+                <marker id="arrowDark" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.2" markerHeight="6.2" orient="auto">
+                  <path d="M1 1.5L10.5 6L1 10.5L3.2 6Z" fill="#162521" />
+                </marker>
+              </defs>
+              <g id="arrowsLayer"></g>
+              <g id="hotspotsLayer"></g>
+              <g id="feedbackLayer"></g>
+              <g id="labelsLayer"></g>
+            </svg>
+          </div>
+
+          <div class="scene-time-badge" aria-live="polite">
+            <span class="scene-phase-dot" id="scenePhaseDot"></span>
+            <span class="scene-time-main" id="sceneAgeText">ca. 150 mln jaar geleden</span>
+            <span class="scene-time-sep">·</span>
+            <span class="scene-time-sub" id="scenePhaseName">Fase 1: Oceaan</span>
+          </div>
+
+          <div class="scene-prompt-pill" id="scenePromptPill" hidden></div>
+
+          <div class="scene-callout" id="sceneCallout" hidden>
+            <div>
+              <div class="scene-callout-title" id="calloutTitle"></div>
+              <div class="scene-callout-text" id="calloutText"></div>
+            </div>
+            <button type="button" class="callout-close" id="calloutClose" aria-label="Sluit toelichting">×</button>
+          </div>
+        </div>
+
+        <!-- TIMELINE & PHASE CONTROLS -->
+        <div class="timeline-card">
+          <div class="tl-row-top">
+            <button type="button" class="tl-btn primary" id="btnPlay" aria-label="Speel tijdlijn af">▶ Afspelen</button>
+            <button type="button" class="tl-btn icon-only" id="btnReset" title="Terug naar 150 mln jaar geleden" aria-label="Reset tijdlijn">↺</button>
+
+            <div class="tl-slider-wrap">
+              <div class="tl-slider-meta">
+                <span>150 mln j.g.</span>
+                <strong id="sliderAgeLabel">ca. 150 mln jaar geleden</strong>
+                <span>Heden</span>
+              </div>
+              <input type="range" id="timeSlider" class="tl-range" min="0" max="1000" value="0" aria-label="Tijdlijn van 150 miljoen jaar geleden tot heden" />
+            </div>
+
+            <button type="button" class="tl-btn fossil-toggle" id="btnFossil" aria-pressed="true" title="Volg een zeeschelp-fossiel door de tijd">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 3a9 9 0 1 0 9 9c0-3.8-2.9-6.6-6.2-6.6-2.8 0-4.9 2.1-4.9 4.7 0 2 1.6 3.5 3.4 3.5 1.4 0 2.4-1 2.4-2.2 0-1-.8-1.7-1.7-1.7" />
+              </svg>
+              Fossiel-spoor
+            </button>
+          </div>
+
+          <div class="phase-buttons" role="group" aria-label="Spring direct naar een fase">
+            <button type="button" class="phase-btn" data-phase="0" aria-pressed="true">
+              <span class="phase-btn-title">1 · Oceaan</span>
+              <span class="phase-btn-age">150–100 mln j.g.</span>
+            </button>
+            <button type="button" class="phase-btn" data-phase="1" aria-pressed="false">
+              <span class="phase-btn-title">2 · Subductie</span>
+              <span class="phase-btn-age">ca. 80 mln j.g.</span>
+            </button>
+            <button type="button" class="phase-btn" data-phase="2" aria-pressed="false">
+              <span class="phase-btn-title">3 · Botsing &amp; plooiing</span>
+              <span class="phase-btn-age">45–10 mln j.g.</span>
+            </button>
+            <button type="button" class="phase-btn" data-phase="3" aria-pressed="false">
+              <span class="phase-btn-title">4 · Opheffing &amp; erosie</span>
+              <span class="phase-btn-age">10 mln j.g. → nu</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL (~38%) -->
+      <aside class="side-col" aria-label="Uitleg en opdrachten">
+        <!-- ========== TAB: ONTDEKKEN ========== -->
+        <div id="panelOntdekken" class="panel-stack">
+          <!-- Cognitive conflict starter question -->
+          <section class="hook-card" aria-label="Instapvraag">
+            <div class="hook-head">
+              <span class="hook-kicker">Instapvraag · denk eerst mee</span>
+              <button type="button" class="hook-collapse-btn" id="btnToggleHook" aria-expanded="true">Inklappen</button>
+            </div>
+            <div id="hookBody">
+              <p class="hook-question">Hoe kan het dat er boven op hoge bergtoppen in de Alpen fossielen van zeeschelpen worden gevonden?</p>
+              <p class="hook-hint">Sleep de tijdlijn langzaam van 150 mln j.g. naar Heden en volg het gouden fossiel-icoontje.</p>
+              <button type="button" class="hook-answer-btn" id="btnHookAnswer" aria-expanded="false">Bekijk het antwoord</button>
+              <div class="hook-answer" id="hookAnswerBox" hidden>
+                <strong>Oplossing:</strong> Die hoge rotsen lagen ruim 100 miljoen jaar geleden nog diep op de bodem van de <em>Alpiene Tethysoceaan</em>. Dode zeedieren zakten weg in kalk- en zandlagen. Toen de Europese en Adriatische plaat op elkaar botsten, werden die oude zeebodemlagen opgeplooid en kilometers omhoog geduwd. Daardoor liggen zeeschelpen nu hoog in de bergen!
+              </div>
+            </div>
+          </section>
+
+          <!-- Dynamic phase explanation -->
+          <article class="info-card" id="phaseInfoCard">
+            <div class="phase-kicker-row">
+              <span class="badge badge-green" id="infoPhaseBadge">Fase 1 van 4</span>
+              <span class="phase-age-label" id="infoPhaseAge">ca. 150–100 mln jaar geleden</span>
+            </div>
+            <h2 class="info-title" id="infoTitle">Een oceaan tussen twee continenten</h2>
+            <p class="info-body" id="infoBody"></p>
+            <ul class="info-points" id="infoPoints"></ul>
+
+            <div class="phase-nav-row">
+              <button type="button" class="mini-nav-btn" id="btnPrevPhase" disabled>← Vorige fase</button>
+              <button type="button" class="mini-nav-btn next" id="btnNextPhase">Volgende fase →</button>
+            </div>
+          </article>
+
+          <!-- Key concepts for current phase -->
+          <section class="info-card">
+            <div class="section-label">Kernbegrippen in deze fase (klik voor uitleg)</div>
+            <div class="chip-row" id="termChipRow"></div>
+            <div class="term-def-box" id="termDefBox">Klik op een begrip om de betekenis op 2 havo/vwo-niveau te zien.</div>
+          </section>
+
+          <!-- Tablecloth analogy with didactic nuance -->
+          <section class="analogy-card">
+            <h3>Vergelijking: het tafelkleed</h3>
+            <p>Schuif je een tafelkleed of een vel papier met twee handen naar elkaar toe, dan ontstaan er <strong>rimpels en plooien</strong> die omhoog komen. Zo ongeveer werkt het opplooien van gesteentelagen bij een continentale botsing.</p>
+            <div class="analogy-limit">
+              <strong>Waar deze vergelijking niet meer klopt:</strong>
+              Bij de Alpen zinkt <em>eerst</em> een zware, donkere oceaanbodem weg de aardmantel in (<strong>subductie</strong>). En zodra bergen omhoogkomen, slijten <strong>vorst, gletsjers en bergrivieren</strong> de toppen meteen weer af — dat doet een tafelkleed op tafel niet.
+            </div>
+          </section>
+
+          <!-- Endogene vs Exogene -->
+          <section class="info-card">
+            <div class="section-label">Samenspel: van binnenuit &amp; van buitenaf</div>
+            <div class="force-grid">
+              <div class="force-box endo">
+                <strong>Endogene krachten ↑</strong>
+                Van binnenuit de aarde: platentektoniek, plooiing en opheffing duwen de Alpen en Dolomieten omhoog.
+              </div>
+              <div class="force-box exo">
+                <strong>Exogene krachten ↓</strong>
+                Van buitenaf: vorstverwering, gletsjers en bergrivieren slijpen de rotsen uit tot spitse toppen en diepe dalen.
+              </div>
+            </div>
+          </section>
+
+          <div class="scale-note">
+            <strong>Let op de schaal:</strong> In deze doorsnede zijn de bergen en waterdiepte verticaal uitvergroot zodat je het reliëf en de plooien goed ziet. De continentale korst is in werkelijkheid ongeveer 30–35 km dik (onder de Alpen zelfs ca. 55 km!), terwijl de hoogste toppen zo'n 4–4,8 km boven zee uitkomen.
+          </div>
+        </div>
+
+        <!-- ========== TAB: OEFENEN ========== -->
+        <div id="panelOefenen" class="panel-stack" hidden>
+          <div class="sub-tabs" role="tablist" aria-label="Oefenonderdelen">
+            <button type="button" class="sub-tab" id="subTabSearch" role="tab" aria-selected="true">A · Zoek &amp; Klik (5)</button>
+            <button type="button" class="sub-tab" id="subTabQuiz" role="tab" aria-selected="false">B · Quiz (6)</button>
+          </div>
+
+          <!-- Part A: Zoek & Klik -->
+          <div id="practiceSearch" class="panel-stack">
+            <div class="progress-bar-wrap" aria-label="Voortgang Zoek & Klik">
+              <div class="progress-bar-fill" id="searchProgressFill" style="width: 20%"></div>
+            </div>
+
+            <article class="task-card" id="searchTaskCard">
+              <div class="task-head">
+                <span class="badge badge-green" id="searchCounter">Opdracht 1 van 5</span>
+                <span class="badge badge-amber" id="searchScoreBadge">Score: 0/5</span>
+              </div>
+              <h2 class="task-question" id="searchTitle"></h2>
+              <p class="task-desc" id="searchDesc"></p>
+
+              <div class="step-status-row" id="searchStepsRow">
+                <span class="step-chip" id="stepPhaseChip">1. Kies juiste tijdfase</span>
+                <span class="step-chip" id="stepClickChip">2. Klik op juiste plek</span>
+              </div>
+
+              <!-- Order exercise UI (shown only on task 5) -->
+              <div id="orderTaskWrap" hidden>
+                <div class="order-list" id="orderList"></div>
+                <div class="quiz-actions" style="margin-top:8px;">
+                  <button type="button" class="primary-btn" id="btnCheckOrder" disabled>Controleer volgorde</button>
+                  <button type="button" class="secondary-btn" id="btnResetOrder">Opnieuw kiezen</button>
+                </div>
+              </div>
+
+              <div class="feedback-box" id="searchFeedback" hidden></div>
+
+              <div class="quiz-actions">
+                <button type="button" class="secondary-btn" id="btnSearchHint">Hint</button>
+                <button type="button" class="primary-btn" id="btnSearchNext" hidden>Volgende opdracht →</button>
+              </div>
+            </article>
+
+            <div class="score-summary" id="searchSummary" hidden>
+              <div class="section-label" style="margin:0;">Onderdeel A afgerond</div>
+              <div class="score-big" id="searchFinalScore">5 / 5</div>
+              <p class="task-desc" id="searchFinalText" style="margin:0;"></p>
+              <div class="quiz-actions" style="justify-content:center; margin-top:4px;">
+                <button type="button" class="secondary-btn" id="btnSearchRestart">Opnieuw doen</button>
+                <button type="button" class="primary-btn" id="btnGoToQuiz">Naar de Quiz (6 vragen) →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part B: Quiz (6 questions, Van Westrhenen) -->
+          <div id="practiceQuiz" class="panel-stack" hidden>
+            <div class="progress-bar-wrap" aria-label="Voortgang Quiz">
+              <div class="progress-bar-fill" id="quizProgressFill" style="width: 16.6%"></div>
+            </div>
+
+            <article class="task-card" id="quizCard">
+              <div class="task-head">
+                <span class="badge badge-green" id="quizCounter">Vraag 1 van 6</span>
+                <span class="badge badge-amber" id="quizLevelBadge">Kennis</span>
+              </div>
+              <h2 class="task-question" id="quizQuestion"></h2>
+              <div class="quiz-options" id="quizOptions"></div>
+              <div class="feedback-box" id="quizFeedback" hidden></div>
+              <div class="quiz-actions">
+                <button type="button" class="primary-btn" id="btnQuizNext" hidden>Volgende vraag →</button>
+              </div>
+            </article>
+
+            <div class="score-summary" id="quizSummary" hidden>
+              <div class="section-label" style="margin:0;">Quiz afgerond</div>
+              <div class="score-big" id="quizFinalScore">0 / 6</div>
+              <p class="task-desc" id="quizFinalText" style="margin:0;"></p>
+              <div class="quiz-actions" style="justify-content:center; margin-top:4px;">
+                <button type="button" class="primary-btn" id="btnQuizRestart">Opnieuw oefenen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+       * 1. DATA: Fasen, Begrippen, Zoek & Klik, Quiz (6 vragen, 3 opties)
+       * ===================================================================== */
+      const PHASE_TARGETS = [0.06, 0.42, 0.72, 0.98];
+
+      const PHASES = [
+        {
+          id: 0,
+          shortName: "Fase 1: Oceaan",
+          badge: "Fase 1 van 4",
+          age: "ca. 150–100 mln jaar geleden",
+          title: "Een oceaan tussen twee continenten",
+          body: "Miljoenen jaren geleden lagen Europa en het stuk continent rond Noord-Italië (de Adriatische plaat) nog ver uit elkaar. Daartussen strekte zich een brede, diepe zee uit: de Alpiene Tethysoceaan.",
+          points: [
+            "De bodem van deze oceaan bestaat uit zware, donkere oceanische korst.",
+            "Rivierwater en zeedieren zorgen voor dikke lagen zeebodem-sedimenten (kalk, zand en klei).",
+            "In die lagen worden ontelbare resten van schelpen en ammonieten begraven als fossielen."
+          ],
+          terms: ["tethys", "oceanische-korst", "sedimenten"]
+        },
+        {
+          id: 1,
+          shortName: "Fase 2: Subductie",
+          badge: "Fase 2 van 4",
+          age: "ca. 80 mln jaar geleden",
+          title: "De oceaan sluit door subductie",
+          body: "Vanaf het Krijt bewegen de Europese plaat en de Adriatische plaat naar elkaar toe. Bij deze convergente plaatbeweging wordt de Tethysoceaan steeds smaller.",
+          points: [
+            "De zware, dunnere oceanische korst duikt onder de lichtere Adriatische plaat weg de hete aardmantel in (subductie).",
+            "Op het raakvlak schrapen de zachte sedimentlagen van de zeebodem af.",
+            "De opgestapelde lagen beginnen als eerste plooien samen te drukken."
+          ],
+          terms: ["convergent", "subductie", "oceanische-korst"]
+        },
+        {
+          id: 2,
+          shortName: "Fase 3: Botsing & plooiing",
+          badge: "Fase 3 van 4",
+          age: "ca. 45–10 mln jaar geleden",
+          title: "Continentale botsing & plooiing",
+          body: "De oceaan is helemaal dichtgeklapt. Nu botsen twee lichte continentale platen frontaal op elkaar. De zware oceanische plaat die diep in de mantel hangt, breekt uiteindelijk af.",
+          points: [
+            "Continentale korst is te licht om diep de mantel in te zinken; de platen duwen tegen en deels over elkaar heen.",
+            "De oude zeebodem-sedimenten worden als enorme pakketten opgeplooid en als scheve dekbladen over elkaar geschoven.",
+            "Zo rijzen de Alpen omhoog en wordt de aardkorst onder het gebergte extra dik (een diepe korstwortel)."
+          ],
+          terms: ["plooiing", "dekbladen", "continentale-korst"]
+        },
+        {
+          id: 3,
+          shortName: "Fase 4: Opheffing & erosie",
+          badge: "Fase 4 van 4",
+          age: "ca. 10 mln jaar geleden → heden",
+          title: "Verdere opheffing & vormgeving door verwering/erosie",
+          body: "De botsing is nog niet voorbij: de Alpen en aan de zuidkant de Dolomieten worden nog altijd enkele millimeters per jaar omhoog geduwd. Tegelijkertijd werken krachten van buitenaf keihard aan het berglandschap.",
+          points: [
+            "Endogene krachten (platentektoniek & opheffing) zorgen voor de hoogte van de bergketen.",
+            "Exogene krachten (vorstverwering, gletsjers en bergrivieren) slijpen de geplooide rotsen uit tot spitse toppen en diepe dalen.",
+            "Het afgebroken puin wordt door rivieren zoals de Rijn en de Rhône afgevoerd richting zee."
+          ],
+          terms: ["dolomieten", "endogeen", "exogeen"]
+        }
+      ];
+
+      const TERMS = {
+        "tethys": {
+          label: "Alpiene Tethysoceaan",
+          def: "De brede, diepe oceaan die tussen ongeveer 150 en 50 miljoen jaar geleden tussen Europa en de Adriatische plaat lag. De latere Alpen ontstonden uit gesteenten van deze zeebodem."
+        },
+        "oceanische-korst": {
+          label: "Oceanische korst",
+          def: "Dunne (ca. 6–8 km), donkere en relatief zware aardkorst onder de oceaan (vooral basalt). Omdat zij zwaarder is dan continentale korst, kan zij wegzinken bij subductie."
+        },
+        "continentale-korst": {
+          label: "Continentale korst",
+          def: "Dikkere (ca. 30–35 km, onder gebergten tot 55+ km), lichtere aardkorst waar de continenten op liggen. Te licht om diep de mantel in te duiken."
+        },
+        "sedimenten": {
+          label: "Zeebodem-sedimenten",
+          def: "Lagen kalk, zand en klei die zich op de zeebodem opstapelen. Vaak zitten er fossielen van schelpen en andere zeedieren in."
+        },
+        "convergent": {
+          label: "Convergente beweging",
+          def: "Twee aardplaten bewegen naar elkaar toe. Bij de Alpen zorgde dit eerst voor subductie en daarna voor een frontale botsing tussen continenten."
+        },
+        "subductie": {
+          label: "Subductie",
+          def: "Het proces waarbij de zwaardere oceanische korst onder een andere plaat wegduikt de hete aardmantel in."
+        },
+        "plooiing": {
+          label: "Plooiing",
+          def: "Het krommen en golvend samendrukken van buigzame gesteentelagen door enorme zijwaartse druk tijdens een botsing van platen."
+        },
+        "dekbladen": {
+          label: "Dekbladen",
+          def: "Grote pakketten opgeplooide sedimentlagen die door de druk langs scheve breukvlakken over elkaar heen worden geschoven."
+        },
+        "dolomieten": {
+          label: "Dolomieten",
+          def: "Een bergmassief aan de zuidkant van de Alpen (in Noord-Italië), grotendeels opgebouwd uit licht kalksteen/dolomiet dat bij de botsing omhoog werd geduwd."
+        },
+        "endogeen": {
+          label: "Endogene krachten",
+          def: "Krachten van binnenuit de aarde, zoals platentektoniek, plooiing en opheffing. Ze bouwen gebergten op."
+        },
+        "exogeen": {
+          label: "Exogene krachten",
+          def: "Krachten van buitenaf, zoals vorstverwering, gletsjers en stromende rivieren. Ze breken bergen af en vormen toppen en dalen."
+        }
+      };
+
+      const LABEL_INFO = {
+        europa: {
+          title: "Europese plaat",
+          text: "De dikke, relatief lichte continentale plaat aan de noord-/westkant. Deze schuift richting de Adriatische plaat en schiet in Fase 3–4 deels onder Adrië."
+        },
+        adrie: {
+          title: "Adriatische plaat (Noord-Italië)",
+          text: "Een noordelijke uitloper van de Afrikaanse plaat aan de zuidkant van de Alpen. Hier duikt eerst de zware oceanische korst onder weg."
+        },
+        tethys: {
+          title: "Alpiene Tethysoceaan",
+          text: "Diepe zee die miljoenen jaren geleden Europa en Adrië scheidde. Naarmate de platen dichterbij kwamen, werd deze zee steeds smaller."
+        },
+        sediment: {
+          title: "Zeebodem-sedimenten",
+          text: "Dikke lagen kalk, zand en klei met resten van zeedieren. Tijdens de botsing worden precies deze lagen geplooid en opgestuwd tot de Alpen."
+        },
+        oceaan: {
+          title: "Oceanische korst",
+          text: "Donker, dun en zwaar basaltisch gesteente onder de Tethysoceaan. Omdat het zwaarder is dan continentale korst, zinkt het bij subductie weg."
+        },
+        mantel: {
+          title: "Aardmantel",
+          text: "Heet, taai gesteente onder de aardkorst. De wegzinkende oceanische plaat duikt hierin weg en breekt later diep in de mantel af."
+        },
+        subductie: {
+          title: "Subductiezone",
+          text: "Hier buigt de zware oceanische korst schuin naar beneden en verdwijnt onder de Adriatische plaat in de hete aardmantel."
+        },
+        plooien: {
+          title: "Plooien & dekbladen",
+          text: "Opgeschraapte sedimentlagen worden golvend opgeplooid en langs scheve overschuivingsvlakken over elkaar heen geduwd."
+        },
+        alpen: {
+          title: "Alpen (plooiingsgebergte)",
+          text: "Jonge, hoge bergketen die ontstond door continentale botsing. Vanaf de top werken vorst, gletsjers en bergrivieren aan het landschap."
+        },
+        wortel: {
+          title: "Verdikte continentale korst",
+          text: "Onder de Alpen is de aardkorst extra dik (tot ca. 55 km) doordat twee lichte continentale platen op en deels onder elkaar worden geduwd."
+        },
+        dolomieten: {
+          title: "Dolomieten",
+          text: "Markante, lichtgekleurde kalksteenpieken aan de zuidkant van de Alpen (Noord-Italië), opgebouwd uit oude mariene sedimentlagen."
+        },
+        erosie: {
+          title: "Verwering & erosie",
+          text: "Exogene krachten: vorstverwering laat rotsen barsten; gletsjers en bergrivieren schuren de hellingen uit tot spitse toppen en diepe dalen."
+        },
+        fossiel: {
+          title: "Zeeschelp-fossiel",
+          text: "Dit fossiel begon diep op de bodem van de Tethysoceaan en werd door plooiing en opheffing duizenden meters omhoog de bergen in geduwd."
+        }
+      };
+
+      const SEARCH_TASKS = [
+        {
+          id: "s1",
+          type: "click",
+          title: "Vind de oude zeebodemlagen",
+          desc: "Zet de tijdlijn in Fase 1 (150–100 mln jaar geleden) en klik op de zeebodem-sedimenten op de bodem van de Tethysoceaan.",
+          targetPhase: 0,
+          targetZone: "sediment",
+          hint: "Zet de schuifbalk helemaal naar links (Fase 1). De sedimenten zijn de licht- en middengrijze/crème banden direct onder het diepe blauwe oceaanwater.",
+          okMsg: "Precies! Op de donkere oceanische korst stapelden zich dikke lagen kalk, zand en klei op met resten van zeedieren.",
+          wrongZoneMsg: "Je zit in de juiste tijdfase, maar je klikte op een andere laag. Zoek de gelaagde banden direct onder het oceaanwater."
+        },
+        {
+          id: "s2",
+          type: "click",
+          title: "Wijs de subductie aan",
+          desc: "Zet de tijdlijn in de fase waarin subductie plaatsvindt en klik op de wegzinkende oceanische korst.",
+          targetPhase: 1,
+          targetZone: "subductie",
+          hint: "Kies Fase 2 (ca. 80 mln jaar geleden). Zoek de donkergrijze band die schuin naar rechtsonder onder de Adriatische plaat de mantel in duikt.",
+          okMsg: "Goed gezien! De zware, donkere oceanische korst buigt daar naar beneden en verdwijnt door subductie de hete aardmantel in.",
+          wrongZoneMsg: "De tijdfase klopt, maar klik precies op het donkergrijze deel dat schuin naar rechtsonder onder Adrië wegzakt."
+        },
+        {
+          id: "s3",
+          type: "click",
+          title: "Zoek de opgeplooide Alpenlagen",
+          desc: "Zet de tijdlijn in Fase 3 (botsing & plooiing) en klik op de opgeplooide sedimentlagen waar de Alpen omhoog komen.",
+          targetPhase: 2,
+          targetZone: "plooien",
+          hint: "Spring naar Fase 3 (45–10 mln jaar geleden). Kijk in het midden van de doorsnede waar de lagen golvend omhoog zijn gedrukt en over elkaar schuiven.",
+          okMsg: "Helemaal goed! Doordat twee lichte continentale platen botsen, worden de oude zeebodemlagen geplooid en als dekbladen opgestapeld.",
+          wrongZoneMsg: "Je zit in Fase 3. Klik op het middelste, golvend opgeplooide pakket sedimentlagen onder de oprijzende bergen."
+        },
+        {
+          id: "s4",
+          type: "click",
+          title: "Vind de Dolomieten",
+          desc: "Zet de tijdlijn op Fase 4 (10 mln j.g. → heden) en klik op de Dolomieten aan de zuidkant van de Alpen.",
+          targetPhase: 3,
+          targetZone: "dolomieten",
+          hint: "Zet de schuifbalk helemaal naar rechts (Fase 4). De Dolomieten vormen de lichte, gekartelde kalksteenpieken rechts van de hoogste Alpentoppen.",
+          okMsg: "Top! Aan de zuidkant (de kant van Noord-Italië) zijn kalksteenlagen van de Adriatische rand omhoog gedrukt tot de spitse Dolomieten.",
+          wrongZoneMsg: "De tijdlijn staat goed, maar kijk iets verder naar rechts: de Dolomieten liggen aan de zuidkant, op de grens naar Adrië."
+        },
+        {
+          id: "s5",
+          type: "order",
+          title: "Zet de 4 fasen op volgorde",
+          desc: "Klik de vier gebeurtenissen aan van oud (1) naar jong (4). Klik een gekozen kaart opnieuw aan om de volgorde aan te passen.",
+          hint: "Begin bij de brede oceaan met sedimenten. Daarna sluit de oceaan door subductie, dan botsen de continenten en tot slot zorgen opheffing én erosie voor spitse toppen.",
+          items: [
+            { id: "p3", correctIdx: 2, text: "Continentale botsing: sedimentlagen plooien op tot dekbladen en jonge Alpen." },
+            { id: "p1", correctIdx: 0, text: "Tussen Europa en Adrië ligt de brede Tethysoceaan vol zeebodem-sedimenten." },
+            { id: "p4", correctIdx: 3, text: "Opheffing gaat door terwijl vorst, gletsjers en rivieren spitse toppen uitslijpen." },
+            { id: "p2", correctIdx: 1, text: "De zware oceanische korst duikt door subductie onder de Adriatische plaat weg." }
+          ]
+        }
+      ];
+
+      // 6 questions, Van Westrhenen (Kennis / Inzicht / Toepassing), EXACT 3 options each
+      const QUIZ_QUESTIONS = [
+        {
+          level: "Kennis",
+          q: "Welke plaatbeweging zorgde ervoor dat de Alpiene Tethysoceaan steeds smaller werd?",
+          options: [
+            "Een convergente plaatbeweging: Europa en de Adriatische plaat bewogen naar elkaar toe.",
+            "Een divergente plaatbeweging: Europa en de Adriatische plaat schoven van elkaar af.",
+            "Een transforme plaatbeweging: de platen schuurden alleen zijdelings langs elkaar heen."
+          ],
+          correct: 0,
+          feedback: [
+            "Juist! Bij een convergente beweging naderen twee platen elkaar, waardoor de oceaan ertussen langzaam dichtklapt.",
+            "Bij een divergente beweging bewegen platen uit elkaar en wordt een oceaan juist breder (zoals de Atlantische Oceaan).",
+            "Bij een transforme beweging schuiven platen langs elkaar; daardoor wordt de Tethysoceaan niet smaller en ontstaat geen groot plooiingsgebergte."
+          ]
+        },
+        {
+          level: "Kennis",
+          q: "Waarom verdween de bodem van de Tethysoceaan wél in de aardmantel, maar de Europese continentale korst niet?",
+          options: [
+            "Oceanische korst bestaat uit vloeibaar zandsteen dat snel oplost in heet mantelgesteente.",
+            "Oceanische korst is dunner en zwaarder dan de dikkere, lichtere continentale korst.",
+            "Continentale korst ligt dieper onder water en wordt daardoor tegengehouden door zeesediment."
+          ],
+          correct: 1,
+          feedback: [
+            "Oceanische korst is geen vloeibaar zandsteen, maar hard basaltgesteente.",
+            "Precies! Door de hogere dichtheid zinkt oceanische korst makkelijk weg (subductie). Continentale korst is lichter en botst daardoor op elkaar.",
+            "Continentale korst ligt juist hoger dan oceanische korst en blijft als het ware op de zwaardere mantel drijven."
+          ]
+        },
+        {
+          level: "Inzicht",
+          q: "Een bergbeklimmer vindt op ruim 3.000 meter hoogte in de Alpen een fossiel van een zeeschelp. Welke verklaring klopt?",
+          options: [
+            "De zeespiegel stond tijdens de laatste ijstijd meer dan 3.000 meter hoger dan nu.",
+            "De schelpen zijn met sterke rivieren vanuit de Middellandse Zee omhoog naar de toppen gespoeld.",
+            "Het gesteente was ooit zeebodem van de Tethysoceaan en werd door plooiing en opheffing omhoog geduwd."
+          ],
+          correct: 2,
+          feedback: [
+            "Tijdens een ijstijd staat de zeespiegel juist láger (water zit vast in ijskappen), en nooit duizenden meters hoger.",
+            "Rivieren stromen van hoog naar laag onder invloed van zwaartekracht; ze kunnen geen schelpen naar 3.000 m hoogte spoelen.",
+            "Helemaal juist! De fossielen zaten in de oude zeebodem-sedimenten en reisden tijdens de continentale botsing mee omhoog."
+          ]
+        },
+        {
+          level: "Inzicht",
+          q: "Je vergelijkt het ontstaan van de Alpen met een tafelkleed dat je van twee kanten samenknijpt. Waar klopt die vergelijking niet meer?",
+          options: [
+            "Een tafelkleed vormt geen plooien als je van twee kanten duwt, terwijl gesteenten dat wél doen.",
+            "Bij de Alpen zinkt eerst de zware oceaanbodem weg en slijten gletsjers en rivieren de toppen meteen weer af.",
+            "Bij een tafelkleed worden de bovenste lagen automatisch dikker aan de onderkant door opbouw van kalksteen."
+          ],
+          correct: 1,
+          feedback: [
+            "Een tafelkleed vormt júíst makkelijk plooien — dát is precies waarom de vergelijking eerst zo handig is.",
+            "Goed doorgedacht! Het tafelkleed laat het opplooien zien, maar toont geen subductie en geen gelijktijdige verwering/erosie.",
+            "Het tafelkleed toont geen kalksteenvorming aan de onderkant; een dikke aardkorst ontstaat door onderschuiving van korstdelen."
+          ]
+        },
+        {
+          level: "Toepassing",
+          q: "De Europese en Adriatische plaat botsen nog steeds. Waarom worden de Alpen niet oneindig hoog?",
+          options: [
+            "Exogene krachten zoals vorstverwering, gletsjers en rivieren breken de toppen tegelijk weer af.",
+            "Boven de 5.000 meter is de lucht te koud, waardoor geplooide rotsen niet verder kunnen uitzetten.",
+            "De zware aardmantel stopt automatisch met bewegen zodra een gebergte hoger dan 4.000 meter wordt."
+          ],
+          correct: 0,
+          feedback: [
+            "Precies! De hoogte van de Alpen is een balans tussen opbouw van binnenuit (endogeen) en afbraak van buitenaf (exogeen).",
+            "Kou remt opheffing niet af; kou zorgt via vorstverwering en gletsjers juist voor snellere afbraak van de bergen.",
+            "De mantel en platen stoppen niet bij een bepaalde berghoogte; er is geen vaste 'hoogterem' in de aardmantel."
+          ]
+        },
+        {
+          level: "Toepassing",
+          q: "De Himalaya in Azië ontstond op dezelfde manier als de Alpen (India botst op Eurazië). Wat kun je daarom verwachten onder de Himalaya?",
+          options: [
+            "Een diepe open oceaantrog vol nieuw aangemaakt basalt midden onder Mount Everest.",
+            "Een extra dikke continentale korst met geplooide oude zeebodemlagen en fossielen hoog in de bergen.",
+            "Een vlakke kustvlakte met vooral onvervormde, horizontale kleilagen zonder enige breukvlakken."
+          ],
+          correct: 1,
+          feedback: [
+            "Na sluiting van de oceaan tussen India en Eurazië ligt er geen open oceaantrog meer onder Mount Everest.",
+            "Sterke transfer! Net als bij de Alpen vind je onder de Himalaya een extra dikke korstwortel en hoog opgestuwde zeefossielen.",
+            "Door de frontale botsing zijn de gesteentelagen juist sterk geplooid en over elkaar geschoven."
+          ]
+        }
+      ];
+
+      /* =====================================================================
+       * 2. STATE
+       * ===================================================================== */
+      const state = {
+        t: 0.0,               // displayed timeline position [0..1]
+        targetT: 0.0,         // smooth target timeline position [0..1]
+        playing: false,
+        showLabels: true,
+        showFossil: true,
+        mode: "ontdekken",    // 'ontdekken' | 'oefenen'
+        practiceSub: "search",// 'search' | 'quiz'
+        activeTerm: null,
+        lastPhase: -1,
+        // Practice A (Zoek & Klik)
+        searchIdx: 0,
+        searchScore: 0,
+        searchDone: false,
+        searchLocked: false,
+        searchClickedZone: null,
+        searchClickedStatus: null, // 'ok' | 'bad' | null
+        orderSelection: [],
+        orderItems: [],
+        orderChecked: false,
+        // Practice B (Quiz)
+        quizIdx: 0,
+        quizScore: 0,
+        quizAnswered: false,
+        quizDone: false
+      };
+
+      /* =====================================================================
+       * 3. DOM REFERENCES
+       * ===================================================================== */
+      const el = {
+        canvas: document.getElementById("alpsCanvas"),
+        overlay: document.getElementById("alpsOverlay"),
+        arrowsLayer: document.getElementById("arrowsLayer"),
+        hotspotsLayer: document.getElementById("hotspotsLayer"),
+        feedbackLayer: document.getElementById("feedbackLayer"),
+        labelsLayer: document.getElementById("labelsLayer"),
+        sceneInner: document.getElementById("sceneInner"),
+        scenePhaseDot: document.getElementById("scenePhaseDot"),
+        sceneAgeText: document.getElementById("sceneAgeText"),
+        scenePhaseName: document.getElementById("scenePhaseName"),
+        scenePromptPill: document.getElementById("scenePromptPill"),
+        sceneCallout: document.getElementById("sceneCallout"),
+        calloutTitle: document.getElementById("calloutTitle"),
+        calloutText: document.getElementById("calloutText"),
+        calloutClose: document.getElementById("calloutClose"),
+        tabOntdekken: document.getElementById("tabOntdekken"),
+        tabOefenen: document.getElementById("tabOefenen"),
+        btnLabels: document.getElementById("btnLabels"),
+        btnPlay: document.getElementById("btnPlay"),
+        btnReset: document.getElementById("btnReset"),
+        btnFossil: document.getElementById("btnFossil"),
+        timeSlider: document.getElementById("timeSlider"),
+        sliderAgeLabel: document.getElementById("sliderAgeLabel"),
+        phaseBtns: Array.from(document.querySelectorAll(".phase-btn")),
+        panelOntdekken: document.getElementById("panelOntdekken"),
+        panelOefenen: document.getElementById("panelOefenen"),
+        btnToggleHook: document.getElementById("btnToggleHook"),
+        hookBody: document.getElementById("hookBody"),
+        btnHookAnswer: document.getElementById("btnHookAnswer"),
+        hookAnswerBox: document.getElementById("hookAnswerBox"),
+        infoPhaseBadge: document.getElementById("infoPhaseBadge"),
+        infoPhaseAge: document.getElementById("infoPhaseAge"),
+        infoTitle: document.getElementById("infoTitle"),
+        infoBody: document.getElementById("infoBody"),
+        infoPoints: document.getElementById("infoPoints"),
+        btnPrevPhase: document.getElementById("btnPrevPhase"),
+        btnNextPhase: document.getElementById("btnNextPhase"),
+        termChipRow: document.getElementById("termChipRow"),
+        termDefBox: document.getElementById("termDefBox"),
+        subTabSearch: document.getElementById("subTabSearch"),
+        subTabQuiz: document.getElementById("subTabQuiz"),
+        practiceSearch: document.getElementById("practiceSearch"),
+        practiceQuiz: document.getElementById("practiceQuiz"),
+        searchProgressFill: document.getElementById("searchProgressFill"),
+        searchTaskCard: document.getElementById("searchTaskCard"),
+        searchCounter: document.getElementById("searchCounter"),
+        searchScoreBadge: document.getElementById("searchScoreBadge"),
+        searchTitle: document.getElementById("searchTitle"),
+        searchDesc: document.getElementById("searchDesc"),
+        searchStepsRow: document.getElementById("searchStepsRow"),
+        stepPhaseChip: document.getElementById("stepPhaseChip"),
+        stepClickChip: document.getElementById("stepClickChip"),
+        orderTaskWrap: document.getElementById("orderTaskWrap"),
+        orderList: document.getElementById("orderList"),
+        btnCheckOrder: document.getElementById("btnCheckOrder"),
+        btnResetOrder: document.getElementById("btnResetOrder"),
+        searchFeedback: document.getElementById("searchFeedback"),
+        btnSearchHint: document.getElementById("btnSearchHint"),
+        btnSearchNext: document.getElementById("btnSearchNext"),
+        searchSummary: document.getElementById("searchSummary"),
+        searchFinalScore: document.getElementById("searchFinalScore"),
+        searchFinalText: document.getElementById("searchFinalText"),
+        btnSearchRestart: document.getElementById("btnSearchRestart"),
+        btnGoToQuiz: document.getElementById("btnGoToQuiz"),
+        quizProgressFill: document.getElementById("quizProgressFill"),
+        quizCard: document.getElementById("quizCard"),
+        quizCounter: document.getElementById("quizCounter"),
+        quizLevelBadge: document.getElementById("quizLevelBadge"),
+        quizQuestion: document.getElementById("quizQuestion"),
+        quizOptions: document.getElementById("quizOptions"),
+        quizFeedback: document.getElementById("quizFeedback"),
+        btnQuizNext: document.getElementById("btnQuizNext"),
+        quizSummary: document.getElementById("quizSummary"),
+        quizFinalScore: document.getElementById("quizFinalScore"),
+        quizFinalText: document.getElementById("quizFinalText"),
+        btnQuizRestart: document.getElementById("btnQuizRestart")
+      };
+
+      const ctx = el.canvas.getContext("2d");
+      const W = 1000;
+      const H = 600;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      /* =====================================================================
+       * 4. MATH & HELPERS
+       * ===================================================================== */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, f) => a + (b - a) * f;
+      function ss(e0, e1, x) {
+        const u = clamp((x - e0) / (e1 - e0), 0, 1);
+        return u * u * (3 - 2 * u);
+      }
+
+      function getPhaseIndex(t) {
+        if (t < 0.25) return 0;
+        if (t < 0.56) return 1;
+        if (t < 0.82) return 2;
+        return 3;
+      }
+
+      function getAgeNumber(t) {
+        // 0 -> 150, 0.25 -> 100, 0.5 -> 80, 0.78 -> 12, 1.0 -> 0
+        if (t <= 0.25) return Math.round(lerp(150, 100, t / 0.25));
+        if (t <= 0.56) return Math.round(lerp(100, 50, (t - 0.25) / 0.31));
+        if (t <= 0.82) return Math.round(lerp(50, 10, (t - 0.56) / 0.26));
+        return Math.round(lerp(10, 0, (t - 0.82) / 0.18));
+      }
+
+      function getAgeString(t) {
+        const age = getAgeNumber(t);
+        if (age <= 1) return "Heden";
+        return `ca. ${age} mln jaar geleden`;
+      }
+
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          n.setAttribute(k, String(v));
+        }
+        return n;
+      }
+
+      /* =====================================================================
+       * 5. PROCEDURAL TEXTURES (offscreen CanvasPatterns)
+       * ===================================================================== */
+      function makeTexture(size, drawFn) {
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const g = c.getContext("2d");
+        drawFn(g, size);
+        return ctx.createPattern(c, "repeat");
+      }
+
+      const patterns = {
+        mantle: makeTexture(160, (g, s) => {
+          const r = seededRand(101);
+          g.fillStyle = "#8c2414";
+          g.fillRect(0, 0, s, s);
+          for (let i = 0; i < 60; i++) {
+            const x = r() * s, y = r() * s, rad = 12 + r() * 28;
+            const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+            gr.addColorStop(0, r() > 0.45 ? "rgba(235, 108, 32, 0.16)" : "rgba(70, 14, 8, 0.22)");
+            gr.addColorStop(1, "rgba(140, 36, 20, 0)");
+            g.fillStyle = gr;
+            g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
+          for (let i = 0; i < 420; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 195, 120, 0.06)" : "rgba(40, 8, 4, 0.14)";
+            g.fillRect(r() * s, r() * s, 1 + r() * 2, 1 + r() * 2);
+          }
+        }),
+        contUpper: makeTexture(140, (g, s) => {
+          const r = seededRand(202);
+          g.fillStyle = "#d2aa6d";
+          g.fillRect(0, 0, s, s);
+          for (let y = 0; y < s; y += 5) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 240, 200, 0.09)" : "rgba(110, 74, 30, 0.08)";
+            g.fillRect(0, y, s, 2 + r() * 2);
+          }
+          for (let i = 0; i < 550; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 248, 224, 0.14)" : "rgba(92, 60, 26, 0.14)";
+            g.fillRect(r() * s, r() * s, 1.5, 1.5);
+          }
+        }),
+        contLower: makeTexture(140, (g, s) => {
+          const r = seededRand(303);
+          g.fillStyle = "#8a6341";
+          g.fillRect(0, 0, s, s);
+          for (let i = 0; i < 480; i++) {
+            g.fillStyle = r() > 0.45 ? "rgba(225, 185, 130, 0.11)" : "rgba(45, 28, 16, 0.18)";
+            const w = 1.5 + r() * 3.5;
+            g.fillRect(r() * s, r() * s, w, 1 + r() * 1.4);
+          }
+        }),
+        oceanCrust: makeTexture(120, (g, s) => {
+          const r = seededRand(404);
+          g.fillStyle = "#2b353c";
+          g.fillRect(0, 0, s, s);
+          for (let i = 0; i < 420; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(120, 145, 162, 0.14)" : "rgba(10, 14, 18, 0.28)";
+            g.fillRect(r() * s, r() * s, 2, 1.5);
+          }
+          for (let y = 0; y < s; y += 9) {
+            g.strokeStyle = "rgba(18, 24, 28, 0.28)";
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(0, y);
+            g.lineTo(s, y + (r() - 0.5) * 4);
+            g.stroke();
+          }
+        }),
+        sedimentGrain: makeTexture(100, (g, s) => {
+          const r = seededRand(505);
+          g.clearRect(0, 0, s, s);
+          for (let i = 0; i < 360; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 250, 235, 0.16)" : "rgba(45, 38, 30, 0.14)";
+            g.fillRect(r() * s, r() * s, 1.3, 1.3);
+          }
+        })
+      };
+
+      /* =====================================================================
+       * 6. GEOLOGICAL GEOMETRY MODEL (smoothly driven by t ∈ [0..1])
+       * ===================================================================== */
+      function computeGeo(t) {
+        const pClose = ss(0.16, 0.62, t);
+        const pSubduct = ss(0.18, 0.58, t);
+        const pDetach = ss(0.56, 0.88, t);
+        const pCollide = ss(0.46, 0.86, t);
+        const pUplift = ss(0.48, 0.96, t);
+        const pDolomites = ss(0.72, 1.0, t);
+        const pErosion = ss(0.76, 1.0, t);
+
+        // Front cross-section top edge baseline: y = 300
+        const frontTopY = 296;
+        const seaY = 282;
+
+        // Continental margins (x positions in 0..1000)
+        // Phase 1: Europa ends ~285, Adrië starts ~715 (wide ocean = 430px)
+        // Phase 2: Europa moves right -> ~415, Adrië moves left -> ~605 (narrow ocean)
+        // Phase 3-4: They meet/collide ~490..545 (Europa underthrusts beneath Adrië)
+        const euEdge = lerp(286, 516, pClose) + pCollide * 22;
+        const adEdge = lerp(714, 520, pClose) - pCollide * 12;
+
+        // Thickening of continental crust under the Alps (root pushes deeper into mantle)
+        const rootDepth = pCollide * 92 + pErosion * 14;
+
+        // Ocean crust top y under water
+        const ocBaseY = 368;
+        const ocThick = 28;
+
+        // Alpine fold package bounds
+        const foldLeft = lerp(262, 336, pCollide);
+        const foldRight = lerp(738, 646, pCollide);
+        const foldPeakY = frontTopY - pUplift * 74 + pErosion * 6; // subtle erosion balance
+
+        // Fossil point (tracks a point inside the middle sediment layer)
+        // Phase 1: on deep seabed (x=475, y=354)
+        // Phase 2: scraped leftward/upward into prism (x=510, y=336)
+        // Phase 3-4: pushed high onto Alpine ridge! (x=482, y=222)
+        const fossilX = lerp(lerp(468, 528, pSubduct), 492, pCollide);
+        const fossilY = lerp(
+          lerp(352, 326, pSubduct),
+          184 + pErosion * 6,
+          pUplift
+        );
+
+        return {
+          t, pClose, pSubduct, pDetach, pCollide, pUplift, pDolomites, pErosion,
+          frontTopY, seaY, euEdge, adEdge, rootDepth, ocBaseY, ocThick,
+          foldLeft, foldRight, foldPeakY, fossilX, fossilY
+        };
+      }
+
+      /* =====================================================================
+       * 7. CANVAS RENDERING (2.5D perspective landscape + cross-section)
+       * ===================================================================== */
+      function resizeCanvas() {
+        const rect = el.sceneInner.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.canvas.width = Math.round(rect.width * dpr);
+        el.canvas.height = Math.round(rect.height * dpr);
+      }
+
+      function drawSkyAndClouds(now) {
+        const sky = ctx.createLinearGradient(0, 0, 0, 290);
+        sky.addColorStop(0, "#5c96cb");
+        sky.addColorStop(0.55, "#9ec7e5");
+        sky.addColorStop(0.92, "#dcebf3");
+        sky.addColorStop(1, "#f2eee2");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, 310);
+
+        // Soft sun glow (upper right-center)
+        const sunG = ctx.createRadialGradient(780, 74, 6, 780, 74, 175);
+        sunG.addColorStop(0, "rgba(255, 248, 220, 0.72)");
+        sunG.addColorStop(0.35, "rgba(255, 238, 190, 0.25)");
+        sunG.addColorStop(1, "rgba(255, 238, 190, 0)");
+        ctx.fillStyle = sunG;
+        ctx.fillRect(580, 0, 380, 240);
+
+        // Soft drifting clouds
+        const cloudDefs = [
+          { bx: 150, y: 66, s: 1.05, v: 3.5 },
+          { bx: 470, y: 46, s: 0.9, v: 2.6 },
+          { bx: 840, y: 84, s: 0.82, v: 4.1 }
+        ];
+        const sec = now * 0.001;
+        for (const c of cloudDefs) {
+          const cx = ((c.bx + sec * c.v) % (W + 220)) - 110;
+          ctx.save();
+          ctx.translate(cx, c.y);
+          ctx.scale(c.s, c.s);
+          ctx.fillStyle = "rgba(255, 253, 248, 0.76)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 44, 13, 0, 0, Math.PI * 2);
+          ctx.ellipse(-22, -4, 22, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(4, -9, 26, 15, 0, 0, Math.PI * 2);
+          ctx.ellipse(27, -3, 20, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(182, 206, 224, 0.26)";
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 40, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Helper for jagged sculpted mountain ridge
+      function drawMountainPeak(cx, baseY, halfW, height, opts = {}) {
+        const {
+          litColor = "#d8d5cc",
+          shadeColor = "#7a8994",
+          snowRatio = 0.44,
+          jagged = 0.0,
+          ridgeShift = -0.06,
+          dolomite = false
+        } = opts;
+
+        const peakX = cx + halfW * ridgeShift;
+        const peakY = baseY - height;
+        const l1x = cx - halfW * 0.56, l1y = baseY - height * (0.46 + jagged * 0.09);
+        const l2x = cx - halfW * 0.26, l2y = baseY - height * (0.76 + jagged * 0.06);
+        const r1x = cx + halfW * 0.28, r1y = baseY - height * (0.73 - jagged * 0.04);
+        const r2x = cx + halfW * 0.60, r2y = baseY - height * (0.42 + jagged * 0.08);
+        const midY1 = baseY - height * 0.52;
+        const midX1 = peakX + halfW * 0.06;
+        const midX2 = peakX - halfW * 0.03;
+
+        // Left (sunlit) face
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW, baseY);
+        ctx.lineTo(l1x, l1y);
+        ctx.lineTo(l2x, l2y);
+        ctx.lineTo(peakX, peakY);
+        ctx.lineTo(midX1, midY1);
+        ctx.lineTo(midX2, baseY);
+        ctx.closePath();
+        ctx.fillStyle = litColor;
+        ctx.fill();
+
+        // Right (shaded) face
+        ctx.beginPath();
+        ctx.moveTo(peakX, peakY);
+        ctx.lineTo(r1x, r1y);
+        ctx.lineTo(r2x, r2y);
+        ctx.lineTo(cx + halfW, baseY);
+        ctx.lineTo(midX2, baseY);
+        ctx.lineTo(midX1, midY1);
+        ctx.closePath();
+        ctx.fillStyle = shadeColor;
+        ctx.fill();
+
+        // Subtle rock striations on shaded side
+        ctx.save();
+        ctx.strokeStyle = dolomite ? "rgba(92, 78, 66, 0.22)" : "rgba(42, 54, 62, 0.20)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(peakX + halfW * 0.05, peakY + height * 0.16);
+        ctx.lineTo(cx + halfW * 0.34, baseY - height * 0.22);
+        ctx.moveTo(r1x, r1y + 4);
+        ctx.lineTo(cx + halfW * 0.62, baseY - height * 0.12);
+        ctx.stroke();
+        ctx.restore();
+
+        // Snow cap (clipped by mountain silhouette)
+        if (snowRatio > 0.05) {
+          const sy = peakY + height * snowRatio;
+          // Sunlit snow
+          ctx.beginPath();
+          ctx.moveTo(peakX, peakY);
+          ctx.lineTo(lerp(peakX, l2x, 0.85), lerp(peakY, l2y, 0.85));
+          ctx.lineTo(lerp(peakX, cx - halfW, snowRatio * 1.02), sy + 6);
+          ctx.lineTo(lerp(peakX, midX1, 0.72), sy - 8);
+          ctx.lineTo(midX1, Math.min(sy + 10, midY1));
+          ctx.closePath();
+          ctx.fillStyle = "#fcfbf7";
+          ctx.fill();
+
+          // Shaded snow
+          ctx.beginPath();
+          ctx.moveTo(peakX, peakY);
+          ctx.lineTo(midX1, Math.min(sy + 10, midY1));
+          ctx.lineTo(lerp(peakX, r1x, 0.9), sy + 8);
+          ctx.lineTo(lerp(peakX, cx + halfW, snowRatio * 0.95), sy + 3);
+          ctx.lineTo(lerp(peakX, r1x, 0.62), lerp(peakY, r1y, 0.62));
+          ctx.closePath();
+          ctx.fillStyle = "#d9e6f0";
+          ctx.fill();
+        }
+      }
+
+      function drawBackgroundLandscape(g, now) {
+        const { pClose, pCollide, pUplift, pDolomites, pErosion, frontTopY, euEdge, adEdge } = g;
+        const horizonY = 238;
+        const sec = now * 0.001;
+
+        // 1. Far ocean backdrop during Phase 1 & 2
+        const oceanVis = 1 - ss(0.55, 0.78, g.t);
+        if (oceanVis > 0.01) {
+          const waterG = ctx.createLinearGradient(0, horizonY - 2, 0, frontTopY + 12);
+          waterG.addColorStop(0, "#4f8fbf");
+          waterG.addColorStop(0.45, "#236c9e");
+          waterG.addColorStop(1, "#144b74");
+          ctx.fillStyle = waterG;
+          ctx.fillRect(0, horizonY - 4, W, frontTopY - horizonY + 18);
+
+          // Shimmering horizon wave lines
+          ctx.save();
+          ctx.globalAlpha = 0.28 * oceanVis;
+          ctx.strokeStyle = "#e6f5ff";
+          ctx.lineWidth = 1.4;
+          for (let row = 0; row < 7; row++) {
+            const wy = horizonY + 7 + row * 8.5;
+            const shift = Math.sin(sec * 1.1 + row * 1.3) * 14;
+            ctx.beginPath();
+            ctx.moveTo(230 + shift, wy);
+            ctx.lineTo(310 + shift, wy);
+            ctx.moveTo(410 - shift * 0.7, wy + 2);
+            ctx.lineTo(525 - shift * 0.7, wy + 2);
+            ctx.moveTo(620 + shift * 0.8, wy);
+            ctx.lineTo(720 + shift * 0.8, wy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Distant European foothills (left) moving slightly inward with plate
+        const leftShift = lerp(0, 88, pClose);
+        ctx.fillStyle = "#8aa59d";
+        ctx.beginPath();
+        ctx.moveTo(-20, frontTopY);
+        ctx.lineTo(35 + leftShift * 0.3, 214 - pUplift * 18);
+        ctx.lineTo(108 + leftShift * 0.5, 224 - pUplift * 20);
+        ctx.lineTo(188 + leftShift * 0.6, 208 - pUplift * 26);
+        ctx.lineTo(275 + leftShift * 0.8, 228 - pUplift * 18);
+        ctx.lineTo(euEdge + 12, frontTopY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Distant Adriatic hills (right)
+        const rightShift = lerp(0, -88, pClose);
+        ctx.fillStyle = "#91a4a2";
+        ctx.beginPath();
+        ctx.moveTo(W + 20, frontTopY);
+        ctx.lineTo(955 + rightShift * 0.3, 212 - pUplift * 20);
+        ctx.lineTo(860 + rightShift * 0.5, 222 - pUplift * 22);
+        ctx.lineTo(775 + rightShift * 0.65, 209 - pUplift * 24);
+        ctx.lineTo(690 + rightShift * 0.85, 228 - pUplift * 16);
+        ctx.lineTo(adEdge - 10, frontTopY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Far hazy Alpine massif growing in Phase 3 & 4
+        if (pUplift > 0.02) {
+          const farScale = pUplift;
+          ctx.save();
+          ctx.globalAlpha = clamp(pUplift * 1.15, 0, 1);
+          const farPeaks = [
+            { x: 255, w: 95, h: 68 },
+            { x: 345, w: 112, h: 98 },
+            { x: 440, w: 120, h: 126 },
+            { x: 535, w: 118, h: 118 },
+            { x: 635, w: 105, h: 86 },
+            { x: 735, w: 92, h: 62 }
+          ];
+          for (const p of farPeaks) {
+            drawMountainPeak(p.x, frontTopY - 8, p.w, p.h * farScale * (1 + pErosion * 0.08), {
+              litColor: "#bcc9d4",
+              shadeColor: "#8ea2b3",
+              snowRatio: pUplift > 0.45 ? 0.38 : 0.08,
+              jagged: pErosion * 0.7
+            });
+          }
+          ctx.restore();
+        }
+
+        // 4. Rolling green European plains & shoreline (left perspective strip)
+        const euGround = ctx.createLinearGradient(0, horizonY, 0, frontTopY);
+        euGround.addColorStop(0, "#75996c");
+        euGround.addColorStop(0.55, "#5e8554");
+        euGround.addColorStop(1, "#4e7045");
+        ctx.fillStyle = euGround;
+        ctx.beginPath();
+        ctx.moveTo(0, frontTopY + 2);
+        ctx.lineTo(0, 232);
+        ctx.bezierCurveTo(95, 224, Math.max(120, euEdge - 90), 232, Math.max(170, euEdge - 36), 240);
+        ctx.quadraticCurveTo(euEdge + 4, 260, euEdge + 26, frontTopY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm sandy/rocky European beach edge during ocean phases
+        if (oceanVis > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = oceanVis;
+          ctx.fillStyle = "#d9c9a5";
+          ctx.beginPath();
+          ctx.moveTo(euEdge - 14, 250);
+          ctx.quadraticCurveTo(euEdge + 14, 272, euEdge + 36, frontTopY + 2);
+          ctx.lineTo(euEdge + 12, frontTopY + 2);
+          ctx.quadraticCurveTo(euEdge - 4, 272, euEdge - 24, 252);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 5. Rolling green Adriatic plains & shoreline (right perspective strip)
+        const adGround = ctx.createLinearGradient(0, horizonY, 0, frontTopY);
+        adGround.addColorStop(0, "#859f6e");
+        adGround.addColorStop(0.55, "#6b8a57");
+        adGround.addColorStop(1, "#557143");
+        ctx.fillStyle = adGround;
+        ctx.beginPath();
+        ctx.moveTo(W, frontTopY + 2);
+        ctx.lineTo(W, 230);
+        ctx.bezierCurveTo(910, 222, Math.min(880, adEdge + 92), 230, Math.min(830, adEdge + 38), 241);
+        ctx.quadraticCurveTo(adEdge - 4, 260, adEdge - 22, frontTopY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        if (oceanVis > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = oceanVis;
+          ctx.fillStyle = "#d9c9a5";
+          ctx.beginPath();
+          ctx.moveTo(adEdge + 14, 250);
+          ctx.quadraticCurveTo(adEdge - 12, 272, adEdge - 32, frontTopY + 2);
+          ctx.lineTo(adEdge - 8, frontTopY + 2);
+          ctx.quadraticCurveTo(adEdge + 6, 272, adEdge + 24, 252);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Hero Alpine Mountain Chain (Phase 3 & 4)
+        if (pUplift > 0.02) {
+          const heroPeaks = [
+            { x: 315, w: 86, h: 74, lit: "#b9b4a8", sh: "#6c767d", snow: 0.25 },
+            { x: 392, w: 105, h: 122, lit: "#d4cfc4", sh: "#6e7c87", snow: 0.44 },
+            { x: 478, w: 126, h: 162, lit: "#ded8cb", sh: "#677783", snow: 0.49 },
+            { x: 562, w: 108, h: 132, lit: "#d5cfc2", sh: "#6c7985", snow: 0.44 }
+          ];
+          for (const p of heroPeaks) {
+            const h = p.h * pUplift * (1 + pErosion * 0.07);
+            if (h > 4) {
+              drawMountainPeak(p.x, frontTopY + 2, p.w, h, {
+                litColor: p.lit,
+                shadeColor: p.sh,
+                snowRatio: pUplift > 0.35 ? p.snow * ss(0.32, 0.78, pUplift) : 0,
+                jagged: pErosion * 0.9
+              });
+            }
+          }
+
+          // Dolomites (distinct pale pinkish-ivory jagged limestone towers on south/right side!)
+          if (pDolomites > 0.02) {
+            const doloPeaks = [
+              { x: 642, w: 62, h: 92 },
+              { x: 686, w: 54, h: 108 },
+              { x: 724, w: 58, h: 78 }
+            ];
+            for (const d of doloPeaks) {
+              drawMountainPeak(d.x, frontTopY + 2, d.w, d.h * pDolomites, {
+                litColor: "#ece4d5",
+                shadeColor: "#9c9186",
+                snowRatio: 0.22 * pDolomites,
+                jagged: 1.0,
+                dolomite: true
+              });
+            }
+          }
+
+          // Alpine meadows & dark conifer forest belts along lower slopes
+          const vegAlpha = ss(0.45, 0.85, pUplift);
+          if (vegAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = vegAlpha;
+            ctx.fillStyle = "#5c7f4d";
+            ctx.beginPath();
+            ctx.moveTo(220, frontTopY + 2);
+            ctx.quadraticCurveTo(300, frontTopY - 34 * pUplift, 378, frontTopY - 22 * pUplift);
+            ctx.quadraticCurveTo(425, frontTopY - 8 * pUplift, 468, frontTopY + 2);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#486b3e";
+            ctx.beginPath();
+            ctx.moveTo(575, frontTopY + 2);
+            ctx.quadraticCurveTo(645, frontTopY - 28 * pUplift, 748, frontTopY - 20 * pUplift);
+            ctx.lineTo(800, frontTopY + 2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle conifer clusters for scale
+            ctx.fillStyle = "#2b4d38";
+            const trees = [252, 265, 278, 304, 318, 336, 616, 632, 650, 748, 766, 780];
+            for (let i = 0; i < trees.length; i++) {
+              const tx = trees[i];
+              const ty = frontTopY - (i % 3) * 4 - 4;
+              ctx.beginPath();
+              ctx.moveTo(tx, ty - 11);
+              ctx.lineTo(tx - 4.5, ty + 2);
+              ctx.lineTo(tx + 4.5, ty + 2);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Phase 4 Exogene details: Glacier tongues & mountain river!
+          if (pErosion > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = pErosion;
+
+            // Glacier tongue carving down central valley
+            const glG = ctx.createLinearGradient(452, 185, 428, 286);
+            glG.addColorStop(0, "#f5fbff");
+            glG.addColorStop(0.55, "#b7dcf2");
+            glG.addColorStop(1, "#7cb5db");
+            ctx.fillStyle = glG;
+            ctx.beginPath();
+            ctx.moveTo(466, 184);
+            ctx.quadraticCurveTo(448, 212, 434, 244);
+            ctx.quadraticCurveTo(426, 264, 412, 280);
+            ctx.lineTo(426, 284);
+            ctx.quadraticCurveTo(444, 262, 456, 236);
+            ctx.quadraticCurveTo(468, 210, 476, 190);
+            ctx.closePath();
+            ctx.fill();
+
+            // Smaller glacier on right flank
+            ctx.beginPath();
+            ctx.moveTo(548, 198);
+            ctx.quadraticCurveTo(564, 224, 576, 250);
+            ctx.lineTo(566, 254);
+            ctx.quadraticCurveTo(552, 230, 540, 204);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glacial meltwater river snaking away toward European foreland
+            ctx.strokeStyle = "#3a90c7";
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(416, 282);
+            ctx.bezierCurveTo(380, 286, 336, 276, 278, 290);
+            ctx.quadraticCurveTo(220, 299, 170, 290);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(255,255,255,0.55)";
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            // Small river exiting south side (toward Po valley)
+            ctx.strokeStyle = "#3a90c7";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(604, 274);
+            ctx.bezierCurveTo(648, 288, 700, 282, 760, 296);
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawCrossSection(g, now) {
+        const {
+          t, pClose, pSubduct, pDetach, pCollide, pUplift, pDolomites, pErosion,
+          frontTopY, seaY, euEdge, adEdge, rootDepth, ocBaseY, ocThick,
+          foldLeft, foldRight
+        } = g;
+        const sec = now * 0.001;
+
+        /* 1. HOT EARTH MANTLE (background of entire cross-section) */
+        ctx.fillStyle = patterns.mantle;
+        ctx.fillRect(0, frontTopY, W, H - frontTopY);
+
+        const mantleG = ctx.createLinearGradient(0, 385, 0, H);
+        mantleG.addColorStop(0, "rgba(225, 92, 24, 0.25)");
+        mantleG.addColorStop(0.35, "rgba(180, 48, 16, 0.16)");
+        mantleG.addColorStop(1, "rgba(74, 14, 8, 0.65)");
+        ctx.fillStyle = mantleG;
+        ctx.fillRect(0, frontTopY, W, H - frontTopY);
+
+        // Warm asthenosphere upwelling glow beneath central zone
+        const glowX = lerp(500, 445, pSubduct);
+        const glowR = ctx.createRadialGradient(glowX, H - 15, 18, glowX, H - 15, 290);
+        glowR.addColorStop(0, "rgba(255, 152, 48, 0.36)");
+        glowR.addColorStop(0.55, "rgba(220, 74, 20, 0.12)");
+        glowR.addColorStop(1, "rgba(140, 30, 12, 0)");
+        ctx.fillStyle = glowR;
+        ctx.fillRect(0, 360, W, 240);
+
+        /* 2. OCEAN WATER CROSS-SECTION (front cutaway during Phase 1 & 2) */
+        const oceanFrontWidth = adEdge - euEdge;
+        if (oceanFrontWidth > 6) {
+          const waterFront = ctx.createLinearGradient(0, seaY, 0, ocBaseY - 18);
+          waterFront.addColorStop(0, "#3b8bc4");
+          waterFront.addColorStop(0.5, "#1f6294");
+          waterFront.addColorStop(1, "#0f3d63");
+          ctx.fillStyle = waterFront;
+          ctx.beginPath();
+          ctx.moveTo(euEdge - 18, seaY);
+          for (let i = 0; i <= 18; i++) {
+            const x = lerp(euEdge - 18, adEdge + 18, i / 18);
+            const wy = seaY + Math.sin(sec * 2.2 + i * 0.9) * 1.8;
+            ctx.lineTo(x, wy);
+          }
+          ctx.lineTo(adEdge + 18, ocBaseY + 2);
+          ctx.lineTo(euEdge - 18, ocBaseY + 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle sinking marine sediment flecks in Phase 1
+          if (t < 0.36) {
+            const alpha = 1 - ss(0.18, 0.36, t);
+            ctx.save();
+            ctx.globalAlpha = 0.55 * alpha;
+            ctx.fillStyle = "#f2ead5";
+            for (let i = 0; i < 22; i++) {
+              const fx = lerp(euEdge + 25, adEdge - 25, (i * 0.37) % 1);
+              const fy = seaY + 12 + ((sec * 9 + i * 17) % Math.max(20, ocBaseY - seaY - 46));
+              ctx.beginPath();
+              ctx.arc(fx, fy, 1.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        /* 3. DARK OCEANIC CRUST (flat in P1, bends & subducts in P2, detaches in P3-4) */
+        const drawOceanicSlab = (pts, thickness) => {
+          if (pts.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          for (let i = pts.length - 1; i >= 0; i--) {
+            // Normal offset downward
+            const a = pts[Math.max(0, i - 1)];
+            const b = pts[Math.min(pts.length - 1, i + 1)];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            ctx.lineTo(pts[i].x + nx * thickness, pts[i].y + ny * thickness);
+          }
+          ctx.closePath();
+          ctx.fillStyle = patterns.oceanCrust;
+          ctx.fill();
+          ctx.strokeStyle = "#14191d";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Subtle top basalt highlight
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y + 1.5);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 1.5);
+          ctx.strokeStyle = "rgba(170, 195, 212, 0.25)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        };
+
+        // Main attached slab (Phase 1 -> Phase 2 -> disappears as ocean closes)
+        if (pDetach < 0.92) {
+          const pts = [];
+          const startX = Math.min(euEdge - 14, adEdge - 4);
+          const hingeX = adEdge - lerp(12, 54, pSubduct);
+          const bendDrop = pSubduct * 195;
+          const bendRun = pSubduct * 155;
+
+          const flatSegs = 8;
+          for (let i = 0; i <= flatSegs; i++) {
+            const u = i / flatSegs;
+            const x = lerp(startX, Math.max(startX + 10, hingeX), u);
+            const y = ocBaseY + Math.pow(u, 3) * pSubduct * 12;
+            pts.push({ x, y });
+          }
+          if (pSubduct > 0.02) {
+            const diveSegs = 14;
+            for (let i = 1; i <= diveSegs; i++) {
+              const u = i / diveSegs;
+              const x = hingeX + bendRun * u;
+              const y = ocBaseY + 12 * pSubduct + bendDrop * Math.pow(u, 1.32);
+              pts.push({ x, y });
+            }
+          }
+          drawOceanicSlab(pts, ocThick);
+        }
+
+        // Detached sinking slab fragment (slab break-off in Phase 3 & 4)
+        if (pDetach > 0.08) {
+          const sink = pDetach * 82;
+          const pts = [];
+          for (let i = 0; i <= 12; i++) {
+            const u = i / 12;
+            pts.push({
+              x: 565 + u * 165 + pDetach * 28,
+              y: 445 + sink + Math.pow(u, 1.15) * 145
+            });
+          }
+          ctx.save();
+          ctx.globalAlpha = clamp(1 - (pDetach - 0.55) * 0.65, 0.45, 1);
+          drawOceanicSlab(pts, ocThick * 0.95);
+          ctx.restore();
+        }
+
+        /* 4. EUROPEAN CONTINENTAL CRUST (left plate, underthrusts beneath Adrië) */
+        const euUpperBot = 368;
+        const euLowerBot = 426;
+        const euTipX = euEdge + pCollide * 62;
+        const euTipDrop = pCollide * 52 + pErosion * 10;
+
+        // European lower crust (deeper warm brown)
+        ctx.beginPath();
+        ctx.moveTo(0, euUpperBot);
+        ctx.lineTo(euEdge - 14, euUpperBot);
+        ctx.bezierCurveTo(
+          euEdge + 12, euUpperBot + 16 * pCollide,
+          euTipX - 18, euUpperBot + euTipDrop * 0.72,
+          euTipX + 26, euUpperBot + euTipDrop + 36
+        );
+        ctx.lineTo(euTipX - 6, euLowerBot + rootDepth * 0.85);
+        ctx.bezierCurveTo(
+          euEdge - 4, euLowerBot + rootDepth * 0.68,
+          euEdge - 95, euLowerBot + rootDepth * 0.25,
+          0, euLowerBot
+        );
+        ctx.closePath();
+        ctx.fillStyle = patterns.contLower;
+        ctx.fill();
+        ctx.strokeStyle = "#4d341f";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // European upper crust (warm sand/ochre)
+        ctx.beginPath();
+        ctx.moveTo(0, frontTopY);
+        ctx.lineTo(euEdge - 28, frontTopY);
+        ctx.bezierCurveTo(
+          euEdge - 4, frontTopY + (1 - pCollide) * 32 + pCollide * 4,
+          euEdge + 22, lerp(ocBaseY + 2, frontTopY + 34 + euTipDrop * 0.52, pCollide),
+          euTipX + 26, lerp(ocBaseY + 2, euUpperBot + euTipDrop + 2, pCollide)
+        );
+        ctx.lineTo(euEdge - 14, euUpperBot + 6 * pCollide);
+        ctx.lineTo(0, euUpperBot);
+        ctx.closePath();
+        ctx.fillStyle = patterns.contUpper;
+        ctx.fill();
+        ctx.strokeStyle = "#7a582f";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Subtle thin sedimentary soil cap on Europa foreland
+        ctx.beginPath();
+        ctx.moveTo(0, frontTopY);
+        ctx.lineTo(euEdge - 24, frontTopY);
+        ctx.lineTo(euEdge - 12, frontTopY + 12);
+        ctx.lineTo(0, frontTopY + 14);
+        ctx.closePath();
+        ctx.fillStyle = "#c9bb99";
+        ctx.fill();
+
+        /* 5. ADRIATIC CONTINENTAL CRUST (right plate, North Italy) */
+        const adUpperBot = 366;
+        const adLowerBot = 424;
+
+        // Adriatic lower crust
+        ctx.beginPath();
+        ctx.moveTo(W, adUpperBot);
+        ctx.lineTo(adEdge + 12, adUpperBot);
+        ctx.bezierCurveTo(
+          adEdge - 18, adUpperBot + 14 * pCollide,
+          adEdge - 34, adLowerBot - 16 + rootDepth * 0.35,
+          adEdge + 14, adLowerBot + rootDepth * 0.42
+        );
+        ctx.bezierCurveTo(
+          adEdge + 92, adLowerBot + rootDepth * 0.18,
+          adEdge + 180, adLowerBot,
+          W, adLowerBot
+        );
+        ctx.closePath();
+        ctx.fillStyle = patterns.contLower;
+        ctx.fill();
+        ctx.strokeStyle = "#4d341f";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Adriatic upper crust
+        ctx.beginPath();
+        ctx.moveTo(W, frontTopY);
+        ctx.lineTo(adEdge + 26, frontTopY);
+        ctx.bezierCurveTo(
+          adEdge - 4, frontTopY + (1 - pCollide) * 28 + pCollide * 6,
+          adEdge - 38, lerp(ocBaseY - 12, frontTopY + 52, pCollide),
+          adEdge + 12, adUpperBot
+        );
+        ctx.lineTo(W, adUpperBot);
+        ctx.closePath();
+        ctx.fillStyle = patterns.contUpper;
+        ctx.fill();
+        ctx.strokeStyle = "#7a582f";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Subtle warm limestone cap on Adriatic side (Dolomites base)
+        ctx.beginPath();
+        ctx.moveTo(W, frontTopY);
+        ctx.lineTo(adEdge + 20, frontTopY);
+        ctx.quadraticCurveTo(adEdge + 72, frontTopY - 12 * pDolomites, adEdge + 165, frontTopY + 12);
+        ctx.lineTo(W, frontTopY + 14);
+        ctx.closePath();
+        ctx.fillStyle = "#dfd4be";
+        ctx.fill();
+
+        /* 6. LAYERED MARINE SEDIMENTS -> FOLDED & THRUST NAPPES! */
+        const sedColors = [
+          "#e6decb", // cream limestone
+          "#bab6ac", // light grey marl
+          "#d4be92", // ochre sandstone
+          "#949188", // dark grey shale
+          "#b2ad99", // olive siltstone
+          "#ece5d4"  // bright top limestone
+        ];
+
+        const segs = 56;
+        const sedTotalH = lerp(42, 74, pCollide);
+        const layers = sedColors.length;
+
+        // Parametric sediment surface & fold displacement
+        function getSedBounds(u) {
+          const x = lerp(foldLeft, foldRight, u);
+          // Smooth bell envelope across the fold belt
+          const env = Math.sin(u * Math.PI);
+          const env2 = env * env;
+
+          // Undisturbed bottom tracks oceanic crust top in P1-2, thickened collision trough in P3-4
+          const ocTop = lerp(ocBaseY, 378 + env2 * 30, pCollide);
+
+          // Folding waves intensify as ocean closes and continents collide
+          const scrapeWave = pSubduct * (1 - pCollide) * Math.sin(u * Math.PI * 5.2 - 1.2) * 14 * ss(0.45, 0.96, u);
+          const mainFolds = pCollide * (
+            Math.sin(u * Math.PI * 3.4 - 0.5) * 26 +
+            Math.sin(u * Math.PI * 6.8 + 0.4) * 10
+          ) * env;
+
+          // Overall dome uplift during collision
+          const dome = pUplift * 72 * Math.pow(env, 1.35);
+
+          // Small Dolomite push-up bulge on right edge
+          const doloBump = pDolomites * 22 * Math.exp(-Math.pow((u - 0.87) / 0.08, 2));
+
+          // Eroded peak notch in Phase 4
+          const notch = pErosion * 7 * Math.sin(u * Math.PI * 7.5) * env2;
+
+          const baseThick = sedTotalH * (0.42 + 0.65 * env2);
+          const topY = Math.min(ocTop - 8, lerp(ocTop - baseThick * 0.72, frontTopY - dome - doloBump + notch + 6, Math.max(pSubduct * 0.28, pCollide))) + scrapeWave * 0.65 + mainFolds * 0.55;
+          const botY = ocTop + scrapeWave * 0.2 + mainFolds * 0.35;
+
+          return { x, topY, botY, env };
+        }
+
+        // Draw the 6 deformed sediment bands
+        for (let l = 0; l < layers; l++) {
+          const f0 = l / layers;
+          const f1 = (l + 1) / layers;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const u = i / segs;
+            const b = getSedBounds(u);
+            const y = lerp(b.botY, b.topY, f0);
+            if (i === 0) ctx.moveTo(b.x, y);
+            else ctx.lineTo(b.x, y);
+          }
+          for (let i = segs; i >= 0; i--) {
+            const u = i / segs;
+            const b = getSedBounds(u);
+            const y = lerp(b.botY, b.topY, f1);
+            ctx.lineTo(b.x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = sedColors[l];
+          ctx.fill();
+
+          // Rock grain texture overlay
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = patterns.sedimentGrain;
+          ctx.fill();
+          ctx.restore();
+
+          // Crisp layer seam
+          ctx.strokeStyle = "rgba(58, 50, 38, 0.38)";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+
+        /* 7. THRUST FAULTS / DEKBLADEN (diagonal overschuivingsvlakken in Phase 3 & 4) */
+        if (pCollide > 0.14) {
+          ctx.save();
+          ctx.globalAlpha = clamp((pCollide - 0.14) * 1.4, 0, 0.92);
+          const thrusts = [
+            { x0: 412, y0: 368, cx: 446, cy: 318, x1: 472, y1: 248 },
+            { x0: 468, y0: 382, cx: 498, cy: 320, x1: 526, y1: 238 },
+            { x0: 526, y0: 374, cx: 548, cy: 318, x1: 572, y1: 256 },
+            { x0: 590, y0: 362, cx: 576, cy: 318, x1: 598, y1: 274 }
+          ];
+          for (const th of thrusts) {
+            ctx.strokeStyle = "#2d241c";
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(th.x0, th.y0);
+            ctx.quadraticCurveTo(th.cx, th.cy, th.x1, th.y1);
+            ctx.stroke();
+
+            // Tiny half-arrow tick indicating overthrust direction
+            const mx = (th.x0 + th.cx * 2 + th.x1) * 0.25;
+            const my = (th.y0 + th.cy * 2 + th.y1) * 0.25;
+            ctx.strokeStyle = "#162521";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(mx - 6, my + 4);
+            ctx.lineTo(mx + 2, my - 4);
+            ctx.lineTo(mx - 1, my - 5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Front grass/rock rim line for clean separation between landscape and cross-section
+        ctx.strokeStyle = "rgba(42, 34, 24, 0.35)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, frontTopY);
+        ctx.lineTo(euEdge - 24, frontTopY);
+        ctx.moveTo(adEdge + 24, frontTopY);
+        ctx.lineTo(W, frontTopY);
+        ctx.stroke();
+
+        // Outer cutaway dark vignette along bottom edge
+        const botV = ctx.createLinearGradient(0, H - 28, 0, H);
+        botV.addColorStop(0, "rgba(0,0,0,0)");
+        botV.addColorStop(1, "rgba(22, 10, 6, 0.35)");
+        ctx.fillStyle = botV;
+        ctx.fillRect(0, H - 28, W, 28);
+
+        /* 8. GOLDEN FOSSIL TRACKER (ammonite/seashell travelling seabed -> peak!) */
+        if (state.showFossil) {
+          const pulse = 0.5 + 0.5 * Math.sin(sec * 3.8);
+          const fx = g.fossilX;
+          const fy = g.fossilY;
+
+          // Subtle dotted history arc when uplifted
+          if (pUplift > 0.12) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([4, 5]);
+            ctx.beginPath();
+            ctx.moveTo(468, 352);
+            ctx.quadraticCurveTo(525, 295, fx, fy);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Glowing golden halo
+          const halo = ctx.createRadialGradient(fx, fy, 4, fx, fy, 20 + pulse * 6);
+          halo.addColorStop(0, "rgba(251, 191, 36, 0.85)");
+          halo.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Token circle + spiral ammonite shell icon
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.fillStyle = "#fef3e2";
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 1.9;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          for (let a = 0; a < Math.PI * 4.2; a += 0.28) {
+            const rad = 1.2 + a * 0.56;
+            const sx = Math.cos(a - 0.6) * rad;
+            const sy = Math.sin(a - 0.6) * rad;
+            if (a === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+       * 8. SVG OVERLAY: ARROWS, LABELS (1.5px leader lines), HOTSPOTS
+       * ===================================================================== */
+      let lastOverlayKey = "";
+
+      function renderOverlay(g) {
+        const phase = getPhaseIndex(g.t);
+        const isClickSearch = state.mode === "oefenen" && state.practiceSub === "search" && !state.searchDone && SEARCH_TASKS[state.searchIdx].type === "click";
+        const overlayKey = [
+          phase,
+          Math.round(g.t * 120),
+          state.showLabels ? 1 : 0,
+          state.mode,
+          state.practiceSub,
+          state.searchIdx,
+          state.searchDone ? 1 : 0,
+          state.searchClickedZone || "",
+          state.searchClickedStatus || "",
+          isClickSearch ? 1 : 0
+        ].join("|");
+        if (overlayKey === lastOverlayKey) return;
+        lastOverlayKey = overlayKey;
+
+        el.arrowsLayer.innerHTML = "";
+        el.labelsLayer.innerHTML = "";
+        el.hotspotsLayer.innerHTML = "";
+        el.feedbackLayer.innerHTML = "";
+
+        el.overlay.classList.toggle("interactive-labels", state.mode === "ontdekken");
+        el.overlay.classList.toggle("search-active", isClickSearch);
+
+        // --- Hotspots (only clickable during Zoek & Klik tasks) ---
+        if (isClickSearch) {
+          const zones = [
+            { id: "sediment", d: `M${g.foldLeft},300 L${g.foldRight},300 L${g.foldRight},380 L${g.foldLeft},380 Z` },
+            { id: "subductie", d: `M${Math.max(410, g.adEdge - 95)},355 L${g.adEdge + 150},470 L${g.adEdge + 140},575 L${Math.max(410, g.adEdge - 95)},420 Z` },
+            { id: "plooien", d: `M335,215 L635,215 L645,382 L335,382 Z` },
+            { id: "dolomieten", d: `M618,175 L765,175 L765,320 L618,320 Z` }
+          ];
+          for (const z of zones) {
+            const p = svgEl("path", { d: z.d, class: "hotspot-area", "data-zone": z.id });
+            p.addEventListener("click", () => handleZoneClick(z.id));
+            el.hotspotsLayer.appendChild(p);
+          }
+        }
+
+        // Visual feedback ring on clicked zone in Search mode
+        if (state.mode === "oefenen" && state.searchClickedZone && state.searchClickedStatus) {
+          const centers = {
+            sediment: { x: 500, y: 344, rx: 140, ry: 32 },
+            subductie: { x: g.adEdge + 38, y: 458, rx: 88, ry: 44 },
+            plooien: { x: 492, y: 296, rx: 112, ry: 60 },
+            dolomieten: { x: 688, y: 248, rx: 64, ry: 52 }
+          };
+          const c = centers[state.searchClickedZone];
+          if (c) {
+            const color = state.searchClickedStatus === "ok" ? "#157347" : "#b42318";
+            el.feedbackLayer.appendChild(svgEl("ellipse", {
+              cx: c.x, cy: c.y, rx: c.rx, ry: c.ry,
+              fill: state.searchClickedStatus === "ok" ? "rgba(21,115,71,0.16)" : "rgba(180,35,24,0.14)",
+              stroke: color, "stroke-width": 3, "stroke-dasharray": "7 5"
+            }));
+          }
+        }
+
+        if (!state.showLabels) return;
+
+        // --- Process Arrows ---
+        const addArrow = (d, marker = "url(#arrowWhite)", stroke = "#162521", inner = "#ffffff", w = 4.2) => {
+          el.arrowsLayer.appendChild(svgEl("path", {
+            d, fill: "none", stroke, "stroke-width": w + 2.4, "stroke-linecap": "round"
+          }));
+          el.arrowsLayer.appendChild(svgEl("path", {
+            d, fill: "none", stroke: inner, "stroke-width": w, "stroke-linecap": "round", "marker-end": marker
+          }));
+        };
+
+        if (g.t >= 0.14) {
+          // Europa -> (left moving right)
+          addArrow("M118,266 L216,266");
+          // <- Adriatische plaat (right moving left)
+          addArrow("M882,266 L784,266");
+        }
+
+        if (g.t >= 0.22 && g.t <= 0.62) {
+          // Curved subduction arrow along diving oceanic crust
+          const sx = Math.max(460, g.adEdge - 58);
+          addArrow(`M${sx},390 Q${sx + 68},406 ${sx + 128},474`, "url(#arrowAmber)", "#5a2b04", "#fbbf24", 3.6);
+        }
+
+        if (g.t >= 0.54) {
+          // Vertical uplift arrow above Alpine peak
+          addArrow("M484,126 L484,78", "url(#arrowWhite)", "#162521", "#ffffff", 4.0);
+        }
+
+        if (g.t >= 0.80) {
+          // Small erosion arrows flanking the Alpine peaks (exogene)
+          addArrow("M420,174 Q395,212 372,248", "url(#arrowWhite)", "#0e4866", "#7dd3fc", 2.8);
+          addArrow("M558,184 Q584,218 608,248", "url(#arrowWhite)", "#0e4866", "#7dd3fc", 2.8);
+        }
+
+        // --- Label Pills with 1.5px SVG leader lines (no overlap!) ---
+        let defs = [];
+        if (phase === 0) {
+          defs = [
+            { id: "europa", text: "Europese plaat", lx: 118, ly: 332, ax: 118, ay: 332, noLine: true },
+            { id: "adrie", text: "Adriatische plaat", lx: 882, ly: 332, ax: 882, ay: 332, noLine: true },
+            { id: "tethys", text: "Alpiene Tethysoceaan", lx: 500, ly: 184, ax: 500, ay: 274 },
+            { id: "sediment", text: "Zeebodem-sedimenten", lx: 500, ly: 432, ax: 500, ay: 350 },
+            { id: "oceaan", text: "Oceanische korst", lx: 342, ly: 492, ax: 382, ay: 382 },
+            { id: "mantel", text: "Aardmantel", lx: 740, ly: 544, ax: 740, ay: 544, noLine: true }
+          ];
+        } else if (phase === 1) {
+          defs = [
+            { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
+            { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
+            { id: "sediment", text: "Sediment schraapt op", lx: 496, ly: 192, ax: g.adEdge - 36, ay: 334 },
+            { id: "subductie", text: "Subductie (zinkt weg)", lx: 754, ly: 516, ax: g.adEdge + 54, ay: 446 },
+            { id: "oceaan", text: "Oceanische korst", lx: 332, ly: 492, ax: 420, ay: 384 },
+            { id: "mantel", text: "Aardmantel", lx: 170, ly: 542, ax: 170, ay: 542, noLine: true }
+          ];
+        } else if (phase === 2) {
+          defs = [
+            { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
+            { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
+            { id: "alpen", text: "Jonge Alpen ↑", lx: 586, ly: 96, ax: 492, ay: 146 },
+            { id: "plooien", text: "Plooien & dekbladen", lx: 224, ly: 162, ax: 448, ay: 288 },
+            { id: "wortel", text: "Verdikte continentale korst", lx: 286, ly: 514, ax: 468, ay: 434 },
+            { id: "mantel", text: "Afgebroken oceaanplaat", lx: 792, ly: 542, ax: 668, ay: 516 }
+          ];
+        } else {
+          defs = [
+            { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
+            { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
+            { id: "alpen", text: "Alpen (opheffing ↑)", lx: 382, ly: 88, ax: 472, ay: 132 },
+            { id: "erosie", text: "Gletsjers & riviererosie", lx: 204, ly: 166, ax: 416, ay: 248 },
+            { id: "dolomieten", text: "Dolomieten", lx: 808, ly: 158, ax: 688, ay: 208 },
+            { id: "plooien", text: "Plooien & dekbladen", lx: 228, ly: 494, ax: 454, ay: 320 },
+            { id: "wortel", text: "Verdikte aardkorst", lx: 542, ly: 526, ax: 512, ay: 448 }
+          ];
+        }
+
+        // In Search mode hide labels that directly spoil the target answer
+        const hiddenTarget = isClickSearch ? SEARCH_TASKS[state.searchIdx].targetZone : null;
+
+        for (const item of defs) {
+          if (hiddenTarget && item.id === hiddenTarget) continue;
+          const grp = svgEl("g", { class: "ov-label-group" });
+
+          // Leader line (1.5px with subtle contrast halo)
+          if (!item.noLine) {
+            grp.appendChild(svgEl("line", {
+              x1: item.lx, y1: item.ly, x2: item.ax, y2: item.ay,
+              stroke: "rgba(255,255,255,0.85)", "stroke-width": 3.4, "stroke-linecap": "round"
+            }));
+            grp.appendChild(svgEl("line", {
+              x1: item.lx, y1: item.ly, x2: item.ax, y2: item.ay,
+              stroke: "#162521", "stroke-width": 1.5, "stroke-linecap": "round"
+            }));
+            grp.appendChild(svgEl("circle", {
+              cx: item.ax, cy: item.ay, r: 4.2,
+              fill: "#d97706", stroke: "#fcfaf5", "stroke-width": 1.6
+            }));
+          }
+
+          // Pill background
+          const approxW = Math.max(92, item.text.length * 7.6 + 22);
+          const pillH = 26;
+          grp.appendChild(svgEl("rect", {
+            x: item.lx - approxW / 2,
+            y: item.ly - pillH / 2,
+            width: approxW,
+            height: pillH,
+            rx: 13,
+            fill: "rgba(252, 250, 245, 0.95)",
+            stroke: "rgba(22, 39, 34, 0.28)",
+            "stroke-width": 1.2,
+            filter: "url(#pillShadow)"
+          }));
+
+          const txt = svgEl("text", {
+            x: item.lx,
+            y: item.ly + 4.5,
+            "text-anchor": "middle",
+            "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+            "font-size": 12.6,
+            "font-weight": 700,
+            fill: "#162521"
+          });
+          txt.textContent = item.text;
+          grp.appendChild(txt);
+
+          if (state.mode === "ontdekken") {
+            grp.addEventListener("click", () => showCallout(item.id));
+          }
+
+          el.labelsLayer.appendChild(grp);
+        }
+      }
+
+      /* =====================================================================
+       * 9. UI SYNC (Ontdekken panel + timeline controls)
+       * ===================================================================== */
+      function showCallout(id) {
+        const info = LABEL_INFO[id];
+        if (!info) return;
+        el.calloutTitle.textContent = info.title;
+        el.calloutText.textContent = info.text;
+        el.sceneCallout.hidden = false;
+      }
+
+      function updateTimelineUI() {
+        const pct = clamp(state.t * 100, 0, 100);
+        el.timeSlider.value = String(Math.round(state.t * 1000));
+        el.timeSlider.style.setProperty("--fill", `${pct.toFixed(1)}%`);
+
+        const ageStr = getAgeString(state.t);
+        el.sliderAgeLabel.textContent = ageStr;
+        el.sceneAgeText.textContent = ageStr;
+
+        const pIdx = getPhaseIndex(state.t);
+        el.scenePhaseName.textContent = PHASES[pIdx].shortName;
+        const dotColors = ["#2b81b5", "#d97706", "#b45309", "#1f4539"];
+        el.scenePhaseDot.style.background = dotColors[pIdx];
+
+        el.phaseBtns.forEach((btn, i) => {
+          btn.setAttribute("aria-pressed", String(i === pIdx));
+        });
+
+        if (pIdx !== state.lastPhase) {
+          state.lastPhase = pIdx;
+          updatePhaseCard(pIdx);
+          updateSearchPhaseChip();
+        }
+      }
+
+      function updatePhaseCard(pIdx) {
+        const p = PHASES[pIdx];
+        el.infoPhaseBadge.textContent = p.badge;
+        el.infoPhaseAge.textContent = p.age;
+        el.infoTitle.textContent = p.title;
+        el.infoBody.textContent = p.body;
+
+        el.infoPoints.innerHTML = "";
+        for (const pt of p.points) {
+          const li = document.createElement("li");
+          li.textContent = pt;
+          el.infoPoints.appendChild(li);
+        }
+
+        el.btnPrevPhase.disabled = pIdx === 0;
+        el.btnNextPhase.disabled = pIdx === PHASES.length - 1;
+
+        el.termChipRow.innerHTML = "";
+        let keepActive = false;
+        for (const tid of p.terms) {
+          const t = TERMS[tid];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "term-chip";
+          b.textContent = t.label;
+          const isAct = state.activeTerm === tid;
+          if (isAct) keepActive = true;
+          b.setAttribute("aria-pressed", String(isAct));
+          b.addEventListener("click", () => {
+            state.activeTerm = tid;
+            el.termDefBox.innerHTML = `<strong>${t.label}:</strong> ${t.def}`;
+            Array.from(el.termChipRow.children).forEach(ch => {
+              ch.setAttribute("aria-pressed", String(ch === b));
+            });
+          });
+          el.termChipRow.appendChild(b);
+        }
+        if (!keepActive) {
+          state.activeTerm = p.terms[0];
+          const first = TERMS[state.activeTerm];
+          el.termDefBox.innerHTML = `<strong>${first.label}:</strong> ${first.def}`;
+          if (el.termChipRow.firstChild) {
+            el.termChipRow.firstChild.setAttribute("aria-pressed", "true");
+          }
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        el.tabOntdekken.setAttribute("aria-pressed", String(mode === "ontdekken"));
+        el.tabOefenen.setAttribute("aria-pressed", String(mode === "oefenen"));
+        el.panelOntdekken.hidden = mode !== "ontdekken";
+        el.panelOefenen.hidden = mode !== "oefenen";
+        el.sceneCallout.hidden = true;
+        updatePromptPill();
+      }
+
+      function setPracticeSub(sub) {
+        state.practiceSub = sub;
+        el.subTabSearch.setAttribute("aria-selected", String(sub === "search"));
+        el.subTabQuiz.setAttribute("aria-selected", String(sub === "quiz"));
+        el.practiceSearch.hidden = sub !== "search";
+        el.practiceQuiz.hidden = sub !== "quiz";
+        updatePromptPill();
+      }
+
+      function updatePromptPill() {
+        const show = state.mode === "oefenen" && state.practiceSub === "search" && !state.searchDone && SEARCH_TASKS[state.searchIdx].type === "click";
+        el.scenePromptPill.hidden = !show;
+        if (show) {
+          el.scenePromptPill.textContent = "Klik op de juiste plek in de doorsnede";
+        }
+      }
+
+      /* =====================================================================
+       * 10. PRACTICE A: ZOEK & KLIK (+ VOLGORDE)
+       * ===================================================================== */
+      function renderSearchTask() {
+        state.searchClickedZone = null;
+        state.searchClickedStatus = null;
+        state.searchLocked = false;
+        el.searchFeedback.hidden = true;
+        el.btnSearchNext.hidden = true;
+
+        const pct = ((state.searchIdx + (state.searchDone ? 1 : 0)) / SEARCH_TASKS.length) * 100;
+        el.searchProgressFill.style.width = `${Math.max(12, pct)}%`;
+        el.searchScoreBadge.textContent = `Score: ${state.searchScore}/${SEARCH_TASKS.length}`;
+
+        if (state.searchDone) {
+          el.searchTaskCard.hidden = true;
+          el.searchSummary.hidden = false;
+          el.searchFinalScore.textContent = `${state.searchScore} / ${SEARCH_TASKS.length}`;
+          el.searchFinalText.textContent = state.searchScore === 5
+            ? "Uitstekend! Je herkent alle fasen en lagen in de doorsnede van de Alpen."
+            : "Goed geoefend! Bekijk de foutjes nog eens op de tijdlijn of start meteen met de Quiz.";
+          updatePromptPill();
+          return;
+        }
+
+        el.searchTaskCard.hidden = false;
+        el.searchSummary.hidden = true;
+
+        const task = SEARCH_TASKS[state.searchIdx];
+        el.searchCounter.textContent = `Opdracht ${state.searchIdx + 1} van ${SEARCH_TASKS.length}`;
+        el.searchTitle.textContent = task.title;
+        el.searchDesc.textContent = task.desc;
+
+        if (task.type === "click") {
+          el.searchStepsRow.hidden = false;
+          el.orderTaskWrap.hidden = true;
+          el.stepClickChip.className = "step-chip";
+          el.stepClickChip.textContent = "2. Klik op juiste plek";
+          updateSearchPhaseChip();
+        } else {
+          el.searchStepsRow.hidden = true;
+          el.orderTaskWrap.hidden = false;
+          state.orderItems = task.items.slice();
+          state.orderSelection = [];
+          state.orderChecked = false;
+          renderOrderList();
+        }
+
+        updatePromptPill();
+      }
+
+      function updateSearchPhaseChip() {
+        if (state.searchDone) return;
+        const task = SEARCH_TASKS[state.searchIdx];
+        if (!task || task.type !== "click") return;
+        const curPhase = getPhaseIndex(state.t);
+        const match = curPhase === task.targetPhase;
+        el.stepPhaseChip.className = match ? "step-chip ok" : "step-chip";
+        el.stepPhaseChip.textContent = match
+          ? `1. Fase ${task.targetPhase + 1} gekozen ✓`
+          : `1. Zet tijdlijn in Fase ${task.targetPhase + 1}`;
+      }
+
+      function handleZoneClick(zoneId) {
+        if (state.searchLocked || state.searchDone) return;
+        const task = SEARCH_TASKS[state.searchIdx];
+        if (task.type !== "click") return;
+
+        const curPhase = getPhaseIndex(state.t);
+        if (curPhase !== task.targetPhase) {
+          el.searchFeedback.className = "feedback-box hint";
+          el.searchFeedback.textContent = `Bijna! Je staat nu in Fase ${curPhase + 1}. Zet de tijdlijn eerst in Fase ${task.targetPhase + 1} en klik daarna opnieuw.`;
+          el.searchFeedback.hidden = false;
+          return;
+        }
+
+        if (zoneId === task.targetZone) {
+          state.searchClickedZone = zoneId;
+          state.searchClickedStatus = "ok";
+          state.searchLocked = true;
+          state.searchScore += 1;
+          el.searchScoreBadge.textContent = `Score: ${state.searchScore}/${SEARCH_TASKS.length}`;
+          el.stepClickChip.className = "step-chip ok";
+          el.stepClickChip.textContent = "2. Juiste plek aangewezen ✓";
+          el.searchFeedback.className = "feedback-box ok";
+          el.searchFeedback.textContent = task.okMsg;
+          el.searchFeedback.hidden = false;
+          el.btnSearchNext.hidden = false;
+          el.btnSearchNext.textContent = state.searchIdx === SEARCH_TASKS.length - 1 ? "Bekijk resultaat →" : "Volgende opdracht →";
+        } else {
+          state.searchClickedZone = zoneId;
+          state.searchClickedStatus = "bad";
+          el.searchFeedback.className = "feedback-box bad";
+          el.searchFeedback.textContent = task.wrongZoneMsg;
+          el.searchFeedback.hidden = false;
+        }
+      }
+
+      function renderOrderList() {
+        el.orderList.innerHTML = "";
+        for (const item of state.orderItems) {
+          const pos = state.orderSelection.indexOf(item.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "order-item";
+          if (pos >= 0) btn.classList.add("selected");
+          if (state.orderChecked) {
+            btn.disabled = true;
+            btn.classList.add(pos === item.correctIdx ? "correct" : "wrong");
+          }
+          const num = document.createElement("span");
+          num.className = "order-num";
+          num.textContent = pos >= 0 ? String(pos + 1) : "·";
+          const txt = document.createElement("span");
+          txt.textContent = item.text;
+          btn.append(num, txt);
+
+          btn.addEventListener("click", () => {
+            if (state.orderChecked) return;
+            const idx = state.orderSelection.indexOf(item.id);
+            if (idx >= 0) {
+              state.orderSelection.splice(idx, 1);
+            } else {
+              state.orderSelection.push(item.id);
+            }
+            renderOrderList();
+          });
+          el.orderList.appendChild(btn);
+        }
+        el.btnCheckOrder.disabled = state.orderChecked || state.orderSelection.length !== state.orderItems.length;
+      }
+
+      function checkOrderAnswer() {
+        const task = SEARCH_TASKS[state.searchIdx];
+        const allOk = task.items.every(it => state.orderSelection.indexOf(it.id) === it.correctIdx);
+        state.orderChecked = true;
+        renderOrderList();
+        if (allOk) {
+          state.searchScore += 1;
+          el.searchScoreBadge.textContent = `Score: ${state.searchScore}/${SEARCH_TASKS.length}`;
+          el.searchFeedback.className = "feedback-box ok";
+          el.searchFeedback.textContent = "Helemaal goed! Eerst de Tethysoceaan vol sedimenten, dan subductie, daarna continentale botsing & plooiing, en tot slot opheffing samen met erosie.";
+        } else {
+          el.searchFeedback.className = "feedback-box bad";
+          el.searchFeedback.textContent = "Nog niet helemaal op volgorde. De juiste reeks is: (1) Tethysoceaan met sedimenten → (2) subductie → (3) botsing & plooiing → (4) opheffing & erosie.";
+        }
+        el.searchFeedback.hidden = false;
+        el.btnSearchNext.hidden = false;
+        el.btnSearchNext.textContent = "Bekijk resultaat →";
+      }
+
+      /* =====================================================================
+       * 11. PRACTICE B: QUIZ (6 vragen, 3 opties, Van Westrhenen)
+       * ===================================================================== */
+      function renderQuiz() {
+        const pct = ((state.quizIdx + (state.quizDone ? 1 : 0)) / QUIZ_QUESTIONS.length) * 100;
+        el.quizProgressFill.style.width = `${Math.max(12, pct)}%`;
+
+        if (state.quizDone) {
+          el.quizCard.hidden = true;
+          el.quizSummary.hidden = false;
+          el.quizFinalScore.textContent = `${state.quizScore} / ${QUIZ_QUESTIONS.length}`;
+          let msg = "Blijf nog even oefenen met de tijdlijn bij de fasen die je lastig vond.";
+          if (state.quizScore === 6) msg = "Topscore! Je beheerst het ontstaan van de Alpen op kennis-, inzicht- én toepassingsniveau.";
+          else if (state.quizScore >= 4) msg = "Goed gedaan! Je snapt de hoofdprocessen. Kijk de gemiste vraag gerust nog even terug in Ontdekken.";
+          el.quizFinalText.textContent = msg;
+          return;
+        }
+
+        el.quizCard.hidden = false;
+        el.quizSummary.hidden = true;
+        state.quizAnswered = false;
+        el.quizFeedback.hidden = true;
+        el.btnQuizNext.hidden = true;
+
+        const qObj = QUIZ_QUESTIONS[state.quizIdx];
+        el.quizCounter.textContent = `Vraag ${state.quizIdx + 1} van ${QUIZ_QUESTIONS.length}`;
+        el.quizLevelBadge.textContent = qObj.level;
+        el.quizQuestion.textContent = qObj.q;
+
+        el.quizOptions.innerHTML = "";
+        const letters = ["A", "B", "C"];
+        qObj.options.forEach((optText, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          const l = document.createElement("span");
+          l.className = "quiz-opt-letter";
+          l.textContent = letters[i];
+          const s = document.createElement("span");
+          s.textContent = optText;
+          b.append(l, s);
+          b.addEventListener("click", () => handleQuizAnswer(i));
+          el.quizOptions.appendChild(b);
+        });
+      }
+
+      function handleQuizAnswer(chosenIdx) {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        const qObj = QUIZ_QUESTIONS[state.quizIdx];
+        const isOk = chosenIdx === qObj.correct;
+        if (isOk) state.quizScore += 1;
+
+        Array.from(el.quizOptions.children).forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === qObj.correct) btn.classList.add("is-correct");
+          else if (i === chosenIdx) btn.classList.add("is-wrong");
+          else btn.classList.add("is-dim");
+        });
+
+        el.quizFeedback.className = isOk ? "feedback-box ok" : "feedback-box bad";
+        el.quizFeedback.innerHTML = `<strong>${isOk ? "Goed!" : "Niet helemaal."}</strong> ${qObj.feedback[chosenIdx]}`;
+        el.quizFeedback.hidden = false;
+        el.btnQuizNext.hidden = false;
+        el.btnQuizNext.textContent = state.quizIdx === QUIZ_QUESTIONS.length - 1 ? "Bekijk eindscore →" : "Volgende vraag →";
+      }
+
+      /* =====================================================================
+       * 12. EVENT LISTENERS
+       * ===================================================================== */
+      el.tabOntdekken.addEventListener("click", () => setMode("ontdekken"));
+      el.tabOefenen.addEventListener("click", () => setMode("oefenen"));
+
+      el.btnLabels.addEventListener("click", () => {
+        state.showLabels = !state.showLabels;
+        el.btnLabels.setAttribute("aria-pressed", String(state.showLabels));
+      });
+
+      el.btnFossil.addEventListener("click", () => {
+        state.showFossil = !state.showFossil;
+        el.btnFossil.setAttribute("aria-pressed", String(state.showFossil));
+      });
+
+      el.calloutClose.addEventListener("click", () => {
+        el.sceneCallout.hidden = true;
+      });
+
+      el.btnPlay.addEventListener("click", () => {
+        if (state.t >= 0.995) {
+          state.t = 0;
+          state.targetT = 0;
+        }
+        state.playing = !state.playing;
+        el.btnPlay.textContent = state.playing ? "⏸ Pauze" : "▶ Afspelen";
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        state.playing = false;
+        el.btnPlay.textContent = "▶ Afspelen";
+        state.targetT = 0;
+        el.sceneCallout.hidden = true;
+      });
+
+      el.timeSlider.addEventListener("input", () => {
+        state.playing = false;
+        el.btnPlay.textContent = "▶ Afspelen";
+        const val = Number(el.timeSlider.value) / 1000;
+        state.t = val;
+        state.targetT = val;
+        updateTimelineUI();
+      });
+
+      el.phaseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.playing = false;
+          el.btnPlay.textContent = "▶ Afspelen";
+          const p = Number(btn.dataset.phase);
+          state.targetT = PHASE_TARGETS[p];
+          el.sceneCallout.hidden = true;
+        });
+      });
+
+      el.btnPrevPhase.addEventListener("click", () => {
+        const cur = getPhaseIndex(state.t);
+        if (cur > 0) {
+          state.playing = false;
+          el.btnPlay.textContent = "▶ Afspelen";
+          state.targetT = PHASE_TARGETS[cur - 1];
+        }
+      });
+
+      el.btnNextPhase.addEventListener("click", () => {
+        const cur = getPhaseIndex(state.t);
+        if (cur < PHASES.length - 1) {
+          state.playing = false;
+          el.btnPlay.textContent = "▶ Afspelen";
+          state.targetT = PHASE_TARGETS[cur + 1];
+        }
+      });
+
+      el.btnToggleHook.addEventListener("click", () => {
+        const open = el.hookBody.hidden;
+        el.hookBody.hidden = !open;
+        el.btnToggleHook.setAttribute("aria-expanded", String(open));
+        el.btnToggleHook.textContent = open ? "Inklappen" : "Uitklappen";
+      });
+
+      el.btnHookAnswer.addEventListener("click", () => {
+        const open = el.hookAnswerBox.hidden;
+        el.hookAnswerBox.hidden = !open;
+        el.btnHookAnswer.setAttribute("aria-expanded", String(open));
+        el.btnHookAnswer.textContent = open ? "Verberg antwoord" : "Bekijk het antwoord";
+      });
+
+      el.subTabSearch.addEventListener("click", () => setPracticeSub("search"));
+      el.subTabQuiz.addEventListener("click", () => setPracticeSub("quiz"));
+
+      el.btnCheckOrder.addEventListener("click", checkOrderAnswer);
+      el.btnResetOrder.addEventListener("click", () => {
+        state.orderSelection = [];
+        state.orderChecked = false;
+        el.searchFeedback.hidden = true;
+        el.btnSearchNext.hidden = true;
+        renderOrderList();
+      });
+
+      el.btnSearchHint.addEventListener("click", () => {
+        const task = SEARCH_TASKS[state.searchIdx];
+        el.searchFeedback.className = "feedback-box hint";
+        el.searchFeedback.textContent = `Hint: ${task.hint}`;
+        el.searchFeedback.hidden = false;
+      });
+
+      el.btnSearchNext.addEventListener("click", () => {
+        if (state.searchIdx < SEARCH_TASKS.length - 1) {
+          state.searchIdx += 1;
+        } else {
+          state.searchDone = true;
+        }
+        renderSearchTask();
+      });
+
+      el.btnSearchRestart.addEventListener("click", () => {
+        state.searchIdx = 0;
+        state.searchScore = 0;
+        state.searchDone = false;
+        renderSearchTask();
+      });
+
+      el.btnGoToQuiz.addEventListener("click", () => setPracticeSub("quiz"));
+
+      el.btnQuizNext.addEventListener("click", () => {
+        if (state.quizIdx < QUIZ_QUESTIONS.length - 1) {
+          state.quizIdx += 1;
+        } else {
+          state.quizDone = true;
+        }
+        renderQuiz();
+      });
+
+      el.btnQuizRestart.addEventListener("click", () => {
+        state.quizIdx = 0;
+        state.quizScore = 0;
+        state.quizDone = false;
+        renderQuiz();
+      });
+
+      /* =====================================================================
+       * 13. MAIN ANIMATION LOOP
+       * ===================================================================== */
+      let lastNow = performance.now();
+      window.addEventListener("resize", resizeCanvas);
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastNow) / 1000);
+        lastNow = now;
+
+        if (state.playing) {
+          state.targetT = Math.min(1, state.targetT + dt * 0.095);
+          state.t = state.targetT;
+          if (state.t >= 1) {
+            state.playing = false;
+            el.btnPlay.textContent = "▶ Opnieuw";
+          }
+          updateTimelineUI();
+        } else if (Math.abs(state.targetT - state.t) > 0.0006) {
+          state.t = lerp(state.t, state.targetT, 1 - Math.exp(-dt * 9.5));
+          if (Math.abs(state.targetT - state.t) <= 0.0008) state.t = state.targetT;
+          updateTimelineUI();
+        }
+
+        // Fit 1000x600 logical coordinate system crisply inside canvas (letterboxed cleanly with matching sky/mantle)
+        const cw = el.canvas.width;
+        const ch = el.canvas.height;
+        const scale = Math.min(cw / W, ch / H);
+        const ox = (cw - W * scale) * 0.5;
+        const oy = (ch - H * scale) * 0.5;
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // Seamless backdrop matching sky and mantle if container aspect ratio differs from 1000:600
+        const bgSky = ctx.createLinearGradient(0, oy, 0, oy + 290 * scale);
+        bgSky.addColorStop(0, "#5c96cb");
+        bgSky.addColorStop(0.55, "#9ec7e5");
+        bgSky.addColorStop(0.92, "#dcebf3");
+        bgSky.addColorStop(1, "#f2eee2");
+        ctx.fillStyle = bgSky;
+        ctx.fillRect(0, 0, cw, oy + 300 * scale);
+
+        const bgMantle = ctx.createLinearGradient(0, oy + 300 * scale, 0, ch);
+        bgMantle.addColorStop(0, "#8c2414");
+        bgMantle.addColorStop(1, "#5c130b");
+        ctx.fillStyle = bgMantle;
+        ctx.fillRect(0, oy + 296 * scale, cw, ch - (oy + 296 * scale));
+
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+
+        const g = computeGeo(state.t);
+        drawSkyAndClouds(now);
+        drawBackgroundLandscape(g, now);
+        drawCrossSection(g, now);
+        ctx.restore();
+
+        renderOverlay(g);
+        requestAnimationFrame(frame);
+      }
+
+      /* =====================================================================
+       * 14. INIT
+       * ===================================================================== */
+      resizeCanvas();
+      updateTimelineUI();
+      renderSearchTask();
+      renderQuiz();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
