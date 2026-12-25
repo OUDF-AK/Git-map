@@ -1,6 +1,6 @@
 /**
  * Meneer vd Oudenaller — Aardrijkskunde (Methode De Geo)
- * Beheert klasfilter (standaard "Alle klassen", URL-parameter ?klas=),
+ * Beheert klasfilter (standaard "Alles", URL-parameter ?klas=),
  * topbalk-navigatie, inklapbare hoofdstukken en de optionele 2D-modelstudio.
  */
 (function () {
@@ -15,8 +15,7 @@
       '1',
       '2',
       '3',
-      'kaarten',
-      'landen-vergelijken',
+      'algemeen',
       'handige-links',
       ...curriculum.map((g) => String(g && g.klas ? g.klas : '').trim().toLowerCase()).filter(Boolean)
     ])
@@ -75,12 +74,18 @@
     if (!raw) return null;
     const cleaned = String(raw).trim().toLowerCase().replace(/^klas\s*/, '');
     if (cleaned === 'all' || cleaned === 'alle') return 'alles';
-    if (cleaned === 'algemeen') return 'handige-links';
-    if (cleaned === 'landen' || cleaned === 'landen-cijfers-vergelijken') return 'landen-vergelijken';
+    if (
+      cleaned === 'kaarten' ||
+      cleaned === 'landen' ||
+      cleaned === 'landen-vergelijken' ||
+      cleaned === 'landen-cijfers-vergelijken'
+    ) {
+      return 'algemeen';
+    }
     return VALID_GRADES.includes(cleaned) ? cleaned : null;
   }
 
-  // Standaard altijd "Alle klassen"; alleen een expliciete URL-parameter (?klas=2) selecteert één klas
+  // Standaard altijd "Alles"; alleen een expliciete URL-parameter (?klas=2) selecteert één klas
   function getInitialGrade() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -481,7 +486,7 @@
     });
   }
 
-  // Hero-knoppen (Handige links, Kaarten, Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
+  // Hero-knoppen (Handige links, Algemeen, Klas 1, Klas 2, Klas 3): activeren het klasfilter + scrollen soepel naar het overzicht
   if (heroClassActions) {
     heroClassActions.querySelectorAll('[data-hero-klas]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -557,7 +562,7 @@
     }
   }
 
-  // Initialisatie: altijd standaard "Alle klassen", tenzij ?klas=... in de URL staat
+  // Initialisatie: altijd standaard "Alles", tenzij ?klas=... in de URL staat
   selectGrade(getInitialGrade(), false);
   checkInitialHash();
 })();

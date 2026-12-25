@@ -259,9 +259,9 @@ window.CURRICULUM_DATA = [
     ]
   },
   {
-    klas: 'kaarten',
-    label: 'Kaarten',
-    emptyText: 'Binnenkort nieuwe interactieve kaarten',
+    klas: 'algemeen',
+    label: 'Algemeen',
+    emptyText: 'Binnenkort nieuwe kaarten, data en oefenmodules',
     chapters: [
       {
         id: 'kaarten-wereldkaart',
@@ -275,14 +275,7 @@ window.CURRICULUM_DATA = [
             note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
           }
         ]
-      }
-    ]
-  },
-  {
-    klas: 'landen-vergelijken',
-    label: 'Landen cijfers vergelijken',
-    emptyText: 'Binnenkort nieuwe landendata en grafieken',
-    chapters: [
+      },
       {
         id: 'landen-demografie',
         title: 'Landen cijfers vergelijken',
@@ -295,14 +288,7 @@ window.CURRICULUM_DATA = [
             note: 'Vergelijk twee landen op bevolkingsgroei, geboorte- en sterftecijfer (demografisch transitiemodel), levensverwachting, vruchtbaarheid, verstedelijking, bevolkingsdichtheid en bevolkingsdiagram (leeftijdsopbouw) — met live Wereldbank-cijfers en een doorzoekbare tabel van ~217 landen'
           }
         ]
-      }
-    ]
-  },
-  {
-    klas: 'handige-links',
-    label: 'Handige links',
-    emptyText: 'Binnenkort nieuwe links en modellen',
-    chapters: [
+      },
       {
         id: 'alg-examentraining',
         title: 'Eindexamentraining (HAVO & VWO)',
@@ -321,7 +307,14 @@ window.CURRICULUM_DATA = [
             note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 99 vragen, incl. spiekkaart & voortgang)'
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    klas: 'handige-links',
+    label: 'Handige links',
+    emptyText: 'Binnenkort nieuwe links en modellen',
+    chapters: [
       {
         id: 'alg-kaarten-gis',
         title: 'Interactieve kaarten & GIS',
