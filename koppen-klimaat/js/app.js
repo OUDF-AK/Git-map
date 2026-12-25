@@ -179,6 +179,22 @@
   }
 
   // ---------------- Equirectangular world map renderer ----------------
+  const LAND_REGIONS = ['noord-amerika', 'zuid-amerika', 'europa', 'afrika', 'azie', 'oceanie', 'antarctica'];
+  const LAND_PATHS_MARKUP = (function () {
+    const geo = window.GEO_WORLD_PATHS;
+    if (!geo) return '';
+    const parts = [];
+    for (const key of LAND_REGIONS) {
+      const list = geo[key];
+      if (!Array.isArray(list)) continue;
+      for (const d of list) {
+        parts.push(`<path d="${d}" />`);
+      }
+    }
+    return parts.join('');
+  })();
+  let wmClipUid = 0;
+
   function proj(lon, lat) {
     return {
       x: ((lon + 180) / 360) * 1000,
@@ -200,6 +216,19 @@
     const bgImg = opts.layer === 'climate'
       ? '../wereldkaart/assets/maps/world-climate-beck2023.png'
       : '../wereldkaart/assets/maps/world-relief-osm.png';
+
+    const clipId = 'wm-land-clip-' + (++wmClipUid);
+    const hasClip = LAND_PATHS_MARKUP.length > 0;
+    const defsSvg = hasClip
+      ? `<defs><clipPath id="${clipId}">${LAND_PATHS_MARKUP}</clipPath></defs>`
+      : '';
+    const climateBaseFill = opts.layer === 'climate'
+      ? `<rect x="0" y="0" width="1000" height="500" fill="#E7E4D7" />`
+      : '';
+    const landLayerSvg = hasClip
+      ? `<g clip-path="url(#${clipId})">${climateBaseFill}<image href="${bgImg}" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" /></g>
+         <g fill="none" stroke="#2D6282" stroke-width="0.6" opacity="0.72" pointer-events="none">${LAND_PATHS_MARKUP}</g>`
+      : `${climateBaseFill}<image href="${bgImg}" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" />`;
 
     const eqY = proj(0, 0).y;
     const trNY = proj(0, 23.5).y;
@@ -239,8 +268,10 @@
     container.innerHTML = `
       <div class="wm-svg-wrap">
         <svg class="wm-svg" viewBox="0 0 1000 500" width="100%" role="img" aria-label="Wereldkaart met klimaatstations">
+          ${defsSvg}
+          <rect x="0" y="0" width="1000" height="500" fill="#B0D7EC" />
           <image href="../wereldkaart/assets/maps/world-ocean-osm.png" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" />
-          <image href="${bgImg}" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" />
+          ${landLayerSvg}
 
           <!-- Belangrijke breedtecirkels -->
           <line x1="0" y1="${eqY}" x2="1000" y2="${eqY}" stroke="#162521" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="6 4" />
