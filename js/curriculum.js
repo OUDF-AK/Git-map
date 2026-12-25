@@ -75,14 +75,7 @@ window.CURRICULUM_DATA = [
         id: 'k1-h2',
         title: 'H2 Grote natuurlandschappen op aarde',
         description: '',
-        links: [
-          {
-            title: 'Klimaatsysteem van Köppen (2 letters)',
-            url: 'koppen-klimaat/index.html?from=1',
-            type: 'Uitleg & Oefening',
-            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte WMO-weerstations 1991–2020), interactief stappenplan, oefenquiz met wereldkaart-onthulling en spiekkaart'
-          }
-        ]
+        links: []
       },
       {
         id: 'k1-h4',
@@ -199,12 +192,6 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Klimaatsysteem van Köppen (2 letters)',
-            url: 'koppen-klimaat/index.html',
-            type: 'Uitleg & Oefening',
-            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte WMO-weerstations 1991–2020), interactief stappenplan, oefenquiz (o.a. VS-ronde) met wereldkaart-onthulling en spiekkaart'
-          },
-          {
             title: 'Opbouw van een Amerikaanse stad (Chicago)',
             url: 'modellen/chicago-opbouw.html',
             type: 'Interactieve kaart',
@@ -292,6 +279,19 @@ window.CURRICULUM_DATA = [
             url: 'landen-vergelijken/index.html',
             type: 'Interactieve data',
             note: 'Vergelijk twee landen op bevolkingsgroei, geboorte- en sterftecijfer (demografisch transitiemodel), levensverwachting, vruchtbaarheid, verstedelijking, bevolkingsdichtheid en bevolkingsdiagram (leeftijdsopbouw) — met live Wereldbank-cijfers en een doorzoekbare tabel van ~217 landen'
+          }
+        ]
+      },
+      {
+        id: 'alg-koppen-klimaat',
+        title: 'Klimaatsysteem van Köppen',
+        description: '',
+        links: [
+          {
+            title: 'Klimaatsysteem van Köppen',
+            url: 'koppen-klimaat/index.html',
+            type: 'Uitleg & Oefening',
+            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte weerstations 1991–2020), interactief stappenplan, oefenquiz met wereldkaart-onthulling en spiekkaart'
           }
         ]
       },
