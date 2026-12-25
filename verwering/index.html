@@ -1,0 +1,4006 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Soorten verwering — Klas 2 H2 · ak-oudf.nl</title>
+  <meta name="description" content="Interactieve 3D-maquette over mechanische, chemische en biologische verwering, klimaatinvloed en het verschil met erosie. Klas 2 havo/vwo, H2 Van de bergen naar de zee." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4539'/%3E%3Cpath d='M12 46 L22 19 L34 26 L30 46 Z' fill='%23fcfaf5'/%3E%3Cpath d='M36 22 L49 18 L54 46 L35 46 Z' fill='%23e5f0eb'/%3E%3Cpath d='M34 15 L36 31 L31 35 L33 46' stroke='%23d97706' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       AK-OUDF.NL HUISSTIJL — Soorten verwering (Klas 2 H2)
+       ===================================================================== */
+    :root {
+      --bg: #f3efe6;
+      --panel: #fcfaf5;
+      --card: #ffffff;
+      --soft: #eae4d6;
+      --line: rgba(22, 39, 34, 0.14);
+      --line-strong: rgba(22, 39, 34, 0.26);
+
+      --ink: #162521;
+      --muted: #485c56;
+
+      --green: #1f4539;
+      --green-hover: #16332a;
+      --green-soft: #e5f0eb;
+      --green-line: #bdd4c9;
+
+      --amber: #d97706;
+      --amber-dark: #b45309;
+      --amber-soft: #fef3e2;
+      --amber-line: #f3d19e;
+
+      --terra: #b44324;
+      --terra-soft: #fbeae4;
+      --terra-line: #e7b9aa;
+
+      --ice: #2563eb;
+      --ice-soft: #e6effd;
+
+      --shadow-sm: 0 2px 8px rgba(22, 37, 33, 0.08);
+      --shadow-md: 0 10px 26px rgba(22, 37, 33, 0.14);
+
+      --topbar-h: 54px;
+      --radius: 14px;
+      --radius-sm: 10px;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.46;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2.5px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ---------------- Topbar (54px, vaste opbouw) ---------------- */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 40;
+      box-shadow: 0 1px 10px rgba(22, 37, 33, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fcfaf5;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 7px rgba(31, 69, 57, 0.25);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.08;
+      color: var(--ink);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-btn:hover { color: var(--ink); }
+
+    .mode-btn.active {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .top-btn:hover {
+      background: var(--soft);
+      border-color: var(--line-strong);
+    }
+
+    .top-btn[aria-pressed="true"] {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+      color: var(--green);
+    }
+
+    .back-btn {
+      background: var(--card);
+      border-color: var(--line-strong);
+    }
+
+    .back-btn:hover {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    /* ---------------- Main split-screen workspace ---------------- */
+    .workspace {
+      height: calc(100vh - var(--topbar-h));
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(360px, 460px);
+      background: var(--bg);
+      transition: grid-template-columns 0.25s ease;
+    }
+
+    .workspace.is-practice {
+      grid-template-columns: minmax(0, 0.92fr) minmax(420px, 1.08fr);
+    }
+
+    /* ---------------- Left 3D Stage ---------------- */
+    .stage-wrap {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #b8cde0 0%, #d3e1ec 46%, #e9edf0 76%, #ded9cc 100%);
+      border-right: 1px solid var(--line);
+      transition: background 0.6s ease;
+    }
+
+    .stage-wrap.sky-desert {
+      background: linear-gradient(180deg, #8fb4d9 0%, #c8d8e6 42%, #efe4cf 78%, #dfcfb0 100%);
+    }
+    .stage-wrap.sky-desert-night {
+      background: linear-gradient(180deg, #1d2c42 0%, #31445d 48%, #5b5553 84%, #3c3632 100%);
+    }
+    .stage-wrap.sky-tropic {
+      background: linear-gradient(180deg, #98bfcf 0%, #c5dbd8 48%, #e4ebe2 78%, #d2dac9 100%);
+    }
+    .stage-wrap.sky-karst {
+      background: linear-gradient(180deg, #a8c4da 0%, #cde0ec 48%, #e8eeec 78%, #d6ddd3 100%);
+    }
+    .stage-wrap.sky-neutral {
+      background: linear-gradient(180deg, #bcc9d1 0%, #d6dee2 52%, #e8e5dc 82%, #dad4c6 100%);
+    }
+
+    #canvasMount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvasMount:active { cursor: grabbing; }
+
+    #canvasMount canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle top-left stage badge (very minimal — keeps 3D clean) */
+    .stage-chip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(252, 250, 245, 0.86);
+      border: 1px solid rgba(22, 39, 34, 0.14);
+      backdrop-filter: blur(8px);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(22, 37, 33, 0.08);
+    }
+
+    .stage-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .stage-chip.amber .dot { background: var(--amber); }
+    .stage-chip.ice .dot { background: var(--ice); }
+
+    /* Bottom controls strip (hint + tiny reset) */
+    .stage-footer {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 8px 5px 13px;
+      border-radius: 999px;
+      background: rgba(252, 250, 245, 0.86);
+      border: 1px solid rgba(22, 39, 34, 0.14);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(22, 37, 33, 0.09);
+      font-size: 11.2px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .reset-cam-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .reset-cam-btn:hover {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+      color: var(--green);
+    }
+
+    /* SVG Leader Lines + Outer-Edge Labels */
+    #leaderSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    #labelsLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 11;
+      overflow: hidden;
+    }
+
+    .edge-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(252, 250, 245, 0.94);
+      border: 1.2px solid rgba(22, 39, 34, 0.22);
+      color: var(--ink);
+      font-size: 11.2px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(22, 37, 33, 0.14);
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+
+    .edge-label:hover {
+      border-color: var(--amber);
+      background: #ffffff;
+    }
+
+    .edge-label.selected {
+      background: var(--amber);
+      border-color: var(--amber-dark);
+      color: #ffffff;
+    }
+
+    .edge-label .lbl-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .edge-label.selected .lbl-dot { background: #ffffff; }
+    .edge-label.kind-accent .lbl-dot { background: var(--amber); }
+    .edge-label.kind-water .lbl-dot { background: var(--ice); }
+
+    /* WebGL fallback */
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .fallback-card {
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fallback-card h2 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+
+    .fallback-card p {
+      font-size: 12.8px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* ---------------- Right Side Panel ---------------- */
+    .side-panel {
+      height: 100%;
+      overflow-y: auto;
+      padding: 14px 16px 22px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(22, 39, 34, 0.22) transparent;
+    }
+
+    .side-panel::-webkit-scrollbar { width: 7px; }
+    .side-panel::-webkit-scrollbar-thumb {
+      background: rgba(22, 39, 34, 0.2);
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      box-shadow: 0 1px 4px rgba(22, 37, 33, 0.04);
+    }
+
+    .card-soft {
+      background: var(--soft);
+      border-color: var(--line);
+    }
+
+    .card-green {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+    }
+
+    .card-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-line);
+    }
+
+    .eyebrow {
+      font-size: 10.2px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eyebrow.green { color: var(--green); }
+    .eyebrow.amber { color: var(--amber-dark); }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+
+    .body-sm {
+      font-size: 12.6px;
+      color: var(--ink);
+      line-height: 1.46;
+    }
+
+    .muted-sm {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    /* Inductive intro card */
+    .intro-card {
+      background: linear-gradient(180deg, #fef7ea 0%, #fcfaf5 100%);
+      border: 1px solid var(--amber-line);
+      border-left: 4px solid var(--amber);
+    }
+
+    .intro-card.collapsed {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .intro-q {
+      font-family: var(--font-display);
+      font-size: 14.8px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .hypo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .hypo-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 12.2px;
+      line-height: 1.32;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hypo-btn:hover {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .hypo-btn.picked {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .intro-feedback {
+      font-size: 12px;
+      line-height: 1.42;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--green-soft);
+      border: 1px solid var(--green-line);
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .link-btn:hover { color: var(--amber-dark); }
+
+    /* Sub-nav inside Ontdekken: 5 processen vs Klimaatvergelijker */
+    .discover-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .subtab-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .subtab-btn:hover { color: var(--ink); }
+    .subtab-btn.active {
+      background: var(--card);
+      color: var(--green);
+      box-shadow: 0 1px 4px rgba(22, 37, 33, 0.12);
+    }
+
+    /* Grouped Process Selector */
+    .proc-group {
+      margin-bottom: 8px;
+    }
+    .proc-group:last-child { margin-bottom: 0; }
+
+    .proc-group-label {
+      font-size: 10.6px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .proc-group-label span.sw {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .proc-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .proc-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .proc-btn {
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .proc-btn small {
+      font-size: 10.3px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .proc-btn:hover {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+    }
+
+    .proc-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .proc-btn.active small {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    /* Timeline / Process Slider */
+    .timeline-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.8px;
+      font-weight: 700;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+      color: var(--amber-dark);
+    }
+
+    .play-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background 0.14s ease;
+    }
+    .play-btn:hover { background: var(--green-hover); }
+
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(22, 37, 33, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(22, 37, 33, 0.25);
+      cursor: pointer;
+    }
+
+    .phase-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .phase-pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 10.8px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .phase-pill:hover { border-color: var(--green-line); color: var(--ink); }
+    .phase-pill.active {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+      color: var(--green);
+    }
+
+    /* Kijk-/denkvragen block */
+    .qa-item {
+      padding: 7px 0;
+      border-top: 1px solid var(--line);
+    }
+    .qa-item:first-of-type { border-top: 0; padding-top: 2px; }
+    .qa-item:last-of-type { padding-bottom: 0; }
+
+    .qa-kicker {
+      font-size: 10.4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+      margin-bottom: 2px;
+    }
+
+    .reveal-btn {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--green-line);
+      background: var(--green-soft);
+      color: var(--green);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .reveal-btn:hover { background: var(--green); color: #ffffff; border-color: var(--green); }
+
+    .rule-box {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--panel);
+      border-left: 3px solid var(--green);
+      font-size: 12.2px;
+      line-height: 1.42;
+    }
+
+    /* Selected label context card */
+    .label-focus {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+      border-left: 4px solid var(--amber);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .label-focus-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-close {
+      border: 0;
+      background: transparent;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .mini-close:hover { color: var(--ink); }
+
+    /* Verwering vs Erosie block */
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 7px 0 9px;
+    }
+
+    .contrast-col {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 11.6px;
+      line-height: 1.38;
+    }
+    .contrast-col strong {
+      display: block;
+      font-size: 11.8px;
+      margin-bottom: 2px;
+    }
+    .contrast-col.verw strong { color: var(--green); }
+    .contrast-col.eros strong { color: var(--amber-dark); }
+
+    .erosion-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--amber-line);
+      background: var(--card);
+      color: var(--amber-dark);
+      font-size: 12.2px;
+      font-weight: 700;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .erosion-toggle:hover { background: var(--amber-soft); }
+    .erosion-toggle[aria-pressed="true"] {
+      background: var(--amber);
+      border-color: var(--amber-dark);
+      color: #ffffff;
+    }
+
+    /* ---------------- Klimaatvergelijker ---------------- */
+    .climate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .climate-btn {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .climate-btn small {
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .climate-btn:hover { border-color: var(--green-line); background: var(--green-soft); }
+    .climate-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .climate-btn.active small { color: rgba(255, 255, 255, 0.84); }
+
+    .meter-row {
+      margin-bottom: 7px;
+    }
+    .meter-row:last-child { margin-bottom: 0; }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.4px;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .meter-fill.temp { background: linear-gradient(90deg, #3b82f6, #d97706); }
+    .meter-fill.rain { background: #2563eb; }
+    .meter-fill.mech { background: #485c56; }
+    .meter-fill.chem { background: #d97706; }
+    .meter-fill.bio { background: #1f4539; }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 12.4px;
+      font-weight: 700;
+      transition: background 0.14s ease;
+    }
+    .primary-btn:hover { background: var(--green-hover); }
+    .primary-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.2px;
+      font-weight: 700;
+    }
+    .secondary-btn:hover { background: var(--soft); }
+
+    /* ---------------- Oefenen: Casussen & Quiz ---------------- */
+    .practice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--soft);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .case-scene {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.4px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .case-tag.kennis { background: var(--green-soft); color: var(--green); }
+    .case-tag.inzicht { background: var(--ice-soft); color: #1d4ed8; }
+    .case-tag.toepassing { background: var(--amber-soft); color: var(--amber-dark); }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .opt-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      font-size: 12.6px;
+      line-height: 1.38;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-btn .opt-key {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.is-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .opt-btn.is-correct .opt-key {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .opt-btn.is-wrong {
+      border-color: var(--terra);
+      background: var(--terra-soft);
+      color: var(--ink);
+    }
+    .opt-btn.is-wrong .opt-key {
+      background: var(--terra);
+      color: #ffffff;
+    }
+
+    .opt-btn.is-picked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .fb-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.4px;
+      line-height: 1.46;
+      margin-bottom: 10px;
+    }
+    .fb-box.ok {
+      background: var(--green-soft);
+      border: 1px solid var(--green-line);
+      border-left: 4px solid var(--green);
+    }
+    .fb-box.bad {
+      background: var(--terra-soft);
+      border: 1px solid var(--terra-line);
+      border-left: 4px solid var(--terra);
+    }
+
+    .solo-box {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      font-size: 11.8px;
+      line-height: 1.42;
+    }
+
+    .solo-box strong {
+      display: block;
+      font-size: 10.6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber-dark);
+      margin-bottom: 2px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+    .score-tile {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+    .score-tile strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--green);
+    }
+    .score-tile span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 960px) {
+      html, body { overflow: auto; }
+      .topbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 8px 12px;
+      }
+      .workspace,
+      .workspace.is-practice {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+      .stage-wrap {
+        height: 410px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .side-panel {
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .brand-sub { display: none; }
+      .top-actions { width: 100%; justify-content: flex-end; }
+      .stage-wrap { height: 340px; }
+      .opt-grid, .contrast-grid, .climate-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Vaste bovenbalk -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19L8 7l5 3-2 9" />
+          <path d="M14 9l4-2 3 12h-8" />
+          <path d="M12.5 5l1.2 5.5-2.1 2.2 0.8 5.3" stroke="#f59e0b" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Soorten verwering</h1>
+        <p class="brand-sub">Klas 2 &middot; H2 Van de bergen naar de zee</p>
+      </div>
+    </div>
+
+    <nav class="mode-switch" aria-label="Hoofdonderdelen">
+      <button type="button" id="tabOntdekken" class="mode-btn active" aria-pressed="true">Ontdekken</button>
+      <button type="button" id="tabOefenen" class="mode-btn" aria-pressed="false">Oefenen</button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" id="btnLabels" class="top-btn" aria-pressed="true" title="3D-aanwijslabels tonen of verbergen">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+        <span>Labels</span>
+      </button>
+      <a href="../index.html?klas=2" class="top-btn back-btn">&larr; Startpagina</a>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- LINKS: Schoon 3D-podium -->
+    <section class="stage-wrap" id="stageWrap" aria-label="Interactief 3D-model van verwering">
+      <div id="canvasMount"></div>
+
+      <svg id="leaderSvg" aria-hidden="true"></svg>
+      <div id="labelsLayer" aria-live="polite"></div>
+
+      <div class="stage-chip" id="stageChip">
+        <span class="dot"></span>
+        <span id="stageChipText">Vorstverwering &middot; Mechanisch</span>
+      </div>
+
+      <div class="stage-footer">
+        <span>Sleep = draaien &middot; Scroll = zoomen &middot; Klik op label</span>
+        <button type="button" id="btnResetCam" class="reset-cam-btn">&#8634; Reset aanzicht</button>
+      </div>
+
+      <!-- Fallback als WebGL of CDN niet beschikbaar is -->
+      <div id="webglFallback" class="webgl-fallback" hidden>
+        <div class="fallback-card">
+          <h2>3D-weergave niet beschikbaar</h2>
+          <p>WebGL of het 3D-bibliotheekbestand kon niet worden geladen. Hieronder zie je een beknopt schema; de <strong>Klimaatvergelijker</strong> en het tabblad <strong>Oefenen</strong> werken gewoon volledig door.</p>
+          <svg viewBox="0 0 360 120" width="100%" aria-label="Schematisch overzicht van verwering en erosie">
+            <rect x="6" y="10" width="110" height="96" rx="10" fill="#e5f0eb" stroke="#1f4539" stroke-width="1.5"/>
+            <text x="61" y="34" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" font-weight="700" fill="#1f4539">Mechanisch</text>
+            <path d="M36 86 L56 48 L66 86 Z M69 48 L88 86 L72 86 Z" fill="#8b9499" stroke="#162521" stroke-width="1"/>
+            <rect x="61" y="50" width="5" height="22" fill="#2563eb"/>
+            <text x="61" y="99" text-anchor="middle" font-size="9.5" fill="#485c56">Vorst &middot; Insolatie</text>
+
+            <rect x="125" y="10" width="110" height="96" rx="10" fill="#fef3e2" stroke="#d97706" stroke-width="1.5"/>
+            <text x="180" y="34" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" font-weight="700" fill="#b45309">Chemisch</text>
+            <path d="M148 86 L148 52 L212 52 L212 86 Z" fill="#d8cfbd" stroke="#162521" stroke-width="1"/>
+            <ellipse cx="180" cy="72" rx="18" ry="12" fill="#2a3d42"/>
+            <text x="180" y="99" text-anchor="middle" font-size="9.5" fill="#485c56">Oplossing &middot; Oxidatie</text>
+
+            <rect x="244" y="10" width="110" height="96" rx="10" fill="#e5f0eb" stroke="#1f4539" stroke-width="1.5"/>
+            <text x="299" y="34" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" font-weight="700" fill="#1f4539">Biologisch</text>
+            <rect x="272" y="64" width="54" height="22" fill="#9a9386" stroke="#162521" stroke-width="1"/>
+            <circle cx="299" cy="48" r="10" fill="#2d6346"/>
+            <path d="M299 58 L299 66 M299 66 L291 81 M299 66 L307 82" stroke="#5b3d24" stroke-width="2.5" fill="none"/>
+            <text x="299" y="99" text-anchor="middle" font-size="9.5" fill="#485c56">Wortels &middot; Korstmos</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECHTS: Warm-crème zijpaneel -->
+    <aside class="side-panel" id="sidePanel" aria-label="Uitleg en oefeningen">
+
+      <!-- ============ TAB 1: ONTDEKKEN ============ -->
+      <div id="paneOntdekken" style="display:flex; flex-direction:column; gap:11px;">
+
+        <!-- Inductieve instapkaart -->
+        <section class="card intro-card" id="introCard">
+          <div id="introOpen">
+            <div class="eyebrow amber">
+              <span>Eerst even denken</span>
+              <button type="button" class="link-btn" id="btnSkipIntro" style="font-size:11px;">Sla over</button>
+            </div>
+            <p class="intro-q">Hoe kan keihard gesteente hoog in de bergen uit elkaar vallen zonder dat er een rivier langsstroomt?</p>
+            <div class="hypo-list" id="hypoList">
+              <button type="button" class="hypo-btn" data-hypo="0">A. De wind blaast in de bergen zo hard dat hele rotswanden afbreken.</button>
+              <button type="button" class="hypo-btn" data-hypo="1">B. Water in kleine scheuren bevriest en duwt de rots van binnenuit open.</button>
+              <button type="button" class="hypo-btn" data-hypo="2">C. Alleen door aardbevingen kunnen rotsen hoog in de bergen splijten.</button>
+            </div>
+            <div id="introFeedback" class="intro-feedback" hidden></div>
+            <button type="button" class="primary-btn" id="btnStartExplore" style="width:100%;">
+              Eerst zelf kijken met de tijdbalk &rarr;
+            </button>
+          </div>
+          <div id="introCollapsed" hidden style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;">
+            <span class="muted-sm"><strong>Instapvraag:</strong> Hoe breekt een bergrots zonder rivier?</span>
+            <button type="button" class="link-btn" id="btnReopenIntro">Toon</button>
+          </div>
+        </section>
+
+        <!-- Subtab: Processen vs Klimaatvergelijker -->
+        <div class="discover-tabs" role="tablist" aria-label="Onderzoeksoverzicht">
+          <button type="button" id="subProcesses" class="subtab-btn active" role="tab" aria-selected="true">Soorten verwering</button>
+          <button type="button" id="subClimate" class="subtab-btn" role="tab" aria-selected="false">Klimaatvergelijker</button>
+        </div>
+
+        <!-- SUBVIEW A: 5 Processen -->
+        <div id="viewProcesses" style="display:flex; flex-direction:column; gap:11px;">
+
+          <section class="card" aria-label="Kies een type verwering">
+            <div class="eyebrow">Kies een proces om in 3D te bekijken</div>
+
+            <div class="proc-group">
+              <div class="proc-group-label"><span class="sw" style="background:#485c56"></span>Mechanische (fysische) verwering &mdash; <em>zelfde stof, kleinere stukken</em></div>
+              <div class="proc-row">
+                <button type="button" class="proc-btn active" data-proc="vorst">
+                  <span>Vorstverwering</span>
+                  <small>Water bevriest in spleten</small>
+                </button>
+                <button type="button" class="proc-btn" data-proc="insolatie">
+                  <span>Insolatieverwering</span>
+                  <small>Hete dag &amp; koude nacht</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="proc-group">
+              <div class="proc-group-label"><span class="sw" style="background:#d97706"></span>Chemische verwering &mdash; <em>stof verandert door reactie</em></div>
+              <div class="proc-row">
+                <button type="button" class="proc-btn" data-proc="oplossing">
+                  <span>Oplossing (carbonatatie)</span>
+                  <small>Kalksteen &amp; grotten</small>
+                </button>
+                <button type="button" class="proc-btn" data-proc="oxidatie">
+                  <span>Oxidatie</span>
+                  <small>IJzerhoudende rots roest</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="proc-group">
+              <div class="proc-group-label"><span class="sw" style="background:#1f4539"></span>Biologische verwering &mdash; <em>levende organismen</em></div>
+              <div class="proc-row single">
+                <button type="button" class="proc-btn" data-proc="biologisch">
+                  <span>Wortels &amp; korstmossen</span>
+                  <small>Mechanisch openwrikken + zwakke zuren</small>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tijdbalk & Afspelen -->
+          <section class="card" aria-label="Tijd- en processchuifregelaar">
+            <div class="timeline-top">
+              <span class="eyebrow" style="margin:0;">Proces in de tijd</span>
+              <span class="stage-badge" id="stageBadge">Begin</span>
+            </div>
+            <div class="play-row">
+              <button type="button" class="play-btn" id="btnPlayPause" aria-pressed="false">
+                <span id="playIcon">&#9654;</span>
+                <span id="playText">Afspelen</span>
+              </button>
+              <input type="range" id="timeSlider" class="time-slider" min="0" max="1" step="0.005" value="0.06" aria-label="Voortgang van het verweringsproces" />
+            </div>
+            <div class="phase-pills">
+              <button type="button" class="phase-pill active" data-t="0.08">Begin</button>
+              <button type="button" class="phase-pill" data-t="0.52">Verwering actief</button>
+              <button type="button" class="phase-pill" data-t="0.96">Sterk verweerd</button>
+            </div>
+          </section>
+
+          <!-- Geselecteerde 3D-label context -->
+          <section class="card label-focus" id="labelFocusCard" hidden>
+            <div class="label-focus-head">
+              <strong id="labelFocusTitle" style="font-size:13px; color:var(--ink);">Onderdeel</strong>
+              <button type="button" class="mini-close" id="btnCloseLabelFocus" aria-label="Sluit toelichting">&times;</button>
+            </div>
+            <p class="body-sm" id="labelFocusText"></p>
+          </section>
+
+          <!-- Kijk-/denkvragenkaart -->
+          <section class="card" id="insightCard">
+            <div class="eyebrow green" id="insightType">Mechanische verwering</div>
+            <h2 class="section-title" id="insightTitle">Vorstverwering</h2>
+
+            <div class="qa-item">
+              <div class="qa-kicker">Wat zie je?</div>
+              <p class="body-sm" id="obsText"></p>
+            </div>
+
+            <div class="qa-item">
+              <div class="qa-kicker">Waardoor gebeurt dit?</div>
+              <p class="muted-sm" id="whyPrompt">Verschuif eerst de tijdbalk en bedenk zelf wat er met het gesteente gebeurt.</p>
+              <button type="button" class="reveal-btn" id="btnRevealRule" aria-expanded="false">Toon kernregel &darr;</button>
+              <div class="rule-box" id="ruleBox" hidden></div>
+            </div>
+
+            <div class="qa-item">
+              <div class="qa-kicker">Waar op aarde zie je dit het meest?</div>
+              <p class="body-sm" id="whereText"></p>
+            </div>
+          </section>
+
+          <!-- Misconceptie-blok: Verwering != Erosie -->
+          <section class="card card-amber">
+            <div class="eyebrow amber">Let op &mdash; veelgemaakte fout</div>
+            <p class="body-sm" style="margin-bottom:4px;"><strong>Verwering is niet hetzelfde als erosie.</strong> In H2 (dalvorming) werken ze vlak na elkaar:</p>
+            <div class="contrast-grid">
+              <div class="contrast-col verw">
+                <strong>Verwering (ter plekke)</strong>
+                Gesteente valt uiteen of verandert van stof, maar blijft op dezelfde plek liggen.
+              </div>
+              <div class="contrast-col eros">
+                <strong>Erosie (wegvoeren)</strong>
+                Rivier, ijs, wind of zwaartekracht voert het losse materiaal af en slijpt een V- of U-dal uit.
+              </div>
+            </div>
+            <button type="button" class="erosion-toggle" id="btnErosionToggle" aria-pressed="false">
+              <span>Toon erosie-effect in 3D (stroom voert puin af)</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- SUBVIEW B: Klimaatvergelijker -->
+        <div id="viewClimate" style="display:flex; flex-direction:column; gap:11px;" hidden>
+          <section class="card">
+            <div class="eyebrow green">Oorzaak &amp; gevolg &mdash; klimaat stuurt verwering</div>
+            <h2 class="section-title">Waar overheerst welk type?</h2>
+            <p class="muted-sm" style="margin-bottom:9px;">Verwering heeft nooit één oorzaak. De combinatie van <strong>temperatuur</strong> (ook vorstdagen!) en <strong>vocht/neerslag</strong> bepaalt welk proces het snelst gaat.</p>
+
+            <div class="climate-grid" id="climateGrid">
+              <button type="button" class="climate-btn active" data-climate="hooggebergte">
+                <span>Hooggebergte</span>
+                <small>Koud, veel vorst &amp; neerslag</small>
+              </button>
+              <button type="button" class="climate-btn" data-climate="woestijn">
+                <span>Woestijn</span>
+                <small>Heet overdag, koud ’s nachts, droog</small>
+              </button>
+              <button type="button" class="climate-btn" data-climate="tropen">
+                <span>Tropisch regenwoud</span>
+                <small>Altijd warm &amp; erg nat</small>
+              </button>
+              <button type="button" class="climate-btn" data-climate="nederland">
+                <span>Nederland</span>
+                <small>Gematigd, nat &amp; af en toe vorst</small>
+              </button>
+            </div>
+
+            <div class="card card-soft" style="padding:10px 11px; margin-bottom:10px;">
+              <div class="meter-row">
+                <div class="meter-head"><strong>Temperatuur &amp; schommeling</strong><span id="climTempLbl"></span></div>
+                <div class="meter-track"><div class="meter-fill temp" id="climTempBar" style="width:30%"></div></div>
+              </div>
+              <div class="meter-row">
+                <div class="meter-head"><strong>Neerslag / vocht</strong><span id="climRainLbl"></span></div>
+                <div class="meter-track"><div class="meter-fill rain" id="climRainBar" style="width:70%"></div></div>
+              </div>
+            </div>
+
+            <div class="eyebrow">Sterkte van elk type verwering</div>
+            <div class="meter-row">
+              <div class="meter-head"><span>Mechanische verwering</span><strong id="climMechLbl"></strong></div>
+              <div class="meter-track"><div class="meter-fill mech" id="climMechBar" style="width:90%"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>Chemische verwering</span><strong id="climChemLbl"></strong></div>
+              <div class="meter-track"><div class="meter-fill chem" id="climChemBar" style="width:20%"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>Biologische verwering</span><strong id="climBioLbl"></strong></div>
+              <div class="meter-track"><div class="meter-fill bio" id="climBioBar" style="width:25%"></div></div>
+            </div>
+
+            <p class="body-sm" id="climExplain" style="margin:10px 0 9px;"></p>
+            <button type="button" class="primary-btn" id="btnClimShow3D" style="width:100%;">
+              Bekijk dominant proces in 3D &rarr;
+            </button>
+          </section>
+
+          <section class="card card-green">
+            <div class="eyebrow green">Vuistregel om te onthouden</div>
+            <p class="body-sm">Hoe <strong>warmer én natter</strong> het klimaat, hoe sneller <strong>chemische verwering</strong> verloopt (reacties met water, CO<sub>2</sub> en zuurstof gaan sneller). Schommelingen rond <strong>0 &deg;C</strong> of grote <strong>dag-nachtverschillen</strong> versnellen juist <strong>mechanische verwering</strong>.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- ============ TAB 2: OEFENEN ============ -->
+      <div id="paneOefenen" style="display:flex; flex-direction:column; gap:11px;" hidden>
+        <div class="discover-tabs" role="tablist" aria-label="Oefenonderdelen">
+          <button type="button" id="subCases" class="subtab-btn active" role="tab" aria-selected="true">A. Herkennen (6)</button>
+          <button type="button" id="subQuiz" class="subtab-btn" role="tab" aria-selected="false">B. Quiz (7 vragen)</button>
+        </div>
+
+        <!-- A. Herkennen & Toepassen (Casussen) -->
+        <section class="card" id="viewCases">
+          <div class="practice-header">
+            <span class="eyebrow green" id="caseProgressLbl" style="margin:0;">Casus 1 van 6</span>
+            <span class="stage-badge" id="caseScoreBadge">Score: 0 / 0</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="caseProgressFill" style="width:16.6%"></div></div>
+
+          <div id="caseBody">
+            <div class="case-scene">
+              <span class="case-tag" id="caseTag">Praktijksituatie</span>
+              <h2 class="section-title" id="caseTitle" style="font-size:16px;"></h2>
+              <p class="body-sm" id="caseText"></p>
+            </div>
+
+            <div class="eyebrow" id="caseStep1Label">Stap 1 &mdash; Welk hoofdtype past hierbij?</div>
+            <div class="opt-grid" id="caseTypeOpts"></div>
+
+            <div id="caseStep2Wrap" hidden>
+              <div class="eyebrow" id="caseStep2Label">Stap 2 &mdash; Welk mechanisme gebeurt hier?</div>
+              <div class="opt-stack" id="caseMechOpts"></div>
+            </div>
+
+            <div id="caseFeedback" hidden></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <button type="button" class="secondary-btn" id="btnCaseReset">Opnieuw beginnen</button>
+              <button type="button" class="primary-btn" id="btnCaseNext" hidden>Volgende casus &rarr;</button>
+            </div>
+          </div>
+
+          <div id="caseSummary" hidden>
+            <h2 class="section-title">Goed geoefend met herkennen!</h2>
+            <p class="body-sm" id="caseSummaryText" style="margin-bottom:10px;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="primary-btn" id="btnCaseToQuiz">Ga naar de Quiz (7 vragen) &rarr;</button>
+              <button type="button" class="secondary-btn" id="btnCaseRestart">Casussen opnieuw</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. Quiz (7 vragen, Van Westrhenen, 3 opties) -->
+        <section class="card" id="viewQuiz" hidden>
+          <div class="practice-header">
+            <span class="eyebrow green" id="quizProgressLbl" style="margin:0;">Vraag 1 van 7</span>
+            <span class="stage-badge" id="quizScoreBadge">Score: 0 / 0</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="quizProgressFill" style="width:14.3%"></div></div>
+
+          <div id="quizBody">
+            <div class="case-scene">
+              <span class="case-tag" id="quizLevelTag">Kennis</span>
+              <p class="body-sm" id="quizQuestion" style="font-weight:700; font-size:13.4px;"></p>
+            </div>
+
+            <div class="opt-stack" id="quizOpts"></div>
+            <div id="quizFeedback" hidden></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <button type="button" class="secondary-btn" id="btnQuizRestartInline">Herstart quiz</button>
+              <button type="button" class="primary-btn" id="btnQuizNext" hidden>Volgende vraag &rarr;</button>
+            </div>
+          </div>
+
+          <div id="quizSummary" hidden>
+            <h2 class="section-title">Quiz afgerond!</h2>
+            <p class="body-sm" id="quizSummaryIntro"></p>
+            <div class="score-grid">
+              <div class="score-tile"><strong id="scKennis">0/2</strong><span>Kennis</span></div>
+              <div class="score-tile"><strong id="scInzicht">0/3</strong><span>Inzicht</span></div>
+              <div class="score-tile"><strong id="scToepassing">0/2</strong><span>Toepassing</span></div>
+            </div>
+            <p class="muted-sm" id="quizAdvice" style="margin-bottom:11px;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="primary-btn" id="btnQuizRestart">Quiz opnieuw maken</button>
+              <button type="button" class="secondary-btn" id="btnQuizBackDiscover">Terug naar 3D-model</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Three.js r147 UMD met multi-CDN fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    (function loadThreeFallback() {
+      if (window.THREE) return;
+      var urls = [
+        "https://unpkg.com/three@0.147.0/build/three.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/r147/three.min.js"
+      ];
+      function tryNext(i) {
+        if (window.THREE || i >= urls.length) {
+          if (!window.THREE && typeof window.__showWebglFallback === "function") {
+            window.__showWebglFallback();
+          }
+          return;
+        }
+        var s = document.createElement("script");
+        s.src = urls[i];
+        s.onload = function () {
+          if (window.THREE && typeof window.__bootWeathering3D === "function") {
+            window.__bootWeathering3D();
+          }
+        };
+        s.onerror = function () { tryNext(i + 1); };
+        document.head.appendChild(s);
+      }
+      tryNext(0);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. VAKINHOUD (100% zelfgeschreven voor 2 havo/vwo, H2)
+         ===================================================================== */
+      const PROCESSES = {
+        vorst: {
+          id: "vorst",
+          title: "Vorstverwering",
+          shortTitle: "Vorstverwering",
+          group: "Mechanisch",
+          groupColor: "ice",
+          skyClass: "",
+          camPreset: { theta: 0.62, phi: 1.06, radius: 13.6 },
+          stages: [
+            { max: 0.34, label: "Water in spleet", obs: "Smeltwater en regen zakken diep in een smalle verticale scheur in de koude bergrots." },
+            { max: 0.68, label: "Bevriest (~9% groter)", obs: "Rond 0 °C bevriest het water tot ijs. Doordat ijs ongeveer 9% meer ruimte inneemt, duwt de ijswig het rotsblok zichtbaar naar buiten." },
+            { max: 1.01, label: "Rots splijt & puin", obs: "Na herhaaldelijk bevriezen en ontdooien scheurt het blok los. Scherpe, hoekige puinblokken stapelen zich onderaan de wand op tot een puinhelling." }
+          ],
+          rule: "Bij <strong>vorstverwering</strong> zakt water in een rotsspleet en bevriest rond <strong>0 &deg;C</strong>. IJs zet ongeveer <strong>9% uit</strong> en werkt als een wig. Na vaak bevriezen en dooien splijt de rots in hoekig puin, terwijl de <strong>samenstelling van het gesteente gelijk blijft</strong>.",
+          where: "Hooggebergten (zoals de Alpen en de Himalaya) en poolstreken waar de temperatuur vaak op en neer beweegt rond het vriespunt. Ook in asfalt en baksteen in Nederland na een strenge nacht.",
+          labels: [
+            { id: "crack", text: "Water → ijswig (+9%)", kind: "water", world: [0.35, 2.35, 0.2], edge: "top", info: "Vloeibaar water past diep in kleine scheuren. Bij bevriezen zet het uit en oefent het enorme druk uit op de rotswanden." },
+            { id: "split", text: "Gespleten rotsblok", kind: "accent", world: [1.55, 1.95, 0.35], edge: "right", info: "Door steeds opnieuw bevriezen en dooien verbreedt de spleet. Uiteindelijk breekt dit hele blok los van de vaste rots." },
+            { id: "talus", text: "Puinhelling (ter plekke)", kind: "default", world: [2.65, 0.15, 1.2], edge: "bottom", info: "De hoekige brokken blijven onderaan de rots liggen: dat is nog steeds verwering (plus een klein stukje vallen door de zwaartekracht). Pas als een gletsjer of rivier ze afvoert heet het erosie." },
+            { id: "strata", text: "Onverweerde rotslagen", kind: "default", world: [-2.3, 0.9, 1.95], edge: "left", info: "De samenstelling van het gesteente verandert niet: de grote rots en de kleine puinstukken bestaan uit precies hetzelfde materiaal." }
+          ]
+        },
+
+        insolatie: {
+          id: "insolatie",
+          title: "Temperatuurverwering (insolatie)",
+          shortTitle: "Insolatieverwering",
+          group: "Mechanisch",
+          groupColor: "amber",
+          skyClass: "sky-desert",
+          camPreset: { theta: 0.66, phi: 1.08, radius: 13.0 },
+          stages: [
+            { max: 0.34, label: "Hete dag / koele nacht", obs: "De buitenste schil van de ronde woestijnrots wordt overdag gloeiend heet in de zon en koelt ’s nachts sterk af." },
+            { max: 0.68, label: "Spanning & scheuren", obs: "De buitenkant zet telkens uit en krimpt weer, terwijl de kern koeler blijft. Daardoor ontstaan gebogen scheuren parallel aan het oppervlak." },
+            { max: 1.01, label: "Afschilfering", obs: "Dunne, gebogen rotsplaten laten als uienlagen los en glijden om de rots heen omlaag. De chemische samenstelling blijft gelijk." }
+          ],
+          rule: "Bij <strong>insolatie- of temperatuurverwering</strong> warmt de zon de buitenlaag overdag sterk op en koelt deze ’s nachts snel af. Door herhaaldelijk <strong>uitzetten en krimpen</strong> ontstaan spanningen, waardoor de buitenste laag <strong>scheurt en afschilfert</strong>.",
+          where: "Droge woestijnen en hoogvlakten met onbewolkte hemel (zoals de Sahara en de Australische Outback), waar het verschil tussen dag- en nachttemperatuur makkelijk 30 tot 40 &deg;C is.",
+          labels: [
+            { id: "sunheat", text: "Sterke opwarming (dag)", kind: "accent", world: [0.0, 2.75, 0.0], edge: "top", info: "Steen geleidt warmte traag: alleen de buitenste centimeters zetten overdag sterk uit. ’s Nachts krimpen diezelfde lagen weer snel." },
+            { id: "shell", text: "Loslatende schilfers", kind: "default", world: [1.55, 1.5, 0.85], edge: "right", info: "Zo’n afgebladderde schil lijkt op een schil van een ui. Dit verschijnsel heet afschilfering (exfoliatie)." },
+            { id: "core", text: "Stabiele rotskern", kind: "default", world: [-1.45, 1.25, 1.1], edge: "left", info: "De binnenkant van de kei heeft veel minder last van temperatuurverschillen en blijft daarom harder en compacter." },
+            { id: "flakes", text: "Afgebroken scherven", kind: "default", world: [1.9, -0.05, 1.85], edge: "bottom", info: "De droge scherven blijven aan de voet van de rots liggen tot incidentele wind of een stortbui ze wegvoert (erosie)." }
+          ]
+        },
+
+        oplossing: {
+          id: "oplossing",
+          title: "Oplossing / carbonatatie",
+          shortTitle: "Oplossing",
+          group: "Chemisch",
+          groupColor: "amber",
+          skyClass: "sky-karst",
+          camPreset: { theta: 0.42, phi: 1.18, radius: 14.0 },
+          stages: [
+            { max: 0.34, label: "Zuur regenwater sijpelt in", obs: "Regenwater neemt CO₂ uit de lucht en bodem op en wordt heel licht zuur. Het zakt weg in fijne verticale scheuren in het kalksteen." },
+            { max: 0.68, label: "Spleten & holte groeien", obs: "Het kalksteen lost langzaam op in het water. Bovenop zakt een kommetje (doline) in en onderin ontstaat een groeiende grot met stromend water." },
+            { max: 1.01, label: "Druipsteengrot & karst", obs: "Ondergronds groeit een ruime kalksteengrot met stalactieten aan het plafond, stalagmieten op de vloer en een verbonden zuil boven de rivier." }
+          ],
+          rule: "<strong>Oplossing (carbonatatie)</strong> is chemische verwering: licht zuur regenwater (water + opgelost <strong>CO<sub>2</sub></strong>) reageert met <strong>kalksteen</strong> en lost het op. De rots verandert dus van samenstelling en vormt dolines, karstpijpen en grotten.",
+          where: "Kalksteengebieden (karstlandschappen) met voldoende regen, zoals de Ardennen (Grotten van Han), Slovenië, Zuid-Limburg (mergel) en Zuidoost-Azië.",
+          labels: [
+            { id: "doline", text: "Doline (inzakkingskom)", kind: "default", world: [-0.9, 2.35, -0.4], edge: "top", info: "Waar kalksteen vlak onder het oppervlak weg-oplost, zakt de bovenlaag in tot een ondiep kommetje: een doline." },
+            { id: "pipe", text: "Verticale scheur / karstpijp", kind: "water", world: [0.25, 1.45, 0.75], edge: "right", info: "Via verbrede verticale scheuren en een karstpijp verdwijnt het oppervlaktewater naar beneden in de berg." },
+            { id: "drip", text: "Stalactiet, stalagmiet & zuil", kind: "accent", world: [0.95, 0.25, 1.75], edge: "right", info: "Wanneer kalkrijk water in de grot verdampt, slaat een piepklein beetje kalk weer neer: hangend (stalactiet), staand (stalagmiet) of samengegroeid (zuil)." },
+            { id: "river", text: "Ondergrondse rivier & bron", kind: "water", world: [-1.45, -0.78, 1.95], edge: "bottom", info: "Het opgeloste kalk en het water verzamelen zich in een ondergrondse rivier die lagerop als waterbron weer naar buiten stroomt." }
+          ]
+        },
+
+        oxidatie: {
+          id: "oxidatie",
+          title: "Oxidatie (roesten)",
+          shortTitle: "Oxidatie",
+          group: "Chemisch",
+          groupColor: "amber",
+          skyClass: "sky-tropic",
+          camPreset: { theta: 0.56, phi: 1.09, radius: 13.4 },
+          stages: [
+            { max: 0.34, label: "IJzer ontmoet O₂ & water", obs: "Het grijze, ijzerhoudende gesteente staat bloot aan vochtige warme lucht. Langs het buitenoppervlak begint een lichte oranjebruine verkleuring." },
+            { max: 0.68, label: "Roestkorst dringt dieper", obs: "Zuurstof en water dringen langs poriën en scheuren dieper door. Het ijzer reageert tot ijzeroxide (roest): de rots kleurt diep roodbruin en wordt brosser." },
+            { max: 1.01, label: "Zachte korst brokkelt af", obs: "De roodbruine verweringslaag is veel zwakker dan de oorspronkelijke grijze rots. Hele schillen brokkelen af tot roestgruis aan de voet." }
+          ],
+          rule: "Bij <strong>oxidatie</strong> reageren ijzerhoudende mineralen in het gesteente met <strong>zuurstof (O<sub>2</sub>) en water</strong>. Er ontstaat een nieuwe stof (ijzeroxide, oftewel <strong>roest</strong>) die het gesteente <strong>roodbruin verkleurt en zachter maakt</strong>.",
+          where: "Vooral in warme en vochtige gebieden zoals het tropisch regenwoud en tropische savannes (roodbruine bodems in Brazilië, West-Afrika en Noord-Australië), omdat warmte en vocht chemische reacties versnellen.",
+          labels: [
+            { id: "forest", text: "Warm & vochtig milieu", kind: "default", world: [-1.1, 2.55, -0.5], edge: "top", info: "Hoge temperaturen en veel neerslag geven chemische reacties een enorme versnelling — precies daarom is roesten in de tropen zo sterk." },
+            { id: "crust", text: "Roodbruine roestkorst", kind: "accent", world: [1.15, 1.45, 1.3], edge: "right", info: "De nieuwe stof (ijzeroxide) heeft een andere kleur én een losser kristalrooster dan het harde grijze gesteente erachter." },
+            { id: "coreox", text: "Grijs ijzerhoudend gesteente", kind: "default", world: [-2.15, 1.0, 1.45], edge: "left", info: "Diep binnenin de rots is zuurstof nog niet doorgedrongen, dus daar zie je de oorspronkelijke kleur en hardheid nog." },
+            { id: "gravel", text: "Verbrokkeld roestgruis", kind: "default", world: [1.75, -0.05, 1.95], edge: "bottom", info: "Het roestige gesteente verbrokkelt makkelijk in kleine korrels en fijn roodachtig zand of klei." }
+          ]
+        },
+
+        biologisch: {
+          id: "biologisch",
+          title: "Biologische verwering",
+          shortTitle: "Wortels & korstmossen",
+          group: "Biologisch",
+          groupColor: "green",
+          skyClass: "",
+          camPreset: { theta: 0.62, phi: 1.06, radius: 13.6 },
+          stages: [
+            { max: 0.34, label: "Zaadje & korstmos vestigen", obs: "Op een dunne bodemlaag kiemt een boom. Dun wortelhaar zoekt een smalle spleet op zoek naar water, en groengrijze korstmossen groeien op de rots." },
+            { max: 0.68, label: "Worteldruk & zwakke zuren", obs: "De wortels worden elk jaar dikker en langer (mechanische werking) en scheiden samen met de korstmossen zwakke zuren af die mineralen aantasten (chemisch)." },
+            { max: 1.01, label: "Spleet opengewrikt", obs: "De dikke wortels wiggen het buitenste rotsblok helemaal open. Delen breken los en rollen naar beneden, terwijl korstmossen het rotsvlak verder aantasten." }
+          ],
+          rule: "Bij <strong>biologische verwering</strong> maken <strong>planten, wortels, (korst)mossen en gravende dieren</strong> gesteente kapot. Dat werkt <strong>dubbel</strong>: wortels drukken rotsen <em>mechanisch</em> open, én wortels en korstmossen geven <em>chemische</em> zuren af.",
+          where: "Overal waar leven mogelijk is: van beboste berghellingen en oude muren tot in steden (denk aan boomwortels onder stoeptegels). Korstmossen overleven zelfs op kale rotsen hoog in de bergen.",
+          labels: [
+            { id: "tree", text: "Groeiende boom", kind: "default", world: [-0.25, 3.6, -0.35], edge: "top", info: "Zolang de boom groeit, worden niet alleen de takken dikker, maar ook de wortels onder de grond en in de rotsspleten." },
+            { id: "roots", text: "Wortels (mechanisch)", kind: "accent", world: [0.55, 1.35, 1.15], edge: "right", info: "Dikkende wortels werken als levende houten wiggen: ze oefenen jaar na jaar druk uit en wrikken de spleet steeds verder open." },
+            { id: "lichen", text: "Korstmossen (chemisch)", kind: "default", world: [-1.55, 1.65, 1.45], edge: "left", info: "Korstmossen produceren zwakke organische zuren die het bovenste laagje gesteente chemisch verzwakken en omzetten in het begin van een bodem." },
+            { id: "fallen", text: "Losgewrikte blokken", kind: "default", world: [2.25, 0.05, 1.4], edge: "bottom", info: "Wanneer het blok helemaal vrijkomt, verhoogt dat de kans op vallend gesteente en op het verder wegspoelen ervan door water (erosie)." }
+          ]
+        }
+      };
+
+      const CLIMATES = {
+        hooggebergte: {
+          title: "Hooggebergte (bijv. Alpen)",
+          tempLbl: "Koud, vaak rond 0 °C",
+          tempPct: 24,
+          rainLbl: "Hoog (sneeuw & regen)",
+          rainPct: 78,
+          mech: 92, chem: 22, bio: 24,
+          dominantProc: "vorst",
+          explain: "Door de vele wisselingen rond het vriespunt én voldoende water overheerst <strong>vorstverwering</strong> (mechanisch). Chemische reacties verlopen traag omdat het er meestal koud is."
+        },
+        woestijn: {
+          title: "Woestijn (bijv. Sahara)",
+          tempLbl: "Groot dag-nachtverschil",
+          tempPct: 88,
+          rainLbl: "Zeer laag (droog)",
+          rainPct: 8,
+          mech: 82, chem: 12, bio: 8,
+          dominantProc: "insolatie",
+          explain: "Water is er bijna niet, dus chemische en biologische verwering komen nauwelijks op gang. Door het grote verschil tussen gloeiend hete dagen en koude nachten overheerst <strong>insolatieverwering</strong>."
+        },
+        tropen: {
+          title: "Tropisch regenwoud (bijv. Amazone)",
+          tempLbl: "Het hele jaar warm (~27 °C)",
+          tempPct: 92,
+          rainLbl: "Zeer hoog (> 2.000 mm/jr)",
+          rainPct: 96,
+          mech: 18, chem: 96, bio: 78,
+          dominantProc: "oxidatie",
+          explain: "Hoge temperatuur én veel vocht vormen de ideale motor voor <strong>chemische verwering</strong> (oxidatie kleurt bodems diep roodbruin, kalksteen lost snel op). Ook <strong>biologische verwering</strong> is sterk door dichte plantengroei."
+        },
+        nederland: {
+          title: "Nederland (gematigd zeeklimaat)",
+          tempLbl: "Mild, soms vorst in winter",
+          tempPct: 50,
+          rainLbl: "Voldoende (~850 mm/jr)",
+          rainPct: 68,
+          mech: 44, chem: 62, bio: 68,
+          dominantProc: "biologisch",
+          explain: "Geen extreem uiterste, maar een <strong>combinatie</strong>: in de winter werkt vorst op stenen en wegen, het hele jaar door werken regen en CO<sub>2</sub> op kalksteen/mergel (chemisch), en plantenwortels & mossen verweren muren en tegels (biologisch)."
+        }
+      };
+
+      const CASES = [
+        {
+          title: "Opgedrukte stoeptegel langs de laan",
+          text: "Langs een straat in Utrecht wordt een rij stoeptegels steeds schever omhoog geduwd. Direct naast de gebarsten tegel staat een grote eik van 40 jaar oud.",
+          correctType: "biologisch",
+          correctMech: "wortels",
+          mechOptions: [
+            { id: "wortels", label: "Wortels groeien onder de tegel door en drukken hem mechanisch omhoog." },
+            { id: "vorst", label: "Regenwater onder de tegel bevriest ’s zomers en zet 9% uit." },
+            { id: "zuren", label: "De eikenbladeren lossen het beton in één dag chemisch op." }
+          ],
+          demoProc: "biologisch",
+          explainOk: "Precies! De dikker wordende boomwortels werken als levende wiggen die het harde materiaal omhoog en uit elkaar drukken: dat is biologische (mechanisch werkende) verwering.",
+          explainBad: "Kijk goed naar de oorzaak: het gaat om een levende boom waarvan de wortels groeien en ruimte opeisen. Daarom hoort dit bij biologische verwering door worteldruk."
+        },
+        {
+          title: "Scherpe puinblokken onderaan een bergpas",
+          text: "Op 2.400 meter hoogte in de Alpen ligt onder een steile rotswand een hele helling met scherpe, hoekige stenen. ’s Zomers smelt sneeuw overdag en vriest het ’s nachts weer.",
+          correctType: "mechanisch",
+          correctMech: "vorst",
+          mechOptions: [
+            { id: "vorst", label: "Smeltwater bevriest ’s nachts in spleten, zet ~9% uit en splijt de rots." },
+            { id: "oplossing", label: "Het smeltwater lost de granietwand chemisch op tot diepe druipsteengrotten." },
+            { id: "insolatie", label: "De stenen zijn afgeschilferd door droge woestijnhitte zonder water." }
+          ],
+          demoProc: "vorst",
+          explainOk: "Helemaal goed! Het gaat om schommelingen rond 0 °C met smeltwater dat in rotsspleten bevriest en uitzet. De samenstelling blijft gelijk en het puin is scherp en hoekig.",
+          explainBad: "Let op de twee aanwijzingen: het smelt overdag en vriest ’s nachts rond 0 °C. Daardoor zet water in rotsspleten uit en splijt de rots mechanisch (vorstverwering)."
+        },
+        {
+          title: "Roodbruine, brosse rotswand in de tropen",
+          text: "Tijdens een onderzoek in het warme, vochtige zuiden van Brazilië hakt een geoloog een stuk van een dieprode rotswand af. Binnenin is de harde steen ineens grijs.",
+          correctType: "chemisch",
+          correctMech: "oxidatie",
+          mechOptions: [
+            { id: "oxidatie", label: "IJzer in het gesteente reageert met zuurstof en water (roesten)." },
+            { id: "vorst", label: "Koude nachten laten de buitenkant van de rots bevriezen." },
+            { id: "rivier", label: "De rivier schuurt het grijze oppervlak rood tijdens transport." }
+          ],
+          demoProc: "oxidatie",
+          explainOk: "Sterk gezien! De kleurverandering van grijs naar roodbruin plus een brosser oppervlak bewijst dat er een nieuwe stof (roest / ijzeroxide) is gevormd door oxidatie in een warm en nat klimaat.",
+          explainBad: "Een echte kleur- en hardheidsverandering (grijs hard binnen, roodbruin bros buiten) wijst altijd op een chemische reactie: oxidatie van ijzerhoudend gesteente."
+        },
+        {
+          title: "Uienschillen van steen in de Sahara",
+          text: "Midden in een kurkdroge woestijn ligt een ronde granietrots met losse, gebogen stenen schilfers eromheen. Regen valt er zelden, maar het is overdag 43 °C en ’s nachts 7 °C.",
+          correctType: "mechanisch",
+          correctMech: "insolatie",
+          mechOptions: [
+            { id: "insolatie", label: "Door het grote dag-nachtverschil zet de buitenlaag uit en krimpt weer, zodat schilfers loslaten." },
+            { id: "oxidatie", label: "Veel tropische regen laat de granietlaag wegroesten." },
+            { id: "wortels", label: "Diepe boomwortels splijten de hete granietkei in gebogen schillen." }
+          ],
+          demoProc: "insolatie",
+          explainOk: "Klopt! In droge gebieden met enorme temperatuurverschillen tussen dag en nacht schilfert alleen de buitenlaag los (insolatieverwering / exfoliatie), terwijl de stof hetzelfde blijft.",
+          explainBad: "Omdat er bijna geen regen of bomen zijn, vallen chemische oplossing en wortels af. De oorzaak zit in het grote temperatuurverschil tussen dag en nacht (insolatieverwering)."
+        },
+        {
+          title: "Uitgesleten kalkstenen beeld en grot",
+          text: "Op een oud kalkstenen beeld uit de vorige eeuw zijn de gezichtstrekken vervaagd. In de heuvels verderop verdwijnt een beek in een gat en stroomt hij door een grot met druipstenen.",
+          correctType: "chemisch",
+          correctMech: "oplossing",
+          mechOptions: [
+            { id: "oplossing", label: "Licht zuur regenwater met CO₂ reageert met kalksteen en lost het langzaam op." },
+            { id: "insolatie", label: "Het beeld is door hete woestijndagen in grote schilfers gebarsten." },
+            { id: "erosie", label: "De grot ontstaat alleen doordat steentjes tegen het droge kalksteen botsen." }
+          ],
+          demoProc: "oplossing",
+          explainOk: "Uitstekend! Kalksteen lost op in licht zuur regenwater (water + CO₂). Dat proces — oplossing of carbonatatie — vormt zowel vervaagde kalkstenen beelden als grotten met druipsteen.",
+          explainBad: "Kalksteen reageert gemakkelijk met licht zuur regenwater (CO₂ in water). De steen verdwijnt letterlijk als opgeloste stof: dat is chemische verwering (oplossing/carbonatatie)."
+        },
+        {
+          title: "Bruine smeltwaterrivier vol stenen",
+          text: "Na een week zware regen in de bergen raast een bruine rivier door een smal V-dal. Het water sleurt rolkeien, grind en zand tientallen kilometers stroomafwaarts mee naar het laagland.",
+          correctType: "erosie",
+          correctMech: "transport",
+          mechOptions: [
+            { id: "transport", label: "Geen verwering, maar erosie: stromend water voert het verweerde materiaal weg en slijpt het dal dieper." },
+            { id: "vorst", label: "Mechanische verwering, omdat de rivier water bevat." },
+            { id: "oxidatie", label: "Chemische verwering, omdat het water bruin ziet van het roest." }
+          ],
+          demoProc: "vorst",
+          demoErosion: true,
+          explainOk: "Goed opgemerkt — niet in de val getrapt! Zodra stromend water, ijs of wind het losse puin <strong>wegvoert</strong> en de bodem uitslijpt, heet dat <strong>erosie</strong> (en transport), geen verwering.",
+          explainBad: "Let op de strikvraag! Verwering breekt rots <em>ter plekke</em> af. Hier sleurt de rivier het losse materiaal kilometers mee en slijpt het V-dal uit: dat is <strong>erosie</strong>."
+        }
+      ];
+
+      const QUIZ = [
+        {
+          level: "Kennis",
+          levelCls: "kennis",
+          question: "Wat is het belangrijkste verschil tussen mechanische en chemische verwering?",
+          options: [
+            "Bij mechanische verwering verandert het gesteente van samenstelling; bij chemische blijft de stof gelijk.",
+            "Bij mechanische verwering valt het gesteente in kleinere stukken zonder dat de stof verandert; bij chemische verandert de samenstelling.",
+            "Bij mechanische verwering voert stromend water het gesteente weg; bij chemische breekt gesteente ter plekke af."
+          ],
+          correct: 1,
+          why: "Bij mechanische verwering (zoals vorst of insolatie) krijg je kleinere brokken van exact dezelfde steensoort. Bij chemische verwering (zoals oplossing of oxidatie) reageert het gesteente met water, CO₂ of zuurstof tot een andere stof.",
+          solo: "Koppel één oorzaak aan één resultaat: <strong>fysische kracht → kleinere stukken (zelfde stof)</strong> vs. <strong>reactie → nieuwe of opgeloste stof</strong>. Het wegvoeren van puin heet erosie."
+        },
+        {
+          level: "Kennis",
+          levelCls: "kennis",
+          question: "Welk proces verklaart waardoor een rots door vorstverwering uiteenvalt?",
+          options: [
+            "Vloeibaar water zakt in een spleet, bevriest rond 0 °C en zet ongeveer 9% uit waardoor de spleet opengaat.",
+            "Vloeibaar water zakt in een spleet, krimpt tijdens het bevriezen sterk samen en trekt het gesteente uit elkaar.",
+            "Bevroren regenwater neemt CO₂ op uit de lucht en lost het harde gesteente in de spleet langzaam op."
+          ],
+          correct: 0,
+          why: "In tegenstelling tot veel andere stoffen zet water uit wanneer het bevriest (circa 9% meer volume). Die druk werkt in een rotsspleet als een wig.",
+          solo: "Van los feit naar verklaring: het is niet de kou op zich die de rots breekt, maar de combinatie van <strong>vloeibaar water + spleet + schommeling rond 0 °C</strong>."
+        },
+        {
+          level: "Inzicht",
+          levelCls: "inzicht",
+          question: "Waarom verloopt chemische verwering in een tropisch regenwoud veel sneller dan in de Sahara-woestijn?",
+          options: [
+            "In de Sahara wisselt de temperatuur overdag en ’s nachts te weinig om chemische reacties op gang te brengen.",
+            "Chemische reacties tussen gesteente, water, CO₂ en zuurstof verlopen sneller bij zowel hoge temperatuur als veel vocht.",
+            "In het tropisch regenwoud daalt de temperatuur ’s nachts vaker tot rond 0 °C, waardoor water sneller kan reageren."
+          ],
+          correct: 1,
+          why: "Voor chemische verwering heb je twee motoren tegelijk nodig: water/vocht (om te reageren en opgeloste stoffen mee te nemen) én warmte (wat reacties versnelt). De Sahara is wel warm, maar mist water.",
+          solo: "Vermijd één-oorzaakdenken: temperatuur alleen is niet genoeg. Vergelijk steeds <strong>temperatuur én neerslag</strong> samen."
+        },
+        {
+          level: "Inzicht",
+          levelCls: "inzicht",
+          question: "Een leerling ziet op een berghelling een grote puinwaaier van hoekige stenen en schrijft: 'Dit bewijst dat hier sterke riviererosie is.' Waarom klopt die conclusie niet?",
+          options: [
+            "Riviererosie verplaatst alleen zand en slib en kan geen grotere stenen van een berghelling meenemen.",
+            "Hoekige puinstukken ontstaan vooral door chemische oxidatie; riviererosie veroorzaakt alleen diepe grotten.",
+            "Hoekige puinstukken onderaan een rotswand ontstaan door verwering ter plekke; erosie is pas het wegvoeren (en vaak afronden) ervan door water, ijs of wind."
+          ],
+          correct: 2,
+          why: "Verwering levert het losse, vaak hoekige materiaal. Zodra stromend water het meeneemt (erosie en transport), botsen stenen tegen elkaar en slijten de randen steeds ronder.",
+          solo: "Denk in een logische keten: <strong>verwering maakt het puin los → erosie voert het puin weg en slijpt het dal uit</strong>."
+        },
+        {
+          level: "Inzicht",
+          levelCls: "inzicht",
+          question: "Waarom hoort biologische verwering door een boom met korstmossen op een rots eigenlijk bij twee groepen tegelijk?",
+          options: [
+            "De wortels wrikken de spleet mechanisch open, terwijl wortels en korstmossen ook zwakke zuren afscheiden (chemisch).",
+            "De wortels laten het regenwater bevriezen in de spleet (mechanisch), terwijl de bladeren het gesteente uitdrogen (chemisch).",
+            "De stam verplaatst grote rotsblokken hellingafwaarts (erosie), terwijl korstmossen nieuw kalksteen afzetten."
+          ],
+          correct: 0,
+          why: "Biologische verwering heeft zowel een mechanische kant (groeidruk van wortels in spleten) als een chemische kant (zuren van wortels en korstmossen tasten mineralen aan).",
+          solo: "Op havo/vwo-niveau zie je dat processen in de natuur vaak <strong>samenwerken</strong> in plaats van keurig in één hokje te passen."
+        },
+        {
+          level: "Toepassing",
+          levelCls: "toepassing",
+          question: "In een kalksteengebied valt veel regen. Op luchtfoto’s zie je plotseling komvormige inzinkingen (dolines) en beekjes die zomaar verdwijnen. Wat is de beste verklaring voor de toekomst van dit gebied?",
+          options: [
+            "Het wegzakkende regenwater bevriest in de kalksteenlagen en duwt de bovengrond steeds verder omhoog.",
+            "Licht zuur water blijft kalksteen langs verticale scheuren oplossen, waardoor ondergrondse grotten en holten groter worden.",
+            "Grote dag-nachtverschillen laten de vochtige bovenlaag uitdrogen en afschilferen in losse woestijnplaten."
+          ],
+          correct: 1,
+          why: "Dolines en verdwijngaten (karstpijpen) zijn typische kenmerken van carbonatatie/oplossing in kalksteen. Hoe langer het regent, hoe verder het ondergrondse gangen- en grottenstelsel uitbreidt.",
+          solo: "Van landschapskenmerk naar proces en toekomst: <strong>doline + verdwijnende beek → oplossing in kalksteen → uitbreiding van grotten (en kans op instorting)</strong>."
+        },
+        {
+          level: "Toepassing",
+          levelCls: "toepassing",
+          question: "Een wegbeheerder wil in een bergpas op 2.200 meter voorkomen dat er losse stenen op de rijbaan vallen. Welk advies sluit het best aan bij de oorzaak?",
+          options: [
+            "De rotswand afdekken tegen direct zonlicht, omdat alleen hittegolven op 2.200 meter rotsen doen splijten.",
+            "Al het ijzerhoudende grind langs de weg verwijderen, omdat oxidatie het snelst verloopt in koude bergpassen.",
+            "Scheuren dichtmaken/afwateren en vangnetten plaatsen, omdat vorstverwering via insijpelend smeltwater de wand blijft splijten."
+          ],
+          correct: 2,
+          why: "Op 2.200 meter speelt vorstverwering de hoofdrol. Door water uit scheuren te houden rem je de uitzetting rond 0 °C af, en vangnetten beschermen het verkeer tegen losgebroken blokken.",
+          solo: "Goede toepassing koppelt <strong>klimaat → dominant proces → praktische maatregel</strong>: minder water in spleten = minder ijswiggen = veiligere bergweg."
+        }
+      ];
+
+      /* =====================================================================
+         2. STATE & UI REFERENCES
+         ===================================================================== */
+      const state = {
+        mainTab: "ontdekken",
+        discoverView: "processes", // processes | climate
+        practiceView: "cases",     // cases | quiz
+        procId: "vorst",
+        climateId: "hooggebergte",
+        t: 0.06,
+        playing: false,
+        showLabels: true,
+        erosionOn: false,
+        selectedLabelId: null,
+        ruleRevealed: false,
+        introDone: false,
+        neutralScene: false,
+
+        // Casus state
+        caseIdx: 0,
+        casePickedType: null,
+        caseAnswered: false,
+        caseCorrectCount: 0,
+        caseDoneCount: 0,
+
+        // Quiz state
+        quizIdx: 0,
+        quizAnswered: false,
+        quizScores: { Kennis: 0, Inzicht: 0, Toepassing: 0 },
+        quizTotal: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const workspace = $("workspace");
+      const stageWrap = $("stageWrap");
+      const stageChip = $("stageChip");
+      const stageChipText = $("stageChipText");
+      const timeSlider = $("timeSlider");
+      const btnPlayPause = $("btnPlayPause");
+      const playIcon = $("playIcon");
+      const playText = $("playText");
+      const stageBadge = $("stageBadge");
+      const obsText = $("obsText");
+      const ruleBox = $("ruleBox");
+      const btnRevealRule = $("btnRevealRule");
+      const labelFocusCard = $("labelFocusCard");
+      const labelFocusTitle = $("labelFocusTitle");
+      const labelFocusText = $("labelFocusText");
+      const btnErosionToggle = $("btnErosionToggle");
+      const leaderSvg = $("leaderSvg");
+      const labelsLayer = $("labelsLayer");
+
+      /* =====================================================================
+         3. 3D-SCENE (Three.js r147 — museum-maquette standaard)
+         ===================================================================== */
+      let engine = null;
+
+      window.__showWebglFallback = function () {
+        $("webglFallback").hidden = false;
+        leaderSvg.style.display = "none";
+        labelsLayer.style.display = "none";
+      };
+
+      function createProceduralRockTexture(opts) {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = opts.base || "#8b8f91";
+        ctx.fillRect(0, 0, size, size);
+
+        // Stratified bands
+        if (opts.strata) {
+          for (let y = 0; y < size; y += 2) {
+            const wave = Math.sin(y * 0.14) * 8 + Math.cos(y * 0.05) * 6;
+            const alpha = 0.05 + 0.09 * Math.abs(Math.sin((y + wave) * (opts.strataFreq || 0.18)));
+            ctx.fillStyle = (y % 18 < 9)
+              ? `rgba(255,250,240,${alpha})`
+              : `rgba(24,28,28,${alpha * 1.15})`;
+            ctx.fillRect(0, y, size, 2.5);
+          }
+        }
+
+        // Seeded pseudo-random grain
+        let seed = opts.seed || 42;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+
+        const specks = opts.specks || 2400;
+        for (let i = 0; i < specks; i++) {
+          const x = rand() * size;
+          const y = rand() * size;
+          const r = 0.8 + rand() * (opts.maxR || 2.8);
+          const pick = rand();
+          if (opts.rust && pick < 0.32) {
+            ctx.fillStyle = `rgba(170,74,32,${0.12 + rand() * 0.25})`;
+          } else if (pick < 0.5) {
+            ctx.fillStyle = `rgba(255,252,244,${0.05 + rand() * 0.12})`;
+          } else {
+            ctx.fillStyle = `rgba(22,26,25,${0.06 + rand() * 0.16})`;
+          }
+          ctx.fillRect(x, y, r, r * (0.7 + rand() * 0.8));
+        }
+
+        // Fine fracture lines
+        if (opts.cracks) {
+          ctx.strokeStyle = opts.crackColor || "rgba(25,28,30,0.42)";
+          for (let k = 0; k < opts.cracks; k++) {
+            ctx.lineWidth = 0.7 + rand() * 1.2;
+            ctx.beginPath();
+            let x = rand() * size;
+            let y = rand() * size;
+            ctx.moveTo(x, y);
+            for (let s = 0; s < 6; s++) {
+              x += (rand() - 0.5) * 38;
+              y += (rand() - 0.5) * 28;
+              ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
+        if (opts.isColor && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createBumpFromCanvas(seed, strata, scale) {
+        return createProceduralRockTexture({
+          base: "#808080",
+          strata: !!strata,
+          strataFreq: scale || 0.22,
+          specks: 2600,
+          maxR: 3.1,
+          cracks: 10,
+          crackColor: "rgba(18,18,18,0.55)",
+          seed: seed || 99,
+          isColor: false
+        });
+      }
+
+      function createCutawayTexture(layers, seed) {
+        const w = 512, h = 256;
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = layers[layers.length - 1].color;
+        ctx.fillRect(0, 0, w, h);
+
+        let cur = 0;
+        layers.forEach((l, idx) => {
+          const next = cur + l.frac * h;
+          ctx.fillStyle = l.color;
+          ctx.beginPath();
+          ctx.moveTo(0, cur);
+          for (let x = 0; x <= w; x += 16) {
+            const wave = idx === 0 ? 0 : Math.sin(x * 0.025 + seed + idx * 2.1) * 5 + Math.cos(x * 0.06 + idx) * 2.5;
+            ctx.lineTo(x, cur + wave);
+          }
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // thin bedding shadow line
+          if (idx > 0) {
+            ctx.strokeStyle = "rgba(18,22,20,0.28)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 16) {
+              const wave = Math.sin(x * 0.025 + seed + idx * 2.1) * 5 + Math.cos(x * 0.06 + idx) * 2.5;
+              if (x === 0) ctx.moveTo(x, cur + wave);
+              else ctx.lineTo(x, cur + wave);
+            }
+            ctx.stroke();
+          }
+          cur = next;
+        });
+
+        let s = seed || 17;
+        const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        for (let i = 0; i < 3000; i++) {
+          ctx.fillStyle = rand() > 0.5 ? "rgba(255,250,240,0.06)" : "rgba(15,18,18,0.08)";
+          const sz = 1 + rand() * 2.5;
+          ctx.fillRect(rand() * w, rand() * h, sz, sz);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createContactShadowTexture() {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        const ctx = c.getContext("2d");
+        const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.14, size / 2, size / 2, size * 0.49);
+        g.addColorStop(0, "rgba(22,30,26,0.34)");
+        g.addColorStop(0.55, "rgba(22,30,26,0.16)");
+        g.addColorStop(1, "rgba(22,30,26,0.0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, size, size);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function smooth(a, b, x) {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function makeSeededRand(seed) {
+        let s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      window.__bootWeathering3D = function () {
+        if (engine) return;
+        if (!window.THREE) { window.__showWebglFallback(); return; }
+
+        const mount = $("canvasMount");
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        } catch (err) {
+          window.__showWebglFallback();
+          return;
+        }
+
+        if (THREE.ColorManagement && "legacyMode" in THREE.ColorManagement) {
+          THREE.ColorManagement.legacyMode = false;
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        mount.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.2, 120);
+
+        // Procedurele sky environment voor natuurlijke reflecties
+        try {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          const envScene = new THREE.Scene();
+          const skyMat = new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+            fragmentShader: `
+              varying vec3 vP;
+              void main() {
+                float t = vP.y * 0.5 + 0.5;
+                vec3 ground = vec3(0.28, 0.25, 0.21);
+                vec3 horizon = vec3(0.76, 0.84, 0.90);
+                vec3 zenith = vec3(0.92, 0.96, 1.0);
+                vec3 c = mix(ground, horizon, smoothstep(0.36, 0.55, t));
+                c = mix(c, zenith, smoothstep(0.55, 0.96, t));
+                gl_FragColor = vec4(c, 1.0);
+              }
+            `
+          });
+          envScene.add(new THREE.Mesh(new THREE.SphereGeometry(25, 24, 14), skyMat));
+          scene.environment = pmrem.fromScene(envScene, 0.03).texture;
+          pmrem.dispose();
+        } catch (_) {}
+
+        // Driepuntsbelichting
+        const hemiLight = new THREE.HemisphereLight(0xf1f6fc, 0x5c5346, 0.72);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.78);
+        sunLight.position.set(8.5, 13.5, 9.5);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.camera.left = -7.5;
+        sunLight.shadow.camera.right = 7.5;
+        sunLight.shadow.camera.top = 7.5;
+        sunLight.shadow.camera.bottom = -6.5;
+        sunLight.shadow.camera.near = 2;
+        sunLight.shadow.camera.far = 36;
+        sunLight.shadow.bias = -0.0005;
+        sunLight.shadow.normalBias = 0.03;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x9dc4f0, 0.55);
+        rimLight.position.set(-9, 6, -8);
+        scene.add(rimLight);
+
+        // Gedeelde texturen
+        const rockBump = createBumpFromCanvas(11, true, 0.24);
+        const fineBump = createBumpFromCanvas(27, false, 0.14);
+
+        const graniteTex = createProceduralRockTexture({
+          base: "#7e8589", strata: true, strataFreq: 0.18, cracks: 12, specks: 2800, seed: 12, isColor: true
+        });
+        const desertTex = createProceduralRockTexture({
+          base: "#c88d59", strata: false, cracks: 10, specks: 2500, seed: 34, isColor: true
+        });
+        const limestoneTex = createProceduralRockTexture({
+          base: "#d4cbb8", strata: true, strataFreq: 0.28, cracks: 9, specks: 2400, seed: 55, isColor: true
+        });
+        const ironTex = createProceduralRockTexture({
+          base: "#70777c", strata: true, strataFreq: 0.22, cracks: 10, specks: 2600, seed: 71, isColor: true
+        });
+        const rustTex = createProceduralRockTexture({
+          base: "#9e4824", strata: true, strataFreq: 0.2, rust: true, cracks: 16, specks: 3000, seed: 83, isColor: true
+        });
+        const grassTex = createProceduralRockTexture({
+          base: "#567d46", strata: false, cracks: 0, specks: 2600, maxR: 2.2, seed: 95, isColor: true
+        });
+
+        // Maquette sokkel & contactschaduw (museumstuk-gevoel)
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(11.5, 9.6),
+          new THREE.MeshBasicMaterial({ map: createContactShadowTexture(), transparent: true, depthWrite: false })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.62;
+        scene.add(shadowPlane);
+
+        const plinth = new THREE.Mesh(
+          new THREE.BoxGeometry(7.6, 0.42, 5.4),
+          new THREE.MeshStandardMaterial({ color: 0x262e2b, roughness: 0.88, metalness: 0.08 })
+        );
+        plinth.position.y = -1.39;
+        plinth.receiveShadow = true;
+        plinth.castShadow = true;
+        scene.add(plinth);
+
+        const plinthRim = new THREE.Mesh(
+          new THREE.BoxGeometry(7.72, 0.05, 5.52),
+          new THREE.MeshStandardMaterial({ color: 0x9b8252, roughness: 0.45, metalness: 0.4 })
+        );
+        plinthRim.position.y = -1.16;
+        scene.add(plinthRim);
+
+        // Helper om een gedeformeerd hoekig rotsblok te bouwen (100% deterministisch per positie zodat naden waterdicht blijven)
+        function createFacetedRock(sx, sy, sz, detail, seed, amp) {
+          const geo = new THREE.BoxGeometry(sx, sy, sz, detail, detail, detail);
+          const pos = geo.attributes.position;
+          const v = new THREE.Vector3();
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i);
+            const n = Math.sin(v.x * 2.1 + seed) * Math.cos(v.y * 2.7 - seed * 0.4) * Math.sin(v.z * 2.3 + seed * 0.7);
+            const micro = (Math.sin(v.x * 7.3 + v.y * 5.9 + seed) + Math.cos(v.z * 6.4 - v.x * 4.2)) * 0.25;
+            const d = (n + micro) * amp;
+            v.x += d * (v.x >= 0 ? 0.55 : -0.55);
+            v.y += d * 0.45;
+            v.z += d * 0.5;
+            pos.setXYZ(i, v.x, v.y, v.z);
+          }
+          geo.computeVertexNormals();
+          return geo;
+        }
+
+        // Helper om mini-boompjes via InstancedMesh te maken
+        function addTreeCluster(parent, positions, scaleBase, seed, tintHex) {
+          const rand = makeSeededRand(seed);
+          const n = positions.length;
+          const trunkGeo = new THREE.CylinderGeometry(0.035, 0.055, 0.32, 6);
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3e26, roughness: 0.92 });
+          const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, n);
+          trunks.castShadow = true; trunks.receiveShadow = true;
+
+          const crownGeo = new THREE.IcosahedronGeometry(0.2, 0);
+          const crownMat = new THREE.MeshStandardMaterial({ color: tintHex || 0xffffff, roughness: 0.86, metalness: 0.02 });
+          const crowns = new THREE.InstancedMesh(crownGeo, crownMat, n);
+          crowns.castShadow = true; crowns.receiveShadow = true;
+
+          const m = new THREE.Matrix4();
+          const col = new THREE.Color();
+          const greens = [0x2d5e3d, 0x3b7245, 0x245136, 0x487c4b, 0x35643e];
+
+          positions.forEach((p, i) => {
+            const s = scaleBase * (0.75 + rand() * 0.6);
+            m.makeScale(s, s * (0.9 + rand() * 0.35), s);
+            m.setPosition(p[0], p[1] + 0.14 * s, p[2]);
+            trunks.setMatrixAt(i, m);
+
+            m.makeScale(s * (0.95 + rand() * 0.35), s * (1.05 + rand() * 0.45), s * (0.95 + rand() * 0.35));
+            m.setPosition(p[0], p[1] + 0.36 * s, p[2]);
+            crowns.setMatrixAt(i, m);
+
+            col.setHex(greens[Math.floor(rand() * greens.length)]);
+            crowns.setColorAt(i, col);
+          });
+          trunks.instanceMatrix.needsUpdate = true;
+          crowns.instanceMatrix.needsUpdate = true;
+          if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
+          parent.add(trunks, crowns);
+        }
+
+        // Container voor actieve dioramagroepen
+        const groups = {};
+        const addGroup = (name) => {
+          const g = new THREE.Group();
+          g.visible = false;
+          scene.add(g);
+          groups[name] = g;
+          return g;
+        };
+
+        /* -----------------------------------------------------------------
+           DIORAMA 1: VORSTVERWERING (Mechanisch)
+           ----------------------------------------------------------------- */
+        const vorstData = {};
+        {
+          const g = addGroup("vorst");
+          const baseTex = createCutawayTexture([
+            { frac: 0.12, color: "#687074" },
+            { frac: 0.34, color: "#585f63" },
+            { frac: 0.28, color: "#4d5154" },
+            { frac: 0.26, color: "#3d4042" }
+          ], 7);
+          const base = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 1.15, 5.0),
+            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.9 })
+          );
+          base.position.y = -0.56;
+          base.receiveShadow = true; base.castShadow = true;
+          g.add(base);
+
+          const rockMat = new THREE.MeshStandardMaterial({
+            map: graniteTex, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.88, metalness: 0.04
+          });
+
+          // Vaste linker rotswand (gelaagde alpentop)
+          const mainCliff = new THREE.Mesh(createFacetedRock(3.5, 3.05, 3.7, 7, 101, 0.22), rockMat);
+          mainCliff.position.set(-1.55, 1.4, -0.15);
+          mainCliff.castShadow = true; mainCliff.receiveShadow = true;
+          g.add(mainCliff);
+
+          const peakTop = new THREE.Mesh(createFacetedRock(2.2, 1.25, 2.3, 5, 111, 0.25), rockMat);
+          peakTop.position.set(-2.1, 3.0, -0.4);
+          peakTop.castShadow = true; peakTop.receiveShadow = true;
+          g.add(peakTop);
+
+          // Sneeuwkapjes bovenop
+          const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, roughness: 0.65, metalness: 0.02 });
+          const snowCap = new THREE.Mesh(createFacetedRock(1.9, 0.28, 1.9, 5, 121, 0.14), snowMat);
+          snowCap.position.set(-2.1, 3.62, -0.4);
+          snowCap.receiveShadow = true;
+          g.add(snowCap);
+
+          // Rechter blok dat door de ijswig opengewrikt wordt
+          const rightBlock = new THREE.Mesh(createFacetedRock(1.55, 2.65, 2.65, 6, 131, 0.17), rockMat);
+          rightBlock.position.set(0.95, 1.25, 0.18);
+          rightBlock.castShadow = true; rightBlock.receiveShadow = true;
+          g.add(rightBlock);
+          vorstData.rightBlock = rightBlock;
+
+          // Klein afbreekblok dat later kantelt naar de puinhelling
+          const chipBlock = new THREE.Mesh(createFacetedRock(0.88, 0.92, 1.15, 4, 141, 0.14), rockMat);
+          chipBlock.position.set(1.92, 1.38, 0.68);
+          chipBlock.castShadow = true; chipBlock.receiveShadow = true;
+          g.add(chipBlock);
+          vorstData.chipBlock = chipBlock;
+
+          // Water/ijswig in de verticale spleet
+          const waterMat = new THREE.MeshStandardMaterial({
+            color: 0x3b82f6, transparent: true, opacity: 0.82, roughness: 0.16, metalness: 0.12
+          });
+          const waterWedge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.0, 2.25), waterMat);
+          waterWedge.position.set(0.24, 1.4, 0.16);
+          g.add(waterWedge);
+          vorstData.waterWedge = waterWedge;
+
+          const iceGeo = new THREE.ConeGeometry(0.45, 2.1, 5);
+          iceGeo.rotateZ(Math.PI);
+          const iceMat = new THREE.MeshStandardMaterial({
+            color: 0xc2e6ff, emissive: 0x265f9e, emissiveIntensity: 0.18,
+            transparent: true, opacity: 0.92, roughness: 0.18, metalness: 0.1
+          });
+          const iceWedge = new THREE.Mesh(iceGeo, iceMat);
+          iceWedge.position.set(0.27, 1.55, 0.16);
+          iceWedge.scale.set(0.32, 0.01, 2.25);
+          iceWedge.castShadow = true;
+          g.add(iceWedge);
+          vorstData.iceWedge = iceWedge;
+
+          // Vallende waterdruppels
+          const dropGeo = new THREE.SphereGeometry(0.06, 8, 8);
+          const dropMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.15 });
+          const drops = [];
+          for (let i = 0; i < 6; i++) {
+            const d = new THREE.Mesh(dropGeo, dropMat);
+            d.position.set(0.22 + (i % 2 - 0.5) * 0.16, 3.0, -0.5 + i * 0.28);
+            g.add(d);
+            drops.push({ mesh: d, phase: i / 6 });
+          }
+          vorstData.drops = drops;
+
+          // Puinhelling via InstancedMesh (groeit bij t > 0.55)
+          const N = 46;
+          const rubbleGeo = createFacetedRock(0.32, 0.24, 0.28, 2, 155, 0.08);
+          const rubbleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
+          const rubble = new THREE.InstancedMesh(rubbleGeo, rubbleMat, N);
+          rubble.castShadow = true; rubble.receiveShadow = true;
+          const rand = makeSeededRand(303);
+          const rubbleItems = [];
+          const col = new THREE.Color();
+          const rockPalette = [0x8c9296, 0x747b80, 0x9ca1a4, 0x676d72, 0x808486];
+          for (let i = 0; i < N; i++) {
+            const tx = 1.65 + rand() * 1.75;
+            const tz = -1.1 + rand() * 3.1;
+            const ty = 0.08 + Math.max(0, 1.0 - (tx - 1.65) * 0.52) * 0.52 * rand();
+            rubbleItems.push({
+              start: [1.3 + rand() * 0.7, 1.55 + rand() * 0.9, -0.6 + rand() * 1.8],
+              end: [tx, ty, tz],
+              rot: [rand() * 3, rand() * 3, rand() * 3],
+              scale: 0.6 + rand() * 0.95,
+              thresh: 0.56 + (i / N) * 0.34
+            });
+            col.setHex(rockPalette[Math.floor(rand() * rockPalette.length)]);
+            rubble.setColorAt(i, col);
+          }
+          if (rubble.instanceColor) rubble.instanceColor.needsUpdate = true;
+          g.add(rubble);
+          vorstData.rubble = rubble;
+          vorstData.rubbleItems = rubbleItems;
+
+          // Mini-dennetjes linksonder voor schaalgevoel
+          addTreeCluster(g, [[-2.9, 0.0, 1.85], [-2.55, 0.0, 2.05], [-3.1, 0.0, 1.45]], 0.95, 202);
+        }
+
+        /* -----------------------------------------------------------------
+           DIORAMA 2: INSOLATIEVERWERING (Mechanisch, woestijn)
+           ----------------------------------------------------------------- */
+        const isoData = {};
+        {
+          const g = addGroup("insolatie");
+          const baseTex = createCutawayTexture([
+            { frac: 0.16, color: "#d6ad72" },
+            { frac: 0.28, color: "#bf8852" },
+            { frac: 0.28, color: "#9c663f" },
+            { frac: 0.28, color: "#714831" }
+          ], 29);
+          const base = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 1.15, 5.0),
+            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
+          );
+          base.position.y = -0.56;
+          base.receiveShadow = true; base.castShadow = true;
+          g.add(base);
+
+          // Zandbovenlaag
+          const sandTop = new THREE.Mesh(
+            new THREE.BoxGeometry(7.22, 0.06, 5.02),
+            new THREE.MeshStandardMaterial({ color: 0xdfb882, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.96 })
+          );
+          sandTop.position.y = 0.02;
+          sandTop.receiveShadow = true;
+          g.add(sandTop);
+
+          // Ronde woestijnrotskern (granietkoepel)
+          const coreGeo = new THREE.SphereGeometry(1.72, 28, 20);
+          coreGeo.scale(1.12, 0.92, 0.98);
+          const coreMat = new THREE.MeshStandardMaterial({
+            map: desertTex, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.88,
+            emissive: 0x000000, emissiveIntensity: 0
+          });
+          const core = new THREE.Mesh(coreGeo, coreMat);
+          core.position.set(-0.2, 1.12, 0);
+          core.castShadow = true; core.receiveShadow = true;
+          g.add(core);
+          isoData.core = core;
+          isoData.coreMat = coreMat;
+
+          // Gebogen afschilferplaten (uienschillen)
+          const shellMat = new THREE.MeshStandardMaterial({
+            map: desertTex, color: 0xd9a068, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.9, side: THREE.DoubleSide
+          });
+          const shells = [];
+          const shellSpecs = [
+            { phiS: 0.15, phiL: 1.15, thS: 0.28, thL: 0.72, dir: [0.9, 0.15, 0.35], rot: [0.2, 0.1, -0.55] },
+            { phiS: 1.45, phiL: 1.05, thS: 0.32, thL: 0.68, dir: [-0.25, 0.2, 0.95], rot: [0.48, 0.05, 0.18] },
+            { phiS: 2.75, phiL: 1.1, thS: 0.3, thL: 0.66, dir: [-0.95, 0.15, 0.1], rot: [-0.15, -0.1, 0.6] },
+            { phiS: 4.1, phiL: 1.2, thS: 0.34, thL: 0.64, dir: [0.15, 0.1, -0.95], rot: [-0.45, 0.1, -0.12] },
+            { phiS: 0.6, phiL: 1.6, thS: 0.06, thL: 0.38, dir: [0.35, 0.55, 0.2], rot: [0.18, 0.12, -0.22] }
+          ];
+          shellSpecs.forEach((sp) => {
+            const sg = new THREE.SphereGeometry(1.88, 16, 12, sp.phiS, sp.phiL, sp.thS, sp.thL);
+            sg.scale(1.12, 0.92, 0.98);
+            const sm = new THREE.Mesh(sg, shellMat);
+            sm.position.set(-0.2, 1.12, 0);
+            sm.castShadow = true; sm.receiveShadow = true;
+            g.add(sm);
+            shells.push({ mesh: sm, spec: sp });
+          });
+          isoData.shells = shells;
+
+          // Losse scherven onderaan (InstancedMesh)
+          const N = 34;
+          const flakeGeo = new THREE.BoxGeometry(0.46, 0.07, 0.34);
+          const flakeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
+          const flakes = new THREE.InstancedMesh(flakeGeo, flakeMat, N);
+          flakes.castShadow = true; flakes.receiveShadow = true;
+          const rand = makeSeededRand(404);
+          const flakeItems = [];
+          const col = new THREE.Color();
+          const fPal = [0xc98b55, 0xb87844, 0xd8a36c, 0xa86c3e];
+          for (let i = 0; i < N; i++) {
+            const ang = rand() * Math.PI * 2;
+            const r = 1.95 + rand() * 1.15;
+            flakeItems.push({
+              x: -0.2 + Math.cos(ang) * r,
+              z: Math.sin(ang) * r * 0.85,
+              ry: rand() * Math.PI,
+              rx: (rand() - 0.5) * 0.28,
+              s: 0.55 + rand() * 0.95,
+              thresh: 0.42 + (i / N) * 0.5
+            });
+            col.setHex(fPal[Math.floor(rand() * fPal.length)]);
+            flakes.setColorAt(i, col);
+          }
+          if (flakes.instanceColor) flakes.instanceColor.needsUpdate = true;
+          g.add(flakes);
+          isoData.flakes = flakes;
+          isoData.flakeItems = flakeItems;
+
+          // Woestijnstruikjes voor schaal
+          addTreeCluster(g, [[-2.9, -0.02, 1.5], [2.75, -0.02, -1.45]], 0.52, 412, 0x8b9b5f);
+        }
+
+        /* -----------------------------------------------------------------
+           DIORAMA 3: OPLOSSING / CARBONATATIE (Chemisch, karst)
+           ----------------------------------------------------------------- */
+        const karstData = {};
+        {
+          const g = addGroup("oplossing");
+          const limeTexSide = createCutawayTexture([
+            { frac: 0.08, color: "#60864a" },
+            { frac: 0.26, color: "#d6ceb9" },
+            { frac: 0.24, color: "#c4baa2" },
+            { frac: 0.22, color: "#b1a68e" },
+            { frac: 0.20, color: "#918775" }
+          ], 44);
+          const sideMat = new THREE.MeshStandardMaterial({ map: limeTexSide, bumpMap: rockBump, bumpScale: 0.05, roughness: 0.9 });
+          const topGrassMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
+
+          // Achterste kalksteenblok (vormt de achterwand van de grot)
+          const backBlock = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 3.25, 2.35),
+            sideMat
+          );
+          backBlock.position.set(0, 0.55, -1.32);
+          backBlock.receiveShadow = true; backBlock.castShadow = true;
+          g.add(backBlock);
+
+          // Linker en rechter kalksteenzuilen aan de voorzijde (met ruimte ertussen voor de grot)
+          const leftWall = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.25, 2.65), sideMat);
+          leftWall.position.set(-2.58, 0.55, 1.18);
+          leftWall.castShadow = true; leftWall.receiveShadow = true;
+          g.add(leftWall);
+
+          const rightWall = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.25, 2.65), sideMat);
+          rightWall.position.set(2.58, 0.55, 1.18);
+          rightWall.castShadow = true; rightWall.receiveShadow = true;
+          g.add(rightWall);
+
+          // Dak van de grot (midden voor)
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.25, 2.65), sideMat);
+          roof.position.set(0, 1.55, 1.18);
+          roof.castShadow = true; roof.receiveShadow = true;
+          g.add(roof);
+
+          // Groene toplaag over hele plateau
+          const plateau = new THREE.Mesh(new THREE.BoxGeometry(7.22, 0.14, 5.02), topGrassMat);
+          plateau.position.set(0, 2.22, 0);
+          plateau.receiveShadow = true;
+          g.add(plateau);
+
+          // Vloer van het blok onder de ondergrondse rivier
+          const floor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.45, 5.0), sideMat);
+          floor.position.set(0, -0.95, 0);
+          floor.receiveShadow = true;
+          g.add(floor);
+
+          // Binnenwand (donkere schaduwachtige grotholte die ruimer wordt)
+          const caveBack = new THREE.Mesh(
+            new THREE.BoxGeometry(3.15, 1.68, 0.15),
+            new THREE.MeshStandardMaterial({ color: 0x3b3832, roughness: 0.96 })
+          );
+          caveBack.position.set(0, 0.1, -0.05);
+          g.add(caveBack);
+
+          // Doline (inzakkingskom bovenop)
+          const dolineMat = new THREE.MeshStandardMaterial({ color: 0x456338, roughness: 0.95 });
+          const doline = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.08, 0.34, 18), dolineMat);
+          doline.position.set(-0.85, 2.18, -0.35);
+          g.add(doline);
+          karstData.doline = doline;
+
+          // Verticale scheur / karstpijp
+          const pipeMat = new THREE.MeshStandardMaterial({
+            color: 0x2f7dc4, transparent: true, opacity: 0.78, roughness: 0.2
+          });
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 12), pipeMat);
+          pipe.position.set(0.25, 1.4, 0.9);
+          g.add(pipe);
+          karstData.pipe = pipe;
+
+          // Oplosgrot-inzetblokken die krimpen zodat de grot letterlijk groter wordt!
+          const fillGeo = new THREE.BoxGeometry(3.1, 1.65, 2.2);
+          const fillMat = new THREE.MeshStandardMaterial({
+            map: limestoneTex, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.9
+          });
+          const caveFillL = new THREE.Mesh(fillGeo, fillMat);
+          caveFillL.position.set(-0.62, 0.08, 1.2);
+          caveFillL.scale.set(0.5, 1, 1);
+          g.add(caveFillL);
+          const caveFillR = new THREE.Mesh(fillGeo, fillMat);
+          caveFillR.position.set(0.62, 0.08, 1.2);
+          caveFillR.scale.set(0.5, 1, 1);
+          g.add(caveFillR);
+          karstData.caveFillL = caveFillL;
+          karstData.caveFillR = caveFillR;
+
+          // Stalactieten, stalagmieten & zuil
+          const dripMat = new THREE.MeshStandardMaterial({ color: 0xefe2c2, bumpMap: fineBump, bumpScale: 0.02, roughness: 0.62 });
+          const stalaTop = [];
+          const stalaBot = [];
+          const topSpecs = [
+            { x: -0.95, z: 1.5, r: 0.11, h: 0.68 },
+            { x: -0.35, z: 1.75, r: 0.13, h: 0.85 },
+            { x: 0.45, z: 1.65, r: 0.1, h: 0.58 },
+            { x: 0.95, z: 1.55, r: 0.14, h: 0.88 }
+          ];
+          topSpecs.forEach((sp) => {
+            const cg = new THREE.ConeGeometry(sp.r, sp.h, 10);
+            cg.rotateZ(Math.PI);
+            cg.translate(0, -sp.h / 2, 0);
+            const m = new THREE.Mesh(cg, dripMat);
+            m.position.set(sp.x, 0.95, sp.z);
+            m.castShadow = true;
+            g.add(m);
+            stalaTop.push(m);
+          });
+          const botSpecs = [
+            { x: -0.95, z: 1.5, r: 0.13, h: 0.55 },
+            { x: 0.45, z: 1.65, r: 0.12, h: 0.48 },
+            { x: 0.95, z: 1.55, r: 0.16, h: 0.82 }
+          ];
+          botSpecs.forEach((sp) => {
+            const cg = new THREE.ConeGeometry(sp.r, sp.h, 10);
+            cg.translate(0, sp.h / 2, 0);
+            const m = new THREE.Mesh(cg, dripMat);
+            m.position.set(sp.x, -0.72, sp.z);
+            m.castShadow = true;
+            g.add(m);
+            stalaBot.push(m);
+          });
+          karstData.stalaTop = stalaTop;
+          karstData.stalaBot = stalaBot;
+
+          // Ondergrondse rivier & waterbron
+          const riverMat = new THREE.MeshStandardMaterial({
+            color: 0x2c82b8, roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.88
+          });
+          const river = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 2.55), riverMat);
+          river.position.set(0, -0.66, 1.24);
+          g.add(river);
+          karstData.river = river;
+
+          const spring = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.55), riverMat);
+          spring.position.set(-1.35, -0.67, 2.65);
+          g.add(spring);
+          karstData.spring = spring;
+
+          // Vallende regendruppels met CO2-tint
+          const drops = [];
+          const dGeo = new THREE.SphereGeometry(0.055, 8, 8);
+          const dMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.12 });
+          for (let i = 0; i < 8; i++) {
+            const d = new THREE.Mesh(dGeo, dMat);
+            d.position.set(-1.2 + (i % 4) * 0.72, 3.3, -0.4 + Math.floor(i / 4) * 0.9);
+            g.add(d);
+            drops.push({ mesh: d, phase: i / 8 });
+          }
+          karstData.drops = drops;
+
+          addTreeCluster(g, [
+            [-2.6, 2.28, -1.3], [-2.1, 2.28, -1.8], [-2.9, 2.28, 0.7],
+            [2.4, 2.28, -1.2], [2.8, 2.28, -0.4], [1.9, 2.28, -1.6], [2.2, 2.28, 1.5]
+          ], 0.92, 505);
+        }
+
+        /* -----------------------------------------------------------------
+           DIORAMA 4: OXIDATIE / ROESTEN (Chemisch, tropen)
+           ----------------------------------------------------------------- */
+        const oxData = {};
+        {
+          const g = addGroup("oxidatie");
+          const baseTex = createCutawayTexture([
+            { frac: 0.14, color: "#9c4724" },
+            { frac: 0.24, color: "#7f4329" },
+            { frac: 0.30, color: "#63686d" },
+            { frac: 0.32, color: "#4a4f54" }
+          ], 61);
+          const base = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 1.15, 5.0),
+            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
+          );
+          base.position.y = -0.56;
+          base.receiveShadow = true; base.castShadow = true;
+          g.add(base);
+
+          const ironMat = new THREE.MeshStandardMaterial({
+            map: ironTex, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.85, metalness: 0.1
+          });
+          const rustMat = new THREE.MeshStandardMaterial({
+            map: rustTex, bumpMap: rockBump, bumpScale: 0.09, roughness: 0.96, metalness: 0.02,
+            transparent: true, opacity: 0.0
+          });
+
+          // Vaste grijze ijzerhoudende rots
+          const ironRock = new THREE.Mesh(createFacetedRock(4.4, 2.45, 3.2, 7, 611, 0.22), ironMat);
+          ironRock.position.set(-0.3, 1.18, -0.15);
+          ironRock.castShadow = true; ironRock.receiveShadow = true;
+          g.add(ironRock);
+
+          // Roestkorst die als laag over de rots heen aangroeit en kleurt
+          const rustCoat = new THREE.Mesh(createFacetedRock(4.56, 2.56, 3.36, 7, 611, 0.22), rustMat);
+          rustCoat.position.set(-0.3, 1.18, -0.15);
+          rustCoat.receiveShadow = true;
+          g.add(rustCoat);
+          oxData.rustMat = rustMat;
+          oxData.rustCoat = rustCoat;
+
+          // Zijkap opengekapt om onverweerde grijze kern te tonen
+          const freshSlice = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 2.0, 2.2),
+            new THREE.MeshStandardMaterial({ map: ironTex, color: 0x767f85, roughness: 0.72, metalness: 0.18 })
+          );
+          freshSlice.position.set(-2.48, 1.1, 0.35);
+          g.add(freshSlice);
+
+          // Dichte tropische bomen op de rug
+          addTreeCluster(g, [
+            [-1.7, 2.32, -0.8], [-1.1, 2.32, -1.0], [-0.4, 2.34, -0.6],
+            [0.3, 2.32, -0.9], [0.9, 2.3, -0.5], [1.4, 2.25, -0.8],
+            [-2.4, 0.0, 1.7], [-2.85, 0.0, 1.25]
+          ], 1.05, 622, 0xffffff);
+
+          // Roodbruin roestgruis (InstancedMesh)
+          const N = 40;
+          const grGeo = createFacetedRock(0.24, 0.18, 0.22, 2, 633, 0.06);
+          const grMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 });
+          const gravel = new THREE.InstancedMesh(grGeo, grMat, N);
+          gravel.castShadow = true; gravel.receiveShadow = true;
+          const rand = makeSeededRand(644);
+          const grItems = [];
+          const col = new THREE.Color();
+          const gPal = [0x9e4722, 0xb65529, 0x803718, 0xc36a35];
+          for (let i = 0; i < N; i++) {
+            grItems.push({
+              start: [-0.8 + rand() * 2.5, 1.2 + rand() * 0.8, 1.1 + rand() * 0.6],
+              end: [-1.1 + rand() * 3.4, 0.07 + rand() * 0.22, 1.35 + rand() * 1.1],
+              rot: [rand() * 3, rand() * 3, rand() * 3],
+              s: 0.55 + rand() * 0.9,
+              thresh: 0.48 + (i / N) * 0.45
+            });
+            col.setHex(gPal[Math.floor(rand() * gPal.length)]);
+            gravel.setColorAt(i, col);
+          }
+          if (gravel.instanceColor) gravel.instanceColor.needsUpdate = true;
+          g.add(gravel);
+          oxData.gravel = gravel;
+          oxData.grItems = grItems;
+        }
+
+        /* -----------------------------------------------------------------
+           DIORAMA 5: BIOLOGISCHE VERWERING (Wortels & korstmossen)
+           ----------------------------------------------------------------- */
+        const bioData = {};
+        {
+          const g = addGroup("biologisch");
+          const baseTex = createCutawayTexture([
+            { frac: 0.16, color: "#5e4a34" },
+            { frac: 0.30, color: "#8e887d" },
+            { frac: 0.28, color: "#726d64" },
+            { frac: 0.26, color: "#53504b" }
+          ], 77);
+          const base = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 1.15, 5.0),
+            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
+          );
+          base.position.y = -0.56;
+          base.receiveShadow = true; base.castShadow = true;
+          g.add(base);
+
+          const rockMat = new THREE.MeshStandardMaterial({
+            map: limestoneTex, color: 0xbcb5a6, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.9
+          });
+
+          const leftRock = new THREE.Mesh(createFacetedRock(3.2, 2.2, 3.2, 6, 701, 0.16), rockMat);
+          leftRock.position.set(-1.35, 1.05, 0.0);
+          leftRock.castShadow = true; leftRock.receiveShadow = true;
+          g.add(leftRock);
+
+          const rightRock = new THREE.Mesh(createFacetedRock(1.65, 2.15, 2.8, 6, 711, 0.16), rockMat);
+          rightRock.position.set(1.22, 1.02, 0.1);
+          rightRock.castShadow = true; rightRock.receiveShadow = true;
+          g.add(rightRock);
+          bioData.rightRock = rightRock;
+
+          // Dunne bodemlaag bovenop
+          const soil = new THREE.Mesh(
+            new THREE.BoxGeometry(4.2, 0.28, 3.1),
+            new THREE.MeshStandardMaterial({ color: 0x5c432c, bumpMap: fineBump, bumpScale: 0.04, roughness: 0.95 })
+          );
+          soil.position.set(-0.75, 2.18, -0.08);
+          soil.receiveShadow = true;
+          g.add(soil);
+
+          // Hoofdboom (schaalt mee met t)
+          const treeGroup = new THREE.Group();
+          treeGroup.position.set(-0.22, 2.28, -0.1);
+          const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.2, 1.35, 9),
+            new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.94 })
+          );
+          trunk.position.y = 0.65;
+          trunk.castShadow = true;
+          treeGroup.add(trunk);
+
+          const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2f6840, roughness: 0.85 });
+          const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1), foliageMat);
+          c1.position.set(0, 1.55, 0); c1.castShadow = true;
+          const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.54, 1), new THREE.MeshStandardMaterial({ color: 0x3f7b4c, roughness: 0.85 }));
+          c2.position.set(0.45, 1.35, 0.25); c2.castShadow = true;
+          const c3 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1), new THREE.MeshStandardMaterial({ color: 0x275736, roughness: 0.85 }));
+          c3.position.set(-0.42, 1.32, -0.18); c3.castShadow = true;
+          treeGroup.add(c1, c2, c3);
+          g.add(treeGroup);
+          bioData.treeGroup = treeGroup;
+
+          // Groeiende 3D-wortels in de spleet (verankerd aan de boomvoet zodat ze netjes uit de bodem groeien)
+          const rootsGroup = new THREE.Group();
+          rootsGroup.position.set(-0.18, 2.28, 0.05);
+          const rootMat = new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.94 });
+          const rootCurves = [
+            new THREE.CatmullRomCurve3([
+              new THREE.Vector3(0.0, 0.02, 0.0),
+              new THREE.Vector3(0.46, -0.43, 0.40),
+              new THREE.Vector3(0.50, -1.03, 0.67),
+              new THREE.Vector3(0.56, -1.73, 0.90),
+              new THREE.Vector3(0.64, -2.20, 1.10)
+            ]),
+            new THREE.CatmullRomCurve3([
+              new THREE.Vector3(0.06, 0.0, 0.0),
+              new THREE.Vector3(0.42, -0.38, -0.30),
+              new THREE.Vector3(0.53, -1.13, -0.50),
+              new THREE.Vector3(0.60, -1.88, -0.70)
+            ]),
+            new THREE.CatmullRomCurve3([
+              new THREE.Vector3(-0.04, 0.0, 0.15),
+              new THREE.Vector3(0.36, -0.58, 1.10),
+              new THREE.Vector3(0.54, -1.28, 1.43)
+            ])
+          ];
+          const roots = rootCurves.map((cv, idx) => {
+            const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 20, 0.085 - idx * 0.012, 7, false), rootMat);
+            m.castShadow = true;
+            rootsGroup.add(m);
+            return m;
+          });
+          g.add(rootsGroup);
+          bioData.roots = roots;
+          bioData.rootsGroup = rootsGroup;
+
+          // Korstmosvlekken (chemisch)
+          const lichenMat = new THREE.MeshStandardMaterial({
+            color: 0xa5b462, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1
+          });
+          const lichens = [];
+          const lPos = [
+            [-1.85, 1.45, 1.70, 0.26], [-1.35, 1.05, 1.74, 0.21], [-2.15, 0.78, 1.70, 0.19],
+            [-0.95, 1.68, 1.70, 0.16], [-1.62, 1.72, 1.68, 0.22], [-0.75, 0.82, 1.72, 0.18]
+          ];
+          lPos.forEach((p) => {
+            const m = new THREE.Mesh(new THREE.CircleGeometry(p[3], 12), lichenMat);
+            m.position.set(p[0], p[1], p[2]);
+            g.add(m);
+            lichens.push(m);
+          });
+          bioData.lichens = lichens;
+
+          // Losgewrikte blokjes rechtsonder
+          const N = 16;
+          const bGeo = createFacetedRock(0.35, 0.26, 0.3, 2, 733, 0.08);
+          const bMat = new THREE.MeshStandardMaterial({ color: 0xc2b9a7, roughness: 0.9 });
+          const debris = new THREE.InstancedMesh(bGeo, bMat, N);
+          debris.castShadow = true; debris.receiveShadow = true;
+          const rand = makeSeededRand(744);
+          const dItems = [];
+          for (let i = 0; i < N; i++) {
+            dItems.push({
+              x: 1.85 + rand() * 1.35,
+              z: -0.6 + rand() * 2.1,
+              y: 0.08 + rand() * 0.28,
+              rot: [rand() * 3, rand() * 3, rand() * 3],
+              s: 0.65 + rand() * 0.8,
+              thresh: 0.6 + (i / N) * 0.32
+            });
+          }
+          g.add(debris);
+          bioData.debris = debris;
+          bioData.dItems = dItems;
+        }
+
+        /* -----------------------------------------------------------------
+           NEUTRALE ONDERZOEKSROTS (tijdens onbeantwoorde Casus)
+           ----------------------------------------------------------------- */
+        {
+          const g = addGroup("neutral");
+          const base = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 1.15, 5.0),
+            new THREE.MeshStandardMaterial({ color: 0x767570, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.9 })
+          );
+          base.position.y = -0.56;
+          base.receiveShadow = true;
+          g.add(base);
+          const r = new THREE.Mesh(
+            createFacetedRock(3.6, 2.2, 2.8, 6, 888, 0.22),
+            new THREE.MeshStandardMaterial({ map: graniteTex, color: 0x9b9a94, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.9 })
+          );
+          r.position.set(0, 1.05, 0);
+          r.castShadow = true; r.receiveShadow = true;
+          g.add(r);
+        }
+
+        /* -----------------------------------------------------------------
+           EROSIE-OVERLAY (water- & puinstroom die materiaal wegvoert)
+           ----------------------------------------------------------------- */
+        const erosionGroup = new THREE.Group();
+        erosionGroup.visible = false;
+        scene.add(erosionGroup);
+        const streamMat = new THREE.MeshStandardMaterial({
+          color: 0x2578b8, transparent: true, opacity: 0.78, roughness: 0.14, metalness: 0.1
+        });
+        const streamMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 0.95), streamMat);
+        streamMesh.position.set(1.6, 0.08, 1.75);
+        erosionGroup.add(streamMesh);
+
+        const carryCount = 26;
+        const carryGeo = createFacetedRock(0.22, 0.16, 0.2, 2, 912, 0.05);
+        const carryMat = new THREE.MeshStandardMaterial({ color: 0x7d6b56, roughness: 0.9 });
+        const carryInst = new THREE.InstancedMesh(carryGeo, carryMat, carryCount);
+        const carryRand = makeSeededRand(919);
+        const carrySeeds = [];
+        for (let i = 0; i < carryCount; i++) {
+          carrySeeds.push({ offset: i / carryCount, zOff: (carryRand() - 0.5) * 0.65, s: 0.55 + carryRand() * 0.7 });
+        }
+        erosionGroup.add(carryInst);
+
+        /* -----------------------------------------------------------------
+           CAMERA ORBIT (eigen lichtgewicht controller met demping + touch)
+           ----------------------------------------------------------------- */
+        const cam = {
+          theta: 0.62, phi: 1.06, radius: 13.6,
+          tTheta: 0.62, tPhi: 1.06, tRadius: 13.6,
+          target: new THREE.Vector3(0, 0.75, 0)
+        };
+
+        let dragging = false;
+        let lastX = 0, lastY = 0;
+
+        mount.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          lastX = e.clientX; lastY = e.clientY;
+          mount.setPointerCapture(e.pointerId);
+        });
+        mount.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX; lastY = e.clientY;
+          cam.tTheta -= dx * 0.008;
+          cam.tPhi = clamp(cam.tPhi - dy * 0.007, 0.35, 1.46);
+        });
+        const endDrag = () => { dragging = false; };
+        mount.addEventListener("pointerup", endDrag);
+        mount.addEventListener("pointercancel", endDrag);
+
+        mount.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          cam.tRadius = clamp(cam.tRadius + e.deltaY * 0.01, 7.5, 22);
+        }, { passive: false });
+
+        function resize() {
+          const w = Math.max(200, mount.clientWidth);
+          const h = Math.max(200, mount.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+        window.addEventListener("resize", resize);
+        if (window.ResizeObserver) {
+          new ResizeObserver(resize).observe(mount);
+        }
+        resize();
+
+        /* -----------------------------------------------------------------
+           ANIMATIE-UPDATE PER PROCES & TIJDSTIP t (0..1)
+           ----------------------------------------------------------------- */
+        const tmpM = new THREE.Matrix4();
+        const tmpQ = new THREE.Quaternion();
+        const tmpE = new THREE.Euler();
+        const tmpP = new THREE.Vector3();
+        const tmpS = new THREE.Vector3();
+
+        function applyProcessState(nowSec) {
+          const activeKey = state.neutralScene ? "neutral" : state.procId;
+          Object.keys(groups).forEach((k) => { groups[k].visible = (k === activeKey); });
+          erosionGroup.visible = state.erosionOn && !state.neutralScene;
+
+          const t = state.t;
+
+          // Sky theme
+          stageWrap.classList.remove("sky-desert", "sky-desert-night", "sky-tropic", "sky-karst", "sky-neutral");
+          if (state.neutralScene) {
+            stageWrap.classList.add("sky-neutral");
+          } else if (activeKey === "insolatie") {
+            const nightPulse = Math.sin(nowSec * 1.15);
+            stageWrap.classList.add(nightPulse < -0.25 ? "sky-desert-night" : "sky-desert");
+            sunLight.intensity = lerp(0.55, 2.0, (nightPulse + 1) * 0.5);
+            sunLight.color.setHex(nightPulse < -0.25 ? 0x99b8e6 : 0xffe8bf);
+          } else {
+            sunLight.intensity = 1.78;
+            sunLight.color.setHex(0xfff1d6);
+            if (activeKey === "oplossing") stageWrap.classList.add("sky-karst");
+            if (activeKey === "oxidatie") stageWrap.classList.add("sky-tropic");
+          }
+
+          if (activeKey === "vorst") {
+            const fillP = smooth(0.0, 0.34, t);
+            const freezeP = smooth(0.28, 0.68, t);
+            const breakP = smooth(0.62, 1.0, t);
+
+            // Water zakt in spleet
+            vorstData.waterWedge.scale.y = Math.max(0.05, fillP);
+            vorstData.waterWedge.position.y = 0.45 + vorstData.waterWedge.scale.y * 0.98;
+            vorstData.waterWedge.visible = freezeP < 0.85;
+            vorstData.waterWedge.material.opacity = lerp(0.84, 0.0, freezeP);
+
+            // Groeiende ijswig (+9% dikker)
+            vorstData.iceWedge.visible = freezeP > 0.02;
+            vorstData.iceWedge.scale.set(0.25 + freezeP * 1.05, 0.15 + freezeP * 0.92, 2.15);
+
+            // Rechter blok wordt opengewrikt en kantelt licht
+            vorstData.rightBlock.position.x = 0.95 + freezeP * 0.36 + breakP * 0.18;
+            vorstData.rightBlock.rotation.z = -(freezeP * 0.08 + breakP * 0.14);
+
+            // Buitenste brok breekt los en rolt opzij
+            vorstData.chipBlock.position.set(
+              1.92 + freezeP * 0.38 + breakP * 0.95,
+              1.38 - breakP * 0.92,
+              0.68 + breakP * 0.45
+            );
+            vorstData.chipBlock.rotation.set(breakP * 0.6, breakP * 0.4, -breakP * 1.25);
+
+            // Waterdruppels
+            vorstData.drops.forEach((d) => {
+              const show = t < 0.45;
+              d.mesh.visible = show;
+              if (show) {
+                const ph = (nowSec * 0.9 + d.phase) % 1;
+                d.mesh.position.y = 3.2 - ph * 1.4;
+              }
+            });
+
+            // Puinhelling (InstancedMesh)
+            vorstData.rubbleItems.forEach((it, i) => {
+              const p = smooth(it.thresh - 0.12, it.thresh + 0.08, t);
+              if (p <= 0.01) {
+                tmpM.makeScale(0.001, 0.001, 0.001);
+              } else {
+                const px = lerp(it.start[0], it.end[0], p);
+                const py = lerp(it.start[1], it.end[1], p * p);
+                const pz = lerp(it.start[2], it.end[2], p);
+                tmpE.set(it.rot[0] * p, it.rot[1] * p, it.rot[2] * p);
+                tmpQ.setFromEuler(tmpE);
+                tmpS.setScalar(it.scale);
+                tmpP.set(px, py, pz);
+                tmpM.compose(tmpP, tmpQ, tmpS);
+              }
+              vorstData.rubble.setMatrixAt(i, tmpM);
+            });
+            vorstData.rubble.instanceMatrix.needsUpdate = true;
+          }
+
+          if (activeKey === "insolatie") {
+            const pulse = (Math.sin(nowSec * 1.15) + 1) * 0.5;
+            const crackP = smooth(0.18, 0.95, t);
+            isoData.core.scale.setScalar(1.0 + pulse * 0.028 * (1 - crackP * 0.35));
+            isoData.coreMat.emissive.setHex(0xb4430a);
+            isoData.coreMat.emissiveIntensity = pulse * 0.22;
+
+            isoData.shells.forEach((sh, i) => {
+              const p = smooth(0.15 + i * 0.11, 0.78 + i * 0.05, t);
+              const d = sh.spec.dir;
+              sh.mesh.position.set(
+                -0.2 + d[0] * p * 0.72,
+                1.12 + d[1] * p * 0.45 - p * p * 0.65,
+                d[2] * p * 0.72
+              );
+              sh.mesh.rotation.set(
+                sh.spec.rot[0] * p,
+                sh.spec.rot[1] * p,
+                sh.spec.rot[2] * p
+              );
+            });
+
+            isoData.flakeItems.forEach((it, i) => {
+              const p = smooth(it.thresh - 0.1, it.thresh + 0.06, t);
+              if (p <= 0.01) {
+                tmpM.makeScale(0.001, 0.001, 0.001);
+              } else {
+                tmpE.set(it.rx, it.ry, 0);
+                tmpQ.setFromEuler(tmpE);
+                tmpS.setScalar(it.s * p);
+                tmpP.set(it.x, 0.05 + (1 - p) * 0.65, it.z);
+                tmpM.compose(tmpP, tmpQ, tmpS);
+              }
+              isoData.flakes.setMatrixAt(i, tmpM);
+            });
+            isoData.flakes.instanceMatrix.needsUpdate = true;
+          }
+
+          if (activeKey === "oplossing") {
+            const p = smooth(0.02, 1.0, t);
+            // Doline zakt dieper & breder
+            karstData.doline.scale.set(1 + p * 3.8, 1 + p * 0.7, 1 + p * 3.8);
+            karstData.doline.position.y = 2.2 - p * 0.14;
+
+            // Karstpijp verbreedt
+            karstData.pipe.scale.set(0.6 + p * 2.2, 1, 0.6 + p * 2.2);
+
+            // Opvulblokken wijken opzij → grot groeit letterlijk open!
+            const shrink = Math.max(0.02, 0.5 * (1 - p * 0.96));
+            const showFill = shrink > 0.03;
+            karstData.caveFillL.visible = showFill;
+            karstData.caveFillR.visible = showFill;
+            karstData.caveFillL.scale.set(shrink, 1, 1);
+            karstData.caveFillL.position.x = -1.55 + shrink * 1.55;
+            karstData.caveFillR.scale.set(shrink, 1, 1);
+            karstData.caveFillR.position.x = 1.55 - shrink * 1.55;
+
+            // Druipstenen groeien
+            const dripP = smooth(0.32, 1.0, t);
+            karstData.stalaTop.forEach((m) => {
+              m.visible = dripP > 0.02;
+              m.scale.set(0.5 + dripP * 0.65, Math.max(0.05, dripP), 0.5 + dripP * 0.65);
+            });
+            karstData.stalaBot.forEach((m) => {
+              m.visible = dripP > 0.02;
+              m.scale.set(0.5 + dripP * 0.65, Math.max(0.05, dripP), 0.5 + dripP * 0.65);
+            });
+
+            // Ondergrondse rivier stijgt licht & stroomt
+            karstData.river.scale.y = 0.6 + p * 1.1;
+            karstData.spring.scale.set(0.5 + p * 0.85, 0.6 + p * 1.0, 0.5 + p * 0.9);
+
+            // Regendruppels
+            karstData.drops.forEach((d) => {
+              const ph = (nowSec * 1.05 + d.phase) % 1;
+              d.mesh.position.y = 3.4 - ph * 1.3;
+            });
+          }
+
+          if (activeKey === "oxidatie") {
+            const rustP = smooth(0.05, 0.92, t);
+            oxData.rustMat.opacity = rustP * 0.96;
+            oxData.rustCoat.scale.setScalar(1.0 + rustP * 0.015);
+
+            oxData.grItems.forEach((it, i) => {
+              const p = smooth(it.thresh - 0.12, it.thresh + 0.08, t);
+              if (p <= 0.01) {
+                tmpM.makeScale(0.001, 0.001, 0.001);
+              } else {
+                tmpE.set(it.rot[0] * p, it.rot[1] * p, it.rot[2] * p);
+                tmpQ.setFromEuler(tmpE);
+                tmpS.setScalar(it.s);
+                tmpP.set(
+                  lerp(it.start[0], it.end[0], p),
+                  lerp(it.start[1], it.end[1], p * p),
+                  lerp(it.start[2], it.end[2], p)
+                );
+                tmpM.compose(tmpP, tmpQ, tmpS);
+              }
+              oxData.gravel.setMatrixAt(i, tmpM);
+            });
+            oxData.gravel.instanceMatrix.needsUpdate = true;
+          }
+
+          if (activeKey === "biologisch") {
+            const growP = smooth(0.0, 0.95, t);
+            bioData.treeGroup.scale.setScalar(0.42 + growP * 0.72);
+            bioData.roots.forEach((m) => {
+              m.scale.set(0.45 + growP * 0.55, 0.3 + growP * 0.72, 0.45 + growP * 0.55);
+            });
+            bioData.rightRock.position.x = 1.22 + growP * 0.48;
+            bioData.rightRock.rotation.z = -growP * 0.14;
+            bioData.lichens.forEach((m, i) => {
+              const lp = smooth(0.12 + i * 0.08, 0.65 + i * 0.06, t);
+              m.scale.setScalar(Math.max(0.01, lp));
+              m.visible = lp > 0.02;
+            });
+            bioData.dItems.forEach((it, i) => {
+              const p = smooth(it.thresh - 0.1, it.thresh + 0.08, t);
+              if (p <= 0.01) {
+                tmpM.makeScale(0.001, 0.001, 0.001);
+              } else {
+                tmpE.set(it.rot[0] * p, it.rot[1] * p, it.rot[2] * p);
+                tmpQ.setFromEuler(tmpE);
+                tmpS.setScalar(it.s * p);
+                tmpP.set(it.x, it.y, it.z);
+                tmpM.compose(tmpP, tmpQ, tmpS);
+              }
+              bioData.debris.setMatrixAt(i, tmpM);
+            });
+            bioData.debris.instanceMatrix.needsUpdate = true;
+          }
+
+          // Erosie-stroom animeren (puin wordt actief weggevoerd)
+          if (erosionGroup.visible) {
+            carrySeeds.forEach((cs, i) => {
+              const ph = (nowSec * 0.42 + cs.offset) % 1;
+              tmpP.set(-1.3 + ph * 6.0, 0.18 + Math.sin(ph * 18 + i) * 0.04, 1.75 + cs.zOff);
+              tmpE.set(ph * 5, ph * 4, ph * 3);
+              tmpQ.setFromEuler(tmpE);
+              tmpS.setScalar(cs.s);
+              tmpM.compose(tmpP, tmpQ, tmpS);
+              carryInst.setMatrixAt(i, tmpM);
+            });
+            carryInst.instanceMatrix.needsUpdate = true;
+          }
+        }
+
+        /* -----------------------------------------------------------------
+           BUITENRAND SVG LEADER LINES (schoon & overlapvrij)
+           ----------------------------------------------------------------- */
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        let labelNodes = [];
+        let builtForProc = null;
+        const projV = new THREE.Vector3();
+
+        function rebuildLabels() {
+          labelsLayer.innerHTML = "";
+          labelNodes = [];
+          const show = state.showLabels && !state.neutralScene;
+          if (!show) {
+            builtForProc = null;
+            leaderSvg.innerHTML = "";
+            return;
+          }
+          const proc = PROCESSES[state.procId];
+          builtForProc = state.procId;
+          proc.labels.forEach((ld) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "edge-label" +
+              (ld.kind === "accent" ? " kind-accent" : ld.kind === "water" ? " kind-water" : "") +
+              (state.selectedLabelId === ld.id ? " selected" : "");
+            btn.innerHTML = `<span class="lbl-dot"></span><span>${ld.text}</span>`;
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectLabel(ld.id);
+            });
+            labelsLayer.appendChild(btn);
+            labelNodes.push({ data: ld, el: btn, w: 0, h: 0 });
+          });
+        }
+
+        function addSvg(tag, attrs) {
+          const el = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          leaderSvg.appendChild(el);
+        }
+
+        function updateLeaders() {
+          leaderSvg.innerHTML = "";
+          if (!state.showLabels || state.neutralScene) {
+            labelsLayer.style.display = "none";
+            leaderSvg.style.display = "none";
+            return;
+          }
+          if (builtForProc !== state.procId) rebuildLabels();
+          labelsLayer.style.display = "block";
+          leaderSvg.style.display = "block";
+
+          const W = mount.clientWidth;
+          const H = mount.clientHeight;
+          if (W < 100 || H < 100) return;
+          leaderSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+          const topMinY = 60, botMaxY = H - 62;
+          const placed = [];
+
+          labelNodes.forEach((n) => {
+            if (!n.w) {
+              n.w = n.el.offsetWidth || 120;
+              n.h = n.el.offsetHeight || 26;
+            }
+            n.el.classList.toggle("selected", state.selectedLabelId === n.data.id);
+            projV.set(n.data.world[0], n.data.world[1], n.data.world[2]).project(camera);
+            const ok = projV.z > -1 && projV.z < 1;
+            if (!ok) {
+              n.el.style.display = "none";
+              return;
+            }
+            const ax = (projV.x * 0.5 + 0.5) * W;
+            const ay = (-projV.y * 0.5 + 0.5) * H;
+            let lx = ax, ly = ay;
+            if (n.data.edge === "top") {
+              lx = clamp(ax, n.w / 2 + 16, W - n.w / 2 - 16);
+              ly = topMinY;
+            } else if (n.data.edge === "bottom") {
+              lx = clamp(ax, n.w / 2 + 16, W - n.w / 2 - 16);
+              ly = botMaxY;
+            } else if (n.data.edge === "left") {
+              lx = clamp(n.w / 2 + 14, 14, W * 0.28);
+              ly = clamp(ay, topMinY + 42, botMaxY - 40);
+            } else {
+              lx = clamp(W - n.w / 2 - 14, W * 0.72, W - 14);
+              ly = clamp(ay, topMinY + 42, botMaxY - 40);
+            }
+            placed.push({ n, ax, ay, lx, ly });
+          });
+
+          // Eenvoudige anti-overlap voor verticale paren op dezelfde zijde
+          const byEdge = (edge) => placed.filter((p) => p.n.data.edge === edge);
+          ["left", "right"].forEach((ed) => {
+            const arr = byEdge(ed).sort((a, b) => a.ly - b.ly);
+            for (let i = 1; i < arr.length; i++) {
+              const gap = arr[i - 1].n.h + 10;
+              if (arr[i].ly - arr[i - 1].ly < gap) arr[i].ly = arr[i - 1].ly + gap;
+            }
+          });
+          ["top", "bottom"].forEach((ed) => {
+            const arr = byEdge(ed).sort((a, b) => a.lx - b.lx);
+            for (let i = 1; i < arr.length; i++) {
+              const minD = (arr[i - 1].n.w + arr[i].n.w) / 2 + 10;
+              if (arr[i].lx - arr[i - 1].lx < minD) arr[i].lx = arr[i - 1].lx + minD;
+            }
+          });
+
+          placed.forEach((p) => {
+            const sel = state.selectedLabelId === p.n.data.id;
+            p.n.el.style.display = "inline-flex";
+            p.n.el.style.left = `${p.lx.toFixed(1)}px`;
+            p.n.el.style.top = `${p.ly.toFixed(1)}px`;
+
+            let sx = p.lx, sy = p.ly;
+            if (p.n.data.edge === "top") sy = p.ly + p.n.h / 2;
+            else if (p.n.data.edge === "bottom") sy = p.ly - p.n.h / 2;
+            else if (p.n.data.edge === "left") sx = p.lx + p.n.w / 2;
+            else sx = p.lx - p.n.w / 2;
+
+            const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${p.ax.toFixed(1)} ${p.ay.toFixed(1)}`;
+            addSvg("path", {
+              d, fill: "none", stroke: "rgba(22,37,33,0.34)",
+              "stroke-width": sel ? "3.8" : "3.0", "stroke-linecap": "round"
+            });
+            addSvg("path", {
+              d, fill: "none", stroke: sel ? "#d97706" : "#ffffff",
+              "stroke-width": sel ? "2.0" : "1.5", "stroke-linecap": "round"
+            });
+            addSvg("circle", {
+              cx: p.ax.toFixed(1), cy: p.ay.toFixed(1),
+              r: sel ? "4.6" : "3.4",
+              fill: sel ? "#d97706" : "#ffffff",
+              stroke: "#162521", "stroke-width": "1.3"
+            });
+          });
+        }
+
+        function setCameraPreset(preset) {
+          cam.tTheta = preset.theta;
+          cam.tPhi = preset.phi;
+          cam.tRadius = preset.radius;
+        }
+
+        let lastTime = performance.now();
+        function animate(now) {
+          requestAnimationFrame(animate);
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+
+          if (state.playing && !state.neutralScene) {
+            state.t += dt * 0.145;
+            if (state.t >= 1) {
+              state.t = 1;
+              setPlaying(false);
+            }
+            timeSlider.value = state.t.toFixed(3);
+            updateTimelineUI();
+          }
+
+          cam.theta = lerp(cam.theta, cam.tTheta, 0.12);
+          cam.phi = lerp(cam.phi, cam.tPhi, 0.12);
+          cam.radius = lerp(cam.radius, cam.tRadius, 0.12);
+          const sinP = Math.sin(cam.phi);
+          camera.position.set(
+            cam.target.x + cam.radius * sinP * Math.sin(cam.theta),
+            cam.target.y + cam.radius * Math.cos(cam.phi),
+            cam.target.z + cam.radius * sinP * Math.cos(cam.theta)
+          );
+          camera.lookAt(cam.target);
+
+          applyProcessState(now / 1000);
+          renderer.render(scene, camera);
+          updateLeaders();
+        }
+
+        engine = { setCameraPreset, rebuildLabels, resize };
+        rebuildLabels();
+        requestAnimationFrame(animate);
+      };
+
+      /* =====================================================================
+         4. UI LOGICA (Ontdekken, Klimaatvergelijker, Casussen, Quiz)
+         ===================================================================== */
+      function setPlaying(val) {
+        state.playing = val;
+        btnPlayPause.setAttribute("aria-pressed", val ? "true" : "false");
+        playIcon.innerHTML = val ? "&#10074;&#10074;" : "&#9654;";
+        playText.textContent = val ? "Pauzeren" : "Afspelen";
+      }
+
+      function updateTimelineUI() {
+        const proc = PROCESSES[state.procId];
+        const t = state.t;
+        const st = proc.stages.find((s) => t <= s.max) || proc.stages[proc.stages.length - 1];
+        stageBadge.textContent = st.label;
+        obsText.textContent = st.obs;
+
+        document.querySelectorAll(".phase-pill").forEach((b) => {
+          const target = parseFloat(b.dataset.t);
+          const isAct = (target < 0.25 && t < 0.34) ||
+            (target >= 0.25 && target < 0.75 && t >= 0.34 && t < 0.69) ||
+            (target >= 0.75 && t >= 0.69);
+          b.classList.toggle("active", isAct);
+        });
+      }
+
+      function selectLabel(id) {
+        state.selectedLabelId = id;
+        const proc = PROCESSES[state.procId];
+        const found = proc.labels.find((l) => l.id === id);
+        if (found) {
+          labelFocusTitle.textContent = found.text;
+          labelFocusText.textContent = found.info;
+          labelFocusCard.hidden = false;
+        }
+      }
+
+      function selectProcess(procId, opts) {
+        state.procId = procId;
+        state.neutralScene = false;
+        state.selectedLabelId = null;
+        labelFocusCard.hidden = true;
+        if (!(opts && opts.keepTime)) {
+          state.t = (opts && typeof opts.time === "number") ? opts.time : 0.08;
+          timeSlider.value = state.t.toFixed(3);
+        }
+        setPlaying(false);
+
+        const proc = PROCESSES[procId];
+        document.querySelectorAll(".proc-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.proc === procId);
+        });
+
+        stageChip.className = "stage-chip" + (proc.groupColor === "amber" ? " amber" : proc.groupColor === "ice" ? " ice" : "");
+        stageChipText.textContent = `${proc.shortTitle} · ${proc.group}`;
+
+        $("insightType").textContent = `${proc.group}e verwering`;
+        $("insightTitle").textContent = proc.title;
+        $("whereText").innerHTML = proc.where;
+        ruleBox.innerHTML = proc.rule;
+
+        state.ruleRevealed = false;
+        ruleBox.hidden = true;
+        btnRevealRule.setAttribute("aria-expanded", "false");
+        btnRevealRule.innerHTML = "Toon kernregel &darr;";
+
+        updateTimelineUI();
+        if (engine) {
+          engine.setCameraPreset(proc.camPreset);
+          engine.rebuildLabels();
+        }
+      }
+
+      function setMainTab(tab) {
+        state.mainTab = tab;
+        const isOnt = tab === "ontdekken";
+        $("tabOntdekken").classList.toggle("active", isOnt);
+        $("tabOntdekken").setAttribute("aria-pressed", isOnt ? "true" : "false");
+        $("tabOefenen").classList.toggle("active", !isOnt);
+        $("tabOefenen").setAttribute("aria-pressed", !isOnt ? "true" : "false");
+        $("paneOntdekken").hidden = !isOnt;
+        $("paneOefenen").hidden = isOnt;
+        workspace.classList.toggle("is-practice", !isOnt);
+
+        if (!isOnt) {
+          setPlaying(false);
+          if (state.practiceView === "cases" && !state.caseAnswered) {
+            state.neutralScene = true;
+            stageChip.className = "stage-chip";
+            stageChipText.textContent = "Onderzoeksobject · Kies eerst type";
+          }
+        } else {
+          state.neutralScene = false;
+          selectProcess(state.procId, { keepTime: true });
+        }
+        if (engine) setTimeout(() => engine.resize(), 40);
+      }
+
+      function setDiscoverView(view) {
+        state.discoverView = view;
+        const isP = view === "processes";
+        $("subProcesses").classList.toggle("active", isP);
+        $("subProcesses").setAttribute("aria-selected", isP ? "true" : "false");
+        $("subClimate").classList.toggle("active", !isP);
+        $("subClimate").setAttribute("aria-selected", !isP ? "true" : "false");
+        $("viewProcesses").hidden = !isP;
+        $("viewClimate").hidden = isP;
+      }
+
+      function renderClimate(key) {
+        state.climateId = key;
+        const cl = CLIMATES[key];
+        document.querySelectorAll(".climate-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.climate === key);
+        });
+        $("climTempLbl").textContent = cl.tempLbl;
+        $("climTempBar").style.width = cl.tempPct + "%";
+        $("climRainLbl").textContent = cl.rainLbl;
+        $("climRainBar").style.width = cl.rainPct + "%";
+        $("climMechLbl").textContent = cl.mech + "%";
+        $("climMechBar").style.width = cl.mech + "%";
+        $("climChemLbl").textContent = cl.chem + "%";
+        $("climChemBar").style.width = cl.chem + "%";
+        $("climBioLbl").textContent = cl.bio + "%";
+        $("climBioBar").style.width = cl.bio + "%";
+        $("climExplain").innerHTML = cl.explain;
+        $("btnClimShow3D").textContent = `Bekijk ${PROCESSES[cl.dominantProc].shortTitle.toLowerCase()} in 3D →`;
+      }
+
+      /* ---------------- Casussen ---------------- */
+      const TYPE_CHOICES = [
+        { id: "mechanisch", label: "Mechanische verwering" },
+        { id: "chemisch", label: "Chemische verwering" },
+        { id: "biologisch", label: "Biologische verwering" },
+        { id: "erosie", label: "Erosie (wegvoeren!)" }
+      ];
+
+      function renderCase() {
+        const body = $("caseBody");
+        const sum = $("caseSummary");
+        if (state.caseIdx >= CASES.length) {
+          body.hidden = true;
+          sum.hidden = false;
+          $("caseProgressFill").style.width = "100%";
+          $("caseProgressLbl").textContent = "Afgerond";
+          $("caseSummaryText").innerHTML = `Je hebt <strong>${state.caseCorrectCount} van de ${CASES.length}</strong> casussen helemaal goed herkend. Klaar om je inzicht en toepassing te testen in de quiz?`;
+          return;
+        }
+        body.hidden = false;
+        sum.hidden = true;
+        const c = CASES[state.caseIdx];
+        state.casePickedType = null;
+        state.caseAnswered = false;
+        state.neutralScene = true;
+        state.erosionOn = false;
+        btnErosionToggle.setAttribute("aria-pressed", "false");
+        if (state.mainTab === "oefenen" && state.practiceView === "cases") {
+          stageChip.className = "stage-chip";
+          stageChipText.textContent = `Casus ${state.caseIdx + 1} · Onderzoek de situatie`;
+        }
+
+        $("caseProgressLbl").textContent = `Casus ${state.caseIdx + 1} van ${CASES.length}`;
+        $("caseScoreBadge").textContent = `Score: ${state.caseCorrectCount} / ${state.caseDoneCount}`;
+        $("caseProgressFill").style.width = `${((state.caseIdx + 1) / CASES.length) * 100}%`;
+        $("caseTitle").textContent = c.title;
+        $("caseText").textContent = c.text;
+        $("caseStep2Wrap").hidden = true;
+        $("caseFeedback").hidden = true;
+        $("btnCaseNext").hidden = true;
+
+        const tBox = $("caseTypeOpts");
+        tBox.innerHTML = "";
+        TYPE_CHOICES.forEach((tc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.textContent = tc.label;
+          btn.addEventListener("click", () => pickCaseType(tc.id, btn));
+          tBox.appendChild(btn);
+        });
+      }
+
+      function pickCaseType(typeId, btnEl) {
+        if (state.caseAnswered) return;
+        state.casePickedType = typeId;
+        document.querySelectorAll("#caseTypeOpts .opt-btn").forEach((b) => b.classList.remove("is-picked"));
+        btnEl.classList.add("is-picked");
+
+        const c = CASES[state.caseIdx];
+        const mBox = $("caseMechOpts");
+        mBox.innerHTML = "";
+        c.mechOptions.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.innerHTML = `<span class="opt-key">${"ABC"[i]}</span><span>${opt.label}</span>`;
+          b.addEventListener("click", () => answerCaseMech(opt.id));
+          mBox.appendChild(b);
+        });
+        $("caseStep2Wrap").hidden = false;
+      }
+
+      function answerCaseMech(mechId) {
+        if (state.caseAnswered) return;
+        state.caseAnswered = true;
+        state.caseDoneCount++;
+        const c = CASES[state.caseIdx];
+        const typeOk = state.casePickedType === c.correctType;
+        const mechOk = mechId === c.correctMech;
+        const allOk = typeOk && mechOk;
+        if (allOk) state.caseCorrectCount++;
+
+        document.querySelectorAll("#caseTypeOpts .opt-btn").forEach((b, i) => {
+          b.disabled = true;
+          const id = TYPE_CHOICES[i].id;
+          b.classList.remove("is-picked");
+          if (id === c.correctType) b.classList.add("is-correct");
+          else if (id === state.casePickedType) b.classList.add("is-wrong");
+        });
+
+        document.querySelectorAll("#caseMechOpts .opt-btn").forEach((b, i) => {
+          b.disabled = true;
+          const id = c.mechOptions[i].id;
+          if (id === c.correctMech) b.classList.add("is-correct");
+          else if (id === mechId) b.classList.add("is-wrong");
+        });
+
+        $("caseScoreBadge").textContent = `Score: ${state.caseCorrectCount} / ${state.caseDoneCount}`;
+        const fb = $("caseFeedback");
+        fb.className = "fb-box " + (allOk ? "ok" : "bad");
+        const mark = allOk ? "✓ Helemaal juist!" : (mechOk ? "△ Mechanisme klopt, hoofdtype niet helemaal." : "✕ Nog niet helemaal.");
+        fb.innerHTML = `<strong>${mark}</strong> ${allOk ? c.explainOk : c.explainBad}`;
+        fb.hidden = false;
+        $("btnCaseNext").hidden = false;
+        $("btnCaseNext").textContent = state.caseIdx === CASES.length - 1 ? "Bekijk uitslag →" : "Volgende casus →";
+
+        // Animeer het bijpassende 3D-proces na het beantwoorden!
+        state.neutralScene = false;
+        selectProcess(c.demoProc, { time: 0.12 });
+        state.erosionOn = !!c.demoErosion;
+        btnErosionToggle.setAttribute("aria-pressed", state.erosionOn ? "true" : "false");
+        setPlaying(true);
+      }
+
+      /* ---------------- Quiz (Van Westrhenen, 3 opties) ---------------- */
+      function renderQuiz() {
+        const body = $("quizBody");
+        const sum = $("quizSummary");
+        if (state.quizIdx >= QUIZ.length) {
+          body.hidden = true;
+          sum.hidden = false;
+          $("quizProgressFill").style.width = "100%";
+          $("quizProgressLbl").textContent = "Uitslag";
+          const k = state.quizScores.Kennis;
+          const inz = state.quizScores.Inzicht;
+          const toep = state.quizScores.Toepassing;
+          $("scKennis").textContent = `${k}/2`;
+          $("scInzicht").textContent = `${inz}/3`;
+          $("scToepassing").textContent = `${toep}/2`;
+          $("quizSummaryIntro").innerHTML = `Je haalde in totaal <strong>${state.quizTotal} van de ${QUIZ.length}</strong> vragen goed.`;
+          let adv = "Top gedaan! Je beheerst het verschil tussen mechanische, chemische en biologische verwering én erosie goed.";
+          if (state.quizTotal <= 4) adv = "Tip: bekijk de animaties bij <strong>Ontdekken</strong> nog eens met de tijdbalk en let vooral op <em>klimaat + samenstelling + verschil met erosie</em>.";
+          else if (state.quizTotal <= 5) adv = "Mooie score! Oefen vooral het onderdeel waar je nog een punt liet liggen om oorzaak en gevolg strak te koppelen.";
+          $("quizAdvice").innerHTML = adv;
+          return;
+        }
+        body.hidden = false;
+        sum.hidden = true;
+        state.quizAnswered = false;
+        const q = QUIZ[state.quizIdx];
+        $("quizProgressLbl").textContent = `Vraag ${state.quizIdx + 1} van ${QUIZ.length}`;
+        $("quizScoreBadge").textContent = `Score: ${state.quizTotal} / ${state.quizIdx}`;
+        $("quizProgressFill").style.width = `${((state.quizIdx + 1) / QUIZ.length) * 100}%`;
+        $("quizLevelTag").textContent = q.level;
+        $("quizLevelTag").className = "case-tag " + q.levelCls;
+        $("quizQuestion").textContent = q.question;
+        $("quizFeedback").hidden = true;
+        $("btnQuizNext").hidden = true;
+
+        const box = $("quizOpts");
+        box.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.innerHTML = `<span class="opt-key">${"ABC"[i]}</span><span>${opt}</span>`;
+          b.addEventListener("click", () => answerQuiz(i));
+          box.appendChild(b);
+        });
+      }
+
+      function answerQuiz(idx) {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        const q = QUIZ[state.quizIdx];
+        const ok = idx === q.correct;
+        if (ok) {
+          state.quizTotal++;
+          state.quizScores[q.level]++;
+        }
+        document.querySelectorAll("#quizOpts .opt-btn").forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.correct) b.classList.add("is-correct");
+          else if (i === idx) b.classList.add("is-wrong");
+        });
+        $("quizScoreBadge").textContent = `Score: ${state.quizTotal} / ${state.quizIdx + 1}`;
+        const fb = $("quizFeedback");
+        fb.className = "fb-box " + (ok ? "ok" : "bad");
+        fb.innerHTML = `<strong>${ok ? "✓ Juist!" : "✕ Niet juist."}</strong> ${q.why}<div class="solo-box"><strong>Van los feit naar samenhangende verklaring</strong>${q.solo}</div>`;
+        fb.hidden = false;
+        $("btnQuizNext").hidden = false;
+        $("btnQuizNext").textContent = state.quizIdx === QUIZ.length - 1 ? "Bekijk uitslag →" : "Volgende vraag →";
+      }
+
+      /* =====================================================================
+         5. EVENT BINDINGS & INIT
+         ===================================================================== */
+      $("tabOntdekken").addEventListener("click", () => setMainTab("ontdekken"));
+      $("tabOefenen").addEventListener("click", () => setMainTab("oefenen"));
+
+      $("btnLabels").addEventListener("click", (e) => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.setAttribute("aria-pressed", state.showLabels ? "true" : "false");
+        if (engine) engine.rebuildLabels();
+      });
+
+      $("btnResetCam").addEventListener("click", () => {
+        if (engine) engine.setCameraPreset(PROCESSES[state.procId].camPreset);
+      });
+
+      // Inductieve instap
+      const hypoMsgs = [
+        "Interessante gedachte! Wind kan inderdaad los zand wegblazen (<em>erosie</em>), maar een harde bergrots splijt vooral door iets anders. Test het met de tijdbalk op het 3D-model.",
+        "Scherpe voorspelling! Zet de tijdbalk straks maar eens van links naar rechts: je ziet precies wat het water in de scheur doet zodra het rond 0 &deg;C komt.",
+        "Aardbevingen kunnen rotsen soms breken, maar in hoge bergen valt gesteente bijna elk seizoen uiteen zonder bevingen. Kijk maar eens wat er in de rotsspleet gebeurt!"
+      ];
+      document.querySelectorAll(".hypo-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".hypo-btn").forEach((x) => x.classList.remove("picked"));
+          b.classList.add("picked");
+          const fb = $("introFeedback");
+          fb.innerHTML = hypoMsgs[parseInt(b.dataset.hypo, 10)];
+          fb.hidden = false;
+        });
+      });
+
+      function collapseIntro() {
+        $("introOpen").hidden = true;
+        $("introCollapsed").hidden = false;
+        $("introCard").classList.add("collapsed");
+      }
+      $("btnSkipIntro").addEventListener("click", collapseIntro);
+      $("btnStartExplore").addEventListener("click", () => {
+        collapseIntro();
+        setPlaying(true);
+      });
+      $("btnReopenIntro").addEventListener("click", () => {
+        $("introOpen").hidden = false;
+        $("introCollapsed").hidden = true;
+        $("introCard").classList.remove("collapsed");
+      });
+
+      // Subtabs Ontdekken
+      $("subProcesses").addEventListener("click", () => setDiscoverView("processes"));
+      $("subClimate").addEventListener("click", () => setDiscoverView("climate"));
+
+      // Process buttons
+      document.querySelectorAll(".proc-btn").forEach((b) => {
+        b.addEventListener("click", () => selectProcess(b.dataset.proc, { time: 0.1 }));
+      });
+
+      // Tijdbalk
+      timeSlider.addEventListener("input", () => {
+        state.t = parseFloat(timeSlider.value);
+        if (state.playing) setPlaying(false);
+        updateTimelineUI();
+      });
+      btnPlayPause.addEventListener("click", () => {
+        if (!state.playing && state.t >= 0.99) {
+          state.t = 0.0;
+          timeSlider.value = "0";
+        }
+        setPlaying(!state.playing);
+      });
+      document.querySelectorAll(".phase-pill").forEach((b) => {
+        b.addEventListener("click", () => {
+          setPlaying(false);
+          state.t = parseFloat(b.dataset.t);
+          timeSlider.value = state.t.toFixed(3);
+          updateTimelineUI();
+        });
+      });
+
+      // Reveal kernregel
+      btnRevealRule.addEventListener("click", () => {
+        state.ruleRevealed = !state.ruleRevealed;
+        ruleBox.hidden = !state.ruleRevealed;
+        btnRevealRule.setAttribute("aria-expanded", state.ruleRevealed ? "true" : "false");
+        btnRevealRule.innerHTML = state.ruleRevealed ? "Verberg kernregel &uarr;" : "Toon kernregel &darr;";
+      });
+
+      $("btnCloseLabelFocus").addEventListener("click", () => {
+        state.selectedLabelId = null;
+        labelFocusCard.hidden = true;
+      });
+
+      // Erosie toggle
+      btnErosionToggle.addEventListener("click", () => {
+        state.erosionOn = !state.erosionOn;
+        btnErosionToggle.setAttribute("aria-pressed", state.erosionOn ? "true" : "false");
+        btnErosionToggle.innerHTML = state.erosionOn
+          ? "<span>Verberg erosie-effect in 3D</span>"
+          : "<span>Toon erosie-effect in 3D (stroom voert puin af)</span>";
+        if (state.erosionOn && state.t < 0.72) {
+          state.t = 0.88;
+          timeSlider.value = "0.88";
+          updateTimelineUI();
+        }
+      });
+
+      // Klimaatvergelijker
+      document.querySelectorAll(".climate-btn").forEach((b) => {
+        b.addEventListener("click", () => renderClimate(b.dataset.climate));
+      });
+      $("btnClimShow3D").addEventListener("click", () => {
+        const proc = CLIMATES[state.climateId].dominantProc;
+        setDiscoverView("processes");
+        selectProcess(proc, { time: 0.12 });
+        setPlaying(true);
+      });
+
+      // Subtabs Oefenen
+      function setPracticeView(v) {
+        state.practiceView = v;
+        const isC = v === "cases";
+        $("subCases").classList.toggle("active", isC);
+        $("subCases").setAttribute("aria-selected", isC ? "true" : "false");
+        $("subQuiz").classList.toggle("active", !isC);
+        $("subQuiz").setAttribute("aria-selected", !isC ? "true" : "false");
+        $("viewCases").hidden = !isC;
+        $("viewQuiz").hidden = isC;
+        if (isC) {
+          if (!state.caseAnswered) {
+            state.neutralScene = true;
+            stageChip.className = "stage-chip";
+            stageChipText.textContent = `Casus ${state.caseIdx + 1} · Onderzoek de situatie`;
+            if (engine) engine.rebuildLabels();
+          }
+        } else {
+          state.neutralScene = false;
+          selectProcess("oplossing", { keepTime: true });
+        }
+      }
+      $("subCases").addEventListener("click", () => setPracticeView("cases"));
+      $("subQuiz").addEventListener("click", () => setPracticeView("quiz"));
+
+      $("btnCaseNext").addEventListener("click", () => { state.caseIdx++; renderCase(); });
+      $("btnCaseReset").addEventListener("click", () => {
+        state.caseIdx = 0; state.caseCorrectCount = 0; state.caseDoneCount = 0; renderCase();
+      });
+      $("btnCaseRestart").addEventListener("click", () => {
+        state.caseIdx = 0; state.caseCorrectCount = 0; state.caseDoneCount = 0; renderCase();
+      });
+      $("btnCaseToQuiz").addEventListener("click", () => setPracticeView("quiz"));
+
+      $("btnQuizNext").addEventListener("click", () => { state.quizIdx++; renderQuiz(); });
+      function restartQuiz() {
+        state.quizIdx = 0; state.quizTotal = 0;
+        state.quizScores = { Kennis: 0, Inzicht: 0, Toepassing: 0 };
+        renderQuiz();
+      }
+      $("btnQuizRestart").addEventListener("click", restartQuiz);
+      $("btnQuizRestartInline").addEventListener("click", restartQuiz);
+      $("btnQuizBackDiscover").addEventListener("click", () => setMainTab("ontdekken"));
+
+      // Init UI
+      selectProcess("vorst", { time: 0.06 });
+      renderClimate("hooggebergte");
+      renderCase();
+      renderQuiz();
+
+      // Start 3D
+      if (window.THREE) {
+        window.__bootWeathering3D();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1669,6 +1669,7 @@
       clock: 0,
       lastFrame: performance.now(),
       fallingRocks: [],
+      dustPuffs: [],
       riverParticles: [],
       sedimentParticles: [],
       hotspotScreenPos: {},     // updated every draw for accurate clicking
@@ -1798,32 +1799,178 @@
     }
 
     /* ============================================================
-       5. PARTICLE SYSTEMS (WEATHERING, EROSION, SEDIMENTATION)
+       5. PROCEDURAL TEXTURES & PARTICLE SYSTEMS
        ============================================================ */
+    let plateauPattern = null;
+    let strataGrainPattern = null;
+
+    function seededRand(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    function shadeHex(hex, delta) {
+      const n = parseInt(hex.slice(1), 16);
+      const d = Math.round(delta);
+      const r = clamp(((n >> 16) & 255) + d, 0, 255);
+      const g = clamp(((n >> 8) & 255) + d, 0, 255);
+      const b = clamp((n & 255) + d, 0, 255);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function getStratumAtZ(z) {
+      for (let i = 0; i < STRATA.length; i++) {
+        if (z <= STRATA[i].z1) return STRATA[i];
+      }
+      return STRATA[STRATA.length - 1];
+    }
+
+    function makeAngularPolygon(sides, seed) {
+      const verts = [];
+      for (let i = 0; i < sides; i++) {
+        const baseAngle = (i / sides) * Math.PI * 2;
+        const jitter = (seededRand(seed + i * 7.3) - 0.5) * (Math.PI * 0.85 / sides);
+        const radius = 0.62 + seededRand(seed + i * 13.7 + 5) * 0.52;
+        verts.push({ a: baseAngle + jitter, r: radius });
+      }
+      return verts;
+    }
+
+    function createProceduralTextures() {
+      // 1. Desert plateau sand & weathered rock grain pattern
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 128;
+      pCanvas.height = 128;
+      const pCtx = pCanvas.getContext('2d');
+      for (let i = 0; i < 620; i++) {
+        const x = seededRand(i * 3.1 + 1) * 128;
+        const y = seededRand(i * 5.7 + 2) * 128;
+        const rad = 0.5 + seededRand(i * 7.9 + 3) * 1.45;
+        const pick = seededRand(i * 11.3 + 4);
+        if (pick < 0.36) pCtx.fillStyle = 'rgba(130, 96, 58, 0.16)';
+        else if (pick < 0.68) pCtx.fillStyle = 'rgba(246, 232, 198, 0.19)';
+        else if (pick < 0.88) pCtx.fillStyle = 'rgba(168, 102, 68, 0.13)';
+        else pCtx.fillStyle = 'rgba(92, 74, 48, 0.15)';
+        pCtx.fillRect(x, y, rad * 1.5, rad);
+      }
+      // Subtle weathered rock micro-streaks
+      pCtx.strokeStyle = 'rgba(118, 86, 52, 0.10)';
+      pCtx.lineWidth = 0.8;
+      for (let i = 0; i < 24; i++) {
+        const x = seededRand(i * 17 + 9) * 120;
+        const y = seededRand(i * 19 + 11) * 124;
+        const len = 6 + seededRand(i * 23 + 13) * 14;
+        pCtx.beginPath();
+        pCtx.moveTo(x, y);
+        pCtx.lineTo(x + len, y + (seededRand(i * 29) - 0.5) * 2.5);
+        pCtx.stroke();
+      }
+      plateauPattern = ctx.createPattern(pCanvas, 'repeat');
+
+      // 2. Sedimentary rock grain & fine horizontal bedding pattern
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = 160;
+      sCanvas.height = 80;
+      const sCtx = sCanvas.getContext('2d');
+      // Fine horizontal sedimentary striations
+      for (let y = 0; y < 80; y += 3) {
+        const v = seededRand(y * 9.3 + 41);
+        if (v < 0.45) {
+          sCtx.fillStyle = `rgba(68, 38, 22, ${0.04 + v * 0.09})`;
+          sCtx.fillRect(0, y, 160, 1);
+        } else if (v > 0.72) {
+          sCtx.fillStyle = `rgba(255, 245, 224, ${0.05 + (v - 0.72) * 0.18})`;
+          sCtx.fillRect(0, y, 160, 1);
+        }
+      }
+      // Mineral speckles / sandstone grit
+      for (let i = 0; i < 420; i++) {
+        const x = seededRand(i * 4.3 + 200) * 160;
+        const y = seededRand(i * 6.1 + 201) * 80;
+        const light = seededRand(i * 8.9 + 202) > 0.55;
+        sCtx.fillStyle = light ? 'rgba(255, 246, 228, 0.12)' : 'rgba(54, 30, 18, 0.11)';
+        sCtx.fillRect(x, y, 1.4, 1.1);
+      }
+      strataGrainPattern = ctx.createPattern(sCanvas, 'repeat');
+    }
+
+    // Deterministic weathering fissures/gullies along upper canyon walls
+    const WALL_FISSURES = [
+      { side: -1, s: 0.055, zEnd: 0.44, seed: 11 },
+      { side:  1, s: 0.080, zEnd: 0.40, seed: 23 },
+      { side: -1, s: 0.155, zEnd: 0.48, seed: 37 },
+      { side:  1, s: 0.195, zEnd: 0.46, seed: 51 },
+      { side: -1, s: 0.275, zEnd: 0.43, seed: 67 },
+      { side:  1, s: 0.340, zEnd: 0.39, seed: 79 },
+      { side: -1, s: 0.435, zEnd: 0.36, seed: 93 },
+      { side:  1, s: 0.515, zEnd: 0.34, seed: 107 }
+    ];
+
+    // Deterministic talus / scree debris fans at the base of the canyon walls
+    const TALUS_FANS = [
+      { side: -1, s: 0.055, spanS: 0.052, heightZ: 0.17, seed: 301 },
+      { side:  1, s: 0.080, spanS: 0.050, heightZ: 0.15, seed: 317 },
+      { side: -1, s: 0.155, spanS: 0.062, heightZ: 0.19, seed: 331 },
+      { side:  1, s: 0.195, spanS: 0.058, heightZ: 0.17, seed: 349 },
+      { side: -1, s: 0.275, spanS: 0.064, heightZ: 0.18, seed: 367 },
+      { side:  1, s: 0.340, spanS: 0.060, heightZ: 0.16, seed: 383 },
+      { side: -1, s: 0.440, spanS: 0.068, heightZ: 0.16, seed: 401 }
+    ];
+
+    // Precomputed plateau vegetation tufts (scrub & tiny pinyon pines for scale)
+    const PLATEAU_SHRUBS = [];
+    for (let i = 0; i < 96; i++) {
+      const s = 0.04 + seededRand(i * 3.7 + 500) * 0.72;
+      const side = i % 2 === 0 ? -1 : 1;
+      // Bias closer to the canyon rim for authentic Grand Canyon rim scrub
+      const rimDist = Math.pow(seededRand(i * 5.9 + 501), 1.55);
+      const isTree = seededRand(i * 8.3 + 502) > 0.58;
+      const size = isTree ? (2.1 + seededRand(i * 11.1 + 503) * 1.6) : (1.1 + seededRand(i * 13.7 + 504) * 1.1);
+      const tone = seededRand(i * 17.3 + 505);
+      PLATEAU_SHRUBS.push({ s, side, rimDist, isTree, size, tone });
+    }
+
+    function resetFallingRock(r, index, randomProgress) {
+      const fis = WALL_FISSURES[Math.floor(Math.random() * WALL_FISSURES.length)];
+      r.side = fis.side;
+      r.s = clamp(fis.s + (Math.random() - 0.5) * 0.045, 0.02, 0.54);
+      r.zStartFrac = 0.05 + Math.random() * 0.36;
+      r.progress = randomProgress ? Math.random() : 0;
+      r.speed = 0.22 + Math.random() * 0.20;
+      r.size = 2.6 + Math.random() * 2.8;
+      r.bouncePhase = Math.random() * Math.PI * 2;
+      r.rot = Math.random() * Math.PI * 2;
+      r.rotSpeed = (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 4.5);
+      r.landsOnTalus = Math.random() < 0.52;
+      r.settleTimer = 0;
+      r.dustTimer = Math.random() * 0.14;
+      r.sides = 5 + (index % 3);
+      r.verts = makeAngularPolygon(r.sides, index * 31.7 + Math.random() * 50);
+    }
+
     function initParticles() {
+      createProceduralTextures();
+
       state.fallingRocks = [];
-      for (let i = 0; i < 16; i++) {
-        state.fallingRocks.push({
-          side: i % 2 === 0 ? -1 : 1,
-          s: Math.random() * 0.42,
-          progress: Math.random(),
-          speed: 0.26 + Math.random() * 0.22,
-          size: 2.2 + Math.random() * 2.5,
-          zStartFrac: 0.08 + Math.random() * 0.45,
-          bouncePhase: Math.random() * Math.PI * 2,
-          color: i % 3 === 0 ? '#d88b76' : (i % 3 === 1 ? '#e6cca0' : '#b76246')
-        });
+      for (let i = 0; i < 20; i++) {
+        const r = {};
+        resetFallingRock(r, i, true);
+        state.fallingRocks.push(r);
       }
 
+      state.dustPuffs = [];
+
       state.riverParticles = [];
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 38; i++) {
         state.riverParticles.push({
           s: Math.random(),
           lane: (Math.random() - 0.5) * 1.35,
           speed: 0.22 + Math.random() * 0.16,
-          size: 1.6 + Math.random() * 2.3,
+          size: 1.7 + Math.random() * 2.3,
           kind: i % 4 === 0 ? 'foam' : (i % 3 === 0 ? 'stone' : 'sand'),
-          hopPhase: Math.random() * Math.PI * 2
+          hopPhase: Math.random() * Math.PI * 2,
+          verts: makeAngularPolygon(5, i * 19.3 + 700),
+          rot: Math.random() * Math.PI * 2
         });
       }
 
@@ -1844,14 +1991,47 @@
       const flowSpeedMult = 0.55 + state.flowLevel * 1.15;
       const incision = getIncisionZ(state.t, state.flowLevel);
 
-      // Falling weathered rocks along canyon walls
-      for (const r of state.fallingRocks) {
-        r.progress += dt * r.speed * (0.65 + incision * 0.55);
-        if (r.progress >= 1) {
-          r.progress = 0;
-          r.s = Math.random() * 0.36;
-          r.zStartFrac = 0.06 + Math.random() * 0.42;
-          r.side = Math.random() < 0.5 ? -1 : 1;
+      // Falling angular weathered rocks along canyon walls + dust trail emission
+      for (let i = 0; i < state.fallingRocks.length; i++) {
+        const r = state.fallingRocks[i];
+        const endProgress = r.landsOnTalus ? 0.87 : 1.0;
+
+        if (r.progress < endProgress) {
+          r.progress += dt * r.speed * (0.62 + incision * 0.55);
+          r.rot += dt * r.rotSpeed;
+          r.dustTimer -= dt;
+
+          if (incision > 0.16 && r.dustTimer <= 0 && state.dustPuffs.length < 75) {
+            r.dustTimer = 0.09 + Math.random() * 0.09;
+            const zNow = lerp(incision * r.zStartFrac, incision * 0.96, r.progress * r.progress);
+            const st = getStratumAtZ(incision * r.zStartFrac);
+            state.dustPuffs.push({
+              side: r.side,
+              s: r.s,
+              z: zNow,
+              life: 0,
+              maxLife: 0.55 + Math.random() * 0.35,
+              size: 2.2 + r.size * 0.55,
+              driftX: -r.side * (4 + Math.random() * 6),
+              driftY: -(4 + Math.random() * 6),
+              color: shadeHex(st.front, 18)
+            });
+          }
+        } else {
+          // Briefly rest on the talus slope before another rock breaks loose
+          r.settleTimer += dt;
+          if (r.settleTimer > (r.landsOnTalus ? 0.85 : 0.05)) {
+            resetFallingRock(r, i, false);
+          }
+        }
+      }
+
+      // Update soft fading dust clouds
+      for (let i = state.dustPuffs.length - 1; i >= 0; i--) {
+        const d = state.dustPuffs[i];
+        d.life += dt;
+        if (d.life >= d.maxLife) {
+          state.dustPuffs.splice(i, 1);
         }
       }
 
@@ -1859,6 +2039,7 @@
       for (const p of state.riverParticles) {
         p.s -= dt * p.speed * flowSpeedMult;
         p.hopPhase += dt * 11 * flowSpeedMult;
+        p.rot += dt * 4.5 * flowSpeedMult;
         if (p.s < 0) {
           p.s = 1;
           p.lane = (Math.random() - 0.5) * 1.3;
@@ -1949,78 +2130,46 @@
       const canyonTopHalfW = getSteppedHalfWidth(0, zBot, maxHalfW);
 
       /* ---------- A. SKY & DISTANT ATMOSPHERE ---------- */
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 25);
-      skyGrad.addColorStop(0, '#a8d1ec');
-      skyGrad.addColorStop(0.58, '#d9ecf8');
-      skyGrad.addColorStop(1, '#f7efe3');
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 28);
+      skyGrad.addColorStop(0, '#9ec9e6');
+      skyGrad.addColorStop(0.54, '#d7eaf7');
+      skyGrad.addColorStop(0.86, '#efe7da');
+      skyGrad.addColorStop(1, '#f4ecde');
       ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, horizonY + 30);
+      ctx.fillRect(0, 0, W, horizonY + 32);
 
       // Soft clouds
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
       const cloudShift = (state.clock * 4) % (W + 160);
       drawCloud(((cloudShift + W * 0.12) % (W + 140)) - 70, horizonY * 0.36, 46);
       drawCloud(((cloudShift * 0.7 + W * 0.68) % (W + 140)) - 70, horizonY * 0.28, 56);
 
-      // Distant plateau horizon silhouette
-      ctx.fillStyle = '#c8b8a4';
+      // Distant atmospheric plateau mesas along horizon (layered for depth)
+      const farGrad = ctx.createLinearGradient(0, horizonY - 18, 0, horizonY + 12);
+      farGrad.addColorStop(0, '#c6bdb2');
+      farGrad.addColorStop(1, '#ded3c2');
+      ctx.fillStyle = farGrad;
       ctx.beginPath();
       ctx.moveTo(0, horizonY + 4);
-      ctx.lineTo(W * 0.10, horizonY - 12);
-      ctx.lineTo(W * 0.22, horizonY - 12);
-      ctx.lineTo(W * 0.28, horizonY - 3);
-      ctx.lineTo(W * 0.42, horizonY - 10);
-      ctx.lineTo(W * 0.56, horizonY - 9);
-      ctx.lineTo(W * 0.65, horizonY - 2);
-      ctx.lineTo(W * 0.78, horizonY - 14);
-      ctx.lineTo(W * 0.90, horizonY - 13);
+      ctx.lineTo(W * 0.07, horizonY - 9);
+      ctx.lineTo(W * 0.16, horizonY - 12);
+      ctx.lineTo(W * 0.22, horizonY - 11);
+      ctx.lineTo(W * 0.27, horizonY - 3);
+      ctx.lineTo(W * 0.38, horizonY - 8);
+      ctx.lineTo(W * 0.49, horizonY - 9);
+      ctx.lineTo(W * 0.58, horizonY - 4);
+      ctx.lineTo(W * 0.70, horizonY - 6);
+      ctx.lineTo(W * 0.78, horizonY - 15);
+      ctx.lineTo(W * 0.89, horizonY - 14);
+      ctx.lineTo(W * 0.94, horizonY - 5);
       ctx.lineTo(W, horizonY - 3);
       ctx.lineTo(W, horizonY + 12);
       ctx.lineTo(0, horizonY + 12);
       ctx.closePath();
       ctx.fill();
 
-      /* ---------- B. PLATEAU TOP SURFACE (LEFT & RIGHT OF CANYON) ---------- */
-      const topGrad = ctx.createLinearGradient(0, horizonY, 0, rimY);
-      // Warm arid desert plateau with light sage-olive rim tones (matching reference images 1 & 2)
-      const rTop = Math.round(lerp(212, 184, uplift));
-      const gTop = Math.round(lerp(184, 185, uplift));
-      const bTop = Math.round(lerp(136, 128, uplift));
-      topGrad.addColorStop(0, '#c8b48c');
-      topGrad.addColorStop(0.55, `rgb(${rTop},${gTop},${bTop})`);
-      topGrad.addColorStop(1, '#c9b487');
-
-      ctx.fillStyle = topGrad;
-      ctx.beginPath();
-      ctx.moveTo(leftEdgeAt(1), horizonY);
-      ctx.lineTo(rightEdgeAt(1), horizonY);
-      ctx.lineTo(blockRight, rimY);
-      ctx.lineTo(blockLeft, rimY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Draw iconic flat-topped mesas / buttes on the plateau surface (placed safely outside max canyon rim)
-      drawMesa(W * 0.13, lerp(horizonY, rimY, 0.44), 60, 16, '#c79b6f', '#a67a50');
-      drawMesa(W * 0.26, lerp(horizonY, rimY, 0.22), 46, 11, '#c8a378', '#a88358');
-      drawMesa(W * 0.85, lerp(horizonY, rimY, 0.36), 66, 16, '#c79e72', '#a2794f');
-      drawMesa(W * 0.17, lerp(horizonY, rimY, 0.72), 42, 10, '#bfa174', '#9a7b51');
-
-      // Subtle rim vegetation & plateau contour lines
-      ctx.strokeStyle = 'rgba(110, 92, 62, 0.22)';
-      ctx.lineWidth = 1;
-      for (let k = 1; k <= 3; k++) {
-        const sy = surfYAt(k * 0.24);
-        ctx.beginPath();
-        ctx.moveTo(leftEdgeAt(k * 0.24), sy);
-        ctx.lineTo(rightEdgeAt(k * 0.24), sy);
-        ctx.stroke();
-      }
-
-      /* ---------- C. 2.5D INTERIOR CANYON WALLS & WINDING RIVER (BACK TO FRONT) ---------- */
-      const SLICES = 44;
-      const visibleStrata = STRATA.filter(st => st.z0 < zBot);
-
-      // Compute helper for wall X & Y at distance s and depth z
+      /* ---------- B. PLATEAU TOP SURFACE (REALISTIC STRUCTURE, MESAS, GULLIES & SCRUB) ---------- */
+      // Helper for wall X & Y at distance s and depth z (defined early so gullies & scrub align perfectly)
       const wallPoint = (s, z, side) => {
         const sc = scaleAt(s);
         const cx = riverCenterX(s);
@@ -2032,12 +2181,82 @@
         return { x, y };
       };
 
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(leftEdgeAt(1), horizonY);
+      ctx.lineTo(rightEdgeAt(1), horizonY);
+      ctx.lineTo(blockRight, rimY);
+      ctx.lineTo(blockLeft, rimY);
+      ctx.closePath();
+      ctx.clip();
+
+      const topGrad = ctx.createLinearGradient(0, horizonY, 0, rimY);
+      const rTop = Math.round(lerp(208, 186, uplift));
+      const gTop = Math.round(lerp(182, 180, uplift));
+      const bTop = Math.round(lerp(138, 128, uplift));
+      topGrad.addColorStop(0, '#d7cbb5');
+      topGrad.addColorStop(0.28, '#cab896');
+      topGrad.addColorStop(0.66, `rgb(${rTop},${gTop},${bTop})`);
+      topGrad.addColorStop(1, '#c4ae82');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(blockLeft, horizonY - 2, blockWidth, rimY - horizonY + 4);
+
+      // Subtle natural soil/limestone patches for organic surface variation
+      ctx.fillStyle = 'rgba(166, 126, 86, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.21, lerp(horizonY, rimY, 0.56), W * 0.14, (rimY - horizonY) * 0.22, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(W * 0.80, lerp(horizonY, rimY, 0.62), W * 0.15, (rimY - horizonY) * 0.20, 0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(132, 146, 98, 0.13)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.14, lerp(horizonY, rimY, 0.78), W * 0.11, (rimY - horizonY) * 0.14, 0.04, 0, Math.PI * 2);
+      ctx.ellipse(W * 0.84, lerp(horizonY, rimY, 0.80), W * 0.12, (rimY - horizonY) * 0.15, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Procedural desert rock & sand grain texture over plateau
+      if (plateauPattern) {
+        ctx.save();
+        ctx.globalAlpha = 0.68;
+        ctx.fillStyle = plateauPattern;
+        ctx.fillRect(blockLeft, horizonY, blockWidth, rimY - horizonY);
+        ctx.restore();
+      }
+
+      // Shallow dry tributary gullies meandering across the plateau into the main canyon
+      drawPlateauGullies(wallPoint, leftEdgeAt, rightEdgeAt, surfYAt, scaleAt, zBot);
+
+      // Tiny desert scrub tufts & low pinyon pines along the canyon rim for real scale
+      drawPlateauVegetation(wallPoint, leftEdgeAt, rightEdgeAt, surfYAt, scaleAt);
+
+      // Warm atmospheric haze fading smoothly toward the far horizon
+      const hazeGrad = ctx.createLinearGradient(0, horizonY, 0, lerp(horizonY, rimY, 0.46));
+      hazeGrad.addColorStop(0, 'rgba(238, 230, 217, 0.62)');
+      hazeGrad.addColorStop(0.45, 'rgba(235, 226, 212, 0.24)');
+      hazeGrad.addColorStop(1, 'rgba(235, 226, 212, 0)');
+      ctx.fillStyle = hazeGrad;
+      ctx.fillRect(blockLeft, horizonY, blockWidth, (rimY - horizonY) * 0.48);
+
+      ctx.restore();
+
+      // Realistic eroded buttes & mesas on the far left and right plateau flanks (unclipped so silhouettes rise cleanly above horizon)
+      const mesaScale = clamp((rimY - horizonY) / 82, 0.72, 1.2);
+      drawRealisticMesa(W * 0.175, lerp(horizonY, rimY, 0.24), 48 * mesaScale, 13 * mesaScale, 0.55, 11);
+      drawRealisticMesa(W * 0.112, lerp(horizonY, rimY, 0.44), 68 * mesaScale, 19 * mesaScale, 0.28, 29);
+      drawRealisticMesa(W * 0.855, lerp(horizonY, rimY, 0.22), 54 * mesaScale, 14 * mesaScale, 0.58, 43);
+      drawRealisticMesa(W * 0.892, lerp(horizonY, rimY, 0.45), 72 * mesaScale, 20 * mesaScale, 0.26, 61);
+
+      /* ---------- C. 2.5D INTERIOR CANYON WALLS & WINDING RIVER (BACK TO FRONT) ---------- */
+      const SLICES = 44;
+      const visibleStrata = STRATA.filter(st => st.z0 < zBot);
+
       // Draw canyon slices back-to-front
       for (let i = SLICES - 1; i >= 0; i--) {
         const sFar = (i + 1) / SLICES;
         const sNear = i / SLICES;
+        const sMid = (sFar + sNear) * 0.5;
+        const distHaze = smoothstep(0.38, 1.0, sMid) * 0.44;
 
-        // First fill the canyon sky/shadow gap for this slice so plateau surface doesn't bleed through
         const lTopFar = wallPoint(sFar, 0, -1);
         const rTopFar = wallPoint(sFar, 0, 1);
         const lTopNear = wallPoint(sNear, 0, -1);
@@ -2047,11 +2266,15 @@
         const lBotNear = wallPoint(sNear, zBot, -1);
         const rBotNear = wallPoint(sNear, zBot, 1);
 
-        // Draw each stratum band on LEFT wall (in warm canyon shadow) and RIGHT wall (sunlit)
+        // Draw each stratum band on LEFT wall (in warm canyon shadow) and RIGHT wall (sunlit from top-left)
         for (let k = 0; k < visibleStrata.length; k++) {
           const st = visibleStrata[k];
+          const prevHard = k > 0 && visibleStrata[k - 1].hard;
           const za = st.z0;
           const zb = Math.min(st.z1, zBot);
+
+          // Subtle micro-facet lighting variation along the winding canyon walls
+          const facetJitter = Math.sin(i * 1.9 + k * 2.7) * 5;
 
           // Left canyon wall band
           const laFar = wallPoint(sFar, za, -1);
@@ -2059,7 +2282,7 @@
           const laNear = wallPoint(sNear, za, -1);
           const lbNear = wallPoint(sNear, zb, -1);
 
-          ctx.fillStyle = st.wallL;
+          ctx.fillStyle = shadeHex(st.wallL, facetJitter);
           ctx.beginPath();
           ctx.moveTo(laFar.x, laFar.y);
           ctx.lineTo(laNear.x, laNear.y);
@@ -2074,7 +2297,7 @@
           const raNear = wallPoint(sNear, za, 1);
           const rbNear = wallPoint(sNear, zb, 1);
 
-          ctx.fillStyle = st.wallR;
+          ctx.fillStyle = shadeHex(st.wallR, facetJitter);
           ctx.beginPath();
           ctx.moveTo(raFar.x, raFar.y);
           ctx.lineTo(raNear.x, raNear.y);
@@ -2083,16 +2306,105 @@
           ctx.closePath();
           ctx.fill();
 
-          // Crisp horizontal stratum ledge line on inner walls
-          if (i % 1 === 0) {
-            ctx.strokeStyle = st.hard ? 'rgba(62, 36, 22, 0.28)' : 'rgba(92, 56, 36, 0.16)';
-            ctx.lineWidth = 0.8;
+          // Rock grain & fine sedimentary bedding texture over near/mid inner walls
+          if (strataGrainPattern && sMid < 0.78) {
+            ctx.save();
+            ctx.globalAlpha = (1 - sMid * 0.9) * 0.42;
+            ctx.fillStyle = strataGrainPattern;
             ctx.beginPath();
-            ctx.moveTo(lbFar.x, lbFar.y);
+            ctx.moveTo(laFar.x, laFar.y);
+            ctx.lineTo(laNear.x, laNear.y);
             ctx.lineTo(lbNear.x, lbNear.y);
-            ctx.moveTo(rbFar.x, rbFar.y);
+            ctx.lineTo(lbFar.x, lbFar.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(raFar.x, raFar.y);
+            ctx.lineTo(raNear.x, raNear.y);
             ctx.lineTo(rbNear.x, rbNear.y);
+            ctx.lineTo(rbFar.x, rbFar.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Cast shadow strip directly underneath every overhanging hard cliff ledge!
+          if (prevHard && (zb - za) > 0.015) {
+            const zSh = Math.min(zb, za + (zb - za) * 0.30);
+            const lsFar = wallPoint(sFar, zSh, -1);
+            const lsNear = wallPoint(sNear, zSh, -1);
+            const rsFar = wallPoint(sFar, zSh, 1);
+            const rsNear = wallPoint(sNear, zSh, 1);
+
+            ctx.fillStyle = 'rgba(42, 22, 12, 0.24)';
+            ctx.beginPath();
+            ctx.moveTo(laFar.x, laFar.y);
+            ctx.lineTo(laNear.x, laNear.y);
+            ctx.lineTo(lsNear.x, lsNear.y);
+            ctx.lineTo(lsFar.x, lsFar.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(54, 28, 14, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(raFar.x, raFar.y);
+            ctx.lineTo(raNear.x, raNear.y);
+            ctx.lineTo(rsNear.x, rsNear.y);
+            ctx.lineTo(rsFar.x, rsFar.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Subtle cliff fracture vertical ribs on steep hard rock layers
+          if (st.hard && i % 2 === 0 && sMid < 0.68) {
+            ctx.strokeStyle = 'rgba(54, 30, 18, 0.22)';
+            ctx.lineWidth = Math.max(0.6, 1.1 * scaleAt(sMid));
+            ctx.beginPath();
+            ctx.moveTo((laFar.x + laNear.x) * 0.5, (laFar.y + laNear.y) * 0.5);
+            ctx.lineTo((lbFar.x + lbNear.x) * 0.5, (lbFar.y + lbNear.y) * 0.5);
+            ctx.moveTo((raFar.x + raNear.x) * 0.5, (raFar.y + raNear.y) * 0.5);
+            ctx.lineTo((rbFar.x + rbNear.x) * 0.5, (rbFar.y + rbNear.y) * 0.5);
             ctx.stroke();
+          }
+
+          // Crisp horizontal stratum ledge line + light sunlit bench highlight
+          ctx.strokeStyle = st.hard ? 'rgba(54, 28, 16, 0.34)' : 'rgba(92, 56, 36, 0.18)';
+          ctx.lineWidth = st.hard ? 1.05 : 0.75;
+          ctx.beginPath();
+          ctx.moveTo(lbFar.x, lbFar.y);
+          ctx.lineTo(lbNear.x, lbNear.y);
+          ctx.moveTo(rbFar.x, rbFar.y);
+          ctx.lineTo(rbNear.x, rbNear.y);
+          ctx.stroke();
+
+          if (!st.hard && sMid < 0.72) {
+            ctx.strokeStyle = 'rgba(255, 244, 222, 0.22)';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(raFar.x, raFar.y);
+            ctx.lineTo(raNear.x, raNear.y);
+            ctx.stroke();
+          }
+
+          // Atmospheric distance fade toward the far canyon horizon
+          if (distHaze > 0.01) {
+            ctx.fillStyle = `rgba(232, 223, 210, ${distHaze})`;
+            ctx.beginPath();
+            ctx.moveTo(laFar.x, laFar.y);
+            ctx.lineTo(laNear.x, laNear.y);
+            ctx.lineTo(lbNear.x, lbNear.y);
+            ctx.lineTo(lbFar.x, lbFar.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(raFar.x, raFar.y);
+            ctx.lineTo(raNear.x, raNear.y);
+            ctx.lineTo(rbNear.x, rbNear.y);
+            ctx.lineTo(rbFar.x, rbFar.y);
+            ctx.closePath();
+            ctx.fill();
           }
         }
 
@@ -2113,7 +2425,7 @@
         ctx.fill();
 
         // Subtle rim outline segments
-        ctx.strokeStyle = 'rgba(72, 46, 28, 0.62)';
+        ctx.strokeStyle = `rgba(72, 46, 28, ${0.62 * (1 - distHaze * 0.85)})`;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(lTopFar.x, lTopFar.y);
@@ -2121,6 +2433,16 @@
         ctx.moveTo(rTopFar.x, rTopFar.y);
         ctx.lineTo(rTopNear.x, rTopNear.y);
         ctx.stroke();
+      }
+
+      /* ---------- C2. VERTICAL WEATHERING FISSURES & EROSION RILLS ON UPPER WALLS ---------- */
+      if (zBot > 0.12) {
+        drawWallFissures(wallPoint, scaleAt, zBot);
+      }
+
+      /* ---------- C3. GROWING GRANULAR TALUS / SCREE FANS AT WALL BASE ---------- */
+      if (zBot > 0.20) {
+        drawTalusFans(wallPoint, scaleAt, zBot, flow);
       }
 
       /* ---------- D. ANIMATED RIVER PARTICLES (TRANSPORT & EROSION) ---------- */
@@ -2140,32 +2462,61 @@
           ctx.stroke();
         } else if (p.kind === 'stone') {
           const hop = Math.abs(Math.sin(p.hopPhase)) * 3.2 * sc * (0.4 + flow);
-          ctx.fillStyle = '#4e3c31';
-          ctx.beginPath();
-          ctx.arc(px, py - hop, Math.max(1.1, p.size * sc), 0, Math.PI * 2);
-          ctx.fill();
+          drawAngularRock(px, py - hop, Math.max(1.2, p.size * sc), p.verts, p.rot, '#6d5648', '#3c2c23');
         } else {
           ctx.fillStyle = '#e5be7e';
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(0.9, p.size * 0.75 * sc), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(px - 0.8, py - 0.8, Math.max(1.1, p.size * 0.75 * sc), Math.max(1.0, p.size * 0.6 * sc));
         }
       }
 
-      /* ---------- E. ANIMATED FALLING ROCKS (WEATHERING) ---------- */
+      /* ---------- E. ANIMATED FALLING ANGULAR DEBRIS & DUST TRAILS (WEATHERING) ---------- */
       if (zBot > 0.14) {
+        // Soft fading dust puffs released by bouncing debris
+        for (const d of state.dustPuffs) {
+          const u = d.life / d.maxLife;
+          const pt = wallPoint(d.s, Math.min(d.z, zBot * 0.98), d.side);
+          const sc = scaleAt(d.s);
+          const dx = pt.x + d.driftX * u * sc;
+          const dy = pt.y + d.driftY * u * sc;
+          const rad = d.size * (0.65 + u * 1.45) * sc;
+          const alpha = Math.sin(u * Math.PI) * 0.34;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.arc(dx, dy, Math.max(1.4, rad), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Faceted angular rock fragments with slope shadow
         for (const r of state.fallingRocks) {
-          const zNow = lerp(zBot * r.zStartFrac, zBot * 0.98, r.progress * r.progress);
+          const zStart = zBot * r.zStartFrac;
+          const zNow = lerp(zStart, zBot * 0.96, r.progress * r.progress);
           const pt = wallPoint(r.s, zNow, r.side);
           const sc = scaleAt(r.s);
-          const bounce = Math.abs(Math.sin(r.progress * Math.PI * 4 + r.bouncePhase)) * 4.5 * sc;
-          ctx.fillStyle = r.color;
-          ctx.strokeStyle = 'rgba(40,25,15,0.5)';
-          ctx.lineWidth = 0.7;
+          const isResting = r.landsOnTalus && r.progress >= 0.87;
+          const bounce = isResting ? 0.5 : Math.abs(Math.sin(r.progress * Math.PI * 4.2 + r.bouncePhase)) * 5.2 * sc;
+          const rockX = pt.x - r.side * bounce * 0.48;
+          const rockY = pt.y - bounce;
+          const rockRad = Math.max(1.6, r.size * sc);
+
+          // Source rock layer colors (light sunlit top & shaded bottom)
+          const srcStratum = getStratumAtZ(zStart);
+          const baseCol = r.side === -1 ? srcStratum.wallL : srcStratum.wallR;
+          const lightCol = shadeHex(baseCol, 26);
+          const darkCol = shadeHex(baseCol, -34);
+
+          // Small cast shadow directly on the canyon slope beneath the bouncing fragment
+          ctx.save();
+          ctx.fillStyle = `rgba(38, 22, 13, ${clamp(0.36 - bounce * 0.03, 0.12, 0.36)})`;
           ctx.beginPath();
-          ctx.arc(pt.x - r.side * bounce * 0.5, pt.y - bounce, Math.max(1.2, r.size * sc), 0, Math.PI * 2);
+          ctx.ellipse(pt.x + 1.2 * sc, pt.y + 1.4 * sc, rockRad * 0.95, rockRad * 0.42, r.side * 0.35, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
+          ctx.restore();
+
+          // Angular 5- to 7-sided faceted rock block
+          drawAngularRock(rockX, rockY, rockRad, r.verts, r.rot, lightCol, darkCol);
         }
       }
 
@@ -2174,6 +2525,7 @@
 
       for (let k = 0; k < STRATA.length; k++) {
         const st = STRATA[k];
+        const prevHard = k > 0 && STRATA[k - 1].hard;
         const y0 = rimY + st.z0 * stackHeight;
         const y1 = st.basement ? blockBottom : Math.min(blockBottom, rimY + st.z1 * stackHeight);
         if (y0 >= blockBottom) continue;
@@ -2181,21 +2533,22 @@
         const isCutTop = st.z0 < zBot;
         const isCutBot = st.z1 < zBot;
 
+        // Subtle top-to-bottom natural shading within each rock layer
+        const layerGrad = ctx.createLinearGradient(0, y0, 0, y1);
+        layerGrad.addColorStop(0, shadeHex(st.front, 8));
+        layerGrad.addColorStop(0.55, st.front);
+        layerGrad.addColorStop(1, shadeHex(st.front, -10));
+
+        ctx.save();
+        ctx.beginPath();
         if (!isCutTop) {
-          // Uncut full-width horizontal layer below river level
-          ctx.fillStyle = st.front;
-          ctx.fillRect(blockLeft, y0, blockWidth, y1 - y0);
+          ctx.rect(blockLeft, y0, blockWidth, y1 - y0);
         } else {
-          // Layer cut by the canyon! Draw left block and right block cleanly
           const zMidBot = Math.min(st.z1, zBot);
           const yMidBot = rimY + zMidBot * stackHeight;
-
           const hwTop = getSteppedHalfWidth(st.z0, zBot, maxHalfW);
           const hwBot = getSteppedHalfWidth(zMidBot, zBot, maxHalfW);
 
-          // Left cut polygon
-          ctx.fillStyle = st.front;
-          ctx.beginPath();
           ctx.moveTo(blockLeft, y0);
           ctx.lineTo(frontCX - hwTop, y0);
           ctx.lineTo(frontCX - hwBot, yMidBot);
@@ -2209,23 +2562,58 @@
             ctx.lineTo(blockLeft, y1);
           }
           ctx.closePath();
-          ctx.fill();
 
-          // If layer is completely split, draw right cut polygon too
           if (isCutBot) {
-            ctx.beginPath();
             ctx.moveTo(frontCX + hwTop, y0);
             ctx.lineTo(blockRight, y0);
             ctx.lineTo(blockRight, y1);
             ctx.lineTo(frontCX + hwBot, y1);
             ctx.closePath();
-            ctx.fill();
           }
         }
 
-        // Subtle sedimentary bedding lines on front face
-        ctx.strokeStyle = st.basement ? 'rgba(30,22,18,0.45)' : 'rgba(92, 58, 36, 0.24)';
-        ctx.lineWidth = 1;
+        ctx.fillStyle = layerGrad;
+        ctx.fill();
+
+        // Clip to this exact stratum polygon for rock grain, overhang shadow & vertical rock joints
+        ctx.clip();
+
+        if (strataGrainPattern) {
+          ctx.save();
+          ctx.globalAlpha = st.basement ? 0.32 : 0.62;
+          ctx.fillStyle = strataGrainPattern;
+          ctx.fillRect(blockLeft, y0, blockWidth, y1 - y0);
+          ctx.restore();
+        }
+
+        // Soft cast shadow band directly underneath a hard overhanging stratum
+        if (prevHard) {
+          const shH = Math.min(7, (y1 - y0) * 0.32);
+          const shGrad = ctx.createLinearGradient(0, y0, 0, y0 + shH);
+          shGrad.addColorStop(0, 'rgba(42, 22, 12, 0.24)');
+          shGrad.addColorStop(1, 'rgba(42, 22, 12, 0)');
+          ctx.fillStyle = shGrad;
+          ctx.fillRect(blockLeft, y0, blockWidth, shH);
+        }
+
+        // Subtle vertical bedding joints in hard limestone/sandstone beds
+        if (st.hard && !st.basement) {
+          ctx.strokeStyle = 'rgba(72, 44, 26, 0.16)';
+          ctx.lineWidth = 0.9;
+          const stepX = 34 + (k * 9);
+          for (let jx = blockLeft + 18 + (k * 13) % 24; jx < blockRight - 10; jx += stepX) {
+            const jShift = (seededRand(jx * 0.3 + k * 7) - 0.5) * 4;
+            ctx.beginPath();
+            ctx.moveTo(jx, y0 + 1);
+            ctx.lineTo(jx + jShift, y1 - 1);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Subtle sedimentary bedding line along top of stratum
+        ctx.strokeStyle = st.basement ? 'rgba(30,22,18,0.48)' : (st.hard ? 'rgba(76, 46, 26, 0.34)' : 'rgba(92, 58, 36, 0.22)');
+        ctx.lineWidth = st.hard ? 1.15 : 0.9;
         if (!isCutTop) {
           ctx.beginPath();
           ctx.moveTo(blockLeft, y0);
@@ -2318,16 +2706,18 @@
       ctx.lineTo(frontCX + frontRiverHalfW * 0.85, frontRiverY - 2);
       ctx.stroke();
 
-      // Animated sandpaper stones scraping the front riverbed!
+      // Animated angular sandpaper gravel & stones scraping the front riverbed!
       const scrapeSpeed = 4.5 + flow * 7;
       for (let g = 0; g < 6; g++) {
         const angle = state.clock * scrapeSpeed + g * 1.1;
         const gx = frontCX + Math.sin(angle) * (frontRiverHalfW * 0.65);
         const gy = frontRiverY + 3 + Math.abs(Math.cos(angle * 1.3)) * (waterDepth * 0.48);
-        ctx.fillStyle = g % 2 === 0 ? '#f2d08b' : '#4f3a2e';
-        ctx.beginPath();
-        ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+        const gVerts = state.riverParticles[g].verts;
+        if (g % 2 === 0) {
+          drawAngularRock(gx, gy, 2.3, gVerts, angle, '#f3d596', '#b88b4a');
+        } else {
+          drawAngularRock(gx, gy, 2.4, gVerts, -angle, '#785d4c', '#3c2b21');
+        }
       }
 
       // Crisp geological outline of front cross-section cut
@@ -2499,27 +2889,357 @@
       }
     }
 
+    function drawAngularRock(cx, cy, radius, verts, rot, lightCol, darkCol) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      // Base shaded polygon (shadow side facing bottom-right)
+      ctx.beginPath();
+      for (let i = 0; i < verts.length; i++) {
+        const vx = Math.cos(verts[i].a) * verts[i].r * radius;
+        const vy = Math.sin(verts[i].a) * verts[i].r * radius;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = darkCol;
+      ctx.fill();
+
+      // Sunlit upper-left facet (consistent with top-left sun)
+      ctx.save();
+      ctx.clip();
+      ctx.rotate(-rot);
+      ctx.fillStyle = lightCol;
+      ctx.beginPath();
+      ctx.moveTo(-radius * 1.5, -radius * 1.5);
+      ctx.lineTo(radius * 1.4, -radius * 1.5);
+      ctx.lineTo(-radius * 0.15, radius * 0.15);
+      ctx.lineTo(-radius * 1.5, radius * 1.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawWallFissures(wallPoint, scaleAt, zBot) {
+      ctx.save();
+      for (const f of WALL_FISSURES) {
+        const maxZ = Math.min(zBot * 0.88, f.zEnd);
+        if (maxZ < 0.08) continue;
+        const sc = scaleAt(f.s);
+        const steps = 6;
+
+        // Vertical weathering fissure (shadowed groove + sunlit edge)
+        const pts = [];
+        for (let k = 0; k <= steps; k++) {
+          const frac = k / steps;
+          const z = frac * maxZ;
+          const sJitter = f.s + Math.sin(frac * 9 + f.seed) * 0.008;
+          pts.push(wallPoint(sJitter, z, f.side));
+        }
+
+        // Shallow recessed rill shadow behind fissure
+        ctx.strokeStyle = f.side === -1 ? 'rgba(42, 22, 12, 0.30)' : 'rgba(66, 36, 20, 0.24)';
+        ctx.lineWidth = Math.max(1.1, 2.3 * sc);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+
+        // Crisp dark crack core
+        ctx.strokeStyle = 'rgba(34, 18, 10, 0.42)';
+        ctx.lineWidth = Math.max(0.65, 1.0 * sc);
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+
+        // Subtle sunlit rim edge beside the gully
+        ctx.strokeStyle = 'rgba(252, 236, 206, 0.28)';
+        ctx.lineWidth = Math.max(0.6, 0.9 * sc);
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x + 1.4 * sc, p.y) : ctx.lineTo(p.x + 1.4 * sc, p.y)));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTalusFans(wallPoint, scaleAt, zBot, flow) {
+      const growth = smoothstep(0.18, 0.92, zBot);
+      if (growth <= 0.01) return;
+
+      ctx.save();
+      for (const fan of TALUS_FANS) {
+        const s0 = Math.max(0.012, fan.s - fan.spanS * growth);
+        const s1 = Math.min(0.88, fan.s + fan.spanS * growth);
+        const zApex = Math.max(0.04, zBot - fan.heightZ * growth * Math.min(1, zBot * 1.15));
+        const sc = scaleAt(fan.s);
+
+        const pApex = wallPoint(fan.s, zApex, fan.side);
+        const pToe0 = wallPoint(s0, zBot, fan.side);
+        const pToe1 = wallPoint(s1, zBot, fan.side);
+        const pToeMid = wallPoint(fan.s, zBot, fan.side);
+
+        // Nudge the toe slightly toward the river edge so the water visibly scours its foot
+        const waterPush = -fan.side * 5.2 * sc * growth;
+        const toeMidX = pToeMid.x + waterPush;
+        const toeMidY = pToeMid.y + 0.8 * sc;
+
+        // Pick natural rock color from the strata just above the talus cone
+        const stMid = getStratumAtZ(Math.max(0.15, zBot * 0.65));
+        const baseCol = fan.side === -1 ? shadeHex(stMid.wallL, -6) : shadeHex(stMid.wallR, -8);
+        const fanGrad = ctx.createLinearGradient(pApex.x, pApex.y, toeMidX, toeMidY);
+        fanGrad.addColorStop(0, shadeHex(baseCol, 14));
+        fanGrad.addColorStop(0.55, baseCol);
+        fanGrad.addColorStop(1, shadeHex(baseCol, -20));
+
+        ctx.fillStyle = fanGrad;
+        ctx.beginPath();
+        ctx.moveTo(pApex.x, pApex.y);
+        ctx.quadraticCurveTo(lerp(pApex.x, pToe0.x, 0.55), lerp(pApex.y, pToe0.y, 0.72), pToe0.x, pToe0.y);
+        ctx.quadraticCurveTo(toeMidX, toeMidY + 1.5 * sc, pToe1.x, pToe1.y);
+        ctx.quadraticCurveTo(lerp(pApex.x, pToe1.x, 0.55), lerp(pApex.y, pToe1.y, 0.72), pApex.x, pApex.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Granular scree rubble & tiny angular stones scattered across the talus fan
+        const pebbleCount = Math.round(9 + growth * 12);
+        for (let k = 0; k < pebbleCount; k++) {
+          const u = Math.pow(seededRand(fan.seed + k * 7.1), 0.72); // denser toward base
+          const v = (seededRand(fan.seed + k * 13.3) - 0.5) * 1.55 * u;
+          const bx = lerp(pApex.x, toeMidX, u) + (pToe1.x - pToe0.x) * 0.42 * v;
+          const by = lerp(pApex.y, toeMidY, u) + (pToe1.y - pToe0.y) * 0.35 * v;
+          const pSize = (0.9 + seededRand(fan.seed + k * 19.7) * 1.45) * sc * (0.55 + u * 0.65);
+          const pick = seededRand(fan.seed + k * 23.9);
+          const stCol = pick < 0.35 ? '#e4cca0' : (pick < 0.70 ? '#c9785e' : '#a86442');
+          ctx.fillStyle = fan.side === -1 ? shadeHex(stCol, -18) : shadeHex(stCol, 4);
+          ctx.beginPath();
+          ctx.moveTo(bx - pSize, by);
+          ctx.lineTo(bx - pSize * 0.2, by - pSize * 0.85);
+          ctx.lineTo(bx + pSize * 0.9, by - pSize * 0.25);
+          ctx.lineTo(bx + pSize * 0.4, by + pSize * 0.7);
+          ctx.lineTo(bx - pSize * 0.6, by + pSize * 0.55);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Subtle water scour ripple along the toe where the Colorado River undercuts the talus
+        const ripplePulse = 0.5 + 0.5 * Math.sin(state.clock * (4 + flow * 4) + fan.seed);
+        ctx.strokeStyle = `rgba(225, 246, 255, ${0.26 + flow * 0.24 + ripplePulse * 0.12})`;
+        ctx.lineWidth = Math.max(0.8, 1.3 * sc);
+        ctx.beginPath();
+        ctx.moveTo(pToe0.x - fan.side * 1.5 * sc, pToe0.y);
+        ctx.quadraticCurveTo(toeMidX - fan.side * 1.5 * sc, toeMidY + 1.4 * sc, pToe1.x - fan.side * 1.5 * sc, pToe1.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRealisticMesa(cx, baseY, w, h, hazeAmt, seed) {
+      ctx.save();
+
+      // Soft cast shadow stretching to the lower-right (sunlight from top-left)
+      const shGrad = ctx.createLinearGradient(cx, baseY, cx + w * 0.95, baseY + h * 0.42);
+      shGrad.addColorStop(0, `rgba(74, 54, 34, ${0.30 * (1 - hazeAmt * 0.55)})`);
+      shGrad.addColorStop(1, 'rgba(74, 54, 34, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - w * 0.15, baseY + 1);
+      ctx.lineTo(cx + w * 0.48, baseY - 2);
+      ctx.lineTo(cx + w * 0.95, baseY + h * 0.34);
+      ctx.lineTo(cx + w * 0.32, baseY + h * 0.40);
+      ctx.closePath();
+      ctx.fill();
+
+      // Irregular eroded mesa/butte silhouette (stepped sides + rocky talus skirt)
+      const j = (k) => (seededRand(seed + k * 9.7) - 0.5);
+      const pts = [
+        { x: cx - w * 0.56, y: baseY + 1.5 },                              // left talus foot
+        { x: cx - w * (0.40 + j(1) * 0.05), y: baseY - h * 0.34 },         // left talus top
+        { x: cx - w * (0.37 + j(2) * 0.04), y: baseY - h * 0.62 },         // mid bench
+        { x: cx - w * (0.32 + j(3) * 0.04), y: baseY - h * 0.74 },         // upper cliff foot
+        { x: cx - w * (0.29 + j(4) * 0.03), y: baseY - h * (0.98 + j(5) * 0.06) }, // left rim
+        { x: cx - w * 0.06, y: baseY - h * (1.02 + j(6) * 0.05) },         // gently undulating flat top
+        { x: cx + w * 0.14, y: baseY - h * (0.97 + j(7) * 0.06) },
+        { x: cx + w * (0.28 + j(8) * 0.03), y: baseY - h * (0.94 + j(9) * 0.05) }, // right rim
+        { x: cx + w * (0.31 + j(10) * 0.04), y: baseY - h * 0.66 },        // right steep cliff
+        { x: cx + w * (0.39 + j(11) * 0.04), y: baseY - h * 0.38 },        // right bench
+        { x: cx + w * 0.55, y: baseY + 1.5 }                               // right talus foot
+      ];
+
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+
+      // Clip interior for visible thin horizontal rock strata (cream / ochre / red-brown)
+      ctx.save();
+      ctx.clip();
+
+      const bands = [
+        { y0: 0.00, y1: 0.22, col: '#ead7b2' }, // cream caprock
+        { y0: 0.22, y1: 0.42, col: '#d8ae7e' }, // warm ochre
+        { y0: 0.42, y1: 0.66, col: '#be6a4f' }, // terracotta red-brown
+        { y0: 0.66, y1: 0.82, col: '#c98e62' }, // sandy bench
+        { y0: 0.82, y1: 1.15, col: '#9f6e49' }  // rocky talus skirt
+      ];
+      for (const b of bands) {
+        const by0 = baseY - h * (1.06 - b.y0);
+        const by1 = baseY - h * (1.06 - b.y1);
+        ctx.fillStyle = b.col;
+        ctx.fillRect(cx - w * 0.65, by0, w * 1.3, by1 - by0 + 1);
+      }
+
+      // Fine rock-band lines & talus debris streaks along the skirt
+      ctx.strokeStyle = 'rgba(72, 42, 24, 0.26)';
+      ctx.lineWidth = 0.7;
+      for (const b of bands) {
+        const by = baseY - h * (1.06 - b.y1);
+        ctx.beginPath();
+        ctx.moveTo(cx - w * 0.6, by);
+        ctx.lineTo(cx + w * 0.6, by);
+        ctx.stroke();
+      }
+      for (let t = -4; t <= 4; t++) {
+        const tx = cx + t * w * 0.10;
+        ctx.strokeStyle = 'rgba(64, 38, 22, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(tx, baseY - h * 0.34);
+        ctx.lineTo(tx + t * 2.2, baseY + 1);
+        ctx.stroke();
+      }
+
+      // Left-to-right sunlight shading (sun from top-left -> sunlit left flank, shaded right flank)
+      const lightGrad = ctx.createLinearGradient(cx - w * 0.45, baseY - h, cx + w * 0.48, baseY);
+      lightGrad.addColorStop(0, 'rgba(255, 246, 224, 0.24)');
+      lightGrad.addColorStop(0.48, 'rgba(255, 246, 224, 0)');
+      lightGrad.addColorStop(0.62, 'rgba(54, 30, 20, 0.14)');
+      lightGrad.addColorStop(1, 'rgba(42, 22, 16, 0.34)');
+      ctx.fillStyle = lightGrad;
+      ctx.fillRect(cx - w * 0.65, baseY - h * 1.15, w * 1.3, h * 1.3);
+
+      // Atmospheric distance haze tint
+      if (hazeAmt > 0.01) {
+        ctx.fillStyle = `rgba(232, 224, 212, ${hazeAmt * 0.52})`;
+        ctx.fillRect(cx - w * 0.65, baseY - h * 1.15, w * 1.3, h * 1.3);
+      }
+      ctx.restore();
+
+      // Subtle eroded outline
+      ctx.strokeStyle = `rgba(82, 54, 34, ${0.38 * (1 - hazeAmt * 0.5)})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPlateauGullies(wallPoint, leftEdgeAt, rightEdgeAt, surfYAt, scaleAt, zBot) {
+      const gullyGrowth = 0.45 + 0.55 * smoothstep(0.08, 0.85, zBot);
+      const gullies = [
+        { side: -1, s: 0.11, lenFrac: 0.28, bend: -0.05, seed: 801 },
+        { side: -1, s: 0.28, lenFrac: 0.34, bend:  0.04, seed: 817 },
+        { side: -1, s: 0.49, lenFrac: 0.24, bend: -0.03, seed: 829 },
+        { side:  1, s: 0.15, lenFrac: 0.32, bend:  0.05, seed: 853 },
+        { side:  1, s: 0.34, lenFrac: 0.29, bend: -0.04, seed: 877 },
+        { side:  1, s: 0.54, lenFrac: 0.22, bend:  0.03, seed: 889 }
+      ];
+
+      ctx.save();
+      for (const g of gullies) {
+        const rimPt = wallPoint(g.s, 0, g.side);
+        const edgeX = g.side === -1 ? leftEdgeAt(g.s) : rightEdgeAt(g.s);
+        const availW = Math.abs(rimPt.x - edgeX);
+        const len = availW * g.lenFrac * gullyGrowth;
+        if (len < 10) continue;
+
+        const sc = scaleAt(g.s);
+        const endS = clamp(g.s + g.bend, 0.04, 0.86);
+        const endX = rimPt.x + g.side * len;
+        const endY = surfYAt(endS);
+        const midX = lerp(rimPt.x, endX, 0.48) + (seededRand(g.seed) - 0.5) * 14 * sc;
+        const midY = lerp(rimPt.y, endY, 0.52) + (seededRand(g.seed + 3) - 0.5) * 8 * sc;
+
+        // Shadow bank of the dry gully (top-left sun -> shadow along upper-left edge)
+        ctx.strokeStyle = 'rgba(104, 74, 46, 0.36)';
+        ctx.lineWidth = Math.max(1.0, 3.0 * sc);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rimPt.x, rimPt.y);
+        ctx.quadraticCurveTo(midX, midY, endX, endY);
+        ctx.stroke();
+
+        // Sunlit sandy rim highlight alongside the gully
+        ctx.strokeStyle = 'rgba(244, 228, 194, 0.36)';
+        ctx.lineWidth = Math.max(0.7, 1.3 * sc);
+        ctx.beginPath();
+        ctx.moveTo(rimPt.x, rimPt.y + 1.4 * sc);
+        ctx.quadraticCurveTo(midX, midY + 1.5 * sc, endX, endY + 0.8 * sc);
+        ctx.stroke();
+
+        // Short side feeder branch
+        const brX = lerp(midX, endX, 0.35) + g.side * len * 0.24;
+        const brY = midY - 7 * sc;
+        ctx.strokeStyle = 'rgba(104, 74, 46, 0.25)';
+        ctx.lineWidth = Math.max(0.7, 1.5 * sc);
+        ctx.beginPath();
+        ctx.moveTo(midX, midY);
+        ctx.lineTo(brX, brY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPlateauVegetation(wallPoint, leftEdgeAt, rightEdgeAt, surfYAt, scaleAt) {
+      ctx.save();
+      for (const sh of PLATEAU_SHRUBS) {
+        const sc = scaleAt(sh.s);
+        const rimPt = wallPoint(sh.s, 0, sh.side);
+        const edgeX = sh.side === -1 ? leftEdgeAt(sh.s) : rightEdgeAt(sh.s);
+        const span = Math.abs(rimPt.x - edgeX);
+        if (span < 14) continue;
+
+        const px = rimPt.x + sh.side * (6 * sc + sh.rimDist * (span - 14 * sc));
+        const py = surfYAt(sh.s);
+        const rad = Math.max(0.75, sh.size * sc);
+        const distAlpha = clamp(1 - smoothstep(0.45, 0.90, sh.s) * 0.65, 0.25, 0.92);
+
+        ctx.globalAlpha = distAlpha;
+
+        // Tiny cast shadow to bottom-right (top-left sunlight)
+        ctx.fillStyle = 'rgba(54, 44, 28, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(px + rad * 0.75, py + rad * 0.35, rad * 0.95, rad * 0.42, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (sh.isTree) {
+          // Low pinyon pine / juniper bush along the rim
+          ctx.fillStyle = sh.tone > 0.5 ? '#4c6642' : '#3d5637';
+          ctx.beginPath();
+          ctx.arc(px, py - rad * 0.35, rad, 0, Math.PI * 2);
+          ctx.arc(px + rad * 0.55, py - rad * 0.1, rad * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny sunlit top-left crown highlight
+          ctx.fillStyle = '#6f8756';
+          ctx.beginPath();
+          ctx.arc(px - rad * 0.28, py - rad * 0.55, rad * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Dry desert grass / sagebrush tuft
+          ctx.fillStyle = sh.tone > 0.5 ? '#8f9154' : '#7b824d';
+          ctx.beginPath();
+          ctx.ellipse(px, py, rad * 1.15, rad * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
     function drawCloud(x, y, size) {
       ctx.beginPath();
       ctx.arc(x, y, size * 0.34, 0, Math.PI * 2);
       ctx.arc(x + size * 0.3, y - size * 0.08, size * 0.42, 0, Math.PI * 2);
       ctx.arc(x + size * 0.66, y, size * 0.32, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawMesa(cx, baseY, w, h, topCol, sideCol) {
-      ctx.fillStyle = sideCol;
-      ctx.beginPath();
-      ctx.moveTo(cx - w * 0.5, baseY);
-      ctx.lineTo(cx - w * 0.32, baseY - h);
-      ctx.lineTo(cx + w * 0.32, baseY - h);
-      ctx.lineTo(cx + w * 0.5, baseY);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = topCol;
-      ctx.beginPath();
-      ctx.ellipse(cx, baseY - h, w * 0.32, h * 0.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
