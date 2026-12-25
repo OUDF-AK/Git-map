@@ -240,10 +240,10 @@
     }
 
     .stage-wrap.sky-desert {
-      background: linear-gradient(180deg, #8fb4d9 0%, #c8d8e6 42%, #efe4cf 78%, #dfcfb0 100%);
+      background: linear-gradient(180deg, #82b7df 0%, #c2dcf0 44%, #f3e6cc 78%, #e4d1af 100%);
     }
-    .stage-wrap.sky-desert-night {
-      background: linear-gradient(180deg, #1d2c42 0%, #31445d 48%, #5b5553 84%, #3c3632 100%);
+    .stage-wrap.sky-desert-dusk {
+      background: linear-gradient(180deg, #5d7da1 0%, #98b2ca 48%, #d8ccb8 80%, #c4b59d 100%);
     }
     .stage-wrap.sky-tropic {
       background: linear-gradient(180deg, #98bfcf 0%, #c5dbd8 48%, #e4ebe2 78%, #d2dac9 100%);
@@ -1646,7 +1646,7 @@
           group: "Mechanisch",
           groupColor: "ice",
           skyClass: "",
-          camPreset: { theta: 0.62, phi: 1.06, radius: 13.6 },
+          camPreset: { theta: 0.44, phi: 1.08, radius: 13.4 },
           stages: [
             { max: 0.34, label: "Water in spleet", obs: "Smeltwater en regen zakken diep in een smalle verticale scheur in de koude bergrots." },
             { max: 0.68, label: "Bevriest (~9% groter)", obs: "Rond 0 °C bevriest het water tot ijs. Doordat ijs ongeveer 9% meer ruimte inneemt, duwt de ijswig het rotsblok zichtbaar naar buiten." },
@@ -1655,10 +1655,10 @@
           rule: "Bij <strong>vorstverwering</strong> zakt water in een rotsspleet en bevriest rond <strong>0 &deg;C</strong>. IJs zet ongeveer <strong>9% uit</strong> en werkt als een wig. Na vaak bevriezen en dooien splijt de rots in hoekig puin, terwijl de <strong>samenstelling van het gesteente gelijk blijft</strong>.",
           where: "Hooggebergten (zoals de Alpen en de Himalaya) en poolstreken waar de temperatuur vaak op en neer beweegt rond het vriespunt. Ook in asfalt en baksteen in Nederland na een strenge nacht.",
           labels: [
-            { id: "crack", text: "Water → ijswig (+9%)", kind: "water", world: [0.35, 2.35, 0.2], edge: "top", info: "Vloeibaar water past diep in kleine scheuren. Bij bevriezen zet het uit en oefent het enorme druk uit op de rotswanden." },
-            { id: "split", text: "Gespleten rotsblok", kind: "accent", world: [1.55, 1.95, 0.35], edge: "right", info: "Door steeds opnieuw bevriezen en dooien verbreedt de spleet. Uiteindelijk breekt dit hele blok los van de vaste rots." },
-            { id: "talus", text: "Puinhelling (ter plekke)", kind: "default", world: [2.65, 0.15, 1.2], edge: "bottom", info: "De hoekige brokken blijven onderaan de rots liggen: dat is nog steeds verwering (plus een klein stukje vallen door de zwaartekracht). Pas als een gletsjer of rivier ze afvoert heet het erosie." },
-            { id: "strata", text: "Onverweerde rotslagen", kind: "default", world: [-2.3, 0.9, 1.95], edge: "left", info: "De samenstelling van het gesteente verandert niet: de grote rots en de kleine puinstukken bestaan uit precies hetzelfde materiaal." }
+            { id: "crack", text: "Water → ijswig (+9%)", kind: "water", world: [0.18, 2.05, 0.42], edge: "left", info: "Vloeibaar water past diep in kleine scheuren. Bij bevriezen zet het uit en oefent het enorme druk uit op de rotswanden." },
+            { id: "strata", text: "Onverweerde rotslagen", kind: "default", world: [-2.05, 1.15, 0.85], edge: "left", info: "De samenstelling van het gesteente verandert niet: de grote rots en de kleine puinstukken bestaan uit precies hetzelfde materiaal." },
+            { id: "split", text: "Gespleten rotsblok", kind: "accent", world: [1.45, 1.75, 0.48], edge: "right", info: "Door steeds opnieuw bevriezen en dooien verbreedt de spleet. Uiteindelijk breekt dit hele blok los van de vaste rots." },
+            { id: "talus", text: "Puinhelling (ter plekke)", kind: "default", world: [2.15, 0.25, 1.15], edge: "right", info: "De hoekige brokken blijven onderaan de rots liggen: dat is nog steeds verwering (plus een klein stukje vallen door de zwaartekracht). Pas als een gletsjer of rivier ze afvoert heet het erosie." }
           ]
         },
 
@@ -1669,19 +1669,19 @@
           group: "Mechanisch",
           groupColor: "amber",
           skyClass: "sky-desert",
-          camPreset: { theta: 0.66, phi: 1.08, radius: 13.0 },
+          camPreset: { theta: 0.48, phi: 1.07, radius: 13.0 },
           stages: [
-            { max: 0.34, label: "Hete dag / koele nacht", obs: "De buitenste schil van de ronde woestijnrots wordt overdag gloeiend heet in de zon en koelt ’s nachts sterk af." },
+            { max: 0.34, label: "Hete dag / koele nacht", obs: "De buitenste schil van de droge woestijnrots wordt overdag gloeiend heet in de zon en koelt ’s nachts sterk af." },
             { max: 0.68, label: "Spanning & scheuren", obs: "De buitenkant zet telkens uit en krimpt weer, terwijl de kern koeler blijft. Daardoor ontstaan gebogen scheuren parallel aan het oppervlak." },
-            { max: 1.01, label: "Afschilfering", obs: "Dunne, gebogen rotsplaten laten als uienlagen los en glijden om de rots heen omlaag. De chemische samenstelling blijft gelijk." }
+            { max: 1.01, label: "Afschilfering", obs: "Dunne, grillig gebogen rotsplaten laten als uienlagen los en glijden om de rots heen omlaag. De chemische samenstelling blijft gelijk." }
           ],
           rule: "Bij <strong>insolatie- of temperatuurverwering</strong> warmt de zon de buitenlaag overdag sterk op en koelt deze ’s nachts snel af. Door herhaaldelijk <strong>uitzetten en krimpen</strong> ontstaan spanningen, waardoor de buitenste laag <strong>scheurt en afschilfert</strong>.",
           where: "Droge woestijnen en hoogvlakten met onbewolkte hemel (zoals de Sahara en de Australische Outback), waar het verschil tussen dag- en nachttemperatuur makkelijk 30 tot 40 &deg;C is.",
           labels: [
-            { id: "sunheat", text: "Sterke opwarming (dag)", kind: "accent", world: [0.0, 2.75, 0.0], edge: "top", info: "Steen geleidt warmte traag: alleen de buitenste centimeters zetten overdag sterk uit. ’s Nachts krimpen diezelfde lagen weer snel." },
-            { id: "shell", text: "Loslatende schilfers", kind: "default", world: [1.55, 1.5, 0.85], edge: "right", info: "Zo’n afgebladderde schil lijkt op een schil van een ui. Dit verschijnsel heet afschilfering (exfoliatie)." },
-            { id: "core", text: "Stabiele rotskern", kind: "default", world: [-1.45, 1.25, 1.1], edge: "left", info: "De binnenkant van de kei heeft veel minder last van temperatuurverschillen en blijft daarom harder en compacter." },
-            { id: "flakes", text: "Afgebroken scherven", kind: "default", world: [1.9, -0.05, 1.85], edge: "bottom", info: "De droge scherven blijven aan de voet van de rots liggen tot incidentele wind of een stortbui ze wegvoert (erosie)." }
+            { id: "sunheat", text: "Sterke opwarming (dag)", kind: "accent", world: [-0.45, 2.08, -0.05], edge: "left", info: "Steen geleidt warmte traag: alleen de buitenste centimeters zetten overdag sterk uit. ’s Nachts krimpen diezelfde lagen weer snel." },
+            { id: "core", text: "Stabiele rotskern", kind: "default", world: [-1.45, 1.02, 0.85], edge: "left", info: "De binnenkant van de rots heeft veel minder last van temperatuurverschillen en blijft daarom harder en compacter." },
+            { id: "shell", text: "Loslatende schilfers", kind: "default", world: [1.05, 1.52, 0.55], edge: "right", info: "Zo’n afgebladderde schil lijkt op een schil van een ui. Dit verschijnsel heet afschilfering (exfoliatie)." },
+            { id: "flakes", text: "Afgebroken scherven", kind: "default", world: [1.55, 0.14, 1.65], edge: "right", info: "De droge scherven blijven aan de voet van de rots liggen tot incidentele wind of een stortbui ze wegvoert (erosie)." }
           ]
         },
 
@@ -1692,7 +1692,7 @@
           group: "Chemisch",
           groupColor: "amber",
           skyClass: "sky-karst",
-          camPreset: { theta: 0.42, phi: 1.18, radius: 14.0 },
+          camPreset: { theta: 0.34, phi: 1.15, radius: 13.8 },
           stages: [
             { max: 0.34, label: "Zuur regenwater sijpelt in", obs: "Regenwater neemt CO₂ uit de lucht en bodem op en wordt heel licht zuur. Het zakt weg in fijne verticale scheuren in het kalksteen." },
             { max: 0.68, label: "Spleten & holte groeien", obs: "Het kalksteen lost langzaam op in het water. Bovenop zakt een kommetje (doline) in en onderin ontstaat een groeiende grot met stromend water." },
@@ -1701,10 +1701,10 @@
           rule: "<strong>Oplossing (carbonatatie)</strong> is chemische verwering: licht zuur regenwater (water + opgelost <strong>CO<sub>2</sub></strong>) reageert met <strong>kalksteen</strong> en lost het op. De rots verandert dus van samenstelling en vormt dolines, karstpijpen en grotten.",
           where: "Kalksteengebieden (karstlandschappen) met voldoende regen, zoals de Ardennen (Grotten van Han), Slovenië, Zuid-Limburg (mergel) en Zuidoost-Azië.",
           labels: [
-            { id: "doline", text: "Doline (inzakkingskom)", kind: "default", world: [-0.9, 2.35, -0.4], edge: "top", info: "Waar kalksteen vlak onder het oppervlak weg-oplost, zakt de bovenlaag in tot een ondiep kommetje: een doline." },
-            { id: "pipe", text: "Verticale scheur / karstpijp", kind: "water", world: [0.25, 1.45, 0.75], edge: "right", info: "Via verbrede verticale scheuren en een karstpijp verdwijnt het oppervlaktewater naar beneden in de berg." },
-            { id: "drip", text: "Stalactiet, stalagmiet & zuil", kind: "accent", world: [0.95, 0.25, 1.75], edge: "right", info: "Wanneer kalkrijk water in de grot verdampt, slaat een piepklein beetje kalk weer neer: hangend (stalactiet), staand (stalagmiet) of samengegroeid (zuil)." },
-            { id: "river", text: "Ondergrondse rivier & bron", kind: "water", world: [-1.45, -0.78, 1.95], edge: "bottom", info: "Het opgeloste kalk en het water verzamelen zich in een ondergrondse rivier die lagerop als waterbron weer naar buiten stroomt." }
+            { id: "doline", text: "Doline (inzakkingskom)", kind: "default", world: [-1.15, 2.05, 0.0], edge: "left", info: "Waar kalksteen vlak onder het oppervlak weg-oplost, zakt de bovenlaag in tot een ondiep kommetje: een doline." },
+            { id: "river", text: "Ondergrondse rivier & bron", kind: "water", world: [-0.95, -0.58, 2.15], edge: "left", info: "Het opgeloste kalk en het water verzamelen zich in een ondergrondse rivier die lagerop als waterbron weer naar buiten stroomt." },
+            { id: "pipe", text: "Verticale scheur / karstpijp", kind: "water", world: [0.35, 1.38, 1.35], edge: "right", info: "Via verbrede verticale scheuren en een karstpijp verdwijnt het oppervlaktewater naar beneden in de berg." },
+            { id: "drip", text: "Stalactiet, stalagmiet & zuil", kind: "accent", world: [0.85, 0.28, 1.82], edge: "right", info: "Wanneer kalkrijk water in de grot verdampt, slaat een piepklein beetje kalk weer neer: hangend (stalactiet), staand (stalagmiet) of samengegroeid (zuil)." }
           ]
         },
 
@@ -1715,7 +1715,7 @@
           group: "Chemisch",
           groupColor: "amber",
           skyClass: "sky-tropic",
-          camPreset: { theta: 0.56, phi: 1.09, radius: 13.4 },
+          camPreset: { theta: 0.44, phi: 1.08, radius: 13.4 },
           stages: [
             { max: 0.34, label: "IJzer ontmoet O₂ & water", obs: "Het grijze, ijzerhoudende gesteente staat bloot aan vochtige warme lucht. Langs het buitenoppervlak begint een lichte oranjebruine verkleuring." },
             { max: 0.68, label: "Roestkorst dringt dieper", obs: "Zuurstof en water dringen langs poriën en scheuren dieper door. Het ijzer reageert tot ijzeroxide (roest): de rots kleurt diep roodbruin en wordt brosser." },
@@ -1724,10 +1724,10 @@
           rule: "Bij <strong>oxidatie</strong> reageren ijzerhoudende mineralen in het gesteente met <strong>zuurstof (O<sub>2</sub>) en water</strong>. Er ontstaat een nieuwe stof (ijzeroxide, oftewel <strong>roest</strong>) die het gesteente <strong>roodbruin verkleurt en zachter maakt</strong>.",
           where: "Vooral in warme en vochtige gebieden zoals het tropisch regenwoud en tropische savannes (roodbruine bodems in Brazilië, West-Afrika en Noord-Australië), omdat warmte en vocht chemische reacties versnellen.",
           labels: [
-            { id: "forest", text: "Warm & vochtig milieu", kind: "default", world: [-1.1, 2.55, -0.5], edge: "top", info: "Hoge temperaturen en veel neerslag geven chemische reacties een enorme versnelling — precies daarom is roesten in de tropen zo sterk." },
-            { id: "crust", text: "Roodbruine roestkorst", kind: "accent", world: [1.15, 1.45, 1.3], edge: "right", info: "De nieuwe stof (ijzeroxide) heeft een andere kleur én een losser kristalrooster dan het harde grijze gesteente erachter." },
-            { id: "coreox", text: "Grijs ijzerhoudend gesteente", kind: "default", world: [-2.15, 1.0, 1.45], edge: "left", info: "Diep binnenin de rots is zuurstof nog niet doorgedrongen, dus daar zie je de oorspronkelijke kleur en hardheid nog." },
-            { id: "gravel", text: "Verbrokkeld roestgruis", kind: "default", world: [1.75, -0.05, 1.95], edge: "bottom", info: "Het roestige gesteente verbrokkelt makkelijk in kleine korrels en fijn roodachtig zand of klei." }
+            { id: "forest", text: "Warm & vochtig milieu", kind: "default", world: [-1.15, 2.35, -0.35], edge: "left", info: "Hoge temperaturen en veel neerslag geven chemische reacties een enorme versnelling — precies daarom is roesten in de tropen zo sterk." },
+            { id: "coreox", text: "Grijs ijzerhoudend gesteente", kind: "default", world: [-1.95, 1.05, 0.92], edge: "left", info: "Diep binnenin de rots is zuurstof nog niet doorgedrongen, dus daar zie je de oorspronkelijke kleur en hardheid nog." },
+            { id: "crust", text: "Roodbruine roestkorst", kind: "accent", world: [1.05, 1.48, 0.85], edge: "right", info: "De nieuwe stof (ijzeroxide) heeft een andere kleur én een losser kristalrooster dan het harde grijze gesteente erachter." },
+            { id: "gravel", text: "Verbrokkeld roestgruis", kind: "default", world: [1.58, 0.16, 1.65], edge: "right", info: "Het roestige gesteente verbrokkelt makkelijk in kleine korrels en fijn roodachtig zand of klei." }
           ]
         },
 
@@ -1738,19 +1738,19 @@
           group: "Biologisch",
           groupColor: "green",
           skyClass: "",
-          camPreset: { theta: 0.62, phi: 1.06, radius: 13.6 },
+          camPreset: { theta: 0.48, phi: 1.06, radius: 13.8 },
           stages: [
-            { max: 0.34, label: "Zaadje & korstmos vestigen", obs: "Op een dunne bodemlaag kiemt een boom. Dun wortelhaar zoekt een smalle spleet op zoek naar water, en groengrijze korstmossen groeien op de rots." },
+            { max: 0.34, label: "Zaadje & korstmos vestigen", obs: "Op een dunne bodemlaag kiemt een boom. Dun wortelhaar zoekt een smalle spleet op zoek naar water, en geelgroene en okerkleurige korstmossen groeien op de rots." },
             { max: 0.68, label: "Worteldruk & zwakke zuren", obs: "De wortels worden elk jaar dikker en langer (mechanische werking) en scheiden samen met de korstmossen zwakke zuren af die mineralen aantasten (chemisch)." },
             { max: 1.01, label: "Spleet opengewrikt", obs: "De dikke wortels wiggen het buitenste rotsblok helemaal open. Delen breken los en rollen naar beneden, terwijl korstmossen het rotsvlak verder aantasten." }
           ],
           rule: "Bij <strong>biologische verwering</strong> maken <strong>planten, wortels, (korst)mossen en gravende dieren</strong> gesteente kapot. Dat werkt <strong>dubbel</strong>: wortels drukken rotsen <em>mechanisch</em> open, én wortels en korstmossen geven <em>chemische</em> zuren af.",
           where: "Overal waar leven mogelijk is: van beboste berghellingen en oude muren tot in steden (denk aan boomwortels onder stoeptegels). Korstmossen overleven zelfs op kale rotsen hoog in de bergen.",
           labels: [
-            { id: "tree", text: "Groeiende boom", kind: "default", world: [-0.25, 3.6, -0.35], edge: "top", info: "Zolang de boom groeit, worden niet alleen de takken dikker, maar ook de wortels onder de grond en in de rotsspleten." },
-            { id: "roots", text: "Wortels (mechanisch)", kind: "accent", world: [0.55, 1.35, 1.15], edge: "right", info: "Dikkende wortels werken als levende houten wiggen: ze oefenen jaar na jaar druk uit en wrikken de spleet steeds verder open." },
-            { id: "lichen", text: "Korstmossen (chemisch)", kind: "default", world: [-1.55, 1.65, 1.45], edge: "left", info: "Korstmossen produceren zwakke organische zuren die het bovenste laagje gesteente chemisch verzwakken en omzetten in het begin van een bodem." },
-            { id: "fallen", text: "Losgewrikte blokken", kind: "default", world: [2.25, 0.05, 1.4], edge: "bottom", info: "Wanneer het blok helemaal vrijkomt, verhoogt dat de kans op vallend gesteente en op het verder wegspoelen ervan door water (erosie)." }
+            { id: "tree", text: "Groeiende boom", kind: "default", world: [-0.45, 3.15, -0.15], edge: "left", info: "Zolang de boom groeit, worden niet alleen de takken dikker, maar ook de wortels onder de grond en in de rotsspleten." },
+            { id: "lichen", text: "Korstmossen (chemisch)", kind: "default", world: [-1.45, 1.25, 1.15], edge: "left", info: "Korstmossen produceren zwakke organische zuren die het bovenste laagje gesteente chemisch verzwakken en omzetten in het begin van een bodem." },
+            { id: "roots", text: "Wortels (mechanisch)", kind: "accent", world: [0.35, 1.15, 0.92], edge: "right", info: "Dikkende wortels werken als levende houten wiggen: ze oefenen jaar na jaar druk uit en wrikken de spleet steeds verder open." },
+            { id: "fallen", text: "Losgewrikte blokken", kind: "default", world: [1.95, 0.22, 1.35], edge: "right", info: "Wanneer het blok helemaal vrijkomt, verhoogt dat de kans op vallend gesteente en op het verder wegspoelen ervan door water (erosie)." }
           ]
         }
       };
@@ -2033,7 +2033,7 @@
       const labelsLayer = $("labelsLayer");
 
       /* =====================================================================
-         3. 3D-SCENE (Three.js r147 — museum-maquette standaard)
+         3. 3D-SCENE (Three.js r147 — organische geologische maquette)
          ===================================================================== */
       let engine = null;
 
@@ -2043,63 +2043,155 @@
         labelsLayer.style.display = "none";
       };
 
-      function createProceduralRockTexture(opts) {
-        const size = 256;
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function smooth(a, b, x) {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function makeSeededRand(seed) {
+        let s = (seed >>> 0) || 1;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      /* Deterministische 2D & 3D value-noise + FBM */
+      function hash2(ix, iz, seed) {
+        let n = (ix * 374761393 + iz * 668265263 + (seed || 0) * 1442695041) | 0;
+        n = (n ^ (n >>> 13)) | 0;
+        n = Math.imul(n, 1274126177);
+        return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function noise2(x, z, seed) {
+        const ix = Math.floor(x), iz = Math.floor(z);
+        const fx = x - ix, fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uz = fz * fz * (3 - 2 * fz);
+        const a = hash2(ix, iz, seed);
+        const b = hash2(ix + 1, iz, seed);
+        const c = hash2(ix, iz + 1, seed);
+        const d = hash2(ix + 1, iz + 1, seed);
+        return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
+      }
+
+      function fbm2(x, z, octaves, seed) {
+        let val = 0, amp = 0.5, freq = 1, norm = 0;
+        for (let i = 0; i < (octaves || 4); i++) {
+          val += noise2(x * freq, z * freq, (seed || 0) + i * 31) * amp;
+          norm += amp;
+          amp *= 0.5;
+          freq *= 2.04;
+        }
+        return val / norm;
+      }
+
+      function ridge2(x, z, octaves, seed) {
+        let val = 0, amp = 0.5, freq = 1, norm = 0;
+        for (let i = 0; i < (octaves || 4); i++) {
+          const n = 1.0 - Math.abs(noise2(x * freq, z * freq, (seed || 0) + i * 53) * 2.0 - 1.0);
+          val += n * n * amp;
+          norm += amp;
+          amp *= 0.5;
+          freq *= 2.08;
+        }
+        return val / norm;
+      }
+
+      function hash3(ix, iy, iz, seed) {
+        let n = (ix * 374761393 + iy * 668265263 + iz * 2147483647 + (seed || 0) * 1442695041) | 0;
+        n = (n ^ (n >>> 13)) | 0;
+        n = Math.imul(n, 1274126177);
+        return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function noise3(x, y, z, seed) {
+        const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+        const fx = x - ix, fy = y - iy, fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const uz = fz * fz * (3 - 2 * fz);
+        const c000 = hash3(ix, iy, iz, seed);
+        const c100 = hash3(ix + 1, iy, iz, seed);
+        const c010 = hash3(ix, iy + 1, iz, seed);
+        const c110 = hash3(ix + 1, iy + 1, iz, seed);
+        const c001 = hash3(ix, iy, iz + 1, seed);
+        const c101 = hash3(ix + 1, iy, iz + 1, seed);
+        const c011 = hash3(ix, iy + 1, iz + 1, seed);
+        const c111 = hash3(ix + 1, iy + 1, iz + 1, seed);
+        const x00 = lerp(c000, c100, ux);
+        const x10 = lerp(c010, c110, ux);
+        const x01 = lerp(c001, c101, ux);
+        const x11 = lerp(c011, c111, ux);
+        return lerp(lerp(x00, x10, uy), lerp(x01, x11, uy), uz);
+      }
+
+      function fbm3(x, y, z, octaves, seed) {
+        let val = 0, amp = 0.5, freq = 1, norm = 0;
+        for (let i = 0; i < (octaves || 3); i++) {
+          val += noise3(x * freq, y * freq, z * freq, (seed || 0) + i * 29) * amp;
+          norm += amp;
+          amp *= 0.5;
+          freq *= 2.07;
+        }
+        return val / norm;
+      }
+
+      /* Naadloze 512x512 CanvasTexture's zonder zebrastrepen */
+      function createStoneGrainTexture(mode, seed) {
+        const size = 512;
         const c = document.createElement("canvas");
         c.width = size; c.height = size;
         const ctx = c.getContext("2d");
+        const img = ctx.createImageData(size, size);
+        const d = img.data;
 
-        ctx.fillStyle = opts.base || "#8b8f91";
-        ctx.fillRect(0, 0, size, size);
-
-        // Stratified bands
-        if (opts.strata) {
-          for (let y = 0; y < size; y += 2) {
-            const wave = Math.sin(y * 0.14) * 8 + Math.cos(y * 0.05) * 6;
-            const alpha = 0.05 + 0.09 * Math.abs(Math.sin((y + wave) * (opts.strataFreq || 0.18)));
-            ctx.fillStyle = (y % 18 < 9)
-              ? `rgba(255,250,240,${alpha})`
-              : `rgba(24,28,28,${alpha * 1.15})`;
-            ctx.fillRect(0, y, size, 2.5);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const u = x / size, v = y / size;
+            const n1 = noise2(u * 14, v * 14, seed);
+            const n2 = noise2(u * 36, v * 36, seed + 17);
+            const n3 = noise2(u * 88, v * 88, seed + 41);
+            const fine = hash2(x, y, seed + 73);
+            let val;
+            if (mode === "sandRipple") {
+              const warp = (n1 - 0.5) * 1.1 + (n2 - 0.5) * 0.35;
+              const rip = Math.sin((v * 18 + warp) * Math.PI * 2) * 0.5 + 0.5;
+              val = 0.42 + rip * 0.38 + (fine - 0.5) * 0.14;
+            } else if (mode === "rough") {
+              val = 0.68 + (n1 - 0.5) * 0.28 + (n2 - 0.5) * 0.18 + (fine - 0.5) * 0.14;
+            } else if (mode === "bump") {
+              val = 0.5 + (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.26 + (n3 - 0.5) * 0.22 + (fine - 0.5) * 0.16;
+            } else {
+              // Neutral color grain map to multiply cleanly with vertexColors
+              val = 0.87 + (n1 - 0.5) * 0.10 + (n2 - 0.5) * 0.09 + (n3 - 0.5) * 0.07 + (fine - 0.5) * 0.07;
+            }
+            const g = clamp(Math.round(val * 255), 0, 255);
+            const idx = (y * size + x) * 4;
+            d[idx] = g;
+            d[idx + 1] = g;
+            d[idx + 2] = g;
+            d[idx + 3] = 255;
           }
         }
+        ctx.putImageData(img, 0, 0);
 
-        // Seeded pseudo-random grain
-        let seed = opts.seed || 42;
-        const rand = () => {
-          seed = (seed * 16807) % 2147483647;
-          return (seed - 1) / 2147483646;
-        };
-
-        const specks = opts.specks || 2400;
-        for (let i = 0; i < specks; i++) {
-          const x = rand() * size;
-          const y = rand() * size;
-          const r = 0.8 + rand() * (opts.maxR || 2.8);
-          const pick = rand();
-          if (opts.rust && pick < 0.32) {
-            ctx.fillStyle = `rgba(170,74,32,${0.12 + rand() * 0.25})`;
-          } else if (pick < 0.5) {
-            ctx.fillStyle = `rgba(255,252,244,${0.05 + rand() * 0.12})`;
-          } else {
-            ctx.fillStyle = `rgba(22,26,25,${0.06 + rand() * 0.16})`;
-          }
-          ctx.fillRect(x, y, r, r * (0.7 + rand() * 0.8));
-        }
-
-        // Fine fracture lines
-        if (opts.cracks) {
-          ctx.strokeStyle = opts.crackColor || "rgba(25,28,30,0.42)";
-          for (let k = 0; k < opts.cracks; k++) {
-            ctx.lineWidth = 0.7 + rand() * 1.2;
+        if (mode === "bump" || mode === "color") {
+          const rand = makeSeededRand(seed + 111);
+          ctx.strokeStyle = mode === "bump" ? "rgba(35,35,35,0.28)" : "rgba(45,42,38,0.16)";
+          const crackCount = mode === "bump" ? 26 : 16;
+          for (let i = 0; i < crackCount; i++) {
+            ctx.lineWidth = 0.6 + rand() * 1.1;
             ctx.beginPath();
-            let x = rand() * size;
-            let y = rand() * size;
-            ctx.moveTo(x, y);
-            for (let s = 0; s < 6; s++) {
-              x += (rand() - 0.5) * 38;
-              y += (rand() - 0.5) * 28;
-              ctx.lineTo(x, y);
+            let px = rand() * size, py = rand() * size;
+            ctx.moveTo(px, py);
+            for (let s = 0; s < 7; s++) {
+              px += (rand() - 0.5) * 48;
+              py += (rand() - 0.5) * 34;
+              ctx.lineTo(px, py);
             }
             ctx.stroke();
           }
@@ -2108,74 +2200,8 @@
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
-        if (opts.isColor && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function createBumpFromCanvas(seed, strata, scale) {
-        return createProceduralRockTexture({
-          base: "#808080",
-          strata: !!strata,
-          strataFreq: scale || 0.22,
-          specks: 2600,
-          maxR: 3.1,
-          cracks: 10,
-          crackColor: "rgba(18,18,18,0.55)",
-          seed: seed || 99,
-          isColor: false
-        });
-      }
-
-      function createCutawayTexture(layers, seed) {
-        const w = 512, h = 256;
-        const c = document.createElement("canvas");
-        c.width = w; c.height = h;
-        const ctx = c.getContext("2d");
-
-        ctx.fillStyle = layers[layers.length - 1].color;
-        ctx.fillRect(0, 0, w, h);
-
-        let cur = 0;
-        layers.forEach((l, idx) => {
-          const next = cur + l.frac * h;
-          ctx.fillStyle = l.color;
-          ctx.beginPath();
-          ctx.moveTo(0, cur);
-          for (let x = 0; x <= w; x += 16) {
-            const wave = idx === 0 ? 0 : Math.sin(x * 0.025 + seed + idx * 2.1) * 5 + Math.cos(x * 0.06 + idx) * 2.5;
-            ctx.lineTo(x, cur + wave);
-          }
-          ctx.lineTo(w, h);
-          ctx.lineTo(0, h);
-          ctx.closePath();
-          ctx.fill();
-
-          // thin bedding shadow line
-          if (idx > 0) {
-            ctx.strokeStyle = "rgba(18,22,20,0.28)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let x = 0; x <= w; x += 16) {
-              const wave = Math.sin(x * 0.025 + seed + idx * 2.1) * 5 + Math.cos(x * 0.06 + idx) * 2.5;
-              if (x === 0) ctx.moveTo(x, cur + wave);
-              else ctx.lineTo(x, cur + wave);
-            }
-            ctx.stroke();
-          }
-          cur = next;
-        });
-
-        let s = seed || 17;
-        const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-        for (let i = 0; i < 3000; i++) {
-          ctx.fillStyle = rand() > 0.5 ? "rgba(255,250,240,0.06)" : "rgba(15,18,18,0.08)";
-          const sz = 1 + rand() * 2.5;
-          ctx.fillRect(rand() * w, rand() * h, sz, sz);
-        }
-
-        const tex = new THREE.CanvasTexture(c);
-        if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        tex.repeat.set(mode === "sandRipple" ? 2.5 : 2.2, mode === "sandRipple" ? 2.5 : 2.2);
+        if (mode === "color" && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
@@ -2185,27 +2211,12 @@
         c.width = size; c.height = size;
         const ctx = c.getContext("2d");
         const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.14, size / 2, size / 2, size * 0.49);
-        g.addColorStop(0, "rgba(22,30,26,0.34)");
-        g.addColorStop(0.55, "rgba(22,30,26,0.16)");
-        g.addColorStop(1, "rgba(22,30,26,0.0)");
+        g.addColorStop(0, "rgba(18,24,22,0.34)");
+        g.addColorStop(0.58, "rgba(18,24,22,0.15)");
+        g.addColorStop(1, "rgba(18,24,22,0.0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, size, size);
         return new THREE.CanvasTexture(c);
-      }
-
-      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-      function smooth(a, b, x) {
-        const t = clamp((x - a) / (b - a), 0, 1);
-        return t * t * (3 - 2 * t);
-      }
-      function lerp(a, b, t) { return a + (b - a) * t; }
-
-      function makeSeededRand(seed) {
-        let s = seed >>> 0;
-        return function () {
-          s = (s * 1664525 + 1013904223) >>> 0;
-          return s / 4294967296;
-        };
       }
 
       window.__bootWeathering3D = function () {
@@ -2235,7 +2246,7 @@
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.2, 120);
 
-        // Procedurele sky environment voor natuurlijke reflecties
+        // Procedurele hemel-environment voor natuurlijke reflecties op ijs, water en rots
         try {
           const pmrem = new THREE.PMREMGenerator(renderer);
           const envScene = new THREE.Scene();
@@ -2246,11 +2257,11 @@
               varying vec3 vP;
               void main() {
                 float t = vP.y * 0.5 + 0.5;
-                vec3 ground = vec3(0.28, 0.25, 0.21);
-                vec3 horizon = vec3(0.76, 0.84, 0.90);
-                vec3 zenith = vec3(0.92, 0.96, 1.0);
-                vec3 c = mix(ground, horizon, smoothstep(0.36, 0.55, t));
-                c = mix(c, zenith, smoothstep(0.55, 0.96, t));
+                vec3 ground = vec3(0.32, 0.29, 0.25);
+                vec3 horizon = vec3(0.79, 0.86, 0.92);
+                vec3 zenith = vec3(0.93, 0.97, 1.0);
+                vec3 c = mix(ground, horizon, smoothstep(0.36, 0.56, t));
+                c = mix(c, zenith, smoothstep(0.56, 0.96, t));
                 gl_FragColor = vec4(c, 1.0);
               }
             `
@@ -2260,130 +2271,491 @@
           pmrem.dispose();
         } catch (_) {}
 
-        // Driepuntsbelichting
-        const hemiLight = new THREE.HemisphereLight(0xf1f6fc, 0x5c5346, 0.72);
+        // Driepuntsbelichting met scherp strijklicht & zachte slagschaduwen
+        const hemiLight = new THREE.HemisphereLight(0xf3f7fc, 0x5c5347, 0.78);
         scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.78);
-        sunLight.position.set(8.5, 13.5, 9.5);
+        const sunLight = new THREE.DirectionalLight(0xfff2da, 1.85);
+        sunLight.position.set(8.5, 13.0, 9.2);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.set(2048, 2048);
-        sunLight.shadow.camera.left = -7.5;
-        sunLight.shadow.camera.right = 7.5;
-        sunLight.shadow.camera.top = 7.5;
-        sunLight.shadow.camera.bottom = -6.5;
+        sunLight.shadow.camera.left = -7.2;
+        sunLight.shadow.camera.right = 7.2;
+        sunLight.shadow.camera.top = 7.2;
+        sunLight.shadow.camera.bottom = -6.2;
         sunLight.shadow.camera.near = 2;
         sunLight.shadow.camera.far = 36;
-        sunLight.shadow.bias = -0.0005;
-        sunLight.shadow.normalBias = 0.03;
+        sunLight.shadow.bias = -0.00045;
+        sunLight.shadow.normalBias = 0.028;
         scene.add(sunLight);
 
-        const rimLight = new THREE.DirectionalLight(0x9dc4f0, 0.55);
-        rimLight.position.set(-9, 6, -8);
+        const rimLight = new THREE.DirectionalLight(0x9bc2ef, 0.52);
+        rimLight.position.set(-9.5, 6.0, -7.5);
         scene.add(rimLight);
 
-        // Gedeelde texturen
-        const rockBump = createBumpFromCanvas(11, true, 0.24);
-        const fineBump = createBumpFromCanvas(27, false, 0.14);
+        // Fijnkorrelige procedurele texturen (neutraal — vertexColors bepalen de geologie!)
+        const grainColorTex = createStoneGrainTexture("color", 19);
+        const stoneBumpTex = createStoneGrainTexture("bump", 37);
+        const stoneRoughTex = createStoneGrainTexture("rough", 61);
+        const sandRippleTex = createStoneGrainTexture("sandRipple", 89);
 
-        const graniteTex = createProceduralRockTexture({
-          base: "#7e8589", strata: true, strataFreq: 0.18, cracks: 12, specks: 2800, seed: 12, isColor: true
-        });
-        const desertTex = createProceduralRockTexture({
-          base: "#c88d59", strata: false, cracks: 10, specks: 2500, seed: 34, isColor: true
-        });
-        const limestoneTex = createProceduralRockTexture({
-          base: "#d4cbb8", strata: true, strataFreq: 0.28, cracks: 9, specks: 2400, seed: 55, isColor: true
-        });
-        const ironTex = createProceduralRockTexture({
-          base: "#70777c", strata: true, strataFreq: 0.22, cracks: 10, specks: 2600, seed: 71, isColor: true
-        });
-        const rustTex = createProceduralRockTexture({
-          base: "#9e4824", strata: true, strataFreq: 0.2, rust: true, cracks: 16, specks: 3000, seed: 83, isColor: true
-        });
-        const grassTex = createProceduralRockTexture({
-          base: "#567d46", strata: false, cracks: 0, specks: 2600, maxR: 2.2, seed: 95, isColor: true
+        const rockStdMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          map: grainColorTex,
+          bumpMap: stoneBumpTex,
+          bumpScale: 0.065,
+          roughnessMap: stoneRoughTex,
+          roughness: 0.90,
+          metalness: 0.04
         });
 
-        // Maquette sokkel & contactschaduw (museumstuk-gevoel)
+        const sandStdMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          map: grainColorTex,
+          bumpMap: sandRippleTex,
+          bumpScale: 0.048,
+          roughness: 0.95,
+          metalness: 0.02
+        });
+
+        const sideStdMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          map: grainColorTex,
+          bumpMap: stoneBumpTex,
+          bumpScale: 0.052,
+          roughness: 0.92,
+          metalness: 0.03
+        });
+
+        // Vaste contactschaduw + donkere aardsokkel (zonder houten plankje!)
         const shadowPlane = new THREE.Mesh(
-          new THREE.PlaneGeometry(11.5, 9.6),
+          new THREE.PlaneGeometry(11.6, 9.2),
           new THREE.MeshBasicMaterial({ map: createContactShadowTexture(), transparent: true, depthWrite: false })
         );
         shadowPlane.rotation.x = -Math.PI / 2;
-        shadowPlane.position.y = -1.62;
+        shadowPlane.position.y = -1.56;
         scene.add(shadowPlane);
 
-        const plinth = new THREE.Mesh(
-          new THREE.BoxGeometry(7.6, 0.42, 5.4),
-          new THREE.MeshStandardMaterial({ color: 0x262e2b, roughness: 0.88, metalness: 0.08 })
-        );
-        plinth.position.y = -1.39;
-        plinth.receiveShadow = true;
-        plinth.castShadow = true;
-        scene.add(plinth);
+        const plinthMat = new THREE.MeshStandardMaterial({
+          color: 0x222826, roughness: 0.94, metalness: 0.05
+        });
 
-        const plinthRim = new THREE.Mesh(
-          new THREE.BoxGeometry(7.72, 0.05, 5.52),
-          new THREE.MeshStandardMaterial({ color: 0x9b8252, roughness: 0.45, metalness: 0.4 })
-        );
-        plinthRim.position.y = -1.16;
-        scene.add(plinthRim);
+        function addEarthPlinth(parent, w, d, topY, height) {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, height, d + 0.08), plinthMat);
+          base.position.y = topY - height / 2;
+          base.receiveShadow = true;
+          base.castShadow = true;
+          parent.add(base);
+        }
 
-        // Helper om een gedeformeerd hoekig rotsblok te bouwen (100% deterministisch per positie zodat naden waterdicht blijven)
-        function createFacetedRock(sx, sy, sz, detail, seed, amp) {
-          const geo = new THREE.BoxGeometry(sx, sy, sz, detail, detail, detail);
+        /* -----------------------------------------------------------------
+           ORGANISCHE GEOMETRIEBOUWERS
+           ----------------------------------------------------------------- */
+        function buildGeologicalBlock(opts) {
+          const w = opts.w || 6.8;
+          const d = opts.d || 4.8;
+          const segX = opts.segX || 72;
+          const segZ = opts.segZ || 52;
+          const baseY = opts.baseY !== undefined ? opts.baseY : -1.18;
+          const hFn = opts.heightFn;
+          const topC = opts.topColorFn;
+          const sideC = opts.sideColorFn;
+
+          // 1) Bovenkant als fijn verdeeld FBM-terrein
+          const topPos = [];
+          const topUV = [];
+          const topIdx = [];
+          const heights = new Float32Array((segX + 1) * (segZ + 1));
+
+          for (let iz = 0; iz <= segZ; iz++) {
+            const tz = iz / segZ;
+            const z = (tz - 0.5) * d;
+            for (let ix = 0; ix <= segX; ix++) {
+              const tx = ix / segX;
+              const x = (tx - 0.5) * w;
+              const y = hFn(x, z);
+              heights[iz * (segX + 1) + ix] = y;
+              topPos.push(x, y, z);
+              topUV.push(tx * 2.2, tz * 2.2);
+            }
+          }
+          for (let iz = 0; iz < segZ; iz++) {
+            for (let ix = 0; ix < segX; ix++) {
+              const a = iz * (segX + 1) + ix;
+              const b = a + 1;
+              const c = a + (segX + 1);
+              const e = c + 1;
+              topIdx.push(a, c, b, b, c, e);
+            }
+          }
+
+          const topGeo = new THREE.BufferGeometry();
+          topGeo.setAttribute("position", new THREE.Float32BufferAttribute(topPos, 3));
+          topGeo.setAttribute("uv", new THREE.Float32BufferAttribute(topUV, 2));
+          topGeo.setIndex(topIdx);
+          topGeo.computeVertexNormals();
+
+          const nrm = topGeo.attributes.normal;
+          const topCols = new Float32Array((segX + 1) * (segZ + 1) * 3);
+          const col = new THREE.Color();
+          for (let i = 0; i < heights.length; i++) {
+            const x = topPos[i * 3];
+            const y = topPos[i * 3 + 1];
+            const z = topPos[i * 3 + 2];
+            const ny = nrm.getY(i);
+            topC(x, y, z, ny, col);
+            topCols[i * 3] = col.r;
+            topCols[i * 3 + 1] = col.g;
+            topCols[i * 3 + 2] = col.b;
+          }
+          topGeo.setAttribute("color", new THREE.BufferAttribute(topCols, 3));
+
+          const topMesh = new THREE.Mesh(topGeo, opts.topMat || rockStdMat);
+          topMesh.castShadow = true;
+          topMesh.receiveShadow = true;
+
+          // 2) Naadloze dwarsdoorsnede-wanden met gegolfde aardlagen
+          const sPos = [];
+          const sUV = [];
+          const sCol = [];
+          const sIdx = [];
+          const vRows = 8;
+
+          function pushWall(points) {
+            const startVert = sPos.length / 3;
+            const len = points.length;
+            for (let i = 0; i < len; i++) {
+              const p = points[i];
+              const topY = p.y;
+              const u = i / (len - 1);
+              for (let r = 0; r <= vRows; r++) {
+                const fr = r / vRows;
+                const y = lerp(topY, baseY, fr);
+                sPos.push(p.x, y, p.z);
+                sUV.push(u * 2.4, fr * 1.4);
+                sideC(p.x, y, p.z, fr, topY, col);
+                sCol.push(col.r, col.g, col.b);
+              }
+            }
+            for (let i = 0; i < len - 1; i++) {
+              for (let r = 0; r < vRows; r++) {
+                const a = startVert + i * (vRows + 1) + r;
+                const b = a + 1;
+                const c = a + (vRows + 1);
+                const e = c + 1;
+                sIdx.push(a, b, c, b, e, c);
+              }
+            }
+          }
+
+          // Front (z = +d/2), Back (z = -d/2), Right (x = +w/2), Left (x = -w/2)
+          const frontPts = [], backPts = [], rightPts = [], leftPts = [];
+          for (let ix = 0; ix <= segX; ix++) {
+            frontPts.push({ x: (ix / segX - 0.5) * w, y: heights[segZ * (segX + 1) + ix], z: d / 2 });
+            backPts.push({ x: ((segX - ix) / segX - 0.5) * w, y: heights[segX - ix], z: -d / 2 });
+          }
+          for (let iz = segZ; iz >= 0; iz--) {
+            rightPts.push({ x: w / 2, y: heights[iz * (segX + 1) + segX], z: (iz / segZ - 0.5) * d });
+          }
+          for (let iz = 0; iz <= segZ; iz++) {
+            leftPts.push({ x: -w / 2, y: heights[iz * (segX + 1)], z: (iz / segZ - 0.5) * d });
+          }
+          if (!opts.skipFrontWall) pushWall(frontPts);
+          pushWall(rightPts);
+          pushWall(backPts);
+          pushWall(leftPts);
+
+          const sideGeo = new THREE.BufferGeometry();
+          sideGeo.setAttribute("position", new THREE.Float32BufferAttribute(sPos, 3));
+          sideGeo.setAttribute("uv", new THREE.Float32BufferAttribute(sUV, 2));
+          sideGeo.setAttribute("color", new THREE.Float32BufferAttribute(sCol, 3));
+          sideGeo.setIndex(sIdx);
+          sideGeo.computeVertexNormals();
+
+          const sideMesh = new THREE.Mesh(sideGeo, opts.sideMat || sideStdMat);
+          sideMesh.castShadow = true;
+          sideMesh.receiveShadow = true;
+
+          const wrap = new THREE.Group();
+          wrap.add(topMesh, sideMesh);
+          addEarthPlinth(wrap, w, d, baseY, 0.36);
+          return { group: wrap, topMesh, sideMesh, topGeo };
+        }
+
+        function createOrganicRock(opts) {
+          const rx = opts.rx || 1, ry = opts.ry || 1, rz = opts.rz || 1;
+          const detail = opts.detail !== undefined ? opts.detail : 3;
+          const seed = opts.seed || 7;
+          const amp = opts.amp !== undefined ? opts.amp : 0.28;
+          const geo = new THREE.IcosahedronGeometry(1, detail);
           const pos = geo.attributes.position;
+          const uv = geo.attributes.uv;
           const v = new THREE.Vector3();
+
           for (let i = 0; i < pos.count; i++) {
             v.fromBufferAttribute(pos, i);
-            const n = Math.sin(v.x * 2.1 + seed) * Math.cos(v.y * 2.7 - seed * 0.4) * Math.sin(v.z * 2.3 + seed * 0.7);
-            const micro = (Math.sin(v.x * 7.3 + v.y * 5.9 + seed) + Math.cos(v.z * 6.4 - v.x * 4.2)) * 0.25;
-            const d = (n + micro) * amp;
-            v.x += d * (v.x >= 0 ? 0.55 : -0.55);
-            v.y += d * 0.45;
-            v.z += d * 0.5;
-            pos.setXYZ(i, v.x, v.y, v.z);
+            const n = fbm3(v.x * 1.45 + 3.1, v.y * 1.55 - 1.7, v.z * 1.45 + 5.2, 4, seed);
+            const r = fbm3(v.x * 3.1 - 2.2, v.y * 3.1 + 4.4, v.z * 3.1 + 1.3, 3, seed + 19);
+            const facet = Math.pow(1.0 - Math.abs(r * 2.0 - 1.0), 1.4);
+            let sc = 1.0 + (n - 0.5) * amp * 2.0 - (facet - 0.5) * (opts.cragAmp || 0.14);
+            let x = v.x * rx * sc;
+            let y = v.y * ry * sc;
+            let z = v.z * rz * sc;
+            if (opts.flattenBottom && y < -ry * opts.flattenBottom) {
+              y = lerp(y, -ry * opts.flattenBottom, 0.78);
+            }
+            if (opts.flattenTop && y > ry * opts.flattenTop) {
+              y = lerp(y, ry * opts.flattenTop, 0.62);
+            }
+            if (opts.cleaveLeft && x < opts.cleaveLeft) {
+              x = opts.cleaveLeft + (fbm3(0.4, y * 1.8, z * 1.8, 3, seed + 7) - 0.5) * 0.12;
+            }
+            pos.setXYZ(i, x, y, z);
+            if (uv) uv.setXY(i, (x * 0.45) + 0.5, (z * 0.45) + y * 0.25 + 0.5);
+          }
+          geo.computeVertexNormals();
+
+          const nrm = geo.attributes.normal;
+          const colors = new Float32Array(pos.count * 3);
+          const col = new THREE.Color();
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
+            if (opts.colorFn) opts.colorFn(x, y, z, nx, ny, nz, col);
+            else col.setHex(0x888d90);
+            colors[i * 3] = col.r;
+            colors[i * 3 + 1] = col.g;
+            colors[i * 3 + 2] = col.b;
+          }
+          geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+          const mesh = new THREE.Mesh(geo, opts.mat || rockStdMat);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          return mesh;
+        }
+
+        function createAngularStoneGeo(seed, flattenY) {
+          const geo = new THREE.DodecahedronGeometry(0.18, 0);
+          const pos = geo.attributes.position;
+          const v = new THREE.Vector3();
+          const fY = flattenY !== undefined ? flattenY : 0.78;
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i);
+            const n = fbm3(v.x * 6.5 + 1.2, v.y * 6.5 - 2.3, v.z * 6.5 + 3.4, 2, seed);
+            const s = 0.76 + n * 0.52;
+            pos.setXYZ(i, v.x * s * 1.15, v.y * s * fY, v.z * s * 0.94);
           }
           geo.computeVertexNormals();
           return geo;
         }
 
-        // Helper om mini-boompjes via InstancedMesh te maken
-        function addTreeCluster(parent, positions, scaleBase, seed, tintHex) {
+        function createTaperedTube(curve, tubularSegs, rStart, rEnd, radialSegs) {
+          const frames = curve.computeFrenetFrames(tubularSegs, false);
+          const positions = [];
+          const uvs = [];
+          const indices = [];
+          const P = new THREE.Vector3();
+          const N = new THREE.Vector3();
+          const B = new THREE.Vector3();
+
+          for (let i = 0; i <= tubularSegs; i++) {
+            const t = i / tubularSegs;
+            curve.getPointAt(t, P);
+            N.copy(frames.normals[i]);
+            B.copy(frames.binormals[i]);
+            const r = lerp(rStart, rEnd, Math.pow(t, 0.85));
+            for (let j = 0; j <= radialSegs; j++) {
+              const v = (j / radialSegs) * Math.PI * 2;
+              const sin = Math.sin(v), cos = Math.cos(v);
+              const vx = P.x + r * (cos * N.x + sin * B.x);
+              const vy = P.y + r * (cos * N.y + sin * B.y);
+              const vz = P.z + r * (cos * N.z + sin * B.z);
+              positions.push(vx, vy, vz);
+              uvs.push(j / radialSegs, t * 2.5);
+            }
+          }
+          const stride = radialSegs + 1;
+          for (let i = 0; i < tubularSegs; i++) {
+            for (let j = 0; j < radialSegs; j++) {
+              const a = i * stride + j;
+              const b = (i + 1) * stride + j;
+              const c = (i + 1) * stride + (j + 1);
+              const d = i * stride + (j + 1);
+              indices.push(a, b, d, b, c, d);
+            }
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+          geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+          geo.setIndex(indices);
+          geo.computeVertexNormals();
+          return geo;
+        }
+
+        /* Klimaatgetrouwe vegetatie-helpers (InstancedMesh) */
+        function addAlpineConifers(parent, coords, seed) {
           const rand = makeSeededRand(seed);
-          const n = positions.length;
-          const trunkGeo = new THREE.CylinderGeometry(0.035, 0.055, 0.32, 6);
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3e26, roughness: 0.92 });
+          const n = coords.length;
+          const trunkGeo = new THREE.CylinderGeometry(0.02, 0.042, 0.28, 6);
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b3522, roughness: 0.94 });
           const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, n);
           trunks.castShadow = true; trunks.receiveShadow = true;
 
-          const crownGeo = new THREE.IcosahedronGeometry(0.2, 0);
-          const crownMat = new THREE.MeshStandardMaterial({ color: tintHex || 0xffffff, roughness: 0.86, metalness: 0.02 });
-          const crowns = new THREE.InstancedMesh(crownGeo, crownMat, n);
-          crowns.castShadow = true; crowns.receiveShadow = true;
+          const tierGeo = new THREE.ConeGeometry(0.18, 0.34, 7);
+          const tierMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.02 });
+          const tiers = new THREE.InstancedMesh(tierGeo, tierMat, n * 3);
+          tiers.castShadow = true; tiers.receiveShadow = true;
 
           const m = new THREE.Matrix4();
+          const q = new THREE.Quaternion();
+          const e = new THREE.Euler();
+          const p = new THREE.Vector3();
+          const s = new THREE.Vector3();
           const col = new THREE.Color();
-          const greens = [0x2d5e3d, 0x3b7245, 0x245136, 0x487c4b, 0x35643e];
+          const greens = [0x1f4531, 0x2a563b, 0x1a3b2a, 0x325f41];
 
-          positions.forEach((p, i) => {
-            const s = scaleBase * (0.75 + rand() * 0.6);
-            m.makeScale(s, s * (0.9 + rand() * 0.35), s);
-            m.setPosition(p[0], p[1] + 0.14 * s, p[2]);
+          coords.forEach((c, i) => {
+            const sc = (c[3] || 1.0) * (0.78 + rand() * 0.42);
+            const tiltX = (rand() - 0.5) * 0.08;
+            const tiltZ = (rand() - 0.5) * 0.08;
+            e.set(tiltX, rand() * Math.PI * 2, tiltZ);
+            q.setFromEuler(e);
+
+            p.set(c[0], c[1] + 0.12 * sc, c[2]);
+            s.set(sc, sc * 1.05, sc);
+            m.compose(p, q, s);
             trunks.setMatrixAt(i, m);
 
-            m.makeScale(s * (0.95 + rand() * 0.35), s * (1.05 + rand() * 0.45), s * (0.95 + rand() * 0.35));
-            m.setPosition(p[0], p[1] + 0.36 * s, p[2]);
-            crowns.setMatrixAt(i, m);
-
-            col.setHex(greens[Math.floor(rand() * greens.length)]);
-            crowns.setColorAt(i, col);
+            for (let t = 0; t < 3; t++) {
+              const f = 1.0 - t * 0.24;
+              p.set(c[0], c[1] + (0.28 + t * 0.19) * sc, c[2]);
+              s.set(sc * f, sc * (1.0 + t * 0.06), sc * f);
+              m.compose(p, q, s);
+              tiers.setMatrixAt(i * 3 + t, m);
+              col.setHex(greens[Math.floor(rand() * greens.length)]);
+              if (t === 2) col.offsetHSL(0, 0, 0.03);
+              tiers.setColorAt(i * 3 + t, col);
+            }
           });
           trunks.instanceMatrix.needsUpdate = true;
-          crowns.instanceMatrix.needsUpdate = true;
-          if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
-          parent.add(trunks, crowns);
+          tiers.instanceMatrix.needsUpdate = true;
+          if (tiers.instanceColor) tiers.instanceColor.needsUpdate = true;
+          parent.add(trunks, tiers);
+        }
+
+        function addMossAndFerns(parent, coords, seed) {
+          const rand = makeSeededRand(seed);
+          const n = coords.length;
+          const geo = new THREE.DodecahedronGeometry(0.14, 1);
+          geo.scale(1.25, 0.55, 1.15);
+          const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 });
+          const inst = new THREE.InstancedMesh(geo, mat, n);
+          inst.castShadow = true; inst.receiveShadow = true;
+          const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
+          const col = new THREE.Color();
+          const pal = [0x3d6630, 0x4c7838, 0x2f5429, 0x5c843c, 0x456b34];
+          coords.forEach((c, i) => {
+            const sc = (c[3] || 1) * (0.7 + rand() * 0.65);
+            e.set((rand() - 0.5) * 0.2, rand() * Math.PI * 2, (rand() - 0.5) * 0.2);
+            q.setFromEuler(e);
+            p.set(c[0], c[1] + 0.02, c[2]);
+            s.set(sc * (0.85 + rand() * 0.45), sc * (0.65 + rand() * 0.5), sc * (0.85 + rand() * 0.4));
+            m.compose(p, q, s);
+            inst.setMatrixAt(i, m);
+            col.setHex(pal[Math.floor(rand() * pal.length)]);
+            inst.setColorAt(i, col);
+          });
+          inst.instanceMatrix.needsUpdate = true;
+          if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+          parent.add(inst);
+        }
+
+        function addDesertPebblesAndTufts(parent, heightFn, seed) {
+          const rand = makeSeededRand(seed);
+          // Fijne woestijnkeien (geen boompjes!)
+          const pCount = 46;
+          const pGeo = createAngularStoneGeo(seed + 11, 0.52);
+          const pMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93 });
+          const pebbles = new THREE.InstancedMesh(pGeo, pMat, pCount);
+          pebbles.castShadow = true; pebbles.receiveShadow = true;
+          const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
+          const col = new THREE.Color();
+          const pal = [0x9e7450, 0xb68a62, 0x7c583c, 0xc39a72, 0x6f513b];
+          let idx = 0;
+          for (let tries = 0; tries < 220 && idx < pCount; tries++) {
+            const x = (rand() - 0.5) * 6.2;
+            const z = (rand() - 0.5) * 4.2;
+            const y = heightFn(x, z);
+            if (y > 0.52) continue;
+            const sc = 0.25 + rand() * 0.55;
+            e.set(rand() * 0.4, rand() * Math.PI * 2, rand() * 0.4);
+            q.setFromEuler(e);
+            p.set(x, y + 0.02 * sc, z);
+            s.set(sc * (0.9 + rand() * 0.5), sc * 0.65, sc * (0.8 + rand() * 0.4));
+            m.compose(p, q, s);
+            pebbles.setMatrixAt(idx, m);
+            col.setHex(pal[Math.floor(rand() * pal.length)]);
+            pebbles.setColorAt(idx, col);
+            idx++;
+          }
+          pebbles.count = idx;
+          pebbles.instanceMatrix.needsUpdate = true;
+          if (pebbles.instanceColor) pebbles.instanceColor.needsUpdate = true;
+          parent.add(pebbles);
+
+          // Korte, droge grasplukjes aan de rand
+          const tuftSpots = [[-2.65, 1.65], [-2.15, 1.92], [2.45, -1.55], [2.72, -1.12], [-2.85, -1.42]];
+          const bladeGeo = new THREE.ConeGeometry(0.024, 0.22, 4);
+          bladeGeo.translate(0, 0.11, 0);
+          const bladeMat = new THREE.MeshStandardMaterial({ color: 0xb7a063, roughness: 0.96 });
+          const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, tuftSpots.length * 6);
+          let bi = 0;
+          tuftSpots.forEach((sp) => {
+            const by = heightFn(sp[0], sp[1]);
+            for (let k = 0; k < 6; k++) {
+              e.set((rand() - 0.5) * 0.65, rand() * Math.PI * 2, (rand() - 0.5) * 0.65);
+              q.setFromEuler(e);
+              p.set(sp[0] + (rand() - 0.5) * 0.1, by - 0.01, sp[1] + (rand() - 0.5) * 0.1);
+              s.setScalar(0.65 + rand() * 0.55);
+              m.compose(p, q, s);
+              blades.setMatrixAt(bi++, m);
+            }
+          });
+          blades.instanceMatrix.needsUpdate = true;
+          parent.add(blades);
+        }
+
+        function createRainStreaks(count, bounds, seed) {
+          const rand = makeSeededRand(seed);
+          const arr = new Float32Array(count * 6);
+          const meta = [];
+          for (let i = 0; i < count; i++) {
+            const x = lerp(bounds.x0, bounds.x1, rand());
+            const z = lerp(bounds.z0, bounds.z1, rand());
+            const ph = rand();
+            const len = 0.24 + rand() * 0.18;
+            meta.push({ x, z, ph, len, spd: 0.85 + rand() * 0.45 });
+            arr[i * 6] = x; arr[i * 6 + 1] = bounds.y1; arr[i * 6 + 2] = z;
+            arr[i * 6 + 3] = x; arr[i * 6 + 4] = bounds.y1 - len; arr[i * 6 + 5] = z;
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+          const mat = new THREE.LineBasicMaterial({ color: 0x6ba7d9, transparent: true, opacity: 0.52 });
+          const lines = new THREE.LineSegments(geo, mat);
+          return { lines, meta, bounds };
+        }
+
+        function animateRainStreaks(rainObj, nowSec) {
+          const pos = rainObj.lines.geometry.attributes.position;
+          const b = rainObj.bounds;
+          const span = b.y1 - b.y0;
+          rainObj.meta.forEach((m, i) => {
+            const p = (nowSec * m.spd + m.ph) % 1;
+            const yTop = b.y1 - p * span;
+            pos.setXYZ(i * 2, m.x, yTop, m.z);
+            pos.setXYZ(i * 2 + 1, m.x, Math.max(b.y0, yTop - m.len), m.z);
+          });
+          pos.needsUpdate = true;
         }
 
         // Container voor actieve dioramagroepen
@@ -2397,115 +2769,183 @@
         };
 
         /* -----------------------------------------------------------------
-           DIORAMA 1: VORSTVERWERING (Mechanisch)
+           DIORAMA 1: VORSTVERWERING (Ruige Alpenwand + kristal-ijs + talus)
            ----------------------------------------------------------------- */
         const vorstData = {};
         {
           const g = addGroup("vorst");
-          const baseTex = createCutawayTexture([
-            { frac: 0.12, color: "#687074" },
-            { frac: 0.34, color: "#585f63" },
-            { frac: 0.28, color: "#4d5154" },
-            { frac: 0.26, color: "#3d4042" }
-          ], 7);
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 1.15, 5.0),
-            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.9 })
-          );
-          base.position.y = -0.56;
-          base.receiveShadow = true; base.castShadow = true;
-          g.add(base);
+          const hAlpine = (x, z) => {
+            // Basishelling + hoge Alpenwand links, lagere puinvoet rechts
+            const cliffSide = smooth(0.8, -0.5, x);
+            const backRidge = smooth(2.1, -1.6, z) * 0.65;
+            const f1 = fbm2(x * 0.72 + 2.4, z * 0.72 - 1.1, 4, 101);
+            const rg = ridge2(x * 0.9 + 5.1, z * 0.9 + 3.2, 4, 107);
+            let h = -0.15 + cliffSide * (1.85 + backRidge * 0.9) + (f1 - 0.5) * 0.9 + (rg - 0.5) * 0.55 * cliffSide;
+            // Diepe grillige spleet bij x ~ 0.15..0.45
+            const crackCenter = 0.22 + Math.sin(z * 1.45) * 0.14;
+            const distCrack = Math.abs(x - crackCenter);
+            if (distCrack < 0.34 && z > -1.35 && z < 1.75) {
+              h -= smooth(0.34, 0.05, distCrack) * 1.85;
+            }
+            // Lagere puinhelling rechtsvoor
+            const talusBase = smooth(-0.4, 2.8, x) * smooth(-1.5, 1.8, z);
+            h = lerp(h, Math.max(-0.18, 0.06 + (f1 - 0.45) * 0.22), talusBase * 0.78);
+            // Randen netjes afremmen op blokrand
+            return clamp(h, -0.35, 3.05);
+          };
 
-          const rockMat = new THREE.MeshStandardMaterial({
-            map: graniteTex, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.88, metalness: 0.04
+          const alpineBlock = buildGeologicalBlock({
+            w: 6.9, d: 4.8, segX: 72, segZ: 52, baseY: -1.18,
+            heightFn: hAlpine,
+            topColorFn: (x, y, z, ny, c) => {
+              const n = fbm2(x * 1.8 + 4.1, z * 1.8 - 2.3, 3, 121);
+              const strata = Math.sin(y * 3.8 + fbm2(x * 0.8, z * 0.8, 2, 129) * 1.4) * 0.04;
+              // Base alpine granite grey
+              c.setRGB(0.45 + strata + n * 0.10, 0.47 + strata + n * 0.10, 0.49 + strata + n * 0.11);
+              // Darker shadow tint inside vertical cracks & steep walls
+              if (ny < 0.58) c.multiplyScalar(0.84 + ny * 0.22);
+              // Mossy tint on lowest flats far left
+              if (y < 0.32 && x < -1.0 && ny > 0.72) {
+                const moss = smooth(0.32, 0.0, y) * 0.65;
+                c.lerp(new THREE.Color(0x49613a), moss);
+              }
+              // Natural snow ONLY in high flatter pockets/crevices
+              const snowMask = smooth(1.62, 2.15, y) * smooth(0.55, 0.84, ny) * smooth(0.36, 0.62, n);
+              if (snowMask > 0.01) {
+                c.lerp(new THREE.Color(0xf0f5fa), clamp(snowMask, 0, 0.96));
+              }
+            },
+            sideColorFn: (x, y, z, fr, topY, c) => {
+              const wave = Math.sin(x * 0.75 + z * 0.55) * 0.14;
+              const band = Math.sin((y + wave) * 3.2) * 0.04;
+              const n = fbm2(x * 1.5, y * 1.6 + z, 3, 137) * 0.08;
+              const shade = lerp(0.50, 0.26, fr);
+              c.setRGB(shade + band + n, shade + 0.01 + band + n, shade + 0.03 + band + n);
+            }
           });
+          g.add(alpineBlock.group);
 
-          // Vaste linker rotswand (gelaagde alpentop)
-          const mainCliff = new THREE.Mesh(createFacetedRock(3.5, 3.05, 3.7, 7, 101, 0.22), rockMat);
-          mainCliff.position.set(-1.55, 1.4, -0.15);
-          mainCliff.castShadow = true; mainCliff.receiveShadow = true;
-          g.add(mainCliff);
-
-          const peakTop = new THREE.Mesh(createFacetedRock(2.2, 1.25, 2.3, 5, 111, 0.25), rockMat);
-          peakTop.position.set(-2.1, 3.0, -0.4);
-          peakTop.castShadow = true; peakTop.receiveShadow = true;
-          g.add(peakTop);
-
-          // Sneeuwkapjes bovenop
-          const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, roughness: 0.65, metalness: 0.02 });
-          const snowCap = new THREE.Mesh(createFacetedRock(1.9, 0.28, 1.9, 5, 121, 0.14), snowMat);
-          snowCap.position.set(-2.1, 3.62, -0.4);
-          snowCap.receiveShadow = true;
-          g.add(snowCap);
-
-          // Rechter blok dat door de ijswig opengewrikt wordt
-          const rightBlock = new THREE.Mesh(createFacetedRock(1.55, 2.65, 2.65, 6, 131, 0.17), rockMat);
-          rightBlock.position.set(0.95, 1.25, 0.18);
-          rightBlock.castShadow = true; rightBlock.receiveShadow = true;
-          g.add(rightBlock);
-          vorstData.rightBlock = rightBlock;
-
-          // Klein afbreekblok dat later kantelt naar de puinhelling
-          const chipBlock = new THREE.Mesh(createFacetedRock(0.88, 0.92, 1.15, 4, 141, 0.14), rockMat);
-          chipBlock.position.set(1.92, 1.38, 0.68);
-          chipBlock.castShadow = true; chipBlock.receiveShadow = true;
-          g.add(chipBlock);
-          vorstData.chipBlock = chipBlock;
-
-          // Water/ijswig in de verticale spleet
-          const waterMat = new THREE.MeshStandardMaterial({
-            color: 0x3b82f6, transparent: true, opacity: 0.82, roughness: 0.16, metalness: 0.12
+          // Organische gespleten rotswand links (geeft extra diepte rond de spleet)
+          const leftButtress = createOrganicRock({
+            rx: 1.55, ry: 1.52, rz: 1.65, detail: 3, seed: 141, amp: 0.26, cragAmp: 0.2, flattenBottom: 0.58,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 1.9, y * 1.9, z * 1.9, 3, 149);
+              c.setRGB(0.46 + n * 0.12, 0.48 + n * 0.12, 0.51 + n * 0.13);
+              if (y > 0.92 && ny > 0.58 && n > 0.42) c.lerp(new THREE.Color(0xf0f6fc), smooth(0.92, 1.32, y));
+              if (ny < 0.35) c.multiplyScalar(0.84);
+            }
           });
-          const waterWedge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.0, 2.25), waterMat);
-          waterWedge.position.set(0.24, 1.4, 0.16);
+          leftButtress.position.set(-1.32, 1.38, 0.08);
+          g.add(leftButtress);
+
+          // Rechter rotssegment dat door de groeiende ijswig wordt opengewrikt
+          const rightPillar = createOrganicRock({
+            rx: 0.72, ry: 1.28, rz: 1.18, detail: 3, seed: 161, amp: 0.24, cragAmp: 0.22, flattenBottom: 0.65,
+            cleaveLeft: -0.52,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 2.1, y * 2.1, z * 2.1, 3, 167);
+              c.setRGB(0.48 + n * 0.12, 0.49 + n * 0.12, 0.51 + n * 0.12);
+              if (x < -0.35) c.multiplyScalar(0.82); // ruw donker breukvlak
+              if (y > 0.86 && ny > 0.65 && n > 0.5) c.lerp(new THREE.Color(0xeef5fc), 0.75);
+            }
+          });
+          rightPillar.position.set(1.05, 1.08, 0.38);
+          g.add(rightPillar);
+          vorstData.rightPillar = rightPillar;
+
+          // Buitenste losbrekende rotsbrok
+          const chipRock = createOrganicRock({
+            rx: 0.46, ry: 0.54, rz: 0.56, detail: 2, seed: 173, amp: 0.26, cragAmp: 0.22,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 2.8, y * 2.8, z * 2.8, 2, 179);
+              c.setRGB(0.49 + n * 0.12, 0.50 + n * 0.11, 0.52 + n * 0.11);
+            }
+          });
+          chipRock.position.set(1.88, 1.05, 0.85);
+          g.add(chipRock);
+          vorstData.chipRock = chipRock;
+
+          // Halfdoorzichtig water in de spleet (t = 0..0.4)
+          const waterMat = new THREE.MeshPhysicalMaterial({
+            color: 0x3b8ed6, roughness: 0.08, metalness: 0.05, clearcoat: 1.0,
+            transparent: true, opacity: 0.78
+          });
+          const waterWedge = createOrganicRock({
+            rx: 0.15, ry: 0.92, rz: 0.88, detail: 2, seed: 185, amp: 0.12, mat: waterMat
+          });
+          waterWedge.position.set(0.24, 1.22, 0.36);
           g.add(waterWedge);
           vorstData.waterWedge = waterWedge;
 
-          const iceGeo = new THREE.ConeGeometry(0.45, 2.1, 5);
-          iceGeo.rotateZ(Math.PI);
-          const iceMat = new THREE.MeshStandardMaterial({
-            color: 0xc2e6ff, emissive: 0x265f9e, emissiveIntensity: 0.18,
-            transparent: true, opacity: 0.92, roughness: 0.18, metalness: 0.1
+          // Glanzend lichtblauw kristal-ijs (MeshPhysicalMaterial, geen piepschuim-driehoek!)
+          const iceMat = new THREE.MeshPhysicalMaterial({
+            color: 0x9bd7ff,
+            emissive: 0x1e6091,
+            emissiveIntensity: 0.22,
+            roughness: 0.08,
+            metalness: 0.04,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.06,
+            reflectivity: 0.95,
+            transparent: true,
+            opacity: 0.82
           });
-          const iceWedge = new THREE.Mesh(iceGeo, iceMat);
-          iceWedge.position.set(0.27, 1.55, 0.16);
-          iceWedge.scale.set(0.32, 0.01, 2.25);
-          iceWedge.castShadow = true;
-          g.add(iceWedge);
-          vorstData.iceWedge = iceWedge;
+          const iceGroup = new THREE.Group();
+          iceGroup.position.set(0.26, 1.42, 0.38);
+          const crystalSpecs = [
+            { x: 0.0, y: 0.0, z: 0.0, sx: 0.28, sy: 1.15, sz: 0.78, rz: 0.04, rx: 0.06 },
+            { x: 0.04, y: -0.22, z: 0.56, sx: 0.20, sy: 0.86, sz: 0.44, rz: -0.05, rx: 0.18 },
+            { x: -0.02, y: 0.12, z: -0.52, sx: 0.21, sy: 0.92, sz: 0.48, rz: 0.08, rx: -0.14 }
+          ];
+          crystalSpecs.forEach((cs, idx) => {
+            const cGeo = new THREE.ConeGeometry(0.65, 1.9, 6);
+            cGeo.rotateZ(Math.PI);
+            const cm = new THREE.Mesh(cGeo, iceMat);
+            cm.position.set(cs.x, cs.y, cs.z);
+            cm.scale.set(cs.sx, cs.sy, cs.sz);
+            cm.rotation.set(cs.rx, idx * 0.4, cs.rz);
+            iceGroup.add(cm);
+          });
+          g.add(iceGroup);
+          vorstData.iceGroup = iceGroup;
 
           // Vallende waterdruppels
-          const dropGeo = new THREE.SphereGeometry(0.06, 8, 8);
-          const dropMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.15 });
+          const dropGeo = new THREE.SphereGeometry(0.055, 8, 8);
+          const dropMat = new THREE.MeshPhysicalMaterial({ color: 0x3b8ed6, roughness: 0.06, clearcoat: 1.0 });
           const drops = [];
           for (let i = 0; i < 6; i++) {
             const d = new THREE.Mesh(dropGeo, dropMat);
-            d.position.set(0.22 + (i % 2 - 0.5) * 0.16, 3.0, -0.5 + i * 0.28);
+            d.position.set(0.18 + (i % 2 - 0.5) * 0.14, 2.8, -0.15 + i * 0.22);
             g.add(d);
             drops.push({ mesh: d, phase: i / 6 });
           }
           vorstData.drops = drops;
 
-          // Puinhelling via InstancedMesh (groeit bij t > 0.55)
-          const N = 46;
-          const rubbleGeo = createFacetedRock(0.32, 0.24, 0.28, 2, 155, 0.08);
-          const rubbleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
+          // Echte puinhelling (talus): 82 hoekige polyhedron-rotsbrokjes (22 direct zichtbaar!)
+          const N = 82;
+          const rubbleGeo = createAngularStoneGeo(193, 0.78);
+          const rubbleMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff, bumpMap: stoneBumpTex, bumpScale: 0.04, roughness: 0.92, metalness: 0.03
+          });
           const rubble = new THREE.InstancedMesh(rubbleGeo, rubbleMat, N);
           rubble.castShadow = true; rubble.receiveShadow = true;
           const rand = makeSeededRand(303);
           const rubbleItems = [];
           const col = new THREE.Color();
-          const rockPalette = [0x8c9296, 0x747b80, 0x9ca1a4, 0x676d72, 0x808486];
+          const rockPalette = [0x868c90, 0x6f767b, 0x9aa0a4, 0x5f656a, 0x7b8185];
           for (let i = 0; i < N; i++) {
-            const tx = 1.65 + rand() * 1.75;
-            const tz = -1.1 + rand() * 3.1;
-            const ty = 0.08 + Math.max(0, 1.0 - (tx - 1.65) * 0.52) * 0.52 * rand();
+            const isBase = i < 22;
+            const tx = isBase ? (1.35 + rand() * 1.65) : (1.15 + rand() * 2.05);
+            const tz = isBase ? (0.45 + rand() * 1.45) : (-0.55 + rand() * 2.65);
+            const groundY = hAlpine(tx, tz);
+            const mound = Math.max(0, 1.0 - (tx - 1.2) * 0.55) * 0.42 * rand();
             rubbleItems.push({
-              start: [1.3 + rand() * 0.7, 1.55 + rand() * 0.9, -0.6 + rand() * 1.8],
-              end: [tx, ty, tz],
-              rot: [rand() * 3, rand() * 3, rand() * 3],
-              scale: 0.6 + rand() * 0.95,
-              thresh: 0.56 + (i / N) * 0.34
+              isBase,
+              start: [0.95 + rand() * 0.65, 1.35 + rand() * 1.1, -0.15 + rand() * 1.45],
+              end: [tx, groundY + 0.08 + mound, tz],
+              rot: [rand() * 3.1, rand() * 3.1, rand() * 3.1],
+              scale: isBase ? (0.65 + rand() * 0.95) : (0.55 + rand() * 1.25),
+              thresh: isBase ? 0.0 : (0.44 + ((i - 22) / (N - 22)) * 0.48)
             });
             col.setHex(rockPalette[Math.floor(rand() * rockPalette.length)]);
             rubble.setColorAt(i, col);
@@ -2515,233 +2955,380 @@
           vorstData.rubble = rubble;
           vorstData.rubbleItems = rubbleItems;
 
-          // Mini-dennetjes linksonder voor schaalgevoel
-          addTreeCluster(g, [[-2.9, 0.0, 1.85], [-2.55, 0.0, 2.05], [-3.1, 0.0, 1.45]], 0.95, 202);
+          // Alpennaaldbomen in een natuurlijk cluster linksonder
+          addAlpineConifers(g, [
+            [-2.75, hAlpine(-2.75, 1.48), 1.48, 0.92],
+            [-2.35, hAlpine(-2.35, 1.72), 1.72, 0.72],
+            [-3.02, hAlpine(-3.02, 1.08), 1.08, 0.78],
+            [-2.58, hAlpine(-2.58, 1.12), 1.12, 0.62],
+            [-2.92, hAlpine(-2.92, 1.76), 1.76, 0.58]
+          ], 211);
         }
 
         /* -----------------------------------------------------------------
-           DIORAMA 2: INSOLATIEVERWERING (Mechanisch, woestijn)
+           DIORAMA 2: INSOLATIEVERWERING (Woestijn-inselberg, geen boompjes!)
            ----------------------------------------------------------------- */
         const isoData = {};
         {
           const g = addGroup("insolatie");
-          const baseTex = createCutawayTexture([
-            { frac: 0.16, color: "#d6ad72" },
-            { frac: 0.28, color: "#bf8852" },
-            { frac: 0.28, color: "#9c663f" },
-            { frac: 0.28, color: "#714831" }
-          ], 29);
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 1.15, 5.0),
-            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
-          );
-          base.position.y = -0.56;
-          base.receiveShadow = true; base.castShadow = true;
-          g.add(base);
 
-          // Zandbovenlaag
-          const sandTop = new THREE.Mesh(
-            new THREE.BoxGeometry(7.22, 0.06, 5.02),
-            new THREE.MeshStandardMaterial({ color: 0xdfb882, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.96 })
-          );
-          sandTop.position.y = 0.02;
-          sandTop.receiveShadow = true;
-          g.add(sandTop);
+          // Golvend woestijnzand + asymmetrische granieten inselberg-rug
+          const inselbergOnly = (x, z) => {
+            const dx = (x + 0.15) / 2.25;
+            const dz = (z + 0.08) / 1.55;
+            const r2 = dx * dx + dz * dz;
+            // Tweelobbige afgeplatte rug (echte inselberg, geen bol!)
+            const dx2 = (x - 1.12) / 1.35;
+            const dz2 = (z - 0.18) / 1.05;
+            const lobe1 = Math.exp(-Math.pow(r2, 1.65)) * 1.92;
+            const lobe2 = Math.exp(-Math.pow(dx2 * dx2 + dz2 * dz2, 1.55)) * 1.18;
+            const baseShape = Math.max(lobe1, lobe2);
+            const warp = fbm2(x * 0.95 + 1.8, z * 0.95 - 2.6, 4, 307);
+            const plat = Math.min(baseShape, 1.58 + (warp - 0.5) * 0.42);
+            return Math.max(0, plat + (baseShape > 0.2 ? (warp - 0.5) * 0.34 : 0));
+          };
 
-          // Ronde woestijnrotskern (granietkoepel)
-          const coreGeo = new THREE.SphereGeometry(1.72, 28, 20);
-          coreGeo.scale(1.12, 0.92, 0.98);
-          const coreMat = new THREE.MeshStandardMaterial({
-            map: desertTex, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.88,
-            emissive: 0x000000, emissiveIntensity: 0
+          const hDesert = (x, z) => {
+            const sand = (fbm2(x * 0.48, z * 0.48, 3, 311) - 0.5) * 0.26 + Math.sin(z * 2.2 + x * 0.65) * 0.04;
+            return sand + inselbergOnly(x, z);
+          };
+
+          const desertBlock = buildGeologicalBlock({
+            w: 6.9, d: 4.8, segX: 76, segZ: 54, baseY: -1.18,
+            heightFn: hDesert,
+            topMat: sandStdMat,
+            topColorFn: (x, y, z, ny, c) => {
+              const rockH = inselbergOnly(x, z);
+              const n = fbm2(x * 1.9 + 3.2, z * 1.9 + 1.5, 3, 317);
+              const sandCol = new THREE.Color().setRGB(0.84 + n * 0.08, 0.70 + n * 0.07, 0.49 + n * 0.06);
+              if (rockH < 0.16) {
+                c.copy(sandCol);
+              } else {
+                const rockCol = new THREE.Color().setRGB(0.68 + n * 0.12, 0.45 + n * 0.09, 0.31 + n * 0.07);
+                // Donkerdere 'desert varnish' strepen op steile wanden
+                if (ny < 0.65) rockCol.multiplyScalar(0.84 + ny * 0.2);
+                const blend = smooth(0.16, 0.42, rockH);
+                c.copy(sandCol).lerp(rockCol, blend);
+              }
+            },
+            sideColorFn: (x, y, z, fr, topY, c) => {
+              const wave = Math.sin(x * 0.7 + z * 0.5) * 0.09;
+              const f = clamp(fr + wave, 0, 1);
+              if (f < 0.22) c.setHex(0xd2ab74);
+              else if (f < 0.48) c.setHex(0xb8814d);
+              else if (f < 0.76) c.setHex(0x8f5b38);
+              else c.setHex(0x63402c);
+              c.offsetHSL(0, 0, (fbm2(x * 1.6, y * 1.8, 2, 331) - 0.5) * 0.08);
+            }
           });
-          const core = new THREE.Mesh(coreGeo, coreMat);
-          core.position.set(-0.2, 1.12, 0);
-          core.castShadow = true; core.receiveShadow = true;
-          g.add(core);
-          isoData.core = core;
-          isoData.coreMat = coreMat;
+          g.add(desertBlock.group);
 
-          // Gebogen afschilferplaten (uienschillen)
-          const shellMat = new THREE.MeshStandardMaterial({
-            map: desertTex, color: 0xd9a068, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.9, side: THREE.DoubleSide
-          });
-          const shells = [];
-          const shellSpecs = [
-            { phiS: 0.15, phiL: 1.15, thS: 0.28, thL: 0.72, dir: [0.9, 0.15, 0.35], rot: [0.2, 0.1, -0.55] },
-            { phiS: 1.45, phiL: 1.05, thS: 0.32, thL: 0.68, dir: [-0.25, 0.2, 0.95], rot: [0.48, 0.05, 0.18] },
-            { phiS: 2.75, phiL: 1.1, thS: 0.3, thL: 0.66, dir: [-0.95, 0.15, 0.1], rot: [-0.15, -0.1, 0.6] },
-            { phiS: 4.1, phiL: 1.2, thS: 0.34, thL: 0.64, dir: [0.15, 0.1, -0.95], rot: [-0.45, 0.1, -0.12] },
-            { phiS: 0.6, phiL: 1.6, thS: 0.06, thL: 0.38, dir: [0.35, 0.55, 0.2], rot: [0.18, 0.12, -0.22] }
+          // 7 dunne, grillig gebogen exfoliatie-rotsplaten die precies het oppervlak volgen
+          const slabSpecs = [
+            { cx: -0.65, cz: -0.18, rx: 0.78, rz: 0.56, dir: [-0.28, 0.26, -0.18], rot: [-0.14, 0.06, 0.22], seed: 341, startT: 0.16 },
+            { cx: 0.12, cz: 0.28, rx: 0.72, rz: 0.52, dir: [0.16, 0.22, 0.46], rot: [0.36, -0.08, -0.12], seed: 347, startT: 0.22 },
+            { cx: 0.68, cz: -0.32, rx: 0.68, rz: 0.48, dir: [0.42, 0.20, -0.34], rot: [-0.24, 0.12, -0.38], seed: 353, startT: 0.28 },
+            { cx: 1.08, cz: 0.34, rx: 0.62, rz: 0.46, dir: [0.58, 0.12, 0.42], rot: [0.28, 0.18, -0.44], seed: 359, startT: 0.36 },
+            { cx: -1.18, cz: 0.48, rx: 0.58, rz: 0.44, dir: [-0.52, 0.12, 0.44], rot: [0.32, -0.15, 0.38], seed: 367, startT: 0.42 },
+            { cx: 0.02, cz: -0.78, rx: 0.66, rz: 0.44, dir: [0.05, 0.18, -0.52], rot: [-0.34, 0.05, 0.08], seed: 373, startT: 0.48 },
+            { cx: 1.38, cz: -0.06, rx: 0.48, rz: 0.42, dir: [0.68, 0.06, 0.12], rot: [0.08, -0.12, -0.52], seed: 379, startT: 0.54 }
           ];
-          shellSpecs.forEach((sp) => {
-            const sg = new THREE.SphereGeometry(1.88, 16, 12, sp.phiS, sp.phiL, sp.thS, sp.thL);
-            sg.scale(1.12, 0.92, 0.98);
-            const sm = new THREE.Mesh(sg, shellMat);
-            sm.position.set(-0.2, 1.12, 0);
-            sm.castShadow = true; sm.receiveShadow = true;
-            g.add(sm);
-            shells.push({ mesh: sm, spec: sp });
+
+          const slabMat = new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            map: grainColorTex,
+            bumpMap: stoneBumpTex,
+            bumpScale: 0.06,
+            roughness: 0.90,
+            side: THREE.DoubleSide
           });
-          isoData.shells = shells;
 
-          // Losse scherven onderaan (InstancedMesh)
-          const N = 34;
-          const flakeGeo = new THREE.BoxGeometry(0.46, 0.07, 0.34);
-          const flakeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
-          const flakes = new THREE.InstancedMesh(flakeGeo, flakeMat, N);
-          flakes.castShadow = true; flakes.receiveShadow = true;
+          const slabs = slabSpecs.map((sp) => {
+            const rings = 5, segs = 14;
+            const thickness = 0.075;
+            const topArr = [], botArr = [], cols = [], idx = [];
+            const col = new THREE.Color();
+
+            const pushPt = (px, py, pz, isTop) => {
+              const n = fbm2(px * 2.2, pz * 2.2, 2, sp.seed);
+              col.setRGB(
+                (isTop ? 0.72 : 0.56) + n * 0.10,
+                (isTop ? 0.49 : 0.37) + n * 0.08,
+                (isTop ? 0.34 : 0.25) + n * 0.06
+              );
+              return col;
+            };
+
+            const gridPts = [];
+            for (let ir = 0; ir <= rings; ir++) {
+              const fr = ir / rings;
+              const ringList = [];
+              for (let ia = 0; ia <= segs; ia++) {
+                const ang = (ia / segs) * Math.PI * 2;
+                const jag = 0.72 + fbm2(Math.cos(ang) * 2.0 + 3, Math.sin(ang) * 2.0 + 3, 2, sp.seed) * 0.52;
+                const lx = Math.cos(ang) * sp.rx * fr * jag;
+                const lz = Math.sin(ang) * sp.rz * fr * jag;
+                const wy = hDesert(sp.cx + lx, sp.cz + lz) + 0.05;
+                ringList.push({ x: lx, y: wy, z: lz });
+              }
+              gridPts.push(ringList);
+            }
+
+            // Build top and bottom vertices
+            const stride = segs + 1;
+            const baseCount = (rings + 1) * stride;
+            for (let ir = 0; ir <= rings; ir++) {
+              for (let ia = 0; ia <= segs; ia++) {
+                const p = gridPts[ir][ia];
+                topArr.push(p.x, p.y + thickness, p.z);
+                const tc = pushPt(p.x, p.y, p.z, true);
+                cols.push(tc.r, tc.g, tc.b);
+              }
+            }
+            for (let ir = 0; ir <= rings; ir++) {
+              for (let ia = 0; ia <= segs; ia++) {
+                const p = gridPts[ir][ia];
+                botArr.push(p.x, p.y, p.z);
+                const bc = pushPt(p.x, p.y, p.z, false);
+                cols.push(bc.r, bc.g, bc.b);
+              }
+            }
+            for (let ir = 0; ir < rings; ir++) {
+              for (let ia = 0; ia < segs; ia++) {
+                const a = ir * stride + ia, b = a + 1, c = a + stride, d = c + 1;
+                idx.push(a, c, b, b, c, d);
+                const a2 = a + baseCount, b2 = b + baseCount, c2 = c + baseCount, d2 = d + baseCount;
+                idx.push(a2, b2, c2, b2, d2, c2);
+              }
+            }
+            // Stitch rim
+            const rTop = rings * stride;
+            for (let ia = 0; ia < segs; ia++) {
+              const a = rTop + ia, b = a + 1, c = a + baseCount, d = b + baseCount;
+              idx.push(a, c, b, b, c, d);
+            }
+
+            const sg = new THREE.BufferGeometry();
+            sg.setAttribute("position", new THREE.Float32BufferAttribute(topArr.concat(botArr), 3));
+            sg.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+            sg.setIndex(idx);
+            sg.computeVertexNormals();
+
+            const mesh = new THREE.Mesh(sg, slabMat);
+            mesh.position.set(sp.cx, 0, sp.cz);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            g.add(mesh);
+            return { mesh, spec: sp };
+          });
+          isoData.slabs = slabs;
+
+          // Zichtbare waaier van 64 platte, hoekige afgebroken scherven (22 al vanaf t=0!)
+          const N = 64;
+          const shardGeo = createAngularStoneGeo(389, 0.24);
+          const shardMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff, bumpMap: stoneBumpTex, bumpScale: 0.04, roughness: 0.91
+          });
+          const shards = new THREE.InstancedMesh(shardGeo, shardMat, N);
+          shards.castShadow = true; shards.receiveShadow = true;
           const rand = makeSeededRand(404);
-          const flakeItems = [];
+          const shardItems = [];
           const col = new THREE.Color();
-          const fPal = [0xc98b55, 0xb87844, 0xd8a36c, 0xa86c3e];
+          const sPal = [0xb67747, 0xc78958, 0x9c6239, 0xd19b6c, 0x8b5633];
           for (let i = 0; i < N; i++) {
-            const ang = rand() * Math.PI * 2;
-            const r = 1.95 + rand() * 1.15;
-            flakeItems.push({
-              x: -0.2 + Math.cos(ang) * r,
-              z: Math.sin(ang) * r * 0.85,
-              ry: rand() * Math.PI,
-              rx: (rand() - 0.5) * 0.28,
-              s: 0.55 + rand() * 0.95,
-              thresh: 0.42 + (i / N) * 0.5
+            const isBase = i < 22;
+            const ang = isBase ? lerp(-0.2, 1.35, rand()) : (rand() * Math.PI * 2);
+            const dist = isBase ? (1.65 + rand() * 0.95) : (1.75 + rand() * 1.25);
+            const ex = clamp(0.15 + Math.cos(ang) * dist * 1.15, -2.95, 2.95);
+            const ez = clamp(0.2 + Math.sin(ang) * dist * 0.85, -1.95, 2.05);
+            const ey = hDesert(ex, ez) + 0.03;
+            shardItems.push({
+              isBase,
+              ex, ey, ez,
+              rx: (rand() - 0.5) * 0.42,
+              ry: rand() * Math.PI * 2,
+              rz: (rand() - 0.5) * 0.42,
+              s: isBase ? (0.85 + rand() * 1.05) : (0.6 + rand() * 1.1),
+              thresh: isBase ? 0.0 : (0.34 + ((i - 22) / (N - 22)) * 0.56)
             });
-            col.setHex(fPal[Math.floor(rand() * fPal.length)]);
-            flakes.setColorAt(i, col);
+            col.setHex(sPal[Math.floor(rand() * sPal.length)]);
+            shards.setColorAt(i, col);
           }
-          if (flakes.instanceColor) flakes.instanceColor.needsUpdate = true;
-          g.add(flakes);
-          isoData.flakes = flakes;
-          isoData.flakeItems = flakeItems;
+          if (shards.instanceColor) shards.instanceColor.needsUpdate = true;
+          g.add(shards);
+          isoData.shards = shards;
+          isoData.shardItems = shardItems;
 
-          // Woestijnstruikjes voor schaal
-          addTreeCluster(g, [[-2.9, -0.02, 1.5], [2.75, -0.02, -1.45]], 0.52, 412, 0x8b9b5f);
+          // Subtiele woestijnkeien en droge grasplukjes (GEEN boompjes!)
+          addDesertPebblesAndTufts(g, hDesert, 419);
         }
 
         /* -----------------------------------------------------------------
-           DIORAMA 3: OPLOSSING / CARBONATATIE (Chemisch, karst)
+           DIORAMA 3: OPLOSSING / CARBONATATIE (Kalksteenplateau + grot)
            ----------------------------------------------------------------- */
         const karstData = {};
         {
           const g = addGroup("oplossing");
-          const limeTexSide = createCutawayTexture([
-            { frac: 0.08, color: "#60864a" },
-            { frac: 0.26, color: "#d6ceb9" },
-            { frac: 0.24, color: "#c4baa2" },
-            { frac: 0.22, color: "#b1a68e" },
-            { frac: 0.20, color: "#918775" }
-          ], 44);
-          const sideMat = new THREE.MeshStandardMaterial({ map: limeTexSide, bumpMap: rockBump, bumpScale: 0.05, roughness: 0.9 });
-          const topGrassMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: fineBump, bumpScale: 0.03, roughness: 0.92 });
 
-          // Achterste kalksteenblok (vormt de achterwand van de grot)
-          const backBlock = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 3.25, 2.35),
-            sideMat
-          );
-          backBlock.position.set(0, 0.55, -1.32);
-          backBlock.receiveShadow = true; backBlock.castShadow = true;
-          g.add(backBlock);
+          const hKarst = (x, z) => {
+            const f = fbm2(x * 0.65 + 2.0, z * 0.65 - 1.4, 4, 503);
+            const runnel = ridge2(x * 1.15 + 0.4, z * 0.85 + 2.1, 3, 509);
+            let h = 1.98 + (f - 0.5) * 0.42 - (1.0 - runnel) * 0.14;
+            // Doline (inzakkingskom) links-midden
+            const dDoline = Math.hypot((x + 1.15) * 0.95, (z - 0.0) * 1.05);
+            if (dDoline < 1.25) h -= smooth(1.25, 0.15, dDoline) * 0.34;
+            // Regenafvoergeul richting karstpijp
+            const dGully = Math.abs(z - (0.3 + Math.sin(x * 1.2) * 0.25));
+            if (x > -0.7 && x < 0.7 && dGully < 0.42) h -= smooth(0.42, 0.0, dGully) * 0.18;
+            return h;
+          };
 
-          // Linker en rechter kalksteenzuilen aan de voorzijde (met ruimte ertussen voor de grot)
-          const leftWall = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.25, 2.65), sideMat);
-          leftWall.position.set(-2.58, 0.55, 1.18);
-          leftWall.castShadow = true; leftWall.receiveShadow = true;
-          g.add(leftWall);
+          const karstTop = buildGeologicalBlock({
+            w: 6.9, d: 4.8, segX: 68, segZ: 48, baseY: -1.18,
+            heightFn: hKarst,
+            skipFrontWall: true,
+            topColorFn: (x, y, z, ny, c) => {
+              const n = fbm2(x * 1.8, z * 1.8, 3, 521);
+              const grass = new THREE.Color().setRGB(0.35 + n * 0.08, 0.50 + n * 0.09, 0.27 + n * 0.06);
+              const lime = new THREE.Color().setRGB(0.76 + n * 0.09, 0.73 + n * 0.09, 0.65 + n * 0.08);
+              const dDoline = Math.hypot(x + 1.15, z);
+              const exposed = smooth(0.84, 0.56, ny) + (dDoline < 0.85 ? 0.55 * (1 - dDoline / 0.85) : 0);
+              c.copy(grass).lerp(lime, clamp(exposed + (y < 1.85 ? 0.35 : 0), 0, 0.92));
+            },
+            sideColorFn: (x, y, z, fr, topY, c) => {
+              const wave = Math.sin(x * 0.9 + z * 0.7) * 0.08;
+              const f = clamp(fr + wave, 0, 1);
+              const n = fbm2(x * 1.5, y * 1.8, 2, 527) * 0.07;
+              if (f < 0.09) c.setHex(0x526e3c);
+              else if (f < 0.36) c.setRGB(0.80 + n, 0.77 + n, 0.69 + n);
+              else if (f < 0.68) c.setRGB(0.71 + n, 0.68 + n, 0.60 + n);
+              else c.setRGB(0.56 + n, 0.53 + n, 0.48 + n);
+            }
+          });
+          g.add(karstTop.group);
 
-          const rightWall = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.25, 2.65), sideMat);
-          rightWall.position.set(2.58, 0.55, 1.18);
-          rightWall.castShadow = true; rightWall.receiveShadow = true;
-          g.add(rightWall);
+          // Opengewerkte organische voorwand met gewelfde grot-ingang
+          const frontShape = new THREE.Shape();
+          frontShape.moveTo(-3.45, -1.18);
+          frontShape.lineTo(-3.45, hKarst(-3.45, 2.4));
+          for (let i = 1; i <= 36; i++) {
+            const x = lerp(-3.45, 3.45, i / 36);
+            frontShape.lineTo(x, hKarst(x, 2.4));
+          }
+          frontShape.lineTo(3.45, -1.18);
+          // Cave arch cutout (organische gewelfde opening)
+          frontShape.lineTo(1.75, -1.18);
+          frontShape.lineTo(1.75, -0.45);
+          frontShape.bezierCurveTo(1.72, 0.58, 0.85, 1.05, 0.0, 1.08);
+          frontShape.bezierCurveTo(-0.92, 1.06, -1.78, 0.56, -1.78, -0.45);
+          frontShape.lineTo(-1.78, -1.18);
+          frontShape.closePath();
 
-          // Dak van de grot (midden voor)
-          const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.25, 2.65), sideMat);
-          roof.position.set(0, 1.55, 1.18);
-          roof.castShadow = true; roof.receiveShadow = true;
-          g.add(roof);
+          const frontGeo = new THREE.ExtrudeGeometry(frontShape, {
+            depth: 0.92, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2
+          });
+          const fPos = frontGeo.attributes.position;
+          const fCols = new Float32Array(fPos.count * 3);
+          const fc = new THREE.Color();
+          for (let i = 0; i < fPos.count; i++) {
+            const fx = fPos.getX(i), fy = fPos.getY(i), fz = fPos.getZ(i);
+            const n = fbm3(fx * 1.4, fy * 1.8, fz * 1.4, 3, 541);
+            if (fz > 0.08 && fz < 0.85) {
+              fPos.setZ(i, fz + (n - 0.5) * 0.08);
+            }
+            const layerWave = Math.sin(fx * 0.8 + fy * 2.6) * 0.035;
+            if (fy > 1.78) fc.setHex(0x5b7642);
+            else fc.setRGB(0.75 + layerWave + n * 0.08, 0.72 + layerWave + n * 0.08, 0.64 + layerWave + n * 0.07);
+            fCols[i * 3] = fc.r; fCols[i * 3 + 1] = fc.g; fCols[i * 3 + 2] = fc.b;
+          }
+          frontGeo.setAttribute("color", new THREE.BufferAttribute(fCols, 3));
+          frontGeo.computeVertexNormals();
+          const frontWall = new THREE.Mesh(frontGeo, sideStdMat);
+          frontWall.position.set(0, 0, 1.48);
+          frontWall.castShadow = true;
+          frontWall.receiveShadow = true;
+          g.add(frontWall);
 
-          // Groene toplaag over hele plateau
-          const plateau = new THREE.Mesh(new THREE.BoxGeometry(7.22, 0.14, 5.02), topGrassMat);
-          plateau.position.set(0, 2.22, 0);
-          plateau.receiveShadow = true;
-          g.add(plateau);
-
-          // Vloer van het blok onder de ondergrondse rivier
-          const floor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.45, 5.0), sideMat);
-          floor.position.set(0, -0.95, 0);
-          floor.receiveShadow = true;
-          g.add(floor);
-
-          // Binnenwand (donkere schaduwachtige grotholte die ruimer wordt)
-          const caveBack = new THREE.Mesh(
-            new THREE.BoxGeometry(3.15, 1.68, 0.15),
-            new THREE.MeshStandardMaterial({ color: 0x3b3832, roughness: 0.96 })
-          );
-          caveBack.position.set(0, 0.1, -0.05);
+          // Donkere grot-achtergrond zodat de diepte overtuigend is
+          const caveBack = createOrganicRock({
+            rx: 2.35, ry: 1.42, rz: 0.65, detail: 3, seed: 557, amp: 0.16,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 2.0, y * 2.0, z * 2.0, 2, 563);
+              c.setRGB(0.24 + n * 0.08, 0.23 + n * 0.08, 0.21 + n * 0.07);
+            }
+          });
+          caveBack.position.set(0, -0.05, 0.62);
           g.add(caveBack);
 
-          // Doline (inzakkingskom bovenop)
-          const dolineMat = new THREE.MeshStandardMaterial({ color: 0x456338, roughness: 0.95 });
-          const doline = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.08, 0.34, 18), dolineMat);
-          doline.position.set(-0.85, 2.18, -0.35);
-          g.add(doline);
-          karstData.doline = doline;
-
-          // Verticale scheur / karstpijp
-          const pipeMat = new THREE.MeshStandardMaterial({
-            color: 0x2f7dc4, transparent: true, opacity: 0.78, roughness: 0.2
+          // Oplosblokken binnen de grot die krimpen & verdwijnen bij oplopende t (grot wordt breder!)
+          const plugL = createOrganicRock({
+            rx: 1.02, ry: 1.08, rz: 0.68, detail: 2, seed: 571, amp: 0.18,
+            colorFn: (x, y, z, nx, ny, nz, c) => c.setHex(0xbcb39f)
           });
-          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 12), pipeMat);
-          pipe.position.set(0.25, 1.4, 0.9);
+          plugL.position.set(-0.78, -0.08, 1.66);
+          g.add(plugL);
+          const plugR = createOrganicRock({
+            rx: 1.02, ry: 1.08, rz: 0.68, detail: 2, seed: 577, amp: 0.18,
+            colorFn: (x, y, z, nx, ny, nz, c) => c.setHex(0xbcb39f)
+          });
+          plugR.position.set(0.78, -0.08, 1.66);
+          g.add(plugR);
+          karstData.plugL = plugL;
+          karstData.plugR = plugR;
+
+          // Doline inzakkingskom bovenop (groeit met t)
+          const dolineDisc = createOrganicRock({
+            rx: 0.72, ry: 0.18, rz: 0.62, detail: 2, seed: 583, amp: 0.15,
+            colorFn: (x, y, z, nx, ny, nz, c) => c.setHex(0x8b8370)
+          });
+          dolineDisc.position.set(-1.15, 1.82, 0.0);
+          g.add(dolineDisc);
+          karstData.dolineDisc = dolineDisc;
+
+          // Karstpijp / waterstroom langs de spleet naar de grot
+          const pipeMat = new THREE.MeshPhysicalMaterial({
+            color: 0x3b8ec4, roughness: 0.1, clearcoat: 1.0, transparent: true, opacity: 0.76
+          });
+          const pipeCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.32, 1.92, 1.25),
+            new THREE.Vector3(0.38, 1.42, 1.42),
+            new THREE.Vector3(0.28, 0.96, 1.62)
+          ]);
+          const pipe = new THREE.Mesh(createTaperedTube(pipeCurve, 14, 0.07, 0.10, 8), pipeMat);
           g.add(pipe);
           karstData.pipe = pipe;
 
-          // Oplosgrot-inzetblokken die krimpen zodat de grot letterlijk groter wordt!
-          const fillGeo = new THREE.BoxGeometry(3.1, 1.65, 2.2);
-          const fillMat = new THREE.MeshStandardMaterial({
-            map: limestoneTex, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.9
+          // Groeiende kalkafzetting: stalactieten, stalagmieten & zuil
+          const dripMat = new THREE.MeshStandardMaterial({
+            color: 0xeadcb8, bumpMap: stoneBumpTex, bumpScale: 0.03, roughness: 0.58
           });
-          const caveFillL = new THREE.Mesh(fillGeo, fillMat);
-          caveFillL.position.set(-0.62, 0.08, 1.2);
-          caveFillL.scale.set(0.5, 1, 1);
-          g.add(caveFillL);
-          const caveFillR = new THREE.Mesh(fillGeo, fillMat);
-          caveFillR.position.set(0.62, 0.08, 1.2);
-          caveFillR.scale.set(0.5, 1, 1);
-          g.add(caveFillR);
-          karstData.caveFillL = caveFillL;
-          karstData.caveFillR = caveFillR;
-
-          // Stalactieten, stalagmieten & zuil
-          const dripMat = new THREE.MeshStandardMaterial({ color: 0xefe2c2, bumpMap: fineBump, bumpScale: 0.02, roughness: 0.62 });
-          const stalaTop = [];
-          const stalaBot = [];
+          const stalaTop = [], stalaBot = [];
           const topSpecs = [
-            { x: -0.95, z: 1.5, r: 0.11, h: 0.68 },
-            { x: -0.35, z: 1.75, r: 0.13, h: 0.85 },
-            { x: 0.45, z: 1.65, r: 0.1, h: 0.58 },
-            { x: 0.95, z: 1.55, r: 0.14, h: 0.88 }
+            { x: -1.02, z: 1.78, r: 0.10, h: 0.76 },
+            { x: -0.42, z: 1.86, r: 0.12, h: 0.88 },
+            { x: 0.36, z: 1.82, r: 0.09, h: 0.62 },
+            { x: 0.92, z: 1.78, r: 0.13, h: 0.96 }
           ];
           topSpecs.forEach((sp) => {
             const cg = new THREE.ConeGeometry(sp.r, sp.h, 10);
             cg.rotateZ(Math.PI);
             cg.translate(0, -sp.h / 2, 0);
             const m = new THREE.Mesh(cg, dripMat);
-            m.position.set(sp.x, 0.95, sp.z);
+            m.position.set(sp.x, 0.86, sp.z);
             m.castShadow = true;
             g.add(m);
             stalaTop.push(m);
           });
           const botSpecs = [
-            { x: -0.95, z: 1.5, r: 0.13, h: 0.55 },
-            { x: 0.45, z: 1.65, r: 0.12, h: 0.48 },
-            { x: 0.95, z: 1.55, r: 0.16, h: 0.82 }
+            { x: -1.02, z: 1.78, r: 0.12, h: 0.56 },
+            { x: 0.36, z: 1.82, r: 0.11, h: 0.48 },
+            { x: 0.92, z: 1.78, r: 0.15, h: 0.98 }
           ];
           botSpecs.forEach((sp) => {
             const cg = new THREE.ConeGeometry(sp.r, sp.h, 10);
             cg.translate(0, sp.h / 2, 0);
             const m = new THREE.Mesh(cg, dripMat);
-            m.position.set(sp.x, -0.72, sp.z);
+            m.position.set(sp.x, -0.78, sp.z);
             m.castShadow = true;
             g.add(m);
             stalaBot.push(m);
@@ -2750,111 +3337,164 @@
           karstData.stalaBot = stalaBot;
 
           // Ondergrondse rivier & waterbron
-          const riverMat = new THREE.MeshStandardMaterial({
-            color: 0x2c82b8, roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.88
+          const waterMat = new THREE.MeshPhysicalMaterial({
+            color: 0x267fb8, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.86
           });
-          const river = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 2.55), riverMat);
-          river.position.set(0, -0.66, 1.24);
+          const river = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.18, 2.05), waterMat);
+          river.position.set(0, -0.78, 1.55);
           g.add(river);
           karstData.river = river;
 
-          const spring = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.55), riverMat);
-          spring.position.set(-1.35, -0.67, 2.65);
+          const spring = createOrganicRock({
+            rx: 0.95, ry: 0.09, rz: 0.52, detail: 2, seed: 591, amp: 0.14, mat: waterMat
+          });
+          spring.position.set(-0.98, -0.77, 2.48);
           g.add(spring);
           karstData.spring = spring;
 
-          // Vallende regendruppels met CO2-tint
-          const drops = [];
-          const dGeo = new THREE.SphereGeometry(0.055, 8, 8);
-          const dMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.12 });
-          for (let i = 0; i < 8; i++) {
-            const d = new THREE.Mesh(dGeo, dMat);
-            d.position.set(-1.2 + (i % 4) * 0.72, 3.3, -0.4 + Math.floor(i / 4) * 0.9);
-            g.add(d);
-            drops.push({ mesh: d, phase: i / 8 });
-          }
-          karstData.drops = drops;
+          // Subtiele regensliertjes
+          const rain = createRainStreaks(28, { x0: -2.4, x1: 2.2, y0: 2.05, y1: 3.35, z0: -1.4, z1: 1.5 }, 599);
+          g.add(rain.lines);
+          karstData.rain = rain;
 
-          addTreeCluster(g, [
-            [-2.6, 2.28, -1.3], [-2.1, 2.28, -1.8], [-2.9, 2.28, 0.7],
-            [2.4, 2.28, -1.2], [2.8, 2.28, -0.4], [1.9, 2.28, -1.6], [2.2, 2.28, 1.5]
-          ], 0.92, 505);
+          // Struik-/boomcluster op de achterrand
+          addAlpineConifers(g, [
+            [-2.55, hKarst(-2.55, -1.35), -1.35, 0.85],
+            [-2.12, hKarst(-2.12, -1.62), -1.62, 0.72],
+            [2.15, hKarst(2.15, -1.25), -1.25, 0.90],
+            [2.62, hKarst(2.62, -0.75), -0.75, 0.74],
+            [2.42, hKarst(2.42, -1.55), -1.55, 0.68]
+          ], 545);
+          addMossAndFerns(g, [
+            [-1.78, hKarst(-1.78, 1.25), 1.25, 0.95],
+            [1.65, hKarst(1.65, 1.15), 1.15, 0.88],
+            [-2.35, hKarst(-2.35, 0.45), 0.45, 0.90]
+          ], 549);
         }
 
         /* -----------------------------------------------------------------
-           DIORAMA 4: OXIDATIE / ROESTEN (Chemisch, tropen)
+           DIORAMA 4: OXIDATIE (Dynamisch kleurverloop grijs → oker → roest)
            ----------------------------------------------------------------- */
-        const oxData = {};
+        const oxData = { lastBucket: -1 };
         {
           const g = addGroup("oxidatie");
-          const baseTex = createCutawayTexture([
-            { frac: 0.14, color: "#9c4724" },
-            { frac: 0.24, color: "#7f4329" },
-            { frac: 0.30, color: "#63686d" },
-            { frac: 0.32, color: "#4a4f54" }
-          ], 61);
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 1.15, 5.0),
-            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
-          );
-          base.position.y = -0.56;
-          base.receiveShadow = true; base.castShadow = true;
-          g.add(base);
-
-          const ironMat = new THREE.MeshStandardMaterial({
-            map: ironTex, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.85, metalness: 0.1
+          const hOxBase = (x, z) => {
+            const f = fbm2(x * 0.72 + 1.1, z * 0.72 - 0.8, 4, 601);
+            return (f - 0.5) * 0.34 + smooth(-0.5, -2.1, z) * 0.38;
+          };
+          const oxBase = buildGeologicalBlock({
+            w: 6.9, d: 4.8, segX: 60, segZ: 44, baseY: -1.18,
+            heightFn: hOxBase,
+            topColorFn: (x, y, z, ny, c) => {
+              const n = fbm2(x * 1.9, z * 1.9, 3, 607);
+              const soil = new THREE.Color().setRGB(0.45 + n * 0.12, 0.25 + n * 0.08, 0.15 + n * 0.06);
+              const moss = new THREE.Color().setRGB(0.28 + n * 0.08, 0.40 + n * 0.09, 0.21 + n * 0.05);
+              c.copy(soil).lerp(moss, smooth(0.85, 2.2, Math.abs(x)) * 0.58);
+            },
+            sideColorFn: (x, y, z, fr, topY, c) => {
+              const f = clamp(fr + Math.sin(x * 0.8 + z) * 0.07, 0, 1);
+              if (f < 0.26) c.setHex(0x8e4220);
+              else if (f < 0.52) c.setHex(0x6d3c28);
+              else c.setHex(0x4b4f54);
+            }
           });
-          const rustMat = new THREE.MeshStandardMaterial({
-            map: rustTex, bumpMap: rockBump, bumpScale: 0.09, roughness: 0.96, metalness: 0.02,
-            transparent: true, opacity: 0.0
+          g.add(oxBase.group);
+
+          // Gespleten ijzerhoudende basalt-/granietwand met dynamische vertexColors
+          const oxRock = createOrganicRock({
+            rx: 2.38, ry: 1.48, rz: 1.62, detail: 4, seed: 617, amp: 0.25, cragAmp: 0.22,
+            flattenBottom: 0.62, cleaveLeft: -1.85
           });
+          oxRock.position.set(-0.08, 1.02, -0.05);
+          g.add(oxRock);
 
-          // Vaste grijze ijzerhoudende rots
-          const ironRock = new THREE.Mesh(createFacetedRock(4.4, 2.45, 3.2, 7, 611, 0.22), ironMat);
-          ironRock.position.set(-0.3, 1.18, -0.15);
-          ironRock.castShadow = true; ironRock.receiveShadow = true;
-          g.add(ironRock);
+          // Sla originele vertex-info op voor snelle kleurverloop-updates
+          const oPos = oxRock.geometry.attributes.position;
+          const oNrm = oxRock.geometry.attributes.normal;
+          const oxMeta = [];
+          for (let i = 0; i < oPos.count; i++) {
+            const x = oPos.getX(i), y = oPos.getY(i), z = oPos.getZ(i);
+            const crackN = ridge2(x * 1.45 + y * 0.6, z * 1.45 - 0.8, 3, 623);
+            const patchN = fbm3(x * 1.35 + 2, y * 1.5 - 1, z * 1.35 + 4, 3, 631);
+            // Hoe dichter bij links (-1.85, fris breukvlak), hoe minder geoxideerd
+            const depthFromFresh = smooth(-1.82, -0.82, x);
+            oxMeta.push({ x, y, z, ny: oNrm.getY(i), crackN, patchN, depthFromFresh });
+          }
+          oxData.oxRock = oxRock;
+          oxData.oxMeta = oxMeta;
 
-          // Roestkorst die als laag over de rots heen aangroeit en kleurt
-          const rustCoat = new THREE.Mesh(createFacetedRock(4.56, 2.56, 3.36, 7, 611, 0.22), rustMat);
-          rustCoat.position.set(-0.3, 1.18, -0.15);
-          rustCoat.receiveShadow = true;
-          g.add(rustCoat);
-          oxData.rustMat = rustMat;
-          oxData.rustCoat = rustCoat;
+          oxData.updateRustColors = function (t) {
+            const colArr = oxRock.geometry.attributes.color.array;
+            const freshCol = new THREE.Color();
+            const ochreCol = new THREE.Color(0xc27a34);
+            const rustCol = new THREE.Color(0x9b3e1d);
+            const deepRust = new THREE.Color(0x6e2712);
+            const out = new THREE.Color();
+            const p = smooth(0.02, 0.96, t);
 
-          // Zijkap opengekapt om onverweerde grijze kern te tonen
-          const freshSlice = new THREE.Mesh(
-            new THREE.BoxGeometry(0.18, 2.0, 2.2),
-            new THREE.MeshStandardMaterial({ map: ironTex, color: 0x767f85, roughness: 0.72, metalness: 0.18 })
-          );
-          freshSlice.position.set(-2.48, 1.1, 0.35);
-          g.add(freshSlice);
+            for (let i = 0; i < oxMeta.length; i++) {
+              const m = oxMeta[i];
+              freshCol.setRGB(0.31 + m.patchN * 0.11, 0.34 + m.patchN * 0.11, 0.37 + m.patchN * 0.11);
+              // Roest dringt eerst langs scheuren en het buitenoppervlak binnen
+              const fissureBoost = m.crackN > 0.62 ? 0.36 : 0;
+              const rawAmt = p * (0.48 + m.patchN * 0.62 + fissureBoost) * m.depthFromFresh;
+              const amt = clamp(rawAmt, 0, 1);
 
-          // Dichte tropische bomen op de rug
-          addTreeCluster(g, [
-            [-1.7, 2.32, -0.8], [-1.1, 2.32, -1.0], [-0.4, 2.34, -0.6],
-            [0.3, 2.32, -0.9], [0.9, 2.3, -0.5], [1.4, 2.25, -0.8],
-            [-2.4, 0.0, 1.7], [-2.85, 0.0, 1.25]
-          ], 1.05, 622, 0xffffff);
+              if (amt < 0.36) {
+                out.copy(freshCol).lerp(ochreCol, amt / 0.36);
+              } else if (amt < 0.72) {
+                out.copy(ochreCol).lerp(rustCol, (amt - 0.36) / 0.36);
+              } else {
+                out.copy(rustCol).lerp(deepRust, (amt - 0.72) / 0.28);
+              }
+              if (m.ny < 0.25) out.multiplyScalar(0.84);
+              colArr[i * 3] = out.r;
+              colArr[i * 3 + 1] = out.g;
+              colArr[i * 3 + 2] = out.b;
+            }
+            oxRock.geometry.attributes.color.needsUpdate = true;
+          };
 
-          // Roodbruin roestgruis (InstancedMesh)
-          const N = 40;
-          const grGeo = createFacetedRock(0.24, 0.18, 0.22, 2, 633, 0.06);
-          const grMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 });
+          // Vochtige tropische begroeiing (varens/mos + dichtere struikgroep achterop)
+          addMossAndFerns(g, [
+            [-2.45, hOxBase(-2.45, 1.45), 1.45, 1.15],
+            [-2.05, hOxBase(-2.05, 1.72), 1.72, 0.95],
+            [-2.78, hOxBase(-2.78, 0.85), 0.85, 1.05],
+            [-1.35, 2.25, -0.42, 0.9],
+            [-0.78, 2.38, -0.62, 0.82],
+            [0.42, 2.22, -0.58, 0.92]
+          ], 641);
+          addAlpineConifers(g, [
+            [-1.45, 2.15, -0.78, 0.88],
+            [-0.82, 2.28, -0.95, 0.95],
+            [-0.12, 2.22, -0.82, 0.82],
+            [0.65, 2.08, -0.75, 0.86]
+          ], 647);
+
+          // Verbrokkeld roestgruis onderaan (InstancedMesh polyhedrons, 14 direct zichtbaar)
+          const N = 56;
+          const grGeo = createAngularStoneGeo(653, 0.72);
+          const grMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff, bumpMap: stoneBumpTex, bumpScale: 0.04, roughness: 0.95
+          });
           const gravel = new THREE.InstancedMesh(grGeo, grMat, N);
           gravel.castShadow = true; gravel.receiveShadow = true;
-          const rand = makeSeededRand(644);
+          const rand = makeSeededRand(659);
           const grItems = [];
           const col = new THREE.Color();
-          const gPal = [0x9e4722, 0xb65529, 0x803718, 0xc36a35];
+          const gPal = [0x9e4520, 0xb85f2c, 0x7b3317, 0xc37435, 0x8a3d1d];
           for (let i = 0; i < N; i++) {
+            const isBase = i < 14;
+            const ex = isBase ? (0.85 + rand() * 1.45) : (-0.35 + rand() * 3.15);
+            const ez = isBase ? (1.15 + rand() * 0.95) : (1.05 + rand() * 1.25);
+            const ey = hOxBase(ex, ez) + 0.07 + rand() * 0.14;
             grItems.push({
-              start: [-0.8 + rand() * 2.5, 1.2 + rand() * 0.8, 1.1 + rand() * 0.6],
-              end: [-1.1 + rand() * 3.4, 0.07 + rand() * 0.22, 1.35 + rand() * 1.1],
+              isBase,
+              start: [ex - 0.15, 0.85 + rand() * 0.65, ez - 0.45],
+              end: [ex, ey, ez],
               rot: [rand() * 3, rand() * 3, rand() * 3],
-              s: 0.55 + rand() * 0.9,
-              thresh: 0.48 + (i / N) * 0.45
+              s: 0.55 + rand() * 0.92,
+              thresh: isBase ? 0.0 : (0.36 + ((i - 14) / (N - 14)) * 0.56)
             });
             col.setHex(gPal[Math.floor(rand() * gPal.length)]);
             gravel.setColorAt(i, col);
@@ -2863,143 +3503,224 @@
           g.add(gravel);
           oxData.gravel = gravel;
           oxData.grItems = grItems;
+
+          // Subtiele vochtige tropische regen
+          const rain = createRainStreaks(26, { x0: -2.4, x1: 2.3, y0: 0.4, y1: 3.5, z0: -1.1, z1: 1.6 }, 661);
+          g.add(rain.lines);
+          oxData.rain = rain;
         }
 
         /* -----------------------------------------------------------------
-           DIORAMA 5: BIOLOGISCHE VERWERING (Wortels & korstmossen)
+           DIORAMA 5: BIOLOGISCH (Organische boom, wortels + zijtakken, korstmos)
            ----------------------------------------------------------------- */
-        const bioData = {};
+        const bioData = { lastBucket: -1 };
         {
           const g = addGroup("biologisch");
-          const baseTex = createCutawayTexture([
-            { frac: 0.16, color: "#5e4a34" },
-            { frac: 0.30, color: "#8e887d" },
-            { frac: 0.28, color: "#726d64" },
-            { frac: 0.26, color: "#53504b" }
-          ], 77);
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 1.15, 5.0),
-            new THREE.MeshStandardMaterial({ map: baseTex, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.92 })
-          );
-          base.position.y = -0.56;
-          base.receiveShadow = true; base.castShadow = true;
-          g.add(base);
-
-          const rockMat = new THREE.MeshStandardMaterial({
-            map: limestoneTex, color: 0xbcb5a6, bumpMap: rockBump, bumpScale: 0.07, roughness: 0.9
+          const hBioBase = (x, z) => (fbm2(x * 0.72 + 0.5, z * 0.72 + 1.2, 4, 701) - 0.5) * 0.24;
+          const bioBase = buildGeologicalBlock({
+            w: 6.9, d: 4.8, segX: 56, segZ: 42, baseY: -1.18,
+            heightFn: hBioBase,
+            topColorFn: (x, y, z, ny, c) => {
+              const n = fbm2(x * 2.0, z * 2.0, 3, 709);
+              c.setRGB(0.32 + n * 0.09, 0.27 + n * 0.08, 0.19 + n * 0.06);
+              if (x < -1.5 || z > 1.25) c.lerp(new THREE.Color(0x465d32), 0.45);
+            },
+            sideColorFn: (x, y, z, fr, topY, c) => {
+              const f = clamp(fr + Math.sin(x * 0.9) * 0.06, 0, 1);
+              if (f < 0.18) c.setHex(0x55422d);
+              else if (f < 0.58) c.setHex(0x7c766b);
+              else c.setHex(0x53504a);
+            }
           });
+          g.add(bioBase.group);
 
-          const leftRock = new THREE.Mesh(createFacetedRock(3.2, 2.2, 3.2, 6, 701, 0.16), rockMat);
-          leftRock.position.set(-1.35, 1.05, 0.0);
-          leftRock.castShadow = true; leftRock.receiveShadow = true;
+          // Linker gespleten rotsblok (met dynamische geelgroene & oker-oranje korstmosvlekken)
+          const leftRock = createOrganicRock({
+            rx: 1.72, ry: 1.22, rz: 1.56, detail: 4, seed: 719, amp: 0.22, cragAmp: 0.18,
+            flattenBottom: 0.65, flattenTop: 0.58
+          });
+          leftRock.position.set(-1.18, 0.95, 0.05);
           g.add(leftRock);
 
-          const rightRock = new THREE.Mesh(createFacetedRock(1.65, 2.15, 2.8, 6, 711, 0.16), rockMat);
-          rightRock.position.set(1.22, 1.02, 0.1);
-          rightRock.castShadow = true; rightRock.receiveShadow = true;
+          const bPos = leftRock.geometry.attributes.position;
+          const bNrm = leftRock.geometry.attributes.normal;
+          const lichenMeta = [];
+          for (let i = 0; i < bPos.count; i++) {
+            const x = bPos.getX(i), y = bPos.getY(i), z = bPos.getZ(i);
+            const gL = fbm3(x * 2.3 + 4.1, y * 2.3 - 1.2, z * 2.3 + 2.7, 3, 727);
+            const oL = fbm3(x * 2.7 - 3.3, y * 2.5 + 2.1, z * 2.7 - 1.5, 3, 733);
+            const n = fbm3(x * 1.6, y * 1.6, z * 1.6, 2, 739);
+            lichenMeta.push({ x, y, z, ny: bNrm.getY(i), gL, oL, n });
+          }
+          bioData.updateLichenColors = function (t) {
+            const colArr = leftRock.geometry.attributes.color.array;
+            const rockCol = new THREE.Color();
+            const yellowGreen = new THREE.Color(0x9cb347);
+            const ochreOrange = new THREE.Color(0xd28a2e);
+            const out = new THREE.Color();
+            const p = smooth(0.0, 0.92, t);
+            for (let i = 0; i < lichenMeta.length; i++) {
+              const m = lichenMeta[i];
+              rockCol.setRGB(0.56 + m.n * 0.12, 0.54 + m.n * 0.11, 0.49 + m.n * 0.10);
+              out.copy(rockCol);
+              // Onregelmatige geelgroene korstmosvlekken
+              const gThresh = lerp(0.68, 0.45, p);
+              const gMask = smooth(gThresh, gThresh + 0.08, m.gL) * (m.z > -0.4 ? 1 : 0.4);
+              if (gMask > 0.01) out.lerp(yellowGreen, gMask * 0.88);
+              // Oker-oranje korstmosvlekken
+              const oThresh = lerp(0.74, 0.54, p);
+              const oMask = smooth(oThresh, oThresh + 0.07, m.oL) * (m.z > -0.2 ? 1 : 0.35);
+              if (oMask > 0.01) out.lerp(ochreOrange, oMask * 0.85);
+              if (m.ny < 0.25) out.multiplyScalar(0.84);
+              colArr[i * 3] = out.r;
+              colArr[i * 3 + 1] = out.g;
+              colArr[i * 3 + 2] = out.b;
+            }
+            leftRock.geometry.attributes.color.needsUpdate = true;
+          };
+
+          // Rechter rotsblok dat door de dikke wortels wordt opengewrikt
+          const rightRock = createOrganicRock({
+            rx: 0.88, ry: 1.15, rz: 1.42, detail: 3, seed: 743, amp: 0.24, cragAmp: 0.2,
+            flattenBottom: 0.65, cleaveLeft: -0.68,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 1.9, y * 1.9, z * 1.9, 3, 751);
+              c.setRGB(0.56 + n * 0.11, 0.54 + n * 0.11, 0.49 + n * 0.10);
+              if (x < -0.50) c.multiplyScalar(0.80);
+            }
+          });
+          rightRock.position.set(1.16, 0.92, 0.14);
           g.add(rightRock);
           bioData.rightRock = rightRock;
 
-          // Dunne bodemlaag bovenop
-          const soil = new THREE.Mesh(
-            new THREE.BoxGeometry(4.2, 0.28, 3.1),
-            new THREE.MeshStandardMaterial({ color: 0x5c432c, bumpMap: fineBump, bumpScale: 0.04, roughness: 0.95 })
-          );
-          soil.position.set(-0.75, 2.18, -0.08);
-          soil.receiveShadow = true;
-          g.add(soil);
+          // Organische donkere spleet-achtergrond
+          const crackShadow = createOrganicRock({
+            rx: 0.42, ry: 1.05, rz: 1.25, detail: 2, seed: 755, amp: 0.14,
+            colorFn: (x, y, z, nx, ny, nz, c) => c.setHex(0x1f1c18)
+          });
+          crackShadow.position.set(0.32, 0.86, 0.08);
+          g.add(crackShadow);
 
-          // Hoofdboom (schaalt mee met t)
+          // Dunne humusbodemlaag bovenop
+          const soilCap = createOrganicRock({
+            rx: 1.55, ry: 0.22, rz: 1.35, detail: 3, seed: 757, amp: 0.18, flattenBottom: 0.5,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              c.setHex(ny > 0.68 ? 0x4b6332 : 0x523b26);
+            }
+          });
+          soilCap.position.set(-0.92, 1.88, -0.02);
+          g.add(soilCap);
+
+          // Organische, kronkelende boom (taps toelopende stam + takken + onregelmatig bladerdak)
           const treeGroup = new THREE.Group();
-          treeGroup.position.set(-0.22, 2.28, -0.1);
-          const trunk = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.11, 0.2, 1.35, 9),
-            new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.94 })
-          );
-          trunk.position.y = 0.65;
-          trunk.castShadow = true;
-          treeGroup.add(trunk);
+          treeGroup.position.set(-0.28, 1.92, -0.04);
+          const barkMat = new THREE.MeshStandardMaterial({
+            color: 0x593d24, bumpMap: stoneBumpTex, bumpScale: 0.04, roughness: 0.95
+          });
+          const trunkCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.0, -0.08, 0.0),
+            new THREE.Vector3(-0.08, 0.45, 0.06),
+            new THREE.Vector3(0.04, 0.92, -0.04),
+            new THREE.Vector3(-0.05, 1.38, 0.02)
+          ]);
+          const trunkMesh = new THREE.Mesh(createTaperedTube(trunkCurve, 16, 0.20, 0.085, 9), barkMat);
+          trunkMesh.castShadow = true; trunkMesh.receiveShadow = true;
+          treeGroup.add(trunkMesh);
 
-          const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2f6840, roughness: 0.85 });
-          const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1), foliageMat);
-          c1.position.set(0, 1.55, 0); c1.castShadow = true;
-          const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.54, 1), new THREE.MeshStandardMaterial({ color: 0x3f7b4c, roughness: 0.85 }));
-          c2.position.set(0.45, 1.35, 0.25); c2.castShadow = true;
-          const c3 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1), new THREE.MeshStandardMaterial({ color: 0x275736, roughness: 0.85 }));
-          c3.position.set(-0.42, 1.32, -0.18); c3.castShadow = true;
-          treeGroup.add(c1, c2, c3);
+          const branchSpecs = [
+            [[0.0, 0.86, 0.0], [-0.45, 1.32, 0.25], [-0.72, 1.62, 0.35]],
+            [[0.02, 0.95, -0.02], [0.42, 1.35, 0.22], [0.68, 1.58, 0.32]],
+            [[-0.02, 1.05, -0.02], [-0.28, 1.48, -0.36], [-0.46, 1.72, -0.52]],
+            [[-0.04, 1.24, 0.01], [0.22, 1.62, -0.25], [0.35, 1.82, -0.38]]
+          ];
+          branchSpecs.forEach((pts) => {
+            const bc = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+            const bm = new THREE.Mesh(createTaperedTube(bc, 10, 0.072, 0.026, 7), barkMat);
+            bm.castShadow = true;
+            treeGroup.add(bm);
+          });
+
+          const leafClust = [
+            [-0.72, 1.68, 0.34, 0.48, 0x2d5e39],
+            [-0.38, 1.88, 0.08, 0.54, 0x3b7243],
+            [0.64, 1.64, 0.30, 0.46, 0x33653b],
+            [0.24, 1.92, -0.22, 0.50, 0x285434],
+            [-0.44, 1.76, -0.46, 0.44, 0x437a47],
+            [0.05, 1.78, 0.22, 0.46, 0x386d40],
+            [0.02, 2.15, -0.02, 0.44, 0x4a824c]
+          ];
+          leafClust.forEach((lf, idx) => {
+            const lm = createOrganicRock({
+              rx: lf[3] * 1.12, ry: lf[3] * 0.78, rz: lf[3] * 1.04,
+              detail: 2, seed: 761 + idx * 7, amp: 0.24, cragAmp: 0.08,
+              mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }),
+              colorFn: (x, y, z, nx, ny, nz, c) => {
+                c.setHex(lf[4]);
+                c.offsetHSL(0, 0, ny * 0.06);
+              }
+            });
+            lm.position.set(lf[0], lf[1], lf[2]);
+            treeGroup.add(lm);
+          });
           g.add(treeGroup);
           bioData.treeGroup = treeGroup;
 
-          // Groeiende 3D-wortels in de spleet (verankerd aan de boomvoet zodat ze netjes uit de bodem groeien)
+          // Organische, kronkelende, taps toelopende boomwortels MET zijvertakkingen
           const rootsGroup = new THREE.Group();
-          rootsGroup.position.set(-0.18, 2.28, 0.05);
-          const rootMat = new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.94 });
-          const rootCurves = [
-            new THREE.CatmullRomCurve3([
-              new THREE.Vector3(0.0, 0.02, 0.0),
-              new THREE.Vector3(0.46, -0.43, 0.40),
-              new THREE.Vector3(0.50, -1.03, 0.67),
-              new THREE.Vector3(0.56, -1.73, 0.90),
-              new THREE.Vector3(0.64, -2.20, 1.10)
-            ]),
-            new THREE.CatmullRomCurve3([
-              new THREE.Vector3(0.06, 0.0, 0.0),
-              new THREE.Vector3(0.42, -0.38, -0.30),
-              new THREE.Vector3(0.53, -1.13, -0.50),
-              new THREE.Vector3(0.60, -1.88, -0.70)
-            ]),
-            new THREE.CatmullRomCurve3([
-              new THREE.Vector3(-0.04, 0.0, 0.15),
-              new THREE.Vector3(0.36, -0.58, 1.10),
-              new THREE.Vector3(0.54, -1.28, 1.43)
-            ])
+          rootsGroup.position.set(-0.22, 1.94, 0.05);
+          const rootSpecs = [
+            // Hoofdwortels diep de donkere spleet in
+            { pts: [[0.0, 0.04, 0.0], [0.32, -0.22, 0.34], [0.46, -0.68, 0.62], [0.44, -1.24, 0.88], [0.56, -1.78, 1.12]], r0: 0.115, r1: 0.022 },
+            { pts: [[0.06, 0.02, 0.02], [0.38, -0.35, -0.18], [0.44, -0.92, -0.44], [0.54, -1.58, -0.68]], r0: 0.095, r1: 0.018 },
+            { pts: [[-0.08, 0.02, 0.08], [0.22, -0.26, 0.78], [0.46, -0.78, 1.16], [0.52, -1.32, 1.38]], r0: 0.088, r1: 0.016 },
+            // Zijvertakkingen die zich in de spleet vertakken
+            { pts: [[0.42, -0.58, 0.56], [0.68, -0.74, 0.76], [0.84, -0.98, 0.96]], r0: 0.048, r1: 0.012 },
+            { pts: [[0.44, -1.08, 0.80], [0.18, -1.32, 1.06], [0.06, -1.56, 1.24]], r0: 0.042, r1: 0.010 },
+            { pts: [[0.40, -0.78, -0.36], [0.66, -0.98, -0.24], [0.82, -1.25, -0.18]], r0: 0.038, r1: 0.010 }
           ];
-          const roots = rootCurves.map((cv, idx) => {
-            const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 20, 0.085 - idx * 0.012, 7, false), rootMat);
+          const roots = rootSpecs.map((rs) => {
+            const cv = new THREE.CatmullRomCurve3(rs.pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+            const m = new THREE.Mesh(createTaperedTube(cv, 18, rs.r0, rs.r1, 8), barkMat);
             m.castShadow = true;
             rootsGroup.add(m);
             return m;
           });
           g.add(rootsGroup);
           bioData.roots = roots;
-          bioData.rootsGroup = rootsGroup;
 
-          // Korstmosvlekken (chemisch)
-          const lichenMat = new THREE.MeshStandardMaterial({
-            color: 0xa5b462, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1
-          });
-          const lichens = [];
-          const lPos = [
-            [-1.85, 1.45, 1.70, 0.26], [-1.35, 1.05, 1.74, 0.21], [-2.15, 0.78, 1.70, 0.19],
-            [-0.95, 1.68, 1.70, 0.16], [-1.62, 1.72, 1.68, 0.22], [-0.75, 0.82, 1.72, 0.18]
-          ];
-          lPos.forEach((p) => {
-            const m = new THREE.Mesh(new THREE.CircleGeometry(p[3], 12), lichenMat);
-            m.position.set(p[0], p[1], p[2]);
-            g.add(m);
-            lichens.push(m);
-          });
-          bioData.lichens = lichens;
+          // Kleine struikjes & moskussens bovenop en bij de voet
+          addMossAndFerns(g, [
+            [-1.85, 2.02, 0.15, 0.88],
+            [-1.28, 2.08, -0.45, 0.78],
+            [-2.25, 1.72, 0.85, 0.75],
+            [-2.35, hBioBase(-2.35, 1.62), 1.62, 1.05]
+          ], 773);
 
-          // Losgewrikte blokjes rechtsonder
-          const N = 16;
-          const bGeo = createFacetedRock(0.35, 0.26, 0.3, 2, 733, 0.08);
-          const bMat = new THREE.MeshStandardMaterial({ color: 0xc2b9a7, roughness: 0.9 });
-          const debris = new THREE.InstancedMesh(bGeo, bMat, N);
+          // Losgewrikte hoekige rotsbrokken rechtsonder (8 direct zichtbaar)
+          const N = 28;
+          const dGeo = createAngularStoneGeo(787, 0.76);
+          const dMat = new THREE.MeshStandardMaterial({ color: 0xffffff, bumpMap: stoneBumpTex, bumpScale: 0.04, roughness: 0.92 });
+          const debris = new THREE.InstancedMesh(dGeo, dMat, N);
           debris.castShadow = true; debris.receiveShadow = true;
-          const rand = makeSeededRand(744);
+          const rand = makeSeededRand(797);
           const dItems = [];
+          const col = new THREE.Color();
+          const dPal = [0x928c80, 0x7e796e, 0xa29c90, 0x6f6a60];
           for (let i = 0; i < N; i++) {
+            const isBase = i < 8;
+            const ex = isBase ? (1.42 + rand() * 1.15) : (1.15 + rand() * 1.85);
+            const ez = isBase ? (0.85 + rand() * 0.95) : (0.15 + rand() * 1.95);
             dItems.push({
-              x: 1.85 + rand() * 1.35,
-              z: -0.6 + rand() * 2.1,
-              y: 0.08 + rand() * 0.28,
+              isBase,
+              ex, ey: hBioBase(ex, ez) + 0.08 + rand() * 0.14, ez,
               rot: [rand() * 3, rand() * 3, rand() * 3],
-              s: 0.65 + rand() * 0.8,
-              thresh: 0.6 + (i / N) * 0.32
+              s: 0.65 + rand() * 0.95,
+              thresh: isBase ? 0.0 : (0.42 + ((i - 8) / (N - 8)) * 0.50)
             });
+            col.setHex(dPal[Math.floor(rand() * dPal.length)]);
+            debris.setColorAt(i, col);
           }
+          if (debris.instanceColor) debris.instanceColor.needsUpdate = true;
           g.add(debris);
           bioData.debris = debris;
           bioData.dItems = dItems;
@@ -3010,43 +3731,52 @@
            ----------------------------------------------------------------- */
         {
           const g = addGroup("neutral");
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(7.2, 1.15, 5.0),
-            new THREE.MeshStandardMaterial({ color: 0x767570, bumpMap: rockBump, bumpScale: 0.04, roughness: 0.9 })
-          );
-          base.position.y = -0.56;
-          base.receiveShadow = true;
-          g.add(base);
-          const r = new THREE.Mesh(
-            createFacetedRock(3.6, 2.2, 2.8, 6, 888, 0.22),
-            new THREE.MeshStandardMaterial({ map: graniteTex, color: 0x9b9a94, bumpMap: rockBump, bumpScale: 0.06, roughness: 0.9 })
-          );
-          r.position.set(0, 1.05, 0);
-          r.castShadow = true; r.receiveShadow = true;
-          g.add(r);
+          const nb = buildGeologicalBlock({
+            w: 6.8, d: 4.8, segX: 40, segZ: 30, baseY: -1.18,
+            heightFn: (x, z) => (fbm2(x * 0.7, z * 0.7, 3, 881) - 0.5) * 0.25,
+            topColorFn: (x, y, z, ny, c) => c.setHex(0x888782),
+            sideColorFn: (x, y, z, fr, topY, c) => c.setRGB(lerp(0.48, 0.28, fr), lerp(0.47, 0.27, fr), lerp(0.45, 0.26, fr))
+          });
+          g.add(nb.group);
+          const nRock = createOrganicRock({
+            rx: 1.95, ry: 1.25, rz: 1.48, detail: 3, seed: 887, amp: 0.26, cragAmp: 0.2, flattenBottom: 0.6,
+            colorFn: (x, y, z, nx, ny, nz, c) => {
+              const n = fbm3(x * 2, y * 2, z * 2, 3, 899);
+              c.setRGB(0.48 + n * 0.14, 0.47 + n * 0.14, 0.45 + n * 0.13);
+            }
+          });
+          nRock.position.set(0, 0.92, 0);
+          g.add(nRock);
         }
 
         /* -----------------------------------------------------------------
-           EROSIE-OVERLAY (water- & puinstroom die materiaal wegvoert)
+           EROSIE-OVERLAY (water- & puinstroom die verweerd puin afvoert)
            ----------------------------------------------------------------- */
         const erosionGroup = new THREE.Group();
         erosionGroup.visible = false;
         scene.add(erosionGroup);
-        const streamMat = new THREE.MeshStandardMaterial({
-          color: 0x2578b8, transparent: true, opacity: 0.78, roughness: 0.14, metalness: 0.1
+        const streamMat = new THREE.MeshPhysicalMaterial({
+          color: 0x267ec0, transparent: true, opacity: 0.78, roughness: 0.08, clearcoat: 1.0
         });
-        const streamMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 0.95), streamMat);
-        streamMesh.position.set(1.6, 0.08, 1.75);
+        const streamCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.9, 0.09, 1.92),
+          new THREE.Vector3(0.6, 0.09, 1.65),
+          new THREE.Vector3(2.1, 0.09, 1.85),
+          new THREE.Vector3(3.45, 0.07, 1.62)
+        ]);
+        const streamMesh = new THREE.Mesh(createTaperedTube(streamCurve, 24, 0.34, 0.52, 8), streamMat);
+        streamMesh.scale.y = 0.28;
+        streamMesh.position.y = 0.10;
         erosionGroup.add(streamMesh);
 
-        const carryCount = 26;
-        const carryGeo = createFacetedRock(0.22, 0.16, 0.2, 2, 912, 0.05);
-        const carryMat = new THREE.MeshStandardMaterial({ color: 0x7d6b56, roughness: 0.9 });
+        const carryCount = 30;
+        const carryGeo = createAngularStoneGeo(912, 0.74);
+        const carryMat = new THREE.MeshStandardMaterial({ color: 0x7a7165, roughness: 0.92 });
         const carryInst = new THREE.InstancedMesh(carryGeo, carryMat, carryCount);
         const carryRand = makeSeededRand(919);
         const carrySeeds = [];
         for (let i = 0; i < carryCount; i++) {
-          carrySeeds.push({ offset: i / carryCount, zOff: (carryRand() - 0.5) * 0.65, s: 0.55 + carryRand() * 0.7 });
+          carrySeeds.push({ offset: i / carryCount, zOff: (carryRand() - 0.5) * 0.42, s: 0.48 + carryRand() * 0.72 });
         }
         erosionGroup.add(carryInst);
 
@@ -3054,14 +3784,12 @@
            CAMERA ORBIT (eigen lichtgewicht controller met demping + touch)
            ----------------------------------------------------------------- */
         const cam = {
-          theta: 0.62, phi: 1.06, radius: 13.6,
-          tTheta: 0.62, tPhi: 1.06, tRadius: 13.6,
-          target: new THREE.Vector3(0, 0.75, 0)
+          theta: 0.44, phi: 1.08, radius: 13.4,
+          tTheta: 0.44, tPhi: 1.08, tRadius: 13.4,
+          target: new THREE.Vector3(0, 0.68, 0)
         };
 
-        let dragging = false;
-        let lastX = 0, lastY = 0;
-
+        let dragging = false, lastX = 0, lastY = 0;
         mount.addEventListener("pointerdown", (e) => {
           dragging = true;
           lastX = e.clientX; lastY = e.clientY;
@@ -3092,9 +3820,7 @@
           renderer.setSize(w, h, false);
         }
         window.addEventListener("resize", resize);
-        if (window.ResizeObserver) {
-          new ResizeObserver(resize).observe(mount);
-        }
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(mount);
         resize();
 
         /* -----------------------------------------------------------------
@@ -3105,6 +3831,7 @@
         const tmpE = new THREE.Euler();
         const tmpP = new THREE.Vector3();
         const tmpS = new THREE.Vector3();
+        const sCurvePt = new THREE.Vector3();
 
         function applyProcessState(nowSec) {
           const activeKey = state.neutralScene ? "neutral" : state.procId;
@@ -3113,68 +3840,73 @@
 
           const t = state.t;
 
-          // Sky theme
-          stageWrap.classList.remove("sky-desert", "sky-desert-night", "sky-tropic", "sky-karst", "sky-neutral");
+          // Sky theme — insolatie toont ALTIJD heldere woestijndag in ruststand!
+          stageWrap.classList.remove("sky-desert", "sky-desert-dusk", "sky-tropic", "sky-karst", "sky-neutral");
           if (state.neutralScene) {
             stageWrap.classList.add("sky-neutral");
+            sunLight.intensity = 1.7;
+            sunLight.color.setHex(0xfff4e0);
+            hemiLight.intensity = 0.78;
           } else if (activeKey === "insolatie") {
-            const nightPulse = Math.sin(nowSec * 1.15);
-            stageWrap.classList.add(nightPulse < -0.25 ? "sky-desert-night" : "sky-desert");
-            sunLight.intensity = lerp(0.55, 2.0, (nightPulse + 1) * 0.5);
-            sunLight.color.setHex(nightPulse < -0.25 ? 0x99b8e6 : 0xffe8bf);
+            if (state.playing) {
+              const dayMix = (Math.sin(nowSec * 1.1) + 1) * 0.5;
+              stageWrap.classList.add(dayMix < 0.25 ? "sky-desert-dusk" : "sky-desert");
+              sunLight.intensity = lerp(1.15, 2.05, dayMix);
+              sunLight.color.setHex(dayMix < 0.3 ? 0xbfd4ee : 0xffe8c2);
+              hemiLight.intensity = lerp(0.68, 0.86, dayMix);
+            } else {
+              stageWrap.classList.add("sky-desert");
+              sunLight.intensity = 2.02;
+              sunLight.color.setHex(0xffe9c4);
+              hemiLight.intensity = 0.84;
+            }
           } else {
-            sunLight.intensity = 1.78;
-            sunLight.color.setHex(0xfff1d6);
+            sunLight.intensity = 1.85;
+            sunLight.color.setHex(0xfff2da);
+            hemiLight.intensity = 0.78;
             if (activeKey === "oplossing") stageWrap.classList.add("sky-karst");
             if (activeKey === "oxidatie") stageWrap.classList.add("sky-tropic");
           }
 
           if (activeKey === "vorst") {
             const fillP = smooth(0.0, 0.34, t);
-            const freezeP = smooth(0.28, 0.68, t);
-            const breakP = smooth(0.62, 1.0, t);
+            const freezeP = smooth(0.26, 0.68, t);
+            const breakP = smooth(0.60, 1.0, t);
 
-            // Water zakt in spleet
-            vorstData.waterWedge.scale.y = Math.max(0.05, fillP);
-            vorstData.waterWedge.position.y = 0.45 + vorstData.waterWedge.scale.y * 0.98;
-            vorstData.waterWedge.visible = freezeP < 0.85;
-            vorstData.waterWedge.material.opacity = lerp(0.84, 0.0, freezeP);
+            vorstData.waterWedge.visible = freezeP < 0.86;
+            vorstData.waterWedge.scale.set(0.75 + fillP * 0.35, Math.max(0.08, fillP), 0.92);
+            vorstData.waterWedge.material.opacity = lerp(0.80, 0.0, freezeP);
 
-            // Groeiende ijswig (+9% dikker)
-            vorstData.iceWedge.visible = freezeP > 0.02;
-            vorstData.iceWedge.scale.set(0.25 + freezeP * 1.05, 0.15 + freezeP * 0.92, 2.15);
+            vorstData.iceGroup.visible = freezeP > 0.02;
+            vorstData.iceGroup.scale.set(0.32 + freezeP * 0.95, 0.22 + freezeP * 0.88, 0.68 + freezeP * 0.34);
 
-            // Rechter blok wordt opengewrikt en kantelt licht
-            vorstData.rightBlock.position.x = 0.95 + freezeP * 0.36 + breakP * 0.18;
-            vorstData.rightBlock.rotation.z = -(freezeP * 0.08 + breakP * 0.14);
+            vorstData.rightPillar.position.x = 1.05 + freezeP * 0.34 + breakP * 0.20;
+            vorstData.rightPillar.rotation.z = -(freezeP * 0.09 + breakP * 0.16);
 
-            // Buitenste brok breekt los en rolt opzij
-            vorstData.chipBlock.position.set(
-              1.92 + freezeP * 0.38 + breakP * 0.95,
-              1.38 - breakP * 0.92,
-              0.68 + breakP * 0.45
+            vorstData.chipRock.position.set(
+              1.88 + freezeP * 0.32 + breakP * 0.72,
+              1.05 - breakP * 0.72,
+              0.85 + breakP * 0.42
             );
-            vorstData.chipBlock.rotation.set(breakP * 0.6, breakP * 0.4, -breakP * 1.25);
+            vorstData.chipRock.rotation.set(breakP * 0.65, breakP * 0.42, -breakP * 1.15);
 
-            // Waterdruppels
             vorstData.drops.forEach((d) => {
-              const show = t < 0.45;
+              const show = t < 0.44;
               d.mesh.visible = show;
               if (show) {
-                const ph = (nowSec * 0.9 + d.phase) % 1;
-                d.mesh.position.y = 3.2 - ph * 1.4;
+                const ph = (nowSec * 0.92 + d.phase) % 1;
+                d.mesh.position.y = 2.95 - ph * 1.25;
               }
             });
 
-            // Puinhelling (InstancedMesh)
             vorstData.rubbleItems.forEach((it, i) => {
-              const p = smooth(it.thresh - 0.12, it.thresh + 0.08, t);
+              const p = it.isBase ? 1.0 : smooth(it.thresh - 0.12, it.thresh + 0.08, t);
               if (p <= 0.01) {
                 tmpM.makeScale(0.001, 0.001, 0.001);
               } else {
-                const px = lerp(it.start[0], it.end[0], p);
-                const py = lerp(it.start[1], it.end[1], p * p);
-                const pz = lerp(it.start[2], it.end[2], p);
+                const px = it.isBase ? it.end[0] : lerp(it.start[0], it.end[0], p);
+                const py = it.isBase ? it.end[1] : lerp(it.start[1], it.end[1], p * p);
+                const pz = it.isBase ? it.end[2] : lerp(it.start[2], it.end[2], p);
                 tmpE.set(it.rot[0] * p, it.rot[1] * p, it.rot[2] * p);
                 tmpQ.setFromEuler(tmpE);
                 tmpS.setScalar(it.scale);
@@ -3187,19 +3919,13 @@
           }
 
           if (activeKey === "insolatie") {
-            const pulse = (Math.sin(nowSec * 1.15) + 1) * 0.5;
-            const crackP = smooth(0.18, 0.95, t);
-            isoData.core.scale.setScalar(1.0 + pulse * 0.028 * (1 - crackP * 0.35));
-            isoData.coreMat.emissive.setHex(0xb4430a);
-            isoData.coreMat.emissiveIntensity = pulse * 0.22;
-
-            isoData.shells.forEach((sh, i) => {
-              const p = smooth(0.15 + i * 0.11, 0.78 + i * 0.05, t);
+            isoData.slabs.forEach((sh) => {
+              const p = smooth(sh.spec.startT, Math.min(1.0, sh.spec.startT + 0.42), t);
               const d = sh.spec.dir;
               sh.mesh.position.set(
-                -0.2 + d[0] * p * 0.72,
-                1.12 + d[1] * p * 0.45 - p * p * 0.65,
-                d[2] * p * 0.72
+                sh.spec.cx + d[0] * p * 0.85,
+                d[1] * p * 0.72 - p * p * 0.48,
+                sh.spec.cz + d[2] * p * 0.85
               );
               sh.mesh.rotation.set(
                 sh.spec.rot[0] * p,
@@ -3208,70 +3934,61 @@
               );
             });
 
-            isoData.flakeItems.forEach((it, i) => {
-              const p = smooth(it.thresh - 0.1, it.thresh + 0.06, t);
+            isoData.shardItems.forEach((it, i) => {
+              const p = it.isBase ? 1.0 : smooth(it.thresh - 0.1, it.thresh + 0.08, t);
               if (p <= 0.01) {
                 tmpM.makeScale(0.001, 0.001, 0.001);
               } else {
-                tmpE.set(it.rx, it.ry, 0);
+                tmpE.set(it.rx, it.ry, it.rz);
                 tmpQ.setFromEuler(tmpE);
-                tmpS.setScalar(it.s * p);
-                tmpP.set(it.x, 0.05 + (1 - p) * 0.65, it.z);
+                tmpS.setScalar(it.s * (it.isBase ? 1.0 : p));
+                tmpP.set(it.ex, it.ey + (it.isBase ? 0 : (1 - p) * 0.42), it.ez);
                 tmpM.compose(tmpP, tmpQ, tmpS);
               }
-              isoData.flakes.setMatrixAt(i, tmpM);
+              isoData.shards.setMatrixAt(i, tmpM);
             });
-            isoData.flakes.instanceMatrix.needsUpdate = true;
+            isoData.shards.instanceMatrix.needsUpdate = true;
           }
 
           if (activeKey === "oplossing") {
             const p = smooth(0.02, 1.0, t);
-            // Doline zakt dieper & breder
-            karstData.doline.scale.set(1 + p * 3.8, 1 + p * 0.7, 1 + p * 3.8);
-            karstData.doline.position.y = 2.2 - p * 0.14;
+            karstData.dolineDisc.scale.set(0.65 + p * 0.95, 0.65 + p * 0.45, 0.65 + p * 0.95);
+            karstData.dolineDisc.position.y = 1.88 - p * 0.18;
+            karstData.pipe.scale.set(0.65 + p * 1.15, 1, 0.65 + p * 1.15);
 
-            // Karstpijp verbreedt
-            karstData.pipe.scale.set(0.6 + p * 2.2, 1, 0.6 + p * 2.2);
+            const shrink = Math.max(0.02, 1.0 - p * 0.96);
+            const showFill = shrink > 0.08;
+            karstData.plugL.visible = showFill;
+            karstData.plugR.visible = showFill;
+            karstData.plugL.scale.set(shrink, 1, 1);
+            karstData.plugL.position.x = -1.62 + shrink * 0.84;
+            karstData.plugR.scale.set(shrink, 1, 1);
+            karstData.plugR.position.x = 1.62 - shrink * 0.84;
 
-            // Opvulblokken wijken opzij → grot groeit letterlijk open!
-            const shrink = Math.max(0.02, 0.5 * (1 - p * 0.96));
-            const showFill = shrink > 0.03;
-            karstData.caveFillL.visible = showFill;
-            karstData.caveFillR.visible = showFill;
-            karstData.caveFillL.scale.set(shrink, 1, 1);
-            karstData.caveFillL.position.x = -1.55 + shrink * 1.55;
-            karstData.caveFillR.scale.set(shrink, 1, 1);
-            karstData.caveFillR.position.x = 1.55 - shrink * 1.55;
-
-            // Druipstenen groeien
-            const dripP = smooth(0.32, 1.0, t);
+            const dripP = smooth(0.28, 1.0, t);
             karstData.stalaTop.forEach((m) => {
               m.visible = dripP > 0.02;
-              m.scale.set(0.5 + dripP * 0.65, Math.max(0.05, dripP), 0.5 + dripP * 0.65);
+              m.scale.set(0.5 + dripP * 0.55, Math.max(0.05, dripP), 0.5 + dripP * 0.55);
             });
             karstData.stalaBot.forEach((m) => {
               m.visible = dripP > 0.02;
-              m.scale.set(0.5 + dripP * 0.65, Math.max(0.05, dripP), 0.5 + dripP * 0.65);
+              m.scale.set(0.5 + dripP * 0.55, Math.max(0.05, dripP), 0.5 + dripP * 0.55);
             });
 
-            // Ondergrondse rivier stijgt licht & stroomt
-            karstData.river.scale.y = 0.6 + p * 1.1;
-            karstData.spring.scale.set(0.5 + p * 0.85, 0.6 + p * 1.0, 0.5 + p * 0.9);
-
-            // Regendruppels
-            karstData.drops.forEach((d) => {
-              const ph = (nowSec * 1.05 + d.phase) % 1;
-              d.mesh.position.y = 3.4 - ph * 1.3;
-            });
+            karstData.river.scale.y = 0.65 + p * 0.9;
+            karstData.spring.scale.set(0.6 + p * 0.72, 0.8 + p * 0.4, 0.6 + p * 0.68);
+            animateRainStreaks(karstData.rain, nowSec);
           }
 
           if (activeKey === "oxidatie") {
-            const rustP = smooth(0.05, 0.92, t);
-            oxData.rustMat.opacity = rustP * 0.96;
-            oxData.rustCoat.scale.setScalar(1.0 + rustP * 0.015);
-
+            const bucket = Math.round(t * 50);
+            if (bucket !== oxData.lastBucket) {
+              oxData.lastBucket = bucket;
+              oxData.updateRustColors(t);
+            }
+            animateRainStreaks(oxData.rain, nowSec);
             oxData.grItems.forEach((it, i) => {
-              const p = smooth(it.thresh - 0.12, it.thresh + 0.08, t);
+              const p = it.isBase ? 1.0 : smooth(it.thresh - 0.12, it.thresh + 0.08, t);
               if (p <= 0.01) {
                 tmpM.makeScale(0.001, 0.001, 0.001);
               } else {
@@ -3279,9 +3996,9 @@
                 tmpQ.setFromEuler(tmpE);
                 tmpS.setScalar(it.s);
                 tmpP.set(
-                  lerp(it.start[0], it.end[0], p),
-                  lerp(it.start[1], it.end[1], p * p),
-                  lerp(it.start[2], it.end[2], p)
+                  it.isBase ? it.end[0] : lerp(it.start[0], it.end[0], p),
+                  it.isBase ? it.end[1] : lerp(it.start[1], it.end[1], p * p),
+                  it.isBase ? it.end[2] : lerp(it.start[2], it.end[2], p)
                 );
                 tmpM.compose(tmpP, tmpQ, tmpS);
               }
@@ -3292,26 +4009,28 @@
 
           if (activeKey === "biologisch") {
             const growP = smooth(0.0, 0.95, t);
-            bioData.treeGroup.scale.setScalar(0.42 + growP * 0.72);
+            bioData.treeGroup.scale.setScalar(0.55 + growP * 0.52);
             bioData.roots.forEach((m) => {
-              m.scale.set(0.45 + growP * 0.55, 0.3 + growP * 0.72, 0.45 + growP * 0.55);
+              m.scale.set(0.46 + growP * 0.54, 0.34 + growP * 0.66, 0.46 + growP * 0.54);
             });
-            bioData.rightRock.position.x = 1.22 + growP * 0.48;
+            bioData.rightRock.position.x = 1.16 + growP * 0.46;
             bioData.rightRock.rotation.z = -growP * 0.14;
-            bioData.lichens.forEach((m, i) => {
-              const lp = smooth(0.12 + i * 0.08, 0.65 + i * 0.06, t);
-              m.scale.setScalar(Math.max(0.01, lp));
-              m.visible = lp > 0.02;
-            });
+
+            const bucket = Math.round(t * 50);
+            if (bucket !== bioData.lastBucket) {
+              bioData.lastBucket = bucket;
+              bioData.updateLichenColors(t);
+            }
+
             bioData.dItems.forEach((it, i) => {
-              const p = smooth(it.thresh - 0.1, it.thresh + 0.08, t);
+              const p = it.isBase ? 1.0 : smooth(it.thresh - 0.1, it.thresh + 0.08, t);
               if (p <= 0.01) {
                 tmpM.makeScale(0.001, 0.001, 0.001);
               } else {
                 tmpE.set(it.rot[0] * p, it.rot[1] * p, it.rot[2] * p);
                 tmpQ.setFromEuler(tmpE);
-                tmpS.setScalar(it.s * p);
-                tmpP.set(it.x, it.y, it.z);
+                tmpS.setScalar(it.s * (it.isBase ? 1.0 : p));
+                tmpP.set(it.ex, it.ey, it.ez);
                 tmpM.compose(tmpP, tmpQ, tmpS);
               }
               bioData.debris.setMatrixAt(i, tmpM);
@@ -3319,11 +4038,11 @@
             bioData.debris.instanceMatrix.needsUpdate = true;
           }
 
-          // Erosie-stroom animeren (puin wordt actief weggevoerd)
           if (erosionGroup.visible) {
             carrySeeds.forEach((cs, i) => {
               const ph = (nowSec * 0.42 + cs.offset) % 1;
-              tmpP.set(-1.3 + ph * 6.0, 0.18 + Math.sin(ph * 18 + i) * 0.04, 1.75 + cs.zOff);
+              streamCurve.getPointAt(ph, sCurvePt);
+              tmpP.set(sCurvePt.x, sCurvePt.y + 0.08 + Math.sin(ph * 18 + i) * 0.03, sCurvePt.z + cs.zOff);
               tmpE.set(ph * 5, ph * 4, ph * 3);
               tmpQ.setFromEuler(tmpE);
               tmpS.setScalar(cs.s);
@@ -3335,7 +4054,7 @@
         }
 
         /* -----------------------------------------------------------------
-           BUITENRAND SVG LEADER LINES (schoon & overlapvrij)
+           HORIZONTALE BUITENRAND-LABELS (links & rechts, geen verticale kruislijnen)
            ----------------------------------------------------------------- */
         const SVG_NS = "http://www.w3.org/2000/svg";
         let labelNodes = [];
@@ -3391,54 +4110,40 @@
           if (W < 100 || H < 100) return;
           leaderSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-          const topMinY = 60, botMaxY = H - 62;
+          const topLimit = 72, botLimit = H - 72;
           const placed = [];
 
           labelNodes.forEach((n) => {
             if (!n.w) {
-              n.w = n.el.offsetWidth || 120;
+              n.w = n.el.offsetWidth || 132;
               n.h = n.el.offsetHeight || 26;
             }
             n.el.classList.toggle("selected", state.selectedLabelId === n.data.id);
             projV.set(n.data.world[0], n.data.world[1], n.data.world[2]).project(camera);
-            const ok = projV.z > -1 && projV.z < 1;
-            if (!ok) {
+            if (projV.z <= -1 || projV.z >= 1) {
               n.el.style.display = "none";
               return;
             }
             const ax = (projV.x * 0.5 + 0.5) * W;
             const ay = (-projV.y * 0.5 + 0.5) * H;
-            let lx = ax, ly = ay;
-            if (n.data.edge === "top") {
-              lx = clamp(ax, n.w / 2 + 16, W - n.w / 2 - 16);
-              ly = topMinY;
-            } else if (n.data.edge === "bottom") {
-              lx = clamp(ax, n.w / 2 + 16, W - n.w / 2 - 16);
-              ly = botMaxY;
-            } else if (n.data.edge === "left") {
-              lx = clamp(n.w / 2 + 14, 14, W * 0.28);
-              ly = clamp(ay, topMinY + 42, botMaxY - 40);
-            } else {
-              lx = clamp(W - n.w / 2 - 14, W * 0.72, W - 14);
-              ly = clamp(ay, topMinY + 42, botMaxY - 40);
-            }
-            placed.push({ n, ax, ay, lx, ly });
+            const isLeft = n.data.edge === "left";
+            const lx = isLeft ? (n.w / 2 + 16) : (W - n.w / 2 - 16);
+            const ly = clamp(ay, topLimit, botLimit);
+            placed.push({ n, ax, ay, lx, ly, isLeft });
           });
 
-          // Eenvoudige anti-overlap voor verticale paren op dezelfde zijde
-          const byEdge = (edge) => placed.filter((p) => p.n.data.edge === edge);
-          ["left", "right"].forEach((ed) => {
-            const arr = byEdge(ed).sort((a, b) => a.ly - b.ly);
+          // Anti-overlap verticale spreiding per zijde
+          [true, false].forEach((side) => {
+            const arr = placed.filter((p) => p.isLeft === side).sort((a, b) => a.ly - b.ly);
+            const minGap = 44;
             for (let i = 1; i < arr.length; i++) {
-              const gap = arr[i - 1].n.h + 10;
-              if (arr[i].ly - arr[i - 1].ly < gap) arr[i].ly = arr[i - 1].ly + gap;
+              if (arr[i].ly - arr[i - 1].ly < minGap) {
+                arr[i].ly = arr[i - 1].ly + minGap;
+              }
             }
-          });
-          ["top", "bottom"].forEach((ed) => {
-            const arr = byEdge(ed).sort((a, b) => a.lx - b.lx);
-            for (let i = 1; i < arr.length; i++) {
-              const minD = (arr[i - 1].n.w + arr[i].n.w) / 2 + 10;
-              if (arr[i].lx - arr[i - 1].lx < minD) arr[i].lx = arr[i - 1].lx + minD;
+            if (arr.length && arr[arr.length - 1].ly > botLimit) {
+              const shift = arr[arr.length - 1].ly - botLimit;
+              arr.forEach((p) => { p.ly = Math.max(topLimit, p.ly - shift); });
             }
           });
 
@@ -3448,20 +4153,20 @@
             p.n.el.style.left = `${p.lx.toFixed(1)}px`;
             p.n.el.style.top = `${p.ly.toFixed(1)}px`;
 
-            let sx = p.lx, sy = p.ly;
-            if (p.n.data.edge === "top") sy = p.ly + p.n.h / 2;
-            else if (p.n.data.edge === "bottom") sy = p.ly - p.n.h / 2;
-            else if (p.n.data.edge === "left") sx = p.lx + p.n.w / 2;
-            else sx = p.lx - p.n.w / 2;
+            const sx = p.isLeft ? (p.lx + p.n.w / 2) : (p.lx - p.n.w / 2);
+            const sy = p.ly;
+            const elbowX = p.isLeft
+              ? Math.min(p.ax - 10, sx + Math.max(18, (p.ax - sx) * 0.45))
+              : Math.max(p.ax + 10, sx - Math.max(18, (sx - p.ax) * 0.45));
 
-            const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${p.ax.toFixed(1)} ${p.ay.toFixed(1)}`;
+            const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${elbowX.toFixed(1)} ${sy.toFixed(1)} L ${p.ax.toFixed(1)} ${p.ay.toFixed(1)}`;
             addSvg("path", {
               d, fill: "none", stroke: "rgba(22,37,33,0.34)",
-              "stroke-width": sel ? "3.8" : "3.0", "stroke-linecap": "round"
+              "stroke-width": sel ? "3.8" : "3.0", "stroke-linecap": "round", "stroke-linejoin": "round"
             });
             addSvg("path", {
               d, fill: "none", stroke: sel ? "#d97706" : "#ffffff",
-              "stroke-width": sel ? "2.0" : "1.5", "stroke-linecap": "round"
+              "stroke-width": sel ? "2.0" : "1.5", "stroke-linecap": "round", "stroke-linejoin": "round"
             });
             addSvg("circle", {
               cx: p.ax.toFixed(1), cy: p.ay.toFixed(1),
