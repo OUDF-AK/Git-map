@@ -142,17 +142,17 @@
     if (st.tMax <= 10) {
       lines.push(`<strong>Vraag 1:</strong> Warmste maand is ${D.formatTempNl(st.tMax)} (≤ 10 °C) → eerste letter <strong>E</strong>.`);
       if (station.isHighMountain) {
-        lines.push(`<strong>2e letter:</strong> Ligt op ${station.elevation.toLocaleString('nl-NL')} m in het hooggebergte → <strong>H</strong> (Hochgebirge).`);
+        lines.push(`<strong>2e letter:</strong> Het blijft het hele jaar onder 0 °C (warmste maand ${D.formatTempNl(st.tMax)}) op ${station.elevation.toLocaleString('nl-NL')} m hoogte in het hooggebergte → <strong>H</strong> (Hooggebergte).`);
       } else if (st.tMax < 0) {
-        lines.push(`<strong>2e letter:</strong> Het blijft het hele jaar onder 0 °C (warmste maand ${D.formatTempNl(st.tMax)}) → <strong>F</strong> (Frost).`);
+        lines.push(`<strong>2e letter:</strong> Het blijft het hele jaar onder 0 °C (warmste maand ${D.formatTempNl(st.tMax)}) → <strong>F</strong> (Frost: noordpool/zuidpool).`);
       } else {
-        lines.push(`<strong>2e letter:</strong> Warmste maand ligt tussen 0 °C en 10 °C (${D.formatTempNl(st.tMax)}) → <strong>T</strong> (Tundra).`);
+        lines.push(`<strong>2e letter:</strong> Warmste maand ligt tussen 0 °C en 10 °C (${D.formatTempNl(st.tMax)}) → <strong>T</strong> (Toendra).`);
       }
     } else if (st.pYear <= 500) {
       lines.push(`<strong>Vraag 1:</strong> Warmste maand is ${D.formatTempNl(st.tMax)} (&gt; 10 °C) → door naar vraag 2.`);
       lines.push(`<strong>Vraag 2:</strong> Jaarneerslag is ${st.pYear} mm (≤ 500 mm) → eerste letter <strong>B</strong>.`);
       if (st.pYear <= 250) {
-        lines.push(`<strong>2e letter:</strong> Minder dan 250 mm per jaar (${st.pYear} mm) → <strong>W</strong> (Wüste / woestijn).`);
+        lines.push(`<strong>2e letter:</strong> Minder dan 250 mm per jaar (${st.pYear} mm) → <strong>W</strong> (Woestijn).`);
       } else {
         lines.push(`<strong>2e letter:</strong> Tussen 250 en 500 mm per jaar (${st.pYear} mm) → <strong>S</strong> (Steppe).`);
       }
@@ -180,7 +180,9 @@
 
   // ---------------- Equirectangular world map renderer ----------------
   const LAND_REGIONS = ['noord-amerika', 'zuid-amerika', 'europa', 'afrika', 'azie', 'oceanie', 'antarctica'];
-  const LAND_PATHS_MARKUP = (function () {
+  let cachedLandPathsMarkup = '';
+  function getLandPathsMarkup() {
+    if (cachedLandPathsMarkup) return cachedLandPathsMarkup;
     const geo = window.GEO_WORLD_PATHS;
     if (!geo) return '';
     const parts = [];
@@ -191,8 +193,9 @@
         parts.push(`<path d="${d}" />`);
       }
     }
-    return parts.join('');
-  })();
+    cachedLandPathsMarkup = parts.join('');
+    return cachedLandPathsMarkup;
+  }
   let wmClipUid = 0;
 
   function proj(lon, lat) {
@@ -217,17 +220,18 @@
       ? '../wereldkaart/assets/maps/world-climate-beck2023.png'
       : '../wereldkaart/assets/maps/world-relief-osm.png';
 
+    const landMarkup = getLandPathsMarkup();
     const clipId = 'wm-land-clip-' + (++wmClipUid);
-    const hasClip = LAND_PATHS_MARKUP.length > 0;
+    const hasClip = landMarkup.length > 0;
     const defsSvg = hasClip
-      ? `<defs><clipPath id="${clipId}">${LAND_PATHS_MARKUP}</clipPath></defs>`
+      ? `<defs><clipPath id="${clipId}">${landMarkup}</clipPath></defs>`
       : '';
     const climateBaseFill = opts.layer === 'climate'
       ? `<rect x="0" y="0" width="1000" height="500" fill="#E7E4D7" />`
       : '';
     const landLayerSvg = hasClip
       ? `<g clip-path="url(#${clipId})">${climateBaseFill}<image href="${bgImg}" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" /></g>
-         <g fill="none" stroke="#2D6282" stroke-width="0.6" opacity="0.72" pointer-events="none">${LAND_PATHS_MARKUP}</g>`
+         <g fill="none" stroke="#2D6282" stroke-width="0.6" opacity="0.72" pointer-events="none">${landMarkup}</g>`
       : `${climateBaseFill}<image href="${bgImg}" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" />`;
 
     const eqY = proj(0, 0).y;
@@ -681,11 +685,11 @@
           hint = `De totale jaarneerslag is <strong>${st.pYear} mm</strong>. Tussen 0–250 mm is het <strong>W</strong> (woestijn), tussen 250–500 mm is het <strong>S</strong> (steppe).`;
         } else if (trFoundFirst === 'E') {
           if (trStation.isHighMountain) {
-            hint = `Let op de hoogte-badge boven de grafiek: dit meetstation ligt op <strong>${trStation.elevation.toLocaleString('nl-NL')} m</strong> in het hooggebergte! Welke letter hoort bij <em>Hochgebirge</em>?`;
+            hint = `Let op de hoogte-badge boven de grafiek: dit meetstation ligt op <strong>${trStation.elevation.toLocaleString('nl-NL')} m</strong> in het hooggebergte! Welke letter hoort bij <em>Hooggebergte</em>?`;
           } else if (st.tMax < 0) {
             hint = `De warmste maand is <strong>${D.formatTempNl(st.tMax)}</strong> — zelfs in de zomer komt de rode lijn niet boven 0 °C uit (<em>Frost</em>).`;
           } else {
-            hint = `De warmste maand is <strong>${D.formatTempNl(st.tMax)}</strong> — dat ligt tussen 0 °C en 10 °C (<em>Tundra</em>).`;
+            hint = `De warmste maand is <strong>${D.formatTempNl(st.tMax)}</strong> — dat ligt tussen 0 °C en 10 °C (<em>Toendra</em>).`;
           }
         } else {
           hint = `Let op de gekleurde seizoensbanden (${trStation.hemisphere === 'NH' ? 'Noordelijk' : 'Zuidelijk'} Halfrond)! In de <strong>zomer</strong> is de droogste maand ${st.summerMinP} mm (natste ${st.summerMaxP} mm); in de <strong>winter</strong> is de droogste maand ${st.winterMinP} mm (natste ${st.winterMaxP} mm).`;
@@ -778,15 +782,15 @@
         hint = 'Hoeveel neerslag valt er per jaar in totaal?';
         opts = [
           { k: 'S', label: 'S — Steppe', sub: 'Er valt 250 tot 500 mm neerslag per jaar' },
-          { k: 'W', label: 'W — Wüste (woestijn)', sub: 'Er valt 0 tot 250 mm neerslag per jaar' }
+          { k: 'W', label: 'W — Woestijn', sub: 'Er valt 0 tot 250 mm neerslag per jaar' }
         ];
       } else if (trFoundFirst === 'E') {
         title = 'Tweede letter (hoofdletter) voor E-klimaat';
         hint = 'Let op zowel de hoogste temperatuur als de hoogteligging van het meetstation!';
         opts = [
-          { k: 'T', label: 'T — Tundra (toendra)', sub: 'In de zomer komt de temperatuur tussen 0 °C en 10 °C' },
-          { k: 'F', label: 'F — Frost (vorst)', sub: 'Het hele jaar kouder dan 0 °C (poolgebied)' },
-          { k: 'H', label: 'H — Hochgebirge (hooggebergte)', sub: 'Koud door grote hoogte in een gebergte' }
+          { k: 'T', label: 'T — Toendra', sub: 'In de zomer komt de temperatuur tussen 0 °C en 10 °C' },
+          { k: 'F', label: 'F — Frost (noordpool/zuidpool)', sub: 'Het hele jaar kouder dan 0 °C' },
+          { k: 'H', label: 'H — Hooggebergte', sub: 'Hele jaar kouder dan 0 °C door hoogteligging' }
         ];
       } else {
         title = `Tweede letter (kleine letter) voor ${trFoundFirst}-klimaat`;
@@ -920,7 +924,7 @@
       tag: 'Uitdaging',
       tagAmber: true,
       title: 'Zuidelijk Halfrond & Instinkers',
-      desc: 'O.a. Perth, Darwin, Sydney, Johannesburg, Zugspitze, Säntis, Mirny en Utqiaġvik! Kengetallen staan standaard uit.',
+      desc: 'O.a. Perth, Darwin, Sydney, Johannesburg, Aiguille du Midi, Aconcagua, Mirny en Utqiaġvik! Kengetallen staan standaard uit.',
       count: 8,
       firstOnly: false,
       defaultStats: false,

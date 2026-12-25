@@ -116,9 +116,9 @@
       Math.sin((x + 152) * 0.082) * 6.0 * (1.0 - N.smoothstep(-94, -76, x)) -
       3.0 * (1.0 - N.smoothstep(-125, -92, x));
 
-    // Middenloop (-82 .. +56): 4 uitgesproken, brede S-meanders!
+    // Middenloop (-82 .. +56): 4 uitgesproken, brede S-meanders (met scherpere Rijnknie bij Bazel)!
     const midEnv = N.smoothstep(-88, -62, x) * (1.0 - N.smoothstep(46, 68, x));
-    const meander1 = -16.5 * Math.exp(-Math.pow((x + 54) / 14.5, 2)); // Bocht richting -Z
+    const meander1 = -18.5 * Math.exp(-Math.pow((x + 58) / 13.5, 2)); // Rijnknie / bocht richting -Z
     const meander2 = +28.5 * Math.exp(-Math.pow((x + 22) / 15.5, 2)); // Grote meander +Z (stootoever + brede glij-oever!)
     const meander3 = -27.5 * Math.exp(-Math.pow((x - 12) / 15.0, 2)); // Grote tegenbocht -Z bij hoefijzermeer
     const meander4 = +25.0 * Math.exp(-Math.pow((x - 40) / 13.5, 2)); // Vierde grote meander +Z voor Nederland
@@ -325,6 +325,24 @@
       halfWidth: 2.6
     };
 
+    // 5b. Bodenmeer (Bodensee) aan de uitmonding van de Alpenrijn rond x = -82
+    this.bodensee = {
+      cx: -82.0,
+      cz: self.getMainRiverZ(-82.0, false) - 4.0,
+      rx: 12.0,
+      rz: 7.5,
+      waterY: self.getRiverWaterY(-82.0, false) + 0.08
+    };
+
+    // 5c. IJsselmeer (afgeschermde binnenzee in de noordelijke delta, alleen in natuurlijke modus)
+    this.ijsselmeer = {
+      cx: 144.0,
+      cz: -56.0,
+      rx: 13.5,
+      rz: 14.0,
+      waterY: SEA_Y + 0.04
+    };
+
     // 6. Delta-armen (Benedenloop in Nederland: meanderend stuk x=56..82, daarna splitsingen naar de Noordzee)
     const split1X = 82;
     const split1Z = self.getMainRiverZ(split1X, false);
@@ -336,12 +354,12 @@
       { x: 166, z: -22 },
       28
     );
-    // Noord-noordelijke tak: IJssel / noordelijke delta-arm
+    // Noord-noordelijke tak: IJssel mondt uit in het IJsselmeer
     const ijsselPts = sampleCubic(
       { x: 106, z: -15 },
-      { x: 124, z: -32 },
-      { x: 142, z: -46 },
-      { x: 162, z: -52 },
+      { x: 122, z: -32 },
+      { x: 134, z: -46 },
+      { x: 144, z: -55 },
       20
     );
     // Zuidelijke delta-arm (Maas-Waal vertakking)
@@ -352,6 +370,14 @@
       { x: 146, z: 32 },
       { x: 166, z: 36 },
       22
+    );
+    // Extra zuidelijke Zeeland/Zuid-Holland vertakking
+    const zeelandPts = sampleCubic(
+      { x: 118, z: self.getMainRiverZ(118, false) },
+      { x: 136, z: 36 },
+      { x: 152, z: 46 },
+      { x: 166, z: 52 },
+      20
     );
     // Midden-delta zijtakje tussen Waal en Lek
     const midDeltaPts = sampleCubic(
@@ -372,8 +398,9 @@
 
     this.deltaBranches = [
       { id: 'lek', name: 'Nederrijn / Lek', pts: lekPts, startW: 3.1, endW: 4.5 },
-      { id: 'ijssel', name: 'IJssel-arm', pts: ijsselPts, startW: 2.1, endW: 3.2 },
+      { id: 'ijssel', name: 'IJssel-arm', pts: ijsselPts, startW: 2.1, endW: 3.4 },
       { id: 'zuid', name: 'Zuidelijke delta-arm', pts: zuidArmPts, startW: 2.8, endW: 4.4 },
+      { id: 'zeeland', name: 'Zeeland / Haringvliet-arm', pts: zeelandPts, startW: 2.2, endW: 3.6 },
       { id: 'mid-delta', name: 'Midden-delta geul', pts: midDeltaPts, startW: 2.1, endW: 3.0 },
       { id: 'zuid-2', name: 'Waal-mondingsgeul', pts: southDelta2Pts, startW: 1.9, endW: 2.8 }
     ];
@@ -383,8 +410,8 @@
    * Geeft de kustlijn X op positie Z (voor mooie natuurlijke delta-lobben en kustboog).
    */
   RhineTerrain.prototype.getCoastlineX = function (z) {
-    // Delta steekt als een zachte waaier uit rond z = [-26 .. +28]
-    const deltaProtrusion = 10.5 * Math.exp(-Math.pow((z - 1) / 34.0, 2));
+    // Delta steekt als een brede waaier uit rond z = [-28 .. +44]
+    const deltaProtrusion = 12.0 * Math.exp(-Math.pow((z - 4) / 46.0, 2));
     const wave = Math.sin(z * 0.065) * 2.2 + Math.cos(z * 0.11 + 0.8) * 1.4;
     return X_COAST + deltaProtrusion + wave;
   };
@@ -548,7 +575,26 @@
       }
     }
 
-    // 6. Delta-armen in de benedenloop OF gekanaliseerde polders + hoge dijken + bodemdaling
+    // 5b. Bodenmeer (Bodensee) uitgraven + vlakke groene oeverstrook rondom
+    let inLake = 0;
+    if (this.bodensee && x > -100 && x < -64 && Math.abs(z - this.bodensee.cz) < 16) {
+      const lx = (x - this.bodensee.cx) / this.bodensee.rx;
+      const lz = (z - this.bodensee.cz + Math.sin(lx * 2.2) * 1.4) / this.bodensee.rz;
+      const r = Math.hypot(lx, lz);
+      if (r < 1.38) {
+        if (r < 1.0) {
+          const depthT = 1.0 - N.smoothstep(0.58, 1.0, r);
+          const bedY = this.bodensee.waterY - 2.6 * (0.42 + 0.58 * depthT);
+          y = N.lerp(y, bedY, 1.0 - N.smoothstep(0.84, 1.0, r));
+          inLake = Math.max(inLake, 1.0 - N.smoothstep(0.86, 1.0, r));
+        } else {
+          const shoreT = 1.0 - N.smoothstep(1.0, 1.38, r);
+          y = N.lerp(y, Math.min(y, this.bodensee.waterY + 1.05), shoreT * 0.72);
+        }
+      }
+    }
+
+    // 6. Delta-armen & IJsselmeer in de benedenloop OF gekanaliseerde polders + hoge dijken + bodemdaling
     let isArtificialDike = 0;
     let isSubsidedPolder = 0;
     let isDitch = 0;
@@ -564,6 +610,18 @@
           const bT = 1.0 - N.smoothstep(bw * 0.52, bw + 2.4, res.dist);
           y = N.lerp(y, brWaterY - 1.85, bT);
           inChannel = Math.max(inChannel, bT);
+        }
+      }
+
+      // IJsselmeer-kom (natuurlijke binnenzee in het noorden van de delta)
+      if (this.ijsselmeer && x > 124 && x < 162 && z < -36 && z > -76) {
+        const lx = (x - this.ijsselmeer.cx) / this.ijsselmeer.rx;
+        const lz = (z - this.ijsselmeer.cz) / this.ijsselmeer.rz;
+        const r = Math.hypot(lx, lz);
+        if (r < 1.15) {
+          const lakeT = 1.0 - N.smoothstep(0.76, 1.08, r);
+          y = N.lerp(y, SEA_Y - 2.2, lakeT);
+          inLake = Math.max(inLake, lakeT);
         }
       }
     } else if (x > 52) {
@@ -626,6 +684,16 @@
       }
     }
 
+    // Smalle duin-/afsluitdijkstrook tussen IJsselmeer en Noordzee (alleen natuurlijke modus)
+    if (!useCh && x > 154 && x < 166 && z < -40 && z > -73) {
+      const barrierEnv = Math.exp(-Math.pow((x - 159.5) / 2.6, 2)) * (1.0 - N.smoothstep(10, 16.5, Math.abs(z + 56.5)));
+      if (barrierEnv > 0.05) {
+        y = N.lerp(y, 1.4, barrierEnv * 0.88);
+        isCoastSand = Math.max(isCoastSand, barrierEnv * 0.65);
+        inLake = Math.max(0, inLake * (1.0 - barrierEnv));
+      }
+    }
+
     return {
       y: y,
       riverY: riverY,
@@ -635,6 +703,7 @@
       lowlandT: lowlandT,
       inChannel: inChannel,
       inOxbow: inOxbow,
+      inLake: inLake,
       isPointBar: isPointBar,
       isCutBank: isCutBank,
       isLevee: isLevee,
@@ -744,18 +813,19 @@
     const chBlend = this.channelBlend;
     const count = pos.count;
 
-    // Kleurenpalet (rijk, diep en natuurlijk museum-reliëf)
-    const cSnow = new THREE.Color(0xf4f7fa);
-    const cAlpineRock = new THREE.Color(0x52565b);
-    const cAlpineDark = new THREE.Color(0x3a3e43);
-    const cAlpineGrass = new THREE.Color(0x46663a);
-    const cHillForest = new THREE.Color(0x2e5332);
-    const cHillMeadow = new THREE.Color(0x496f3c);
-    const cLowlandGrass = new THREE.Color(0x436a3b);
-    const cKomgrond = new THREE.Color(0x325434);
+    // Kleurenpalet (rijk, warm en contrastrijk panorama-reliëf)
+    const cSnow = new THREE.Color(0xf6f9fc);
+    const cAlpineRock = new THREE.Color(0x6f6052);
+    const cAlpineDark = new THREE.Color(0x4b423b);
+    const cAlpineGrass = new THREE.Color(0x4c6e3d);
+    const cHillForest = new THREE.Color(0x315935);
+    const cHillMeadow = new THREE.Color(0x567d43);
+    const cLowlandGrass = new THREE.Color(0x4f7842);
+    const cKomgrond = new THREE.Color(0x365b37);
     const cSand = new THREE.Color(0xd2b884);
     const cGravel = new THREE.Color(0x8e897d);
     const cRiverBed = new THREE.Color(0x4d5f60);
+    const cLakeBed = new THREE.Color(0x355c66);
     const cSeaBed = new THREE.Color(0x1f4b63);
     // Gekanaliseerde polderkleuren (verdroogde landbouwpercelen, sloten, betonnen dijkvoet)
     const cPolderDry = new THREE.Color(0x8d9556);
@@ -847,6 +917,10 @@
       if (channelMix > 0.05) {
         const bedCol = x < -74 ? cGravel : (chBlend > 0.5 && x > 52 ? cConcrete : (x > 112 ? cSand : cRiverBed));
         cTmp.lerp(bedCol, N.clamp(channelMix * 0.85, 0, 0.9));
+      }
+
+      if (s.inLake > 0.05) {
+        cTmp.lerp(cLakeBed, N.clamp(s.inLake * 0.92, 0, 0.94));
       }
 
       if (y < SEA_Y - 0.15 && x > s.coastX - 4) {

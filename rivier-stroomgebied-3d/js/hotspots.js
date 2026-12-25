@@ -43,6 +43,9 @@
       const x = -86;
       const z = t.getMainRiverZ(x, false) + 6;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.8, z);
+    } else if (id === 'bodensee') {
+      const lk = t.bodensee;
+      outVec.set(lk.cx, lk.waterY + 4.2, lk.cz);
     } else if (id === 'zijrivier-moezel') {
       const x = -54;
       const z = -54;

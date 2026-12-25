@@ -38,6 +38,7 @@
     this._buildHumanGeography();
     this._buildChannelizedWorks();
     this._buildRiverBarges();
+    this._buildBodenseeBoat();
     this._buildAlpineClouds();
   }
 
@@ -62,8 +63,8 @@
       const z = N.lerp(-96, 96, rng());
       const s = this.terrain.sampleSurface(x, z, false);
 
-      // Niet in rivier, hoefijzermeer, zandbank of zee
-      if (s.inChannel > 0.08 || s.inOxbow > 0.08 || s.isPointBar > 0.15 || s.isCoastSand > 0.1) continue;
+      // Niet in rivier, hoefijzermeer, Bodensee, IJsselmeer, zandbank of zee
+      if (s.inChannel > 0.08 || s.inOxbow > 0.08 || s.inLake > 0.05 || s.isPointBar > 0.15 || s.isCoastSand > 0.1) continue;
       if (s.y < 0.7 || s.y > 30.5) continue;
       if (x > s.coastX - 6) continue;
 
@@ -266,41 +267,119 @@
       this.naturalLowlandGroup.add(mill);
     }
 
-    // 3. Kleine dijkhuizen / stadjes langs de midden- en benedenloop (Keulen / Rotterdam-sfeer)
-    const houseClusters = [
-      { x: 38, z: 42, count: 5, lowland: false },
-      { x: 88, z: -22, count: 5, lowland: true },
-      { x: 132, z: 14, count: 6, lowland: true }
+    // 3. Rijnsteden met warme terracotta-rode daken (InstancedMesh) + Dom van Keulen!
+    const self = this;
+    const cityClusters = [
+      { name: 'Bazel',     x: -62, z: self.terrain.getMainRiverZ(-62, false) + 10.5, count: 14, spread: 7.5, lowland: false },
+      { name: 'Mainz',     x: -47, z: self.terrain.getMainRiverZ(-47, false) + 12.0, count: 13, spread: 7.5, lowland: false },
+      { name: 'Koblenz',   x: -34, z: self.terrain.getMainRiverZ(-34, false) - 12.0, count: 12, spread: 7.0, lowland: false },
+      { name: 'Keulen',    x:  22, z: self.terrain.getMainRiverZ(22, false)  + 13.5, count: 18, spread: 9.5, lowland: false },
+      { name: 'Ruhr',      x:  44, z: self.terrain.getMainRiverZ(44, false)  - 13.5, count: 14, spread: 8.5, lowland: false },
+      { name: 'Arnhem',    x:  84, z: self.terrain.getMainRiverZ(84, false)  + 11.5, count: 12, spread: 7.5, lowland: true  },
+      { name: 'Rotterdam', x: 138, z: self.terrain.getMainRiverZ(138, false) + 10.5, count: 16, spread: 9.0, lowland: true  }
     ];
 
     const rng = N.createRNG(9031);
-    for (let c = 0; c < houseClusters.length; c++) {
-      const cl = houseClusters[c];
-      for (let h = 0; h < cl.count; h++) {
-        const hx = cl.x + (rng() - 0.5) * 8.5;
-        const hz = cl.z + (rng() - 0.5) * 8.5;
+    const midWalls = [];
+    const midRoofs = [];
+    const lowWalls = [];
+    const lowRoofs = [];
+    const dummy = new THREE.Object3D();
+
+    for (let c = 0; c < cityClusters.length; c++) {
+      const cl = cityClusters[c];
+      let placed = 0;
+      let tries = 0;
+      while (placed < cl.count && tries < cl.count * 12) {
+        tries++;
+        const hx = cl.x + (rng() - 0.5) * cl.spread * 2.0;
+        const hz = cl.z + (rng() - 0.5) * cl.spread * 1.7;
+        if (hx < -150 || hx > 156 || hz < -92 || hz > 92) continue;
         const s = this.terrain.sampleSurface(hx, hz, false);
-        if (s.inChannel > 0.05 || s.y < 0.6) continue;
+        if (s.inChannel > 0.05 || s.inOxbow > 0.05 || s.inLake > 0.05 || s.y < 0.6) continue;
+        if (hx > s.coastX - 4) continue;
 
-        const house = new THREE.Group();
-        house.position.set(hx, s.y - 0.05, hz);
-        house.rotation.y = rng() * Math.PI;
+        const w = 1.05 + rng() * 0.95;
+        const d = 0.85 + rng() * 0.65;
+        const bh = 0.95 + rng() * 0.85;
+        const rotY = rng() * Math.PI;
 
-        const w = 1.0 + rng() * 0.7;
-        const d = 0.8 + rng() * 0.5;
-        const bh = 0.85 + rng() * 0.55;
-        const box = new THREE.Mesh(new THREE.BoxGeometry(w, bh, d), wallMat);
-        box.position.y = bh * 0.5;
-        box.castShadow = true;
-        house.add(box);
+        dummy.position.set(hx, s.y + bh * 0.5 - 0.06, hz);
+        dummy.rotation.set(0, rotY, 0);
+        dummy.scale.set(w, bh, d);
+        dummy.updateMatrix();
+        const wallMatx = dummy.matrix.clone();
 
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 0.7, 4), roofMat);
-        roof.position.y = bh + 0.35;
-        roof.rotation.y = Math.PI / 4;
-        house.add(roof);
+        const roofR = Math.max(w, d) * 0.82;
+        const roofH = 0.72 + rng() * 0.25;
+        dummy.position.set(hx, s.y + bh + roofH * 0.5 - 0.08, hz);
+        dummy.rotation.set(0, rotY + Math.PI / 4, 0);
+        dummy.scale.set(roofR, roofH, roofR);
+        dummy.updateMatrix();
+        const roofMatx = dummy.matrix.clone();
 
-        (cl.lowland ? this.naturalLowlandGroup : this.group).add(house);
+        if (cl.lowland) {
+          lowWalls.push(wallMatx);
+          lowRoofs.push(roofMatx);
+        } else {
+          midWalls.push(wallMatx);
+          midRoofs.push(roofMatx);
+        }
+        placed++;
       }
+    }
+
+    const cityWallGeom = new THREE.BoxGeometry(1, 1, 1);
+    const cityWallMat = new THREE.MeshStandardMaterial({ color: 0xf0e7d6, roughness: 0.84 });
+    const cityRoofGeom = new THREE.ConeGeometry(1, 1, 4);
+    // Wit basismateriaal zodat setColorAt de terracotta-tinten niet te donker vermenigvuldigt!
+    const cityRoofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
+    const roofShades = [0xc8432b, 0xb83a24, 0xd45238, 0xa83825, 0xcf4a30];
+    const tmpCol = new THREE.Color();
+
+    function addCityBatch(walls, roofs, targetGroup) {
+      if (!walls.length) return;
+      const wInst = new THREE.InstancedMesh(cityWallGeom, cityWallMat, walls.length);
+      const rInst = new THREE.InstancedMesh(cityRoofGeom, cityRoofMat, roofs.length);
+      for (let i = 0; i < walls.length; i++) {
+        wInst.setMatrixAt(i, walls[i]);
+        rInst.setMatrixAt(i, roofs[i]);
+        tmpCol.setHex(roofShades[i % roofShades.length]);
+        rInst.setColorAt(i, tmpCol);
+      }
+      if (rInst.instanceColor) rInst.instanceColor.needsUpdate = true;
+      wInst.castShadow = true;
+      wInst.receiveShadow = true;
+      rInst.castShadow = true;
+      targetGroup.add(wInst);
+      targetGroup.add(rInst);
+    }
+
+    addCityBatch(midWalls, midRoofs, this.group);
+    addCityBatch(lowWalls, lowRoofs, this.naturalLowlandGroup);
+
+    // Subtiel herkenningspunt: Dom van Keulen (dubbele spits) bij het stadscluster Keulen
+    const domX = 22;
+    const domZ = this.terrain.getMainRiverZ(domX, false) + 12.5;
+    const domS = this.terrain.sampleSurface(domX, domZ, false);
+    if (domS.y >= 0.6 && domS.inChannel < 0.05) {
+      const cathedral = new THREE.Group();
+      cathedral.position.set(domX, domS.y - 0.1, domZ);
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.85 });
+      const nave = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.9, 3.6), stoneMat);
+      nave.position.y = 0.95;
+      nave.castShadow = true;
+      cathedral.add(nave);
+      for (let side = -1; side <= 1; side += 2) {
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.4, 0.65), stoneMat);
+        tower.position.set(side * 0.55, 1.7, 1.55);
+        tower.castShadow = true;
+        cathedral.add(tower);
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 6), darkRoofMat);
+        spire.position.set(side * 0.55, 4.5, 1.55);
+        cathedral.add(spire);
+      }
+      this.group.add(cathedral);
     }
   };
 
@@ -496,6 +575,35 @@
   };
 
   /**
+   * Rondvaartboot op het Bodenmeer (Bodensee).
+   */
+  RhineLandscape.prototype._buildBodenseeBoat = function () {
+    const lk = this.terrain.bodensee;
+    if (!lk) return;
+    const grp = new THREE.Group();
+    const hull = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.42, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.45 })
+    );
+    hull.position.y = 0.2;
+    grp.add(hull);
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(3.25, 0.14, 0.98),
+      new THREE.MeshStandardMaterial({ color: 0x1e4e6e, roughness: 0.5 })
+    );
+    stripe.position.y = 0.18;
+    grp.add(stripe);
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.38, 0.72),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+    );
+    deck.position.set(0.15, 0.56, 0);
+    grp.add(deck);
+    this.bodenseeBoat = grp;
+    this.group.add(grp);
+  };
+
+  /**
    * Zachte witte wolken hoog boven de Zwitserse Alpen (symboliseren ook neerslag/voeding).
    */
   RhineLandscape.prototype._buildAlpineClouds = function () {
@@ -560,6 +668,18 @@
       const wl = N.lerp(months[i0].waterLevel, months[i1].waterLevel, mf - i0);
       const risk = N.smoothstep(0.42, 0.85, wl);
       this.floodRiskMat.opacity = 0.14 + risk * (0.55 + Math.sin(this.time * 4.0) * 0.2);
+    }
+
+    // Rondvaartboot vaart rustig in een lus over het Bodenmeer
+    if (this.bodenseeBoat && this.terrain.bodensee) {
+      const lk = this.terrain.bodensee;
+      const a = this.time * 0.22;
+      const bx = lk.cx + Math.cos(a) * lk.rx * 0.56;
+      const bz = lk.cz + Math.sin(a) * lk.rz * 0.46;
+      const dx = -Math.sin(a) * lk.rx * 0.56;
+      const dz = Math.cos(a) * lk.rz * 0.46;
+      this.bodenseeBoat.position.set(bx, lk.waterY + 0.06, bz);
+      this.bodenseeBoat.rotation.y = Math.atan2(-dz, dx);
     }
 
     // Zachte wolkbeweging boven de Alpen

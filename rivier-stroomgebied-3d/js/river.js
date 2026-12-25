@@ -36,7 +36,9 @@
     this._buildMainRiverRibbon();
     this._buildTributaryRibbons();
     this._buildOxbowLake();
+    this._buildBodensee();
     this._buildDeltaRibbons();
+    this._buildIjsselmeer();
     this._buildNorthSea();
     this._buildChannelizedSiltJet();
     this._buildSourceGlacier();
@@ -416,33 +418,166 @@
   };
 
   /**
-   * Alpiene brongletsjer hoog in het Gotthardmassief die het smeltwater van de Rijn voedt.
+   * Bodenmeer (Bodensee): groot Alpiens meer waar de jonge Rijn vertraagt en grind laat bezinken.
    */
-  RhineWaterSystem.prototype._buildSourceGlacier = function () {
-    const geom = new THREE.PlaneGeometry(24, 18, 16, 12);
-    geom.rotateX(-Math.PI / 2);
+  RhineWaterSystem.prototype._buildBodensee = function () {
+    const lk = this.terrain.bodensee;
+    if (!lk) return;
+    const radialSegs = 28;
+    const ringSegs = 6;
+    const positions = [0, 0, 0];
+    const normals = [0, 1, 0];
+    const uvs = [0.5, 0.5];
+    const colors = [];
+    const indices = [];
 
-    const cx = this.terrain.bounds.X_SOURCE;
-    const cz = this.terrain.getMainRiverZ(cx + 2, false) - 2;
+    const cDeep = new THREE.Color(0x1f6e94);
+    const cShallow = new THREE.Color(0x46a2c2);
+    colors.push(cDeep.r, cDeep.g, cDeep.b);
+
+    const tmp = new THREE.Color();
+    for (let ir = 1; ir <= ringSegs; ir++) {
+      const rf = ir / ringSegs;
+      for (let ia = 0; ia < radialSegs; ia++) {
+        const ang = (ia / radialSegs) * Math.PI * 2;
+        const lx = Math.cos(ang) * rf;
+        const lz = Math.sin(ang) * rf;
+        const wx = lx * lk.rx;
+        const wz = lz * lk.rz - Math.sin(lx * 2.2) * 1.4 * rf;
+        positions.push(wx, 0, wz);
+        normals.push(0, 1, 0);
+        uvs.push(0.5 + lx * 0.5, 0.5 + lz * 0.5);
+        tmp.copy(cDeep).lerp(cShallow, Math.pow(rf, 1.35));
+        colors.push(tmp.r, tmp.g, tmp.b);
+      }
+    }
+
+    for (let ia = 0; ia < radialSegs; ia++) {
+      const next = (ia + 1) % radialSegs;
+      indices.push(0, 1 + next, 1 + ia);
+    }
+    for (let ir = 1; ir < ringSegs; ir++) {
+      const r0 = 1 + (ir - 1) * radialSegs;
+      const r1 = 1 + ir * radialSegs;
+      for (let ia = 0; ia < radialSegs; ia++) {
+        const next = (ia + 1) % radialSegs;
+        indices.push(r0 + ia, r0 + next, r1 + next, r0 + ia, r1 + next, r1 + ia);
+      }
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geom.setIndex(indices);
+
+    const mat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.16,
+      metalness: 0.18,
+      bumpMap: this.flowBump,
+      bumpScale: 0.08,
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide
+    });
+
+    this.bodenseeMesh = new THREE.Mesh(geom, mat);
+    this.bodenseeMesh.position.set(lk.cx, lk.waterY, lk.cz);
+    this.bodenseeMesh.receiveShadow = true;
+    this.group.add(this.bodenseeMesh);
+  };
+
+  /**
+   * IJsselmeer: rustige noordelijke binnenzee in de natuurlijke delta (verbergt bij Gekanaliseerd).
+   */
+  RhineWaterSystem.prototype._buildIjsselmeer = function () {
+    const lk = this.terrain.ijsselmeer;
+    if (!lk || !this.deltaGroup) return;
+    const geom = new THREE.CircleGeometry(1, 32);
+    geom.rotateX(-Math.PI / 2);
     const pos = geom.attributes.position;
     const cols = new Float32Array(pos.count * 3);
-    const cIce = new THREE.Color(0xcce7f5);
-    const cFirn = new THREE.Color(0xf1f7fb);
+    const cDeep = new THREE.Color(0x266d87);
+    const cShallow = new THREE.Color(0x3b869e);
+    const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
       const lx = pos.getX(i);
       const lz = pos.getZ(i);
+      const r = Math.min(1, Math.hypot(lx, lz));
+      pos.setX(i, lx * lk.rx);
+      pos.setZ(i, lz * lk.rz);
+      tmp.copy(cDeep).lerp(cShallow, Math.pow(r, 1.3));
+      cols[i * 3] = tmp.r;
+      cols[i * 3 + 1] = tmp.g;
+      cols[i * 3 + 2] = tmp.b;
+    }
+    geom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    geom.computeVertexNormals();
+
+    const mat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.19,
+      metalness: 0.15,
+      bumpMap: this.seaBump,
+      bumpScale: 0.09,
+      transparent: true,
+      opacity: 0.88,
+      side: THREE.DoubleSide
+    });
+
+    this.ijsselmeerMesh = new THREE.Mesh(geom, mat);
+    this.ijsselmeerMesh.position.set(lk.cx, lk.waterY, lk.cz);
+    this.ijsselmeerMesh.receiveShadow = true;
+    this.deltaGroup.add(this.ijsselmeerMesh);
+  };
+
+  /**
+   * Alpiene brongletsjertong die vanaf de hoge Alpentoppen richting de jonge Alpenrijn kronkelt.
+   */
+  RhineWaterSystem.prototype._buildSourceGlacier = function () {
+    const geom = new THREE.PlaneGeometry(34, 18, 28, 16);
+    geom.rotateX(-Math.PI / 2);
+
+    const cx = this.terrain.bounds.X_SOURCE + 10.5;
+    const cz = this.terrain.getMainRiverZ(this.terrain.bounds.X_SOURCE + 6, false) - 4.5;
+    const pos = geom.attributes.position;
+    const cols = new Float32Array(pos.count * 3);
+    const cIce = new THREE.Color(0x8cc9e6);
+    const cFirn = new THREE.Color(0xf5faff);
+    const tmp = new THREE.Color();
+
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i); // -17 .. +17
+      const lz = pos.getZ(i); // -9 .. +9
+      const u = (lx + 17) / 34; // 0 = hoog in de bergen, 1 = gletsjertong onderaan
+      const curveZ = Math.sin(u * Math.PI * 1.15) * 3.2;
+      const halfSpan = N.lerp(7.6, 3.6, Math.pow(u, 1.15));
+      const dLat = Math.abs(lz - curveZ) / halfSpan;
+      const endFade = (1.0 - N.smoothstep(0.84, 1.0, u)) * N.smoothstep(0.0, 0.12, u);
+      const body = Math.max(0, 1.0 - dLat * dLat) * endFade;
+
+      // Subtiele lengterichels & dwarse gletsjerspleten
+      const flowRidge = Math.sin((lz - curveZ) * 2.1) * 0.16;
+      const crevasse = Math.sin(u * 42.0 + Math.cos(lz * 0.6) * 1.4) * 0.14;
+      const thick = body * (2.55 + flowRidge + crevasse);
+
       const wx = cx + lx;
       const wz = cz + lz;
-      const distNorm = Math.sqrt((lx / 11.5) * (lx / 11.5) + (lz / 8.5) * (lz / 8.5));
-      const thick = Math.max(0, 1.0 - distNorm * distNorm) * 1.35;
-      const groundY = this.terrain.getElevationAt(wx, wz);
+      const groundY = this.terrain.getElevationAt(wx, wz, false);
       pos.setY(i, groundY + thick - 0.18);
 
-      const c = cIce.clone().lerp(cFirn, N.smoothstep(0.0, 0.85, thick));
-      cols[i * 3] = c.r;
-      cols[i * 3 + 1] = c.g;
-      cols[i * 3 + 2] = c.b;
+      const whiteMix = N.clamp(
+        N.smoothstep(0.35, 1.85, thick) * (1.0 - u * 0.48) + (crevasse > 0 ? 0.18 : -0.18),
+        0,
+        1
+      );
+      tmp.copy(cIce).lerp(cFirn, whiteMix);
+      cols[i * 3] = tmp.r;
+      cols[i * 3 + 1] = tmp.g;
+      cols[i * 3 + 2] = tmp.b;
     }
 
     geom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
@@ -450,14 +585,15 @@
 
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.34,
-      metalness: 0.06,
+      roughness: 0.30,
+      metalness: 0.08,
       transparent: true,
-      opacity: 0.90
+      opacity: 0.94
     });
 
     this.glacierMesh = new THREE.Mesh(geom, mat);
     this.glacierMesh.position.set(cx, 0, cz);
+    this.glacierMesh.castShadow = true;
     this.glacierMesh.receiveShadow = true;
     this.group.add(this.glacierMesh);
   };

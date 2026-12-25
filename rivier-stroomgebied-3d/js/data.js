@@ -183,6 +183,17 @@
       camera: { azimuth: -0.22, elevation: 0.38, distance: 86, target: { x: -86, y: 12, z: -2 } }
     },
     {
+      id: 'bodensee',
+      title: 'Bodenmeer (Bodensee)',
+      zone: 'bovenloop',
+      sectionIdx: 1,
+      locationLabel: 'Grens CH / D / A · Natuurlijke sedimentval',
+      explanation: 'In dit grote Alpenmeer valt de stroomsnelheid van de jonge Rijn tijdelijk sterk terug, waardoor grof grind en zand direct bezinken.',
+      detail: 'Het Bodenmeer werkt als een filter: het water stroomt er helder weer uit en vervolgt zijn weg via de Rijnknie bij Bazel richting het Duitse heuvelland.',
+      termKey: 'Sedimentatie (afzetting)',
+      camera: { azimuth: 0.18, elevation: 0.48, distance: 78, target: { x: -82, y: 12, z: -4 } }
+    },
+    {
       id: 'zijrivier-moezel',
       title: 'Zijrivier (Moezel)',
       zone: 'middenloop',
