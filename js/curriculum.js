@@ -126,6 +126,12 @@ window.CURRICULUM_DATA = [
             note: 'Basisschema én 2D-dwarsdoorsnede, animatie per proces, voorbeeldfoto’s per gesteente, sorteerspel en denkvragen'
           },
           {
+            title: 'Soorten verwering (3D)',
+            url: 'verwering/index.html',
+            type: '3D-model',
+            note: 'Mechanische (vorst & insolatie), chemische (oplossing & oxidatie) en biologische verwering, klimaatvergelijker, verschil met erosie, 6 casussen en quiz (7 vragen)'
+          },
+          {
             title: 'Grand Canyon: Ontstaan van een V-dal',
             url: 'modellen/grand-canyon-vdal.html',
             type: 'Animatie',
