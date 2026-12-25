@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klimaatsysteem van Köppen · Meneer vd Oudenaller</title>
+  <meta name="description" content="Leer klimaatgrafieken lezen en oefen het klimaatsysteem van Köppen (eerste 2 letters) met echte 1991–2020 klimaatdata, een interactief stappenplan, quiz en wereldkaart." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Sticky bovenbalk (ak-oudf.nl huisstijl: geen Digibord-modus-knop) -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
+        <div class="brand-text">
+          <h1 class="brand-title">Klimaatsysteem van Köppen</h1>
+          <span class="brand-sub">Klimaatgrafieken lezen, stappenplan &amp; oefenquiz (2 letters)</span>
+        </div>
+      </div>
+
+      <div class="topbar-right" aria-live="polite">
+        <div class="stat-pill stat-pill-hide-sm" title="Steden geoefend in het stappenplan">
+          <span>Getraind</span>
+          <strong id="headerTrained">0 / 26</strong>
+        </div>
+        <div class="stat-pill stat-pill-amber" title="Beste score in de Klimaat-Quiz">
+          <span>Quizscore</span>
+          <strong id="headerQuizScore">—</strong>
+        </div>
+        <a href="../index.html?klas=3" id="backHomeLink" class="back-link" aria-label="Terug naar startpagina">
+          <span aria-hidden="true">&larr;</span> Startpagina
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-tabbladenbalk -->
+  <nav class="tabbar" aria-label="Onderdelen van Klimaatsysteem van Köppen">
+    <div class="shell tabbar-inner">
+      <div class="tablist" id="mainTabList" role="tablist" aria-label="Kies een onderdeel">
+        <button type="button" class="tab-btn" role="tab" id="tab-uitleg" data-tab="uitleg" aria-selected="true" aria-controls="panel-uitleg">
+          <span class="tab-num">1</span> Uitleg &amp; Grafiek lezen
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-trainer" data-tab="trainer" aria-selected="false" aria-controls="panel-trainer">
+          <span class="tab-num">2</span> Stappenplan-Trainer <span class="tab-badge" id="badgeTrainer">0/26</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-quiz" data-tab="quiz" aria-selected="false" aria-controls="panel-quiz">
+          <span class="tab-num">3</span> Klimaat-Quiz <span class="tab-badge" id="badgeQuiz">—</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-kaart" data-tab="kaart" aria-selected="false" aria-controls="panel-kaart">
+          <span class="tab-num">4</span> Wereldkaart &amp; Spiekkaart
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <div class="shell">
+
+      <!-- =================================================================
+           TAB 1: UITLEG & GRAFIEK LEZEN
+           ================================================================= -->
+      <section id="panel-uitleg" role="tabpanel" aria-labelledby="tab-uitleg">
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 1 · Begrijpen &amp; aflezen</p>
+            <h2 class="section-title">Hoe lees je een klimaatgrafiek?</h2>
+            <p class="section-desc">
+              Een klimaatgrafiek laat het <strong>gemiddelde weer over 30 jaar (1991–2020)</strong> zien.
+              Klik op de onderdelen rond de grafiek van De Bilt of op de knoppen rechts om ze uit te lichten.
+            </p>
+          </div>
+        </div>
+
+        <!-- Kaart 1: De Bilt geannoteerde uitleggrafiek -->
+        <div class="card intro-card">
+          <div class="debilt-grid">
+            <div class="debilt-chart-col">
+              <div id="debiltChart"></div>
+              <p class="chart-hint">Beweeg of tik op een maand in de grafiek om de exacte temperatuur en neerslag te zien.</p>
+            </div>
+
+            <div class="debilt-info-col">
+              <h3 class="card-subhead">De 5 onderdelen van de grafiek</h3>
+              <div class="ann-btn-list" id="annBtnList"></div>
+
+              <div class="ann-detail" id="annDetail" aria-live="polite"></div>
+
+              <div class="mini-check" id="debiltCheck">
+                <p class="mini-check-kicker">Snelle checkvraag</p>
+                <p class="mini-check-q">In welke maand is het in De Bilt gemiddeld het warmst en hoe hoog is de temperatuur dan ongeveer?</p>
+                <div class="mini-check-opts" id="debiltCheckOpts"></div>
+                <div class="mini-check-fb" id="debiltCheckFb" hidden aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kaart 2: De 2 letters van Köppen ontdekken -->
+        <div class="section-intro section-intro-spaced">
+          <div>
+            <p class="section-kicker">Van grafiek naar klimaatcode</p>
+            <h2 class="section-title">De 2 letters van Köppen ontdekken</h2>
+            <p class="section-desc">
+              In de onderbouw hoef je alleen de <strong>eerste 2 letters</strong> van het klimaatsysteem van Köppen te kennen.
+              Kies eerst een hoofdletter (<strong>A–E</strong>) en daarna een tweede letter om echte klimaatgrafieken te vergelijken.
+            </p>
+          </div>
+        </div>
+
+        <div class="card explorer-card">
+          <div class="explorer-groups" id="explorerFirstBtns" role="group" aria-label="Kies hoofdklimaat A tot en met E"></div>
+          <div class="explorer-sub-bar" id="explorerSubBar" role="group" aria-label="Kies tweede letter"></div>
+
+          <div class="explorer-body">
+            <div class="explorer-chart-col">
+              <div id="explorerChart"></div>
+              <div class="guide-toggle-row" id="explorerGuideToggles">
+                <span class="mini-label">Hulplijnen:</span>
+                <button type="button" class="chip-toggle" data-exp-guide="10C" aria-pressed="false">10 °C</button>
+                <button type="button" class="chip-toggle" data-exp-guide="18C" aria-pressed="false">18 °C</button>
+                <button type="button" class="chip-toggle" data-exp-guide="-3C" aria-pressed="false">−3 °C</button>
+                <button type="button" class="chip-toggle" data-exp-guide="0C" aria-pressed="false">0 °C</button>
+                <button type="button" class="chip-toggle" data-exp-guide="seasons" aria-pressed="false">Zomer/Winter</button>
+              </div>
+            </div>
+
+            <div class="explorer-text-col" id="explorerDetail"></div>
+          </div>
+        </div>
+
+        <!-- Kaart 3: Inzichtbox Zuidelijk Halfrond (Rome vs. Perth) -->
+        <div class="card insight-card">
+          <div class="insight-head">
+            <span class="insight-badge">Belangrijk inzicht</span>
+            <h3 class="insight-title">Let op het Zuidelijk Halfrond! (Rome vs. Perth)</h3>
+            <p class="insight-desc">
+              Beide steden hebben een <strong>Cs-klimaat</strong> (droge zomer, natte winter), maar hun grafieken lijken elkaars spiegelbeeld!
+              Op het Zuidelijk Halfrond valt de <strong>zomer in december–februari</strong> (een dal in de grafiek is dus de winter).
+            </p>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-item">
+              <div id="compareRome"></div>
+              <p class="compare-cap"><strong>Rome (NH):</strong> berg in juli/augustus → zomer is warm en droog.</p>
+            </div>
+            <div class="compare-item">
+              <div id="comparePerth"></div>
+              <p class="compare-cap"><strong>Perth (ZH):</strong> dal in juni/juli → zomer (dec–feb) is warm en droog!</p>
+            </div>
+          </div>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" data-goto-tab="trainer">
+              Oefen zelf met het stappenplan <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: STAPPENPLAN-TRAINER
+           ================================================================= -->
+      <section id="panel-trainer" role="tabpanel" aria-labelledby="tab-trainer" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 2 · Begeleid oefenen</p>
+            <h2 class="section-title">Stappenplan-Trainer</h2>
+            <p class="section-desc">
+              Loop stap voor stap door jouw beslisboom om bij elke klimaatgrafiek de juiste <strong>2 letters</strong> te vinden.
+              De hulplijnen in de grafiek springen automatisch mee met de vraag die je beantwoordt.
+            </p>
+          </div>
+        </div>
+
+        <div class="trainer-toolbar card">
+          <div class="trainer-tb-left">
+            <label class="select-label" for="trainerCitySelect">Kies stad:</label>
+            <select id="trainerCitySelect" class="select-input"></select>
+            <button type="button" class="btn btn-sm" id="trainerRandomBtn">Willekeurige stad</button>
+          </div>
+          <div class="trainer-tb-right">
+            <label class="toggle-check">
+              <input type="checkbox" id="trainerHideCity" checked />
+              <span>Verberg plaatsnaam</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="trainerResetCityBtn">Opnieuw</button>
+          </div>
+        </div>
+
+        <div class="split-grid trainer-split">
+          <!-- Links: grafiek + meetwaarden -->
+          <div class="card">
+            <div id="trainerChart"></div>
+            <div class="stats-strip" id="trainerStatsStrip"></div>
+            <div class="guide-toggle-row">
+              <span class="mini-label">Hulplijnen:</span>
+              <button type="button" class="chip-toggle" data-tr-guide="10C" aria-pressed="false">10 °C</button>
+              <button type="button" class="chip-toggle" data-tr-guide="18C" aria-pressed="false">18 °C</button>
+              <button type="button" class="chip-toggle" data-tr-guide="-3C" aria-pressed="false">−3 °C</button>
+              <button type="button" class="chip-toggle" data-tr-guide="0C" aria-pressed="false">0 °C</button>
+              <button type="button" class="chip-toggle" data-tr-guide="seasons" aria-pressed="false">Zomer/Winter</button>
+            </div>
+          </div>
+
+          <!-- Rechts: interactieve beslisboom -->
+          <div class="card trainer-tree-card">
+            <div class="tree-header">
+              <h3 class="card-subhead">Interactief stappenplan</h3>
+              <span class="code-preview" id="trainerCodePreview">? ?</span>
+            </div>
+
+            <div class="tree-path" id="trainerPath" aria-live="polite"></div>
+
+            <div class="tree-step-box" id="trainerStepBox" aria-live="polite"></div>
+
+            <div class="tree-feedback" id="trainerFeedback" hidden aria-live="polite"></div>
+
+            <div class="trainer-reveal" id="trainerReveal" hidden aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: KLIMAAT-QUIZ
+           ================================================================= -->
+      <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 3 · Zelfstandig toetsen</p>
+            <h2 class="section-title">Klimaat-Quiz</h2>
+            <p class="section-desc">
+              Bepaal zelf de juiste Köppen-letters bij een onbekende klimaatgrafiek.
+              Na je antwoord zie je direct op de <strong>wereldkaart</strong> waar deze plek ligt en waarom het klimaat zo is.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quiz start / modusselectie -->
+        <div id="quizStartView" class="quiz-modes-grid"></div>
+
+        <!-- Quiz actieve vraag -->
+        <div id="quizPlayView" hidden>
+          <div class="quiz-progress-bar card">
+            <div class="quiz-prog-meta">
+              <strong id="quizModeTitle">Quiz</strong>
+              <span id="quizCounter">Vraag 1 van 10</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="quizProgressFill"></div>
+            </div>
+            <div class="quiz-prog-actions">
+              <span class="quiz-live-score" id="quizLiveScore">Score: 0</span>
+              <button type="button" class="btn btn-sm" id="quizExitBtn">Andere quiz</button>
+            </div>
+          </div>
+
+          <div class="split-grid quiz-split">
+            <div class="card">
+              <div id="quizChart"></div>
+              <div class="quiz-helpers-bar">
+                <label class="toggle-check">
+                  <input type="checkbox" id="quizShowStatsToggle" checked />
+                  <span>Toon kengetallen (min/max/som)</span>
+                </label>
+                <button type="button" class="btn btn-sm" id="quizToggleCheatBtn" aria-expanded="false" aria-controls="quizCheatBox">
+                  Hulp: spiek-stappenplan
+                </button>
+              </div>
+              <div class="stats-strip" id="quizStatsStrip"></div>
+              <div class="quiz-cheat-box" id="quizCheatBox" hidden></div>
+            </div>
+
+            <div class="card quiz-answer-card">
+              <div class="quiz-step-block">
+                <p class="quiz-step-label" id="quizFirstLabel">Stap 1 · Kies de eerste letter (hoofdletter)</p>
+                <div class="letter-grid-first" id="quizFirstBtns"></div>
+              </div>
+
+              <div class="quiz-step-block" id="quizSecondBlock" hidden>
+                <p class="quiz-step-label" id="quizSecondLabel">Stap 2 · Kies de tweede letter</p>
+                <div class="letter-grid-second" id="quizSecondBtns"></div>
+              </div>
+
+              <div class="quiz-submit-row">
+                <button type="button" class="btn btn-primary" id="quizSubmitBtn" disabled>Controleer antwoord</button>
+                <span class="quiz-selected-preview" id="quizSelectedPreview">Nog niet gekozen</span>
+              </div>
+
+              <div class="quiz-feedback" id="quizFeedback" hidden aria-live="polite"></div>
+
+              <div class="quiz-reveal-map-wrap" id="quizRevealMapWrap" hidden>
+                <div class="mini-map-bar">
+                  <strong id="quizRevealLocation">—</strong>
+                  <div class="map-layer-pills">
+                    <button type="button" class="pill-sm is-active" data-qmap-layer="relief">Reliëf</button>
+                    <button type="button" class="pill-sm" data-qmap-layer="climate">Klimaatzones</button>
+                  </div>
+                </div>
+                <div id="quizRevealMap"></div>
+                <p class="quiz-reveal-why" id="quizRevealWhy"></p>
+                <div class="quiz-next-row">
+                  <button type="button" class="btn btn-primary" id="quizNextBtn">Volgende vraag &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz eindscherm -->
+        <div id="quizSummaryView" class="card quiz-summary-card" hidden></div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: WERELDKAART & SPIEKKAART
+           ================================================================= -->
+      <section id="panel-kaart" role="tabpanel" aria-labelledby="tab-kaart" hidden>
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">Stap 4 · Overzicht &amp; naslag</p>
+            <h2 class="section-title">Wereldkaart met alle 26 klimaatstations</h2>
+            <p class="section-desc">
+              Filter op hoofdletter of wissel tussen <strong>Reliëf</strong> en <strong>Klimaatzones</strong>.
+              Klik op een pin om direct de klimaatgrafiek en de volledige stappenplan-afleiding te bekijken.
+            </p>
+          </div>
+        </div>
+
+        <div class="card map-explorer-card">
+          <div class="map-toolbar-top">
+            <div class="filter-pills" id="worldFilterBtns" role="group" aria-label="Filter stations op hoofdklimaat"></div>
+            <div class="map-layer-pills" id="worldLayerBtns" role="group" aria-label="Kies kaartlaag">
+              <button type="button" class="pill-sm is-active" data-wmap-layer="relief">Reliëf</button>
+              <button type="button" class="pill-sm" data-wmap-layer="climate">Klimaatzones (Beck 2023)</button>
+            </div>
+          </div>
+
+          <div class="world-split">
+            <div class="world-map-col">
+              <div id="worldMapStage"></div>
+              <p class="map-caption-note">
+                Kaartlagen: OpenStreetMap / Terrarium DEM (reliëf) en Beck et al. 2023, <em>Scientific Data</em> (Köppen-Geiger, CC BY 4.0).
+                Stippellijnen: evenaar (0°), keerkringen (±23,5°) en poolcirkels (±66,5°).
+              </p>
+            </div>
+
+            <div class="world-station-col">
+              <div id="worldStationChart"></div>
+              <div id="worldStationDetail" class="world-station-detail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spiekkaart (PDF pagina 1–3) -->
+        <div class="card cheat-sheet-card" id="printableCheatSheet">
+          <div class="cheat-sheet-head">
+            <div>
+              <p class="section-kicker">Samenvatting &amp; spiekkaart</p>
+              <h2 class="section-title">Stappenplan &amp; overzichtstabel Köppen (2 letters)</h2>
+            </div>
+            <button type="button" class="btn btn-sm no-print" id="printCheatBtn">Print spiekkaart</button>
+          </div>
+
+          <div class="cheat-grid">
+            <div class="cheat-col">
+              <h3 class="card-subhead">Eerste letter bepalen</h3>
+              <ol class="cheat-steps">
+                <li>
+                  <strong>Vraag 1:</strong> Is de temperatuur in de <em>warmste maand</em> hoger dan <strong>10 °C</strong>?
+                  <div class="cheat-branches">
+                    <span class="cheat-branch cheat-branch-no">Nee (≤ 10 °C) &rarr; <strong>E</strong></span>
+                    <span class="cheat-branch cheat-branch-yes">Ja (&gt; 10 °C) &rarr; ga naar Vraag 2</span>
+                  </div>
+                </li>
+                <li>
+                  <strong>Vraag 2:</strong> Is de totale neerslag per jaar meer dan <strong>500 mm</strong>?
+                  <div class="cheat-branches">
+                    <span class="cheat-branch cheat-branch-no">Nee (≤ 500 mm) &rarr; <strong>B</strong></span>
+                    <span class="cheat-branch cheat-branch-yes">Ja (&gt; 500 mm) &rarr; ga naar Vraag 3</span>
+                  </div>
+                </li>
+                <li>
+                  <strong>Vraag 3:</strong> Wat is de temperatuur in de <em>koudste maand</em>?
+                  <div class="cheat-branches">
+                    <span class="cheat-branch">Lager dan <strong>−3 °C</strong> &rarr; <strong>D</strong></span>
+                    <span class="cheat-branch">Tussen <strong>−3 °C en 18 °C</strong> &rarr; <strong>C</strong></span>
+                    <span class="cheat-branch">Hoger dan <strong>18 °C</strong> &rarr; <strong>A</strong></span>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="cheat-tip-box">
+                <strong>Tip:</strong> Kijk op de rode lijn eerst of de warmste maand in juli (Noordelijk Halfrond) of in januari (Zuidelijk Halfrond) valt.
+              </div>
+            </div>
+
+            <div class="cheat-col">
+              <h3 class="card-subhead">Tweede letter bepalen</h3>
+              <table class="cheat-table">
+                <thead>
+                  <tr>
+                    <th>Klimaat</th>
+                    <th>Letter</th>
+                    <th>Betekenis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td rowspan="3"><strong>A, C en D</strong><br /><span class="tbl-sub">Wanneer valt de neerslag?</span></td>
+                    <td><span class="letter-pill">f</span></td>
+                    <td><strong>Fehlt:</strong> droge periode ontbreekt</td>
+                  </tr>
+                  <tr>
+                    <td><span class="letter-pill">s</span></td>
+                    <td><strong>Sommertrocken:</strong> droge zomer, natte winter</td>
+                  </tr>
+                  <tr>
+                    <td><span class="letter-pill">w</span></td>
+                    <td><strong>Wintertrocken:</strong> droge winter, natte zomer</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="2"><strong>B</strong><br /><span class="tbl-sub">Hoeveel neerslag?</span></td>
+                    <td><span class="letter-pill letter-pill-b">S</span></td>
+                    <td><strong>Steppe:</strong> 250 tot 500 mm per jaar</td>
+                  </tr>
+                  <tr>
+                    <td><span class="letter-pill letter-pill-b">W</span></td>
+                    <td><strong>Wüste:</strong> woestijn, 0 tot 250 mm per jaar</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="3"><strong>E</strong><br /><span class="tbl-sub">Temperatuur &amp; hoogte</span></td>
+                    <td><span class="letter-pill letter-pill-e">T</span></td>
+                    <td><strong>Tundra:</strong> zomer tussen 0 °C en 10 °C</td>
+                  </tr>
+                  <tr>
+                    <td><span class="letter-pill letter-pill-e">F</span></td>
+                    <td><strong>Frost:</strong> hele jaar kouder dan 0 °C</td>
+                  </tr>
+                  <tr>
+                    <td><span class="letter-pill letter-pill-e">H</span></td>
+                    <td><strong>Hochgebirge:</strong> koud door grote hoogte</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="shell footer-inner">
+      <span>Meneer vd Oudenaller · Aardrijkskunde · ak-oudf.nl</span>
+      <span>Klimaatdata: <a href="https://meteostat.net/" target="_blank" rel="noopener">Meteostat / WMO</a> 1991–2020 (CC BY 4.0) · Kaartlagen: Beck et al. (2023, CC BY 4.0) &amp; OpenStreetMap / Terrarium DEM</span>
+    </div>
+  </footer>
+
+  <script src="js/stations.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

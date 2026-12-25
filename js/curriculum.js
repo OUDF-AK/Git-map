@@ -75,7 +75,14 @@ window.CURRICULUM_DATA = [
         id: 'k1-h2',
         title: 'H2 Grote natuurlandschappen op aarde',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Klimaatsysteem van Köppen (2 letters)',
+            url: 'koppen-klimaat/index.html?from=1',
+            type: 'Uitleg & Oefening',
+            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte WMO-weerstations 1991–2020), interactief stappenplan, oefenquiz met wereldkaart-onthulling en spiekkaart'
+          }
+        ]
       },
       {
         id: 'k1-h4',
@@ -186,6 +193,12 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
+            title: 'Klimaatsysteem van Köppen (2 letters)',
+            url: 'koppen-klimaat/index.html',
+            type: 'Uitleg & Oefening',
+            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte WMO-weerstations 1991–2020), interactief stappenplan, oefenquiz (o.a. VS-ronde) met wereldkaart-onthulling en spiekkaart'
+          },
+          {
             title: 'Opbouw van een Amerikaanse stad (Chicago)',
             url: 'modellen/chicago-opbouw.html',
             type: 'Interactieve kaart',
@@ -260,19 +273,6 @@ window.CURRICULUM_DATA = [
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
             note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
-          }
-        ]
-      },
-      {
-        id: 'kaarten-vaardigheden',
-        title: 'Kaartvaardigheden (Klas 1)',
-        description: '',
-        links: [
-          {
-            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
-            url: 'kaartvaardigheden/index.html?from=kaarten',
-            type: 'Interactieve kaart',
-            note: 'Oefen de 4 kaartelementen, kaartsoorten, 2 kaarten vergelijken (Canada, Australië & Nederland), schaal omrekenen met traptabel & liniaal, atlaszoekingangen en de Kaart-Challenge'
           }
         ]
       }

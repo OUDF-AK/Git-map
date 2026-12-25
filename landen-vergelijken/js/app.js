@@ -168,7 +168,8 @@
     pyramidMaxYear: 2025,
     pyramidPlaying: false,
     pyramidTimer: null,
-    pyramidDatasets: {}
+    pyramidDatasets: {},
+    pyramidScaleMax: 10
   };
 
   // DOM-referenties
@@ -913,6 +914,7 @@
     const newMap = {};
     let minY = Infinity;
     let maxY = -Infinity;
+    let allYearsMax = 0;
 
     results.forEach((ds, idx) => {
       const iso = targets[idx].iso3;
@@ -920,10 +922,19 @@
       if (ds && ds.years && ds.years.length > 0) {
         minY = Math.min(minY, ds.years[0]);
         maxY = Math.max(maxY, ds.years[ds.years.length - 1]);
+        ds.years.forEach((yr) => {
+          const groups = ds.byYear[yr] || [];
+          groups.forEach((g) => {
+            if (g.male > allYearsMax) allYearsMax = g.male;
+            if (g.female > allYearsMax) allYearsMax = g.female;
+          });
+        });
       }
     });
 
     state.pyramidDatasets = newMap;
+    state.pyramidScaleMax =
+      allYearsMax > 0 ? Pyramid.computeNiceMaxPct(allYearsMax * 1.05) : 10;
     if (Number.isFinite(minY) && Number.isFinite(maxY)) {
       state.pyramidMinYear = minY;
       state.pyramidMaxYear = maxY;
@@ -943,24 +954,18 @@
     const compare = state.compareIso ? state.byIso.get(state.compareIso) : null;
     const targets = compare ? [primary, compare] : [primary];
 
-    // Bereken gedeelde horizontale schaal over de getoonde landen in dit jaar
-    let sharedMax = 0;
     const resolved = targets.map((c) => {
       const ds = state.pyramidDatasets[c.iso3];
       const yr = ds ? pickClosestYear(ds.years, state.pyramidYear) : null;
       const groups = ds && yr !== null ? ds.byYear[yr] : [];
-      groups.forEach((g) => {
-        if (g.male > sharedMax) sharedMax = g.male;
-        if (g.female > sharedMax) sharedMax = g.female;
-      });
       return { country: c, ds, year: yr, groups };
     });
 
-    const scaleMax = Pyramid.computeNiceMaxPct(sharedMax * 1.06);
+    const scaleMax = state.pyramidScaleMax || 10;
     if (els.pyramidScaleNote) {
       els.pyramidScaleNote.textContent = compare
-        ? `Gelijke schaal (0–${scaleMax}%) · % van totale bevolking`
-        : `Schaal 0–${scaleMax}% · % van totale bevolking`;
+        ? `Vaste gelijke schaal (${state.pyramidMinYear}–${state.pyramidMaxYear}: 0–${scaleMax}%) · % van totale bevolking`
+        : `Vaste schaal (${state.pyramidMinYear}–${state.pyramidMaxYear}: 0–${scaleMax}%) · % van totale bevolking`;
     }
 
     els.pyramidGrid.className = `pyramid-grid ${compare ? 'is-dual' : 'is-single'}`;
