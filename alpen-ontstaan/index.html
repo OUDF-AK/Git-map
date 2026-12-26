@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
   <style>
     :root {
       --bg-page: #f3efe6;
@@ -1295,6 +1297,388 @@
       line-height: 1;
     }
 
+    /* ================= VIEW SWITCHER & BOVENAANZICHT KAART ================= */
+    .stage-switcher-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .view-switch-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-switch-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .view-switch-btn:hover {
+      background: rgba(22, 39, 34, 0.06);
+      color: var(--fg);
+    }
+
+    .view-switch-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.22);
+    }
+
+    .stage-view-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #cfe2f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #alpsMapSvg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-legend {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 6;
+      background: rgba(252, 250, 245, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 11px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--fg);
+      max-width: 215px;
+    }
+
+    .map-legend-title {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 1px;
+    }
+
+    .map-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.25;
+    }
+
+    .leg-swatch {
+      width: 18px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(22, 39, 34, 0.25);
+    }
+
+    .leg-line {
+      width: 18px;
+      height: 0;
+      flex-shrink: 0;
+    }
+
+    /* ================= PHOTO SHOWCASE CARD ================= */
+    .photo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .photo-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .photo-tab:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .photo-tab[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .photo-thumb-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      overflow: hidden;
+      background: #e9e4d8;
+      cursor: zoom-in;
+      aspect-ratio: 16 / 10;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .photo-thumb-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 5px 14px rgba(22, 39, 34, 0.14);
+    }
+
+    .photo-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-zoom-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(22, 37, 33, 0.80);
+      color: #fcfaf5;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .photo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      text-align: center;
+      background: linear-gradient(160deg, #f3efe6, #e5e0d4);
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .photo-fallback strong {
+      color: var(--fg);
+      font-size: 0.83rem;
+    }
+
+    .photo-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.22;
+    }
+
+    .photo-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #243832;
+      line-height: 1.44;
+    }
+
+    .photo-credit {
+      font-size: 0.72rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .photo-credit a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .callout-photo-btn {
+      margin-top: 5px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .callout-photo-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ================= LIGHTBOX MODAL ================= */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(16, 28, 24, 0.74);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox-dialog {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.36);
+      max-width: 760px;
+      width: 100%;
+      max-height: 92vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-img-wrap {
+      background: #141b19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 58vh;
+      min-height: 220px;
+      overflow: hidden;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-body {
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lightbox-title {
+      margin: 4px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.18;
+    }
+
+    .lightbox-close {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lightbox-close:hover {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+
+    .lightbox-alt-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .lightbox-credit {
+      font-size: 0.76rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+
+    .lightbox-credit a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     /* ================= RESPONSIVE ================= */
     @media (max-width: 1020px) {
       html, body {
@@ -1388,7 +1772,15 @@
     <!-- ========== MAIN WORKSPACE ========== -->
     <main class="workspace">
       <!-- LEFT STAGE (~62%) -->
-      <section class="stage-col" aria-label="Interactieve dwarsdoorsnede van de Alpen">
+      <section class="stage-col" aria-label="Interactieve dwarsdoorsnede en kaart van de Alpen">
+        <div class="stage-switcher-bar">
+          <div class="view-switch-pills" role="group" aria-label="Kies weergave">
+            <button type="button" class="view-switch-btn" id="btnViewCross" aria-pressed="true">Dwarsdoorsnede</button>
+            <button type="button" class="view-switch-btn" id="btnViewMap" aria-pressed="false">Kaart (bovenaanzicht)</button>
+          </div>
+          <span class="stage-view-hint" id="stageViewHint">A (Noord) ↔ B (Zuid) · Klik op een label voor uitleg &amp; foto</span>
+        </div>
+
         <div class="scene-card">
           <div class="scene-inner" id="sceneInner">
             <canvas id="alpsCanvas" width="1000" height="600"></canvas>
@@ -1414,6 +1806,49 @@
             </svg>
           </div>
 
+          <div class="map-inner" id="mapInner" hidden>
+            <svg id="alpsMapSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactieve bovenaanzichtkaart van het Alpengebied van 150 miljoen jaar geleden tot heden">
+              <defs>
+                <linearGradient id="mapSeaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c3dced" />
+                  <stop offset="50%" stop-color="#a8cde4" />
+                  <stop offset="100%" stop-color="#8bbad9" />
+                </linearGradient>
+                <linearGradient id="mapTethysGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2b7cb3" />
+                  <stop offset="100%" stop-color="#14517f" />
+                </linearGradient>
+                <filter id="mapLabelShadow" x="-15%" y="-25%" width="130%" height="160%">
+                  <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#162521" flood-opacity="0.18" />
+                </filter>
+                <marker id="mapArrowRed" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M1 1.5L10.5 6L1 10.5L3.2 6Z" fill="#b45309" stroke="#fcfaf5" stroke-width="0.9" stroke-linejoin="round" />
+                </marker>
+                <marker id="mapArrowDark" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M1 1.5L10.5 6L1 10.5L3.2 6Z" fill="#1f4539" stroke="#fcfaf5" stroke-width="0.8" stroke-linejoin="round" />
+                </marker>
+              </defs>
+              <g id="mapSeaBg"></g>
+              <g id="mapRefLand"></g>
+              <g id="mapTethysLayer"></g>
+              <g id="mapPlatesLayer"></g>
+              <g id="mapAlpsArcLayer"></g>
+              <g id="mapCutlineLayer"></g>
+              <g id="mapLabelsLayer"></g>
+              <g id="mapChromeLayer"></g>
+            </svg>
+
+            <div class="map-legend" aria-label="Kaartlegenda">
+              <div class="map-legend-title">Legenda</div>
+              <div class="map-legend-item"><span class="leg-swatch" style="background:linear-gradient(180deg,#2b7cb3,#14517f);"></span>Alpiene Tethysoceaan</div>
+              <div class="map-legend-item"><span class="leg-swatch" style="background:#d9cda9;"></span>Europese plaat (noord)</div>
+              <div class="map-legend-item"><span class="leg-swatch" style="background:#cfa878;"></span>Adriatische plaat (zuid)</div>
+              <div class="map-legend-item"><span class="leg-line" style="border-top:2.5px solid #9a3412;"></span>Subductiegrens (▲)</div>
+              <div class="map-legend-item"><span class="leg-swatch" style="background:#7e877e;"></span>Geplooide Alpenboog</div>
+              <div class="map-legend-item"><span class="leg-line" style="border-top:2.5px dashed #1f4539;"></span>Snijlijn A–B (doorsnede)</div>
+            </div>
+          </div>
+
           <div class="scene-time-badge" aria-live="polite">
             <span class="scene-phase-dot" id="scenePhaseDot"></span>
             <span class="scene-time-main" id="sceneAgeText">ca. 150 mln jaar geleden</span>
@@ -1427,6 +1862,7 @@
             <div>
               <div class="scene-callout-title" id="calloutTitle"></div>
               <div class="scene-callout-text" id="calloutText"></div>
+              <button type="button" class="callout-photo-btn" id="calloutPhotoBtn" hidden>Bekijk foto uit het echt</button>
             </div>
             <button type="button" class="callout-close" id="calloutClose" aria-label="Sluit toelichting">×</button>
           </div>
@@ -1517,6 +1953,30 @@
             <div class="section-label">Kernbegrippen in deze fase (klik voor uitleg)</div>
             <div class="chip-row" id="termChipRow"></div>
             <div class="term-def-box" id="termDefBox">Klik op een begrip om de betekenis op 2 havo/vwo-niveau te zien.</div>
+          </section>
+
+          <!-- Real-world photo card (Wikimedia Commons + local img/*.jpg + lightbox) -->
+          <section class="photo-card" id="photoShowcaseCard" aria-label="Foto uit de werkelijkheid">
+            <div class="photo-card-head">
+              <div class="section-label" style="margin:0;">In het echt · foto</div>
+              <div class="photo-tabs-row" id="photoTabsRow" role="group" aria-label="Kies voorbeeldfoto"></div>
+            </div>
+            <button type="button" class="photo-thumb-btn" id="photoOpenBtn" aria-label="Vergroot foto in groot venster">
+              <img id="photoCardImg" src="" alt="" />
+              <div class="photo-fallback" id="photoCardFallback" hidden>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <path d="M21 15l-5-5L5 21"></path>
+                </svg>
+                <strong id="photoFallbackTitle">Foto laden…</strong>
+                <span>Klik hieronder op de Wikimedia Commons-link of plaats het bestand in <code>img/</code>.</span>
+              </div>
+              <span class="photo-zoom-badge">Vergroot foto</span>
+            </button>
+            <h3 class="photo-title" id="photoCardTitle"></h3>
+            <p class="photo-desc" id="photoCardDesc"></p>
+            <div class="photo-credit" id="photoCardCredit"></div>
           </section>
 
           <!-- Tablecloth analogy with didactic nuance -->
@@ -1634,6 +2094,31 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Foto-lightbox modal -->
+  <div class="lightbox-backdrop" id="photoLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-img-wrap">
+        <img class="lightbox-img" id="lbImg" src="" alt="" />
+        <div class="photo-fallback" id="lbFallback" hidden style="min-height:220px;">
+          <strong id="lbFallbackTitle">Afbeelding tijdelijk niet geladen</strong>
+          <span>Bekijk het origineel via de Wikimedia Commons-link hieronder.</span>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-head">
+          <div>
+            <span class="badge badge-green" id="lbBadge">In het echt</span>
+            <h3 class="lightbox-title" id="lbTitle"></h3>
+          </div>
+          <button type="button" class="lightbox-close" id="lbClose" aria-label="Sluit grote foto">×</button>
+        </div>
+        <p class="photo-desc" id="lbDesc" style="font-size:0.9rem;"></p>
+        <div class="lightbox-alt-note" id="lbAlt"></div>
+        <div class="lightbox-credit" id="lbCredit"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1961,6 +2446,106 @@
       ];
 
       /* =====================================================================
+       * 1B. ECHTE FOTO'S (Wikimedia Commons API + lokale img/*.jpg fallback)
+       * ===================================================================== */
+      const REAL_PHOTOS = {
+        zeebodem: {
+          key: "zeebodem",
+          tab: "Fossiel",
+          badge: "Fase 1 & 4 · Zeebodem & fossielen",
+          title: "Ammonietfossiel in kalksteen",
+          alt: "Spiraalvormig fossiel van een ammoniet ingebed in lichtgrijs tot crème kalksteen (oude zeebodem).",
+          desc: "Wat zie je hier? Een spiraalvormig fossiel van een uitgestorven zeedier (ammoniet) in gelaagd kalksteen. Zulke kalklagen ontstonden diep op de bodem van de Tethysoceaan en liggen nu door plooiing hoog in de Alpen — het directe antwoord op de instapvraag!",
+          localImg: "img/zeebodem-sediment.jpg",
+          repoFallback: "../gesteentekringloop/img/kalksteen.jpg",
+          wikiFile: "File:Ammonite_in_limestone_(Mesozoic).jpg",
+          wikiSearch: "ammonite fossil limestone",
+          credit: "Wikimedia Commons (open licentie)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Ammonite_in_limestone_(Mesozoic).jpg"
+        },
+        plooiing: {
+          key: "plooiing",
+          tab: "Plooiing",
+          badge: "Fase 2–3 · Plooiingsgebergte",
+          title: "Geplooide gesteentelagen in de Alpen",
+          alt: "Duidelijk verbogen en golvend geplooide kalksteenlagen in een steile bergwand in de Franse Alpen.",
+          desc: "Wat zie je hier? Ooit horizontale zeebodemlagen die door enorme zijwaartse druk tijdens de continentale botsing zichtbaar zijn verbogen en opgeplooid. Precies zo werkt een plooiingsgebergte in het echt!",
+          localImg: "img/plooiingsgebergte.jpg",
+          wikiFile: "File:Strata-french-alps.jpg",
+          wikiSearch: "folded strata French Alps limestone",
+          credit: "Wikimedia Commons (open licentie)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Strata-french-alps.jpg"
+        },
+        alpen: {
+          key: "alpen",
+          tab: "Alpen",
+          badge: "Fase 3–4 · Jong hooggebergte",
+          title: "De Alpen: spitse, steile bergtoppen",
+          alt: "Steile, spitse, met sneeuw bedekte bergtop in de Zwitserse Alpen (Matterhorn) boven een dal.",
+          desc: "Wat zie je hier? Een typisch jong hooggebergte: hoog, steil en scherp. Omdat de Alpen (geologisch gezien) nog jong zijn en nog steeds omhoog worden geduwd, zijn de toppen veel minder afgesleten dan bij oude, afgeronde gebergtes.",
+          localImg: "img/alpen-jong-gebergte.jpg",
+          wikiFile: "File:Matterhorn.jpg",
+          wikiSearch: "Matterhorn Alps peak",
+          credit: "Wikimedia Commons (open licentie)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Matterhorn.jpg"
+        },
+        dolomieten: {
+          key: "dolomieten",
+          tab: "Dolomieten",
+          badge: "Fase 4 · Noord-Italië",
+          title: "De Dolomieten (Tre Cime di Lavaredo)",
+          alt: "Lichtgekleurde, steile kalksteen- en dolomiettorens van de Tre Cime di Lavaredo in de Dolomieten.",
+          desc: "Wat zie je hier? De markante, lichtgekleurde kalkrotsen aan de zuidkant van de Alpen. Dit gesteente was ooit een koraalrif en zeebodem aan de rand van de Adriatische plaat en werd door de botsing steil omhoog geduwd.",
+          localImg: "img/dolomieten.jpg",
+          wikiFile: "File:Drei_Zinnen_Tre_Cime_di_Lavaredo_Dolomites.jpg",
+          wikiSearch: "Tre Cime di Lavaredo Dolomites",
+          credit: "Wolfgang Moroder · Wikimedia Commons",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Drei_Zinnen_Tre_Cime_di_Lavaredo_Dolomites.jpg"
+        },
+        erosie: {
+          key: "erosie",
+          tab: "Gletsjerdal",
+          badge: "Fase 4 · Exogene afbraak",
+          title: "Uitslijping tot U-dal in de Alpen",
+          alt: "Diep U-vormig gletsjerdal (Lauterbrunnendal) met steile rotswanden, watervallen en groene dalbodem met huizen als schaal.",
+          desc: "Wat zie je hier? Een diep U-dal in de Zwitserse Alpen, uitgesleten door gletsjers en bergrivieren. Terwijl de Alpen van binnenuit omhoogkomen, breken exogene krachten het gesteente van buitenaf voortdurend weer af.",
+          localImg: "img/gletsjerdal-alpen.jpg",
+          wikiFile: "File:Lauterbrunnen-valley.jpg",
+          wikiSearch: "Lauterbrunnen valley Swiss Alps",
+          credit: "Wikimedia Commons (open licentie)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Lauterbrunnen-valley.jpg"
+        }
+      };
+
+      const PHOTO_ORDER = ["zeebodem", "plooiing", "alpen", "dolomieten", "erosie"];
+      const PHASE_TO_PHOTO = ["zeebodem", "plooiing", "alpen", "dolomieten"];
+      const TERM_TO_PHOTO = {
+        "tethys": "zeebodem",
+        "sedimenten": "zeebodem",
+        "oceanische-korst": "zeebodem",
+        "convergent": "plooiing",
+        "subductie": "plooiing",
+        "plooiing": "plooiing",
+        "dekbladen": "plooiing",
+        "continentale-korst": "alpen",
+        "endogeen": "alpen",
+        "dolomieten": "dolomieten",
+        "exogeen": "erosie"
+      };
+      const LABEL_TO_PHOTO = {
+        tethys: "zeebodem",
+        sediment: "zeebodem",
+        fossiel: "zeebodem",
+        oceaan: "zeebodem",
+        subductie: "plooiing",
+        plooien: "plooiing",
+        wortel: "plooiing",
+        alpen: "alpen",
+        dolomieten: "dolomieten",
+        erosie: "erosie"
+      };
+
+      /* =====================================================================
        * 2. STATE
        * ===================================================================== */
       const state = {
@@ -1969,9 +2554,12 @@
         playing: false,
         showLabels: true,
         showFossil: true,
+        stageView: "cross",   // 'cross' | 'map'
         mode: "ontdekken",    // 'ontdekken' | 'oefenen'
         practiceSub: "search",// 'search' | 'quiz'
         activeTerm: null,
+        activePhotoKey: "zeebodem",
+        calloutPhotoKey: null,
         lastPhase: -1,
         // Practice A (Zoek & Klik)
         searchIdx: 0,
@@ -2008,7 +2596,39 @@
         sceneCallout: document.getElementById("sceneCallout"),
         calloutTitle: document.getElementById("calloutTitle"),
         calloutText: document.getElementById("calloutText"),
+        calloutPhotoBtn: document.getElementById("calloutPhotoBtn"),
         calloutClose: document.getElementById("calloutClose"),
+        btnViewCross: document.getElementById("btnViewCross"),
+        btnViewMap: document.getElementById("btnViewMap"),
+        stageViewHint: document.getElementById("stageViewHint"),
+        mapInner: document.getElementById("mapInner"),
+        alpsMapSvg: document.getElementById("alpsMapSvg"),
+        mapSeaBg: document.getElementById("mapSeaBg"),
+        mapRefLand: document.getElementById("mapRefLand"),
+        mapTethysLayer: document.getElementById("mapTethysLayer"),
+        mapPlatesLayer: document.getElementById("mapPlatesLayer"),
+        mapAlpsArcLayer: document.getElementById("mapAlpsArcLayer"),
+        mapCutlineLayer: document.getElementById("mapCutlineLayer"),
+        mapLabelsLayer: document.getElementById("mapLabelsLayer"),
+        mapChromeLayer: document.getElementById("mapChromeLayer"),
+        photoTabsRow: document.getElementById("photoTabsRow"),
+        photoOpenBtn: document.getElementById("photoOpenBtn"),
+        photoCardImg: document.getElementById("photoCardImg"),
+        photoCardFallback: document.getElementById("photoCardFallback"),
+        photoFallbackTitle: document.getElementById("photoFallbackTitle"),
+        photoCardTitle: document.getElementById("photoCardTitle"),
+        photoCardDesc: document.getElementById("photoCardDesc"),
+        photoCardCredit: document.getElementById("photoCardCredit"),
+        photoLightbox: document.getElementById("photoLightbox"),
+        lbImg: document.getElementById("lbImg"),
+        lbFallback: document.getElementById("lbFallback"),
+        lbFallbackTitle: document.getElementById("lbFallbackTitle"),
+        lbBadge: document.getElementById("lbBadge"),
+        lbTitle: document.getElementById("lbTitle"),
+        lbClose: document.getElementById("lbClose"),
+        lbDesc: document.getElementById("lbDesc"),
+        lbAlt: document.getElementById("lbAlt"),
+        lbCredit: document.getElementById("lbCredit"),
         tabOntdekken: document.getElementById("tabOntdekken"),
         tabOefenen: document.getElementById("tabOefenen"),
         btnLabels: document.getElementById("btnLabels"),
@@ -3694,6 +4314,642 @@
 
           el.labelsLayer.appendChild(grp);
         }
+
+        // Subtle A (Noord / Europa) <-> B (Zuid / Adrië) cutline markers linking directly to the map!
+        const addCutTag = (label, x, y) => {
+          const gTag = svgEl("g", { opacity: "0.92" });
+          const w = label.length * 6.5 + 16;
+          gTag.appendChild(svgEl("rect", {
+            x: x - w / 2, y: y - 10, width: w, height: 20, rx: 10,
+            fill: "rgba(31, 69, 57, 0.88)", stroke: "#fcfaf5", "stroke-width": 1.1
+          }));
+          const tx = svgEl("text", {
+            x, y: y + 4, "text-anchor": "middle",
+            "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+            "font-size": 10.8, "font-weight": 700, fill: "#fcfaf5"
+          });
+          tx.textContent = label;
+          gTag.appendChild(tx);
+          el.labelsLayer.appendChild(gTag);
+        };
+        addCutTag("A · Noord (Europa)", 82, 578);
+        addCutTag("B · Zuid (Adrië)", 920, 578);
+      }
+
+      /* =====================================================================
+       * 8B. PHOTO LOADER (local img/*.jpg -> Wikimedia Commons API -> fallback)
+       * ===================================================================== */
+      const wikiPhotoCache = new Map();
+
+      function stripHtmlTags(s) {
+        return String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      }
+
+      async function fetchWikimediaPhoto(photo) {
+        if (wikiPhotoCache.has(photo.key)) return wikiPhotoCache.get(photo.key);
+        const result = { url: null, credit: photo.credit, sourceUrl: photo.sourceUrl };
+
+        const parsePages = (data) => {
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          for (const pg of pages) {
+            const info = pg && pg.imageinfo && pg.imageinfo[0];
+            if (!info) continue;
+            const thumb = info.thumburl || info.url;
+            if (!thumb || /\.(svg|tif|tiff|pdf|webm|ogv)$/i.test(thumb)) continue;
+            const meta = info.extmetadata || {};
+            const artist = stripHtmlTags(meta.Artist && meta.Artist.value).slice(0, 64);
+            const license = stripHtmlTags(meta.LicenseShortName && meta.LicenseShortName.value);
+            const parts = [];
+            if (artist) parts.push(artist);
+            if (license) parts.push(license);
+            parts.push("Wikimedia Commons");
+            return {
+              url: thumb,
+              credit: parts.join(" · "),
+              sourceUrl: info.descriptionurl || photo.sourceUrl
+            };
+          }
+          return null;
+        };
+
+        try {
+          if (photo.wikiFile) {
+            const u1 = "https://commons.wikimedia.org/w/api.php?action=query&titles="
+              + encodeURIComponent(photo.wikiFile)
+              + "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
+            const r1 = await fetch(u1);
+            if (r1.ok) {
+              const found = parsePages(await r1.json());
+              if (found) {
+                wikiPhotoCache.set(photo.key, found);
+                return found;
+              }
+            }
+          }
+          if (photo.wikiSearch) {
+            const u2 = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch="
+              + encodeURIComponent(photo.wikiSearch)
+              + "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
+            const r2 = await fetch(u2);
+            if (r2.ok) {
+              const found = parsePages(await r2.json());
+              if (found) {
+                wikiPhotoCache.set(photo.key, found);
+                return found;
+              }
+            }
+          }
+        } catch (_err) {
+          // Offline or blocked -> handled cleanly by fallback below
+        }
+        wikiPhotoCache.set(photo.key, result);
+        return result;
+      }
+
+      function renderCreditHtml(targetEl, creditText, sourceUrl) {
+        targetEl.innerHTML = "";
+        const prefix = document.createTextNode(`Bron: ${creditText}`);
+        targetEl.appendChild(prefix);
+        if (sourceUrl) {
+          targetEl.appendChild(document.createTextNode(" · "));
+          const a = document.createElement("a");
+          a.href = sourceUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Bekijk op Wikimedia Commons";
+          targetEl.appendChild(a);
+        }
+      }
+
+      function loadPhotoInto(imgEl, fallbackEl, fallbackTitleEl, creditEl, photo) {
+        const reqId = String(Date.now()) + Math.random();
+        imgEl.dataset.reqId = reqId;
+        imgEl.alt = photo.alt;
+        imgEl.hidden = false;
+        fallbackEl.hidden = true;
+        if (fallbackTitleEl) fallbackTitleEl.textContent = photo.title;
+        renderCreditHtml(creditEl, photo.credit, photo.sourceUrl);
+
+        let stage = 0; // 0 = local img/*.jpg, 1 = Wikimedia API, 2 = repoFallback, 3 = fallback UI
+        const showFallback = () => {
+          if (imgEl.dataset.reqId !== reqId) return;
+          imgEl.hidden = true;
+          fallbackEl.hidden = false;
+        };
+
+        imgEl.onerror = async () => {
+          if (imgEl.dataset.reqId !== reqId) return;
+          if (stage === 0) {
+            stage = 1;
+            const live = await fetchWikimediaPhoto(photo);
+            if (imgEl.dataset.reqId !== reqId) return;
+            if (live && live.url) {
+              renderCreditHtml(creditEl, live.credit, live.sourceUrl);
+              imgEl.src = live.url;
+              return;
+            }
+            stage = 2;
+          }
+          if (stage === 2 && photo.repoFallback) {
+            stage = 3;
+            imgEl.src = photo.repoFallback;
+            return;
+          }
+          showFallback();
+        };
+
+        imgEl.src = photo.localImg;
+      }
+
+      function renderPhotoTabs() {
+        el.photoTabsRow.innerHTML = "";
+        for (const k of PHOTO_ORDER) {
+          const ph = REAL_PHOTOS[k];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "photo-tab";
+          b.textContent = ph.tab;
+          b.setAttribute("aria-pressed", String(state.activePhotoKey === k));
+          b.addEventListener("click", () => selectPhoto(k));
+          el.photoTabsRow.appendChild(b);
+        }
+      }
+
+      function selectPhoto(key) {
+        if (!REAL_PHOTOS[key]) return;
+        state.activePhotoKey = key;
+        const ph = REAL_PHOTOS[key];
+        el.photoCardTitle.textContent = ph.title;
+        el.photoCardDesc.textContent = ph.desc;
+        Array.from(el.photoTabsRow.children).forEach((btn, i) => {
+          btn.setAttribute("aria-pressed", String(PHOTO_ORDER[i] === key));
+        });
+        loadPhotoInto(el.photoCardImg, el.photoCardFallback, el.photoFallbackTitle, el.photoCardCredit, ph);
+      }
+
+      function openLightbox(key) {
+        const ph = REAL_PHOTOS[key || state.activePhotoKey];
+        if (!ph) return;
+        el.lbBadge.textContent = ph.badge;
+        el.lbTitle.textContent = ph.title;
+        el.lbDesc.textContent = ph.desc;
+        el.lbAlt.textContent = ph.alt;
+        el.photoLightbox.hidden = false;
+        loadPhotoInto(el.lbImg, el.lbFallback, el.lbFallbackTitle, el.lbCredit, ph);
+        el.lbClose.focus();
+      }
+
+      function closeLightbox() {
+        el.photoLightbox.hidden = true;
+      }
+
+      /* =====================================================================
+       * 8C. INTERACTIVE TOP-DOWN MAP (Natural Earth world-atlas 50m + d3-geo)
+       * ===================================================================== */
+      let mapGeoReady = false;
+      let mapGeoFeatures = null; // Real Natural Earth country features once fetched
+      let mapProjFn = null;      // [lon, lat] -> [x, y]
+      let mapPathGen = null;     // GeoJSON feature -> SVG path string
+      let lastMapKey = "";
+
+      // Simplified built-in Alpine/Europe coastline fallback so map renders instantly even offline
+      const FALLBACK_REF_POLYGONS = [
+        // Continental Western & Central Europe (very light reference outline)
+        [[ -3, 43.3 ], [ -1.8, 46.2 ], [ 0.0, 49.4 ], [ 4.2, 51.8 ], [ 8.6, 54.0 ], [ 14.2, 54.2 ], [ 19.5, 54.0 ], [ 20.0, 45.2 ], [ 18.6, 42.3 ], [ 14.0, 45.6 ], [ 12.3, 45.4 ], [ 9.0, 44.4 ], [ 6.8, 43.6 ], [ 3.2, 42.4 ], [ -3, 43.3 ]],
+        // Italian Peninsula (Adriatic boot reference)
+        [[ 6.8, 43.8 ], [ 9.1, 44.4 ], [ 10.6, 42.9 ], [ 13.7, 41.2 ], [ 16.0, 39.8 ], [ 18.4, 40.1 ], [ 16.4, 41.6 ], [ 14.2, 42.4 ], [ 12.6, 44.1 ], [ 12.4, 45.5 ], [ 13.7, 45.6 ], [ 10.8, 46.6 ], [ 7.6, 46.0 ], [ 6.8, 43.8 ]],
+        // Corsica & Sardinia reference
+        [[ 8.6, 42.7 ], [ 9.5, 42.7 ], [ 9.3, 41.4 ], [ 8.6, 41.8 ], [ 8.6, 42.7 ]],
+        [[ 8.3, 41.0 ], [ 9.7, 40.9 ], [ 9.5, 39.0 ], [ 8.4, 39.1 ], [ 8.3, 41.0 ]]
+      ];
+
+      function fallbackProject(lon, lat) {
+        const centerLon = 10.2;
+        const centerLat = 46.2;
+        const scale = 2150;
+        const rad = Math.PI / 180;
+        const x = 500 + (lon - centerLon) * rad * scale;
+        const merc = (lt) => Math.log(Math.tan(Math.PI / 4 + lt * rad / 2));
+        const y = 308 - (merc(lat) - merc(centerLat)) * scale;
+        return [x, y];
+      }
+
+      function polyToPath(coords, offsetY = 0) {
+        if (!coords || !coords.length) return "";
+        return coords.map((pt, i) => {
+          const [x, y] = mapProjFn(pt[0], pt[1]);
+          return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${(y + offsetY).toFixed(1)}`;
+        }).join(" ") + " Z";
+      }
+
+      function lineToPath(coords, offsetY = 0) {
+        if (!coords || !coords.length) return "";
+        return coords.map((pt, i) => {
+          const [x, y] = mapProjFn(pt[0], pt[1]);
+          return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${(y + offsetY).toFixed(1)}`;
+        }).join(" ");
+      }
+
+      function initMapProjection() {
+        if (window.d3 && window.d3.geoMercator) {
+          const proj = window.d3.geoMercator().center([10.2, 46.2]).scale(2150).translate([500, 308]);
+          mapProjFn = (lon, lat) => proj([lon, lat]);
+          mapPathGen = window.d3.geoPath().projection(proj);
+        } else {
+          mapProjFn = fallbackProject;
+          mapPathGen = null;
+        }
+      }
+
+      async function initMapGeo() {
+        initMapProjection();
+        lastMapKey = "";
+        try {
+          if (!window.d3 || !window.topojson) return;
+          const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json");
+          if (!res.ok) return;
+          const world = await res.json();
+          const countries = window.topojson.feature(world, world.objects.countries);
+          // Keep only European/Mediterranean features near our bbox for snappy SVG rendering
+          mapGeoFeatures = countries.features.filter((f) => {
+            try {
+              const b = window.d3.geoBounds(f);
+              return !(b[1][0] < -8 || b[0][0] > 28 || b[1][1] < 36 || b[0][1] > 58);
+            } catch (_) {
+              return false;
+            }
+          });
+          mapGeoReady = true;
+          lastMapKey = "";
+          if (state.stageView === "map") renderMap(computeGeo(state.t));
+        } catch (_err) {
+          // Keeps clean built-in fallback outline
+        }
+      }
+
+      function renderMap(g) {
+        if (!mapProjFn) initMapProjection();
+        const phase = getPhaseIndex(g.t);
+        const mapKey = [phase, Math.round(g.t * 100), state.showLabels ? 1 : 0, mapGeoReady ? 1 : 0].join("|");
+        if (mapKey === lastMapKey) return;
+        lastMapKey = mapKey;
+
+        // Clear dynamic SVG layers
+        el.mapSeaBg.innerHTML = "";
+        el.mapRefLand.innerHTML = "";
+        el.mapTethysLayer.innerHTML = "";
+        el.mapPlatesLayer.innerHTML = "";
+        el.mapAlpsArcLayer.innerHTML = "";
+        el.mapCutlineLayer.innerHTML = "";
+        el.mapLabelsLayer.innerHTML = "";
+        el.mapChromeLayer.innerHTML = "";
+
+        // 1. Background sea + subtle graticule grid
+        el.mapSeaBg.appendChild(svgEl("rect", { x: 0, y: 0, width: 1000, height: 600, fill: "url(#mapSeaGrad)" }));
+        for (let lon = 2; lon <= 18; lon += 2) {
+          const d = lineToPath([[lon, 39], [lon, 52]]);
+          el.mapSeaBg.appendChild(svgEl("path", { d, fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 1 }));
+        }
+        for (let lat = 42; lat <= 50; lat += 2) {
+          const d = lineToPath([[-1, lat], [22, lat]]);
+          el.mapSeaBg.appendChild(svgEl("path", { d, fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 1 }));
+        }
+
+        // 2. Subtle modern Europe reference coastlines (Natural Earth 50m or built-in fallback)
+        if (mapGeoReady && mapPathGen && mapGeoFeatures) {
+          for (const feat of mapGeoFeatures) {
+            const d = mapPathGen(feat);
+            if (!d) continue;
+            el.mapRefLand.appendChild(svgEl("path", {
+              d,
+              fill: "rgba(244, 240, 228, 0.56)",
+              stroke: "rgba(72, 92, 86, 0.30)",
+              "stroke-width": 1.0
+            }));
+          }
+        } else {
+          for (const poly of FALLBACK_REF_POLYGONS) {
+            el.mapRefLand.appendChild(svgEl("path", {
+              d: polyToPath(poly),
+              fill: "rgba(244, 240, 228, 0.56)",
+              stroke: "rgba(72, 92, 86, 0.30)",
+              "stroke-width": 1.1
+            }));
+          }
+        }
+
+        // 3. Tectonic convergence animation on the map (synchronized with timeline t!)
+        const adriaShiftY = lerp(124, 0, g.pClose); // Adriatic plate moves north toward Europe!
+        const euShiftY = lerp(-24, 0, g.pClose);
+
+        // Alpiene Tethysoceaan basin between Europa and Adrië (shrinks and closes completely in Phase 3!)
+        if (g.oceanVis > 0.01) {
+          const tethysTopLat = lerp(47.4, 46.8, g.pClose);
+          const tethysBotLat = lerp(44.2, 46.3, g.pClose);
+          const tethysPoly = [
+            [0.5, tethysTopLat + 0.6],
+            [4.5, tethysTopLat + 0.2],
+            [8.8, tethysTopLat + 0.1],
+            [13.8, tethysTopLat + 0.2],
+            [19.2, tethysTopLat - 0.8],
+            [19.4, tethysBotLat - 1.2],
+            [14.2, tethysBotLat + 0.2],
+            [9.0, tethysBotLat + 0.1],
+            [5.2, tethysBotLat - 0.6],
+            [0.5, tethysBotLat - 1.2]
+          ];
+          el.mapTethysLayer.appendChild(svgEl("path", {
+            d: polyToPath(tethysPoly),
+            fill: "url(#mapTethysGrad)",
+            opacity: (0.86 * g.oceanVis).toFixed(3),
+            stroke: "rgba(15, 58, 92, 0.38)",
+            "stroke-width": 1.2
+          }));
+        }
+
+        // European Plate (north)
+        const euPlateCoords = [
+          [-2, 52.8], [21.5, 52.8], [21.5, 47.4],
+          [16.2, 47.8], [13.5, 47.4], [10.4, 47.4], [7.6, 46.9], [5.8, 45.4],
+          [3.6, 43.9], [-2, 45.2]
+        ];
+        el.mapPlatesLayer.appendChild(svgEl("path", {
+          d: polyToPath(euPlateCoords, euShiftY),
+          fill: "rgba(217, 205, 169, 0.82)",
+          stroke: "#6f6246",
+          "stroke-width": 1.5
+        }));
+
+        // Adriatic Plate (south — North Italy / Adria promontory moving northward!)
+        const adPlateCoords = [
+          [7.4, 45.3], [9.2, 46.3], [12.0, 46.4], [14.4, 46.0], [16.8, 44.6],
+          [18.2, 41.6], [15.8, 40.6], [13.2, 42.1], [11.6, 43.8], [8.8, 44.4]
+        ];
+        el.mapPlatesLayer.appendChild(svgEl("path", {
+          d: polyToPath(adPlateCoords, adriaShiftY),
+          fill: "rgba(207, 168, 120, 0.88)",
+          stroke: "#7c5228",
+          "stroke-width": 1.6
+        }));
+
+        // Po Valley subtle green shading in Phase 4
+        if (g.pDolomites > 0.1) {
+          const poCoords = [[7.7, 45.1], [10.8, 45.4], [12.3, 45.1], [11.8, 44.5], [8.8, 44.6]];
+          el.mapPlatesLayer.appendChild(svgEl("path", {
+            d: polyToPath(poCoords, adriaShiftY),
+            fill: `rgba(116, 152, 92, ${(0.38 * g.pDolomites).toFixed(3)})`,
+            stroke: "none"
+          }));
+        }
+
+        // Subduction boundary (toothed red-brown line along northern rim of Adria in Phase 2)
+        if (g.t >= 0.18 && g.t <= 0.64) {
+          const subAlpha = clamp(Math.sin(clamp((g.t - 0.18) / 0.46, 0, 1) * Math.PI) * 1.4, 0, 1);
+          const subLine = [[6.9, 45.1], [8.6, 46.4], [11.4, 46.6], [14.4, 46.1], [16.6, 44.8]];
+          const subPathD = lineToPath(subLine, adriaShiftY - 4);
+          el.mapPlatesLayer.appendChild(svgEl("path", {
+            d: subPathD,
+            fill: "none",
+            stroke: "#9a3412",
+            "stroke-width": 3.0,
+            opacity: subAlpha.toFixed(2)
+          }));
+          // Teeth pointing south/under Adrië
+          for (let i = 0; i < subLine.length - 1; i++) {
+            const pA = mapProjFn(subLine[i][0], subLine[i][1]);
+            const pB = mapProjFn(subLine[i + 1][0], subLine[i + 1][1]);
+            const mx = (pA[0] + pB[0]) * 0.5;
+            const my = (pA[1] + pB[1]) * 0.5 + adriaShiftY - 4;
+            const dx = pB[0] - pA[0], dy = pB[1] - pA[1];
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            const tx = dx / len, ty = dy / len;
+            const tri = `M${(mx - tx * 6).toFixed(1)},${(my - ty * 6).toFixed(1)} L${(mx + tx * 6).toFixed(1)},${(my + ty * 6).toFixed(1)} L${(mx + nx * 11).toFixed(1)},${(my + ny * 11).toFixed(1)} Z`;
+            el.mapPlatesLayer.appendChild(svgEl("path", { d: tri, fill: "#9a3412", opacity: subAlpha.toFixed(2) }));
+          }
+        }
+
+        // Convergent motion arrows (northward on Adria, southward hint on Europa)
+        if (g.t >= 0.14) {
+          const drawMapArrow = (x1, y1, x2, y2, marker) => {
+            el.mapPlatesLayer.appendChild(svgEl("line", {
+              x1, y1, x2, y2, stroke: "#fcfaf5", "stroke-width": 6, "stroke-linecap": "round"
+            }));
+            el.mapPlatesLayer.appendChild(svgEl("line", {
+              x1, y1, x2, y2, stroke: "#b45309", "stroke-width": 3.4, "stroke-linecap": "round", "marker-end": marker
+            }));
+          };
+          const [ax, ay] = mapProjFn(11.4, 44.3);
+          drawMapArrow(ax + 12, ay + adriaShiftY + 34, ax + 4, ay + adriaShiftY - 12, "url(#mapArrowRed)");
+          const [ex, ey] = mapProjFn(9.6, 48.9);
+          drawMapArrow(ex, ey + euShiftY - 12, ex + 4, ey + euShiftY + 26, "url(#mapArrowRed)");
+        }
+
+        // 4. Curved Folded Alps Arc & Dolomites (rising from Phase 3 onward!)
+        if (g.pUplift > 0.04) {
+          const arcCoords = [[6.7, 44.3], [6.9, 45.5], [8.2, 46.5], [10.4, 46.8], [13.2, 47.2], [15.5, 47.4]];
+          const wScale = g.pUplift;
+          el.mapAlpsArcLayer.appendChild(svgEl("path", {
+            d: lineToPath(arcCoords),
+            fill: "none",
+            stroke: "#5c665d",
+            "stroke-width": (42 * wScale).toFixed(1),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            opacity: clamp(wScale * 1.1, 0, 0.92).toFixed(2)
+          }));
+          // Snowy high ridge spine along center of Alps arc
+          el.mapAlpsArcLayer.appendChild(svgEl("path", {
+            d: lineToPath(arcCoords),
+            fill: "none",
+            stroke: "#f5f4ef",
+            "stroke-width": (12 * wScale).toFixed(1),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-dasharray": "18 10",
+            opacity: ss(0.35, 0.85, wScale).toFixed(2)
+          }));
+
+          // Dolomites highlight patch on southern flank in Phase 4
+          if (g.pDolomites > 0.05) {
+            const [dx, dy] = mapProjFn(11.9, 46.5);
+            el.mapAlpsArcLayer.appendChild(svgEl("ellipse", {
+              cx: dx, cy: dy,
+              rx: (28 * g.pDolomites).toFixed(1),
+              ry: (13 * g.pDolomites).toFixed(1),
+              transform: `rotate(-8 ${dx.toFixed(1)} ${dy.toFixed(1)})`,
+              fill: "#efe6d6",
+              stroke: "#8a7a68",
+              "stroke-width": 1.6,
+              opacity: g.pDolomites.toFixed(2)
+            }));
+          }
+        }
+
+        // 5. Cut-line A (Noord / Europa) -- B (Zuid / Adrië) linking map <-> cross-section!
+        const [pAx, pAy] = mapProjFn(10.1, 48.6);
+        const [pBx, pBy] = mapProjFn(11.4, 44.6);
+        el.mapCutlineLayer.appendChild(svgEl("line", {
+          x1: pAx, y1: pAy, x2: pBx, y2: pBy,
+          stroke: "rgba(252,250,245,0.92)", "stroke-width": 5.2, "stroke-linecap": "round"
+        }));
+        el.mapCutlineLayer.appendChild(svgEl("line", {
+          x1: pAx, y1: pAy, x2: pBx, y2: pBy,
+          stroke: "#1f4539", "stroke-width": 2.6, "stroke-dasharray": "9 6", "stroke-linecap": "round"
+        }));
+        const addEndBadge = (x, y, letter) => {
+          el.mapCutlineLayer.appendChild(svgEl("circle", {
+            cx: x, cy: y, r: 12, fill: "#1f4539", stroke: "#fcfaf5", "stroke-width": 2
+          }));
+          const tx = svgEl("text", {
+            x, y: y + 4.5, "text-anchor": "middle",
+            "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+            "font-size": 12.5, "font-weight": 700, fill: "#fcfaf5"
+          });
+          tx.textContent = letter;
+          el.mapCutlineLayer.appendChild(tx);
+        };
+        addEndBadge(pAx, pAy, "A");
+        addEndBadge(pBx, pBy, "B");
+
+        // 6. Map labels (toggleable with Labels button!)
+        if (state.showLabels) {
+          const addMapPill = (text, x, y, muted = false) => {
+            const w = Math.max(72, text.length * 7.2 + 18);
+            el.mapLabelsLayer.appendChild(svgEl("rect", {
+              x: x - w / 2, y: y - 11.5, width: w, height: 23, rx: 11.5,
+              fill: muted ? "rgba(252,250,245,0.78)" : "rgba(252,250,245,0.94)",
+              stroke: muted ? "rgba(22,39,34,0.18)" : "rgba(22,39,34,0.28)",
+              "stroke-width": 1.1,
+              filter: muted ? "" : "url(#mapLabelShadow)"
+            }));
+            const tx = svgEl("text", {
+              x, y: y + 4, "text-anchor": "middle",
+              "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+              "font-size": muted ? 10.6 : 11.8, "font-weight": 700,
+              fill: muted ? "#485c56" : "#162521"
+            });
+            tx.textContent = text;
+            el.mapLabelsLayer.appendChild(tx);
+          };
+
+          const [eux, euy] = mapProjFn(8.0, 49.6);
+          addMapPill("Europese plaat", eux, euy + euShiftY);
+          const [adx, ady] = mapProjFn(13.8, 43.2);
+          addMapPill("Adriatische plaat (Noord-Italië)", adx, ady + adriaShiftY);
+
+          if (g.oceanVis > 0.25) {
+            const [tx, ty] = mapProjFn(10.0, 46.2);
+            addMapPill("Alpiene Tethysoceaan", tx - 70, ty + 14);
+          }
+          if (phase === 1) {
+            const [sx, sy] = mapProjFn(13.6, 46.5);
+            addMapPill("Subductiezone", sx + 12, sy + adriaShiftY - 22);
+          }
+          if (g.pUplift > 0.35) {
+            const [alx, aly] = mapProjFn(8.2, 46.6);
+            addMapPill("Alpenboog", alx - 16, aly - 26);
+          }
+          if (g.pDolomites > 0.35) {
+            const [dlx, dly] = mapProjFn(12.3, 46.4);
+            addMapPill("Dolomieten", dlx + 42, dly + 2);
+          }
+          // Subtle modern geography anchors
+          const [frx, fry] = mapProjFn(2.6, 46.5);
+          addMapPill("Frankrijk", frx, fry, true);
+          const [chx, chy] = mapProjFn(7.6, 47.2);
+          if (g.pUplift > 0.3) addMapPill("Zwitserland", chx - 42, chy - 36, true);
+          const [atx, aty] = mapProjFn(15.0, 47.6);
+          addMapPill("Oostenrijk", atx, aty - 24, true);
+          const [itx, ity] = mapProjFn(11.4, 42.6);
+          addMapPill("Middellandse / Adriatische Zee", itx - 75, ity + 62, true);
+          // Cutline hint pill
+          addMapPill("Snijlijn A–B (dwarsdoorsnede)", (pAx + pBx) * 0.5 + 118, (pAy + pBy) * 0.5 - 8, true);
+        }
+
+        // 7. Four mandatory map elements (Handboek vakdidactiek H7): Title, North arrow, Scale bar (km), Legend (HTML overlay)
+        // Map Title (top-right next to shared phase badge on left)
+        const titleTxt = `Alpengebied · ${phase === 0 ? "Tethysoceaan (150–100 mln j.g.)" : phase === 1 ? "Subductie & convergentie (ca. 80 mln j.g.)" : phase === 2 ? "Botsing & Alpenboog (45–10 mln j.g.)" : "Alpen, Dolomieten & Po-vlakte (heden)"}`;
+        const tw = Math.max(240, titleTxt.length * 6.8 + 26);
+        el.mapChromeLayer.appendChild(svgEl("rect", {
+          x: 988 - tw - 62, y: 11, width: tw, height: 30, rx: 10,
+          fill: "rgba(252,250,245,0.93)", stroke: "rgba(22,39,34,0.22)", "stroke-width": 1.1,
+          filter: "url(#mapLabelShadow)"
+        }));
+        const tEl = svgEl("text", {
+          x: 988 - tw * 0.5 - 62, y: 30, "text-anchor": "middle",
+          "font-family": "Playfair Display, Georgia, serif",
+          "font-size": 12.6, "font-weight": 700, fill: "#162521"
+        });
+        tEl.textContent = titleTxt;
+        el.mapChromeLayer.appendChild(tEl);
+
+        // North Arrow (top-right corner)
+        const nx = 960, ny = 36;
+        el.mapChromeLayer.appendChild(svgEl("circle", {
+          cx: nx, cy: ny, r: 22, fill: "rgba(252,250,245,0.94)", stroke: "rgba(22,39,34,0.26)", "stroke-width": 1.2,
+          filter: "url(#mapLabelShadow)"
+        }));
+        el.mapChromeLayer.appendChild(svgEl("path", { d: `M${nx},${ny - 15} L${nx + 5},${ny + 2} L${nx},${ny - 1} Z`, fill: "#1f4539" }));
+        el.mapChromeLayer.appendChild(svgEl("path", { d: `M${nx},${ny - 15} L${nx - 5},${ny + 2} L${nx},${ny - 1} Z`, fill: "#8bb4a2" }));
+        const nLbl = svgEl("text", {
+          x: nx, y: ny + 15, "text-anchor": "middle",
+          "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+          "font-size": 11, "font-weight": 700, fill: "#162521"
+        });
+        nLbl.textContent = "N";
+        el.mapChromeLayer.appendChild(nLbl);
+
+        // Scale bar in km at 46° NB (1° lon ≈ 77.3 km -> 200 km ≈ 2.587° lon)
+        const [sb0] = mapProjFn(10.0, 46.0);
+        const [sb200] = mapProjFn(10.0 + 200 / 77.3, 46.0);
+        const barW = Math.round(sb200 - sb0);
+        const bx = 22, by = 548;
+        el.mapChromeLayer.appendChild(svgEl("rect", {
+          x: bx - 10, y: by - 22, width: barW + 46, height: 42, rx: 10,
+          fill: "rgba(252,250,245,0.92)", stroke: "rgba(22,39,34,0.22)", "stroke-width": 1
+        }));
+        el.mapChromeLayer.appendChild(svgEl("rect", { x: bx, y: by, width: barW / 2, height: 7, fill: "#1f4539" }));
+        el.mapChromeLayer.appendChild(svgEl("rect", { x: bx + barW / 2, y: by, width: barW / 2, height: 7, fill: "#fcfaf5", stroke: "#1f4539", "stroke-width": 1.2 }));
+        const addSbTxt = (txt, x) => {
+          const te = svgEl("text", {
+            x, y: by - 6, "text-anchor": "middle",
+            "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+            "font-size": 10.5, "font-weight": 700, fill: "#162521"
+          });
+          te.textContent = txt;
+          el.mapChromeLayer.appendChild(te);
+        };
+        addSbTxt("0", bx);
+        addSbTxt("100", bx + barW / 2);
+        addSbTxt("200 km", bx + barW + 10);
+        const srcTxt = svgEl("text", {
+          x: bx, y: by + 17,
+          "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+          "font-size": 9, fill: "#485c56"
+        });
+        srcTxt.textContent = "Achtergrond: Natural Earth 50m (Publiek Domein)";
+        el.mapChromeLayer.appendChild(srcTxt);
+      }
+
+      function setStageView(view) {
+        state.stageView = view;
+        const isMap = view === "map";
+        el.btnViewCross.setAttribute("aria-pressed", String(!isMap));
+        el.btnViewMap.setAttribute("aria-pressed", String(isMap));
+        el.sceneInner.hidden = isMap;
+        el.mapInner.hidden = !isMap;
+        el.stageViewHint.textContent = isMap
+          ? "Snijlijn A–B toont exact waar de dwarsdoorsnede door de Alpen snijdt"
+          : "A (Noord) ↔ B (Zuid) · Klik op een label voor uitleg & foto";
+        if (isMap) {
+          el.sceneCallout.hidden = true;
+          lastMapKey = "";
+          renderMap(computeGeo(state.t));
+        } else {
+          resizeCanvas();
+          lastOverlayKey = "";
+        }
       }
 
       /* =====================================================================
@@ -3704,6 +4960,15 @@
         if (!info) return;
         el.calloutTitle.textContent = info.title;
         el.calloutText.textContent = info.text;
+        const pKey = LABEL_TO_PHOTO[id] || null;
+        state.calloutPhotoKey = pKey;
+        if (pKey && REAL_PHOTOS[pKey]) {
+          el.calloutPhotoBtn.hidden = false;
+          el.calloutPhotoBtn.textContent = `Bekijk foto: ${REAL_PHOTOS[pKey].tab}`;
+          selectPhoto(pKey);
+        } else {
+          el.calloutPhotoBtn.hidden = true;
+        }
         el.sceneCallout.hidden = false;
       }
 
@@ -3769,6 +5034,9 @@
             Array.from(el.termChipRow.children).forEach(ch => {
               ch.setAttribute("aria-pressed", String(ch === b));
             });
+            if (TERM_TO_PHOTO[tid]) {
+              selectPhoto(TERM_TO_PHOTO[tid]);
+            }
           });
           el.termChipRow.appendChild(b);
         }
@@ -3780,6 +5048,10 @@
             el.termChipRow.firstChild.setAttribute("aria-pressed", "true");
           }
         }
+        // Sync real-world photo card to the active geological phase
+        if (PHASE_TO_PHOTO[pIdx]) {
+          selectPhoto(PHASE_TO_PHOTO[pIdx]);
+        }
       }
 
       function setMode(mode) {
@@ -3790,6 +5062,9 @@
         el.panelOntdekken.hidden = mode !== "ontdekken";
         el.panelOefenen.hidden = mode !== "oefenen";
         el.sceneCallout.hidden = true;
+        if (mode === "oefenen" && state.practiceSub === "search" && state.stageView === "map") {
+          setStageView("cross");
+        }
         updatePromptPill();
       }
 
@@ -3800,6 +5075,9 @@
         el.subTabQuiz.setAttribute("aria-selected", String(sub === "quiz"));
         el.practiceSearch.hidden = sub !== "search";
         el.practiceQuiz.hidden = sub !== "quiz";
+        if (sub === "search" && state.stageView === "map") {
+          setStageView("cross");
+        }
         updatePromptPill();
       }
 
@@ -4049,6 +5327,22 @@
         el.sceneCallout.hidden = true;
       });
 
+      el.calloutPhotoBtn.addEventListener("click", () => {
+        openLightbox(state.calloutPhotoKey || state.activePhotoKey);
+      });
+
+      el.btnViewCross.addEventListener("click", () => setStageView("cross"));
+      el.btnViewMap.addEventListener("click", () => setStageView("map"));
+
+      el.photoOpenBtn.addEventListener("click", () => openLightbox(state.activePhotoKey));
+      el.lbClose.addEventListener("click", closeLightbox);
+      el.photoLightbox.addEventListener("click", (ev) => {
+        if (ev.target === el.photoLightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && !el.photoLightbox.hidden) closeLightbox();
+      });
+
       el.btnPlay.addEventListener("click", () => {
         if (state.t >= 0.995) {
           state.t = 0;
@@ -4193,50 +5487,61 @@
           updateTimelineUI();
         }
 
-        // Fit 1000x600 logical coordinate system crisply inside canvas (letterboxed cleanly with matching sky/mantle)
-        const cw = el.canvas.width;
-        const ch = el.canvas.height;
-        const scale = Math.min(cw / W, ch / H);
-        const ox = (cw - W * scale) * 0.5;
-        const oy = (ch - H * scale) * 0.5;
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        // Seamless backdrop matching sky and mantle if container aspect ratio differs from 1000:600
-        const bgSky = ctx.createLinearGradient(0, oy, 0, oy + 290 * scale);
-        bgSky.addColorStop(0, "#5c96cb");
-        bgSky.addColorStop(0.55, "#9ec7e5");
-        bgSky.addColorStop(0.92, "#dcebf3");
-        bgSky.addColorStop(1, "#f2eee2");
-        ctx.fillStyle = bgSky;
-        ctx.fillRect(0, 0, cw, oy + 300 * scale);
-
-        const bgMantle = ctx.createLinearGradient(0, oy + 300 * scale, 0, ch);
-        bgMantle.addColorStop(0, "#8c2414");
-        bgMantle.addColorStop(1, "#5c130b");
-        ctx.fillStyle = bgMantle;
-        ctx.fillRect(0, oy + 296 * scale, cw, ch - (oy + 296 * scale));
-
-        ctx.translate(ox, oy);
-        ctx.scale(scale, scale);
-
         const g = computeGeo(state.t);
-        drawSkyAndClouds(now);
-        drawBackgroundLandscape(g, now);
-        drawCrossSection(g, now);
-        ctx.restore();
+        if (state.stageView === "map") {
+          renderMap(g);
+        } else {
+          // Fit 1000x600 logical coordinate system crisply inside canvas (letterboxed cleanly with matching sky/mantle)
+          const cw = el.canvas.width;
+          const ch = el.canvas.height;
+          const scale = Math.min(cw / W, ch / H);
+          const ox = (cw - W * scale) * 0.5;
+          const oy = (ch - H * scale) * 0.5;
 
-        renderOverlay(g);
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const bgSky = ctx.createLinearGradient(0, oy, 0, oy + 290 * scale);
+          bgSky.addColorStop(0, "#4f8bc4");
+          bgSky.addColorStop(0.52, "#93c0e3");
+          bgSky.addColorStop(0.88, "#d9e9f2");
+          bgSky.addColorStop(1, "#f2eee2");
+          ctx.fillStyle = bgSky;
+          ctx.fillRect(0, 0, cw, oy + 300 * scale);
+
+          const bgMantle = ctx.createLinearGradient(0, oy + 300 * scale, 0, ch);
+          bgMantle.addColorStop(0, "#a83518");
+          bgMantle.addColorStop(1, "#4c0f08");
+          ctx.fillStyle = bgMantle;
+          ctx.fillRect(0, oy + 296 * scale, cw, ch - (oy + 296 * scale));
+
+          ctx.translate(ox, oy);
+          ctx.scale(scale, scale);
+
+          drawSkyAndClouds(now);
+          drawBackgroundLandscape(g, now);
+          drawCrossSection(g, now);
+          ctx.restore();
+
+          renderOverlay(g);
+        }
         requestAnimationFrame(frame);
       }
 
       /* =====================================================================
        * 14. INIT
        * ===================================================================== */
+      renderPhotoTabs();
       resizeCanvas();
       updateTimelineUI();
       renderSearchTask();
       renderQuiz();
+      initMapGeo();
+      window.addEventListener("DOMContentLoaded", () => {
+        if (!mapGeoReady) initMapGeo();
+      });
+      window.addEventListener("load", () => {
+        if (!mapGeoReady) initMapGeo();
+      });
       requestAnimationFrame(frame);
     })();
   </script>

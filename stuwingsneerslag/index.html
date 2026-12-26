@@ -112,7 +112,7 @@ button{cursor:pointer}
 .view-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 
 /* ---------- Main Workspace ---------- */
-main{max-width:1540px;margin:0 auto;padding:14px 16px 36px}
+main{max-width:1540px;margin:0 auto;padding:12px 16px 32px}
 .workspace{display:grid;grid-template-columns:minmax(310px,375px) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:1020px){.workspace{grid-template-columns:1fr}}
 
@@ -122,25 +122,26 @@ main{max-width:1540px;margin:0 auto;padding:14px 16px 36px}
   backdrop-filter:blur(12px);box-shadow:var(--shadow);overflow:hidden;
   display:flex;flex-direction:column;
 }
-.sb-head{padding:11px 14px 9px;border-bottom:1px solid var(--line)}
+@media (min-width:1021px){#view-doorsnede .sidebar-card{position:sticky;top:64px}}
+.sb-head{padding:10px 14px 8px;border-bottom:1px solid var(--line)}
 .sb-kicker{
   font:700 .7rem/1 var(--font-display);text-transform:uppercase;
   color:var(--muted);letter-spacing:.07em;margin-bottom:4px;display:block;
 }
-.sb-title{margin:0;font:800 1.18rem/1.16 var(--font-display);color:var(--fg)}
-.sb-body{padding:11px 14px;display:flex;flex-direction:column;gap:9px}
-.sb-desc p{margin:0 0 .55em;font-size:.96rem;line-height:1.52;color:#24343c}
+.sb-title{margin:0;font:800 1.15rem/1.16 var(--font-display);color:var(--fg)}
+.sb-body{padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.sb-desc p{margin:0 0 .48em;font-size:.93rem;line-height:1.47;color:#24343c}
 .sb-desc p:last-child{margin-bottom:0}
 .sb-desc .voorbeeld{
   background:var(--accent-soft);border-left:3px solid var(--accent);
-  padding:8px 11px;border-radius:0 8px 8px 0;font-size:.9rem;color:#17322a;
+  padding:7px 10px;border-radius:0 8px 8px 0;font-size:.87rem;line-height:1.42;color:#17322a;
 }
 .sb-desc .extra{
   background:#fff7e0;border-left:3px solid #d97706;
-  padding:8px 11px;border-radius:0 8px 8px 0;font-size:.88rem;color:#4a3306;
+  padding:7px 10px;border-radius:0 8px 8px 0;font-size:.85rem;line-height:1.4;color:#4a3306;
 }
 .sb-foot{
-  padding:10px 14px;border-top:1px solid var(--line);background:var(--surface-solid);
+  padding:9px 14px;border-top:1px solid var(--line);background:var(--surface-solid);
   display:flex;gap:7px;align-items:center;
 }
 
@@ -225,16 +226,37 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0;cursor:po
 .legend-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#2a3a42}
 .legend-box .balk{display:inline-block;width:54px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--warm),#8f6d86,var(--koud));flex:none}
 
-/* Right Visual Stage Card */
+/* Right Visual Stage Column: animatie op volle grootte + bediening eronder */
+.stage-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .stage-card{
   background:var(--card);border:1px solid var(--line);border-radius:12px;
   box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
 }
 svg.scene{display:block;width:100%;height:auto;max-height:76vh}
 .stage-foot{
-  padding:8px 14px;background:var(--surface);border-top:1px solid var(--line);
-  font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  padding:7px 14px;background:var(--surface);border-top:1px solid var(--line);
+  font-size:.77rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
 }
+.controls-strip{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  backdrop-filter:blur(12px);box-shadow:var(--shadow);padding:11px 14px;
+}
+.controls-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);
+  gap:12px 14px;align-items:stretch;
+}
+.ctrl-col{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+.ctrl-col .uitkomst{flex:1}
+.controls-strip .legend-box{
+  margin-top:10px;flex-direction:row;align-items:center;justify-content:flex-start;
+  flex-wrap:wrap;gap:10px;padding:7px 11px;
+}
+.check-stack{display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid var(--line);margin-top:auto}
+@media (max-width:1180px){.controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.controls-grid{grid-template-columns:1fr}}
 
 /* ---------- Begrippen in tekst + Tooltip ---------- */
 button.term{border:0;background:none;padding:0 .12em;font-weight:700;color:var(--ice);border-bottom:2px dotted var(--ice);cursor:help;border-radius:3px}
@@ -489,8 +511,8 @@ footer{
 <!-- ============ WEERGAVE 1: DOORSNEDE ============ -->
 <section id="view-doorsnede" role="tabpanel" aria-labelledby="tab-doorsnede">
   <div class="workspace">
-    <!-- Linker paneel: uitleg, indicatoren en bediening (gletsjer-3d stijl) -->
-    <aside class="sidebar-card" aria-label="Uitleg en bediening">
+    <!-- Linker paneel: uitleg, neerslagbalans en stapnavigatie (past in één scherm) -->
+    <aside class="sidebar-card" aria-label="Uitleg en stapnavigatie">
       <div class="sb-head" aria-live="polite" id="stapPaneel">
         <span class="sb-kicker" id="stapNr">Stap 1 van 6</span>
         <h2 class="sb-title" id="stapTitel"></h2>
@@ -511,57 +533,6 @@ footer{
             <div class="spoor"><div class="vulling lij" id="mLij"></div></div>
           </div>
         </div>
-
-        <div class="ctrl-box">
-          <div class="ctrl-group">
-            <label class="ctrl-head" for="hoogte">
-              <span>Hoogte van het gebergte</span>
-              <output class="waarde" id="hoogteTekst">hoog</output>
-            </label>
-            <input type="range" id="hoogte" min="35" max="100" step="5" value="80" aria-describedby="hoogteHint">
-            <div class="ctrl-ticks"><span>laag</span><span>gemiddeld</span><span>hoog</span></div>
-            <p class="hint" id="hoogteHint">Schuif om de berg hoger of lager te maken.</p>
-          </div>
-
-          <div class="ctrl-group">
-            <fieldset>
-              <legend class="ctrl-head">Waar komt de wind vandaan?</legend>
-              <div class="seg">
-                <label><input type="radio" name="wind" value="oost" checked><span>Uit het oosten</span></label>
-                <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
-              </div>
-              <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
-            </fieldset>
-          </div>
-
-          <div class="ctrl-group">
-            <fieldset>
-              <legend class="ctrl-head">Vormgeving</legend>
-              <div class="seg">
-                <label><input type="radio" name="stijl" value="schematisch" checked><span>Schematisch</span></label>
-                <label><input type="radio" name="stijl" value="realistisch"><span>Realistisch (3D)</span></label>
-              </div>
-              <p class="hint">Schematische 2D-doorsnede of draaibare 3D-maquette.</p>
-            </fieldset>
-          </div>
-
-          <button class="ctrl-btn" id="watVerandert" type="button">Wat verandert er?</button>
-          <div class="uitkomst" id="uitkomst" aria-live="polite">Verander de hoogte of de windrichting. Klik daarna op <b>Wat verandert er?</b></div>
-
-          <label class="check-row" for="extra">
-            <span>Extra uitleg tonen (niet in leerboek)</span>
-            <input type="checkbox" id="extra">
-          </label>
-          <label class="check-row" for="pauze">
-            <span>Animatie pauzeren</span>
-            <input type="checkbox" id="pauze">
-          </label>
-        </div>
-
-        <div class="legend-box">
-          <span class="legend-title">Legenda</span>
-          <div class="legend-row"><span class="balk" aria-hidden="true"></span><span>warmere lucht → koudere lucht</span></div>
-        </div>
       </div>
 
       <div class="sb-foot">
@@ -571,25 +542,86 @@ footer{
       </div>
     </aside>
 
-    <!-- Rechter hoofdpodium: de interactieve doorsnede (2D of realistische 3D-maquette) -->
-    <div class="stage-card">
-      <svg id="scene" class="scene" viewBox="0 0 1000 560" role="img" aria-label="Doorsnede van een gebergte"></svg>
-      <div id="real3DWrap" class="real3d-wrap" hidden>
-        <div id="realWebglMount" role="img" aria-label="Draaibare 3D-maquette van stuwingsneerslag met gebergte, zee, wolken, regen en regenschaduw"></div>
-        <svg id="realLeaderSvg" class="real-leader-svg" aria-hidden="true"></svg>
-        <div id="realLabelsLayer" class="real-labels-layer" aria-live="polite"></div>
-        <div class="real-cam-bar" role="group" aria-label="3D-aanzicht en labels">
-          <button type="button" class="real-cam-pill active" data-rcam="iso">3D-maquette</button>
-          <button type="button" class="real-cam-pill" data-rcam="cross">Dwarsdoorsnede</button>
-          <button type="button" class="real-cam-pill active" id="btnRealLabels" aria-pressed="true">Labels</button>
+    <!-- Rechter kolom: interactieve doorsnede (ongewijzigde grootte) + bediening eronder -->
+    <div class="stage-col">
+      <div class="stage-card">
+        <svg id="scene" class="scene" viewBox="0 0 1000 560" role="img" aria-label="Doorsnede van een gebergte"></svg>
+        <div id="real3DWrap" class="real3d-wrap" hidden>
+          <div id="realWebglMount" role="img" aria-label="Draaibare 3D-maquette van stuwingsneerslag met gebergte, zee, wolken, regen en regenschaduw"></div>
+          <svg id="realLeaderSvg" class="real-leader-svg" aria-hidden="true"></svg>
+          <div id="realLabelsLayer" class="real-labels-layer" aria-live="polite"></div>
+          <div class="real-cam-bar" role="group" aria-label="3D-aanzicht en labels">
+            <button type="button" class="real-cam-pill active" data-rcam="iso">3D-maquette</button>
+            <button type="button" class="real-cam-pill" data-rcam="cross">Dwarsdoorsnede</button>
+            <button type="button" class="real-cam-pill active" id="btnRealLabels" aria-pressed="true">Labels</button>
+          </div>
+          <div class="real-stage-hint">Sleep = draaien · Scroll = zoomen</div>
+          <div class="real3d-loader" id="real3DLoader">3D-maquette stuwingsneerslag wordt geladen…</div>
         </div>
-        <div class="real-stage-hint">Sleep = draaien · Scroll = zoomen</div>
-        <div class="real3d-loader" id="real3DLoader">3D-maquette stuwingsneerslag wordt geladen…</div>
+        <div class="stage-foot">
+          <span id="stageFootHint">Tip: gebruik de pijltjestoetsen ← en → om door de stappen te gaan.</span>
+          <span>Wijs gestippelde woorden in de uitleg aan (of klik erop) voor de definitie.</span>
+        </div>
       </div>
-      <div class="stage-foot">
-        <span id="stageFootHint">Tip: gebruik de pijltjestoetsen ← en → om door de stappen te gaan.</span>
-        <span>Wijs gestippelde woorden in de uitleg aan (of klik erop) voor de definitie.</span>
-      </div>
+
+      <section class="controls-strip" aria-label="Instellingen en legenda">
+        <div class="controls-grid">
+          <div class="ctrl-col">
+            <div class="ctrl-group">
+              <label class="ctrl-head" for="hoogte">
+                <span>Hoogte van het gebergte</span>
+                <output class="waarde" id="hoogteTekst">hoog</output>
+              </label>
+              <input type="range" id="hoogte" min="35" max="100" step="5" value="80" aria-describedby="hoogteHint">
+              <div class="ctrl-ticks"><span>laag</span><span>gemiddeld</span><span>hoog</span></div>
+              <p class="hint" id="hoogteHint">Schuif om de berg hoger of lager te maken.</p>
+            </div>
+            <div class="check-stack">
+              <label class="check-row" for="extra">
+                <span>Extra uitleg tonen (niet in leerboek)</span>
+                <input type="checkbox" id="extra">
+              </label>
+              <label class="check-row" for="pauze">
+                <span>Animatie pauzeren</span>
+                <input type="checkbox" id="pauze">
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-col">
+            <div class="ctrl-group">
+              <fieldset>
+                <legend class="ctrl-head">Waar komt de wind vandaan?</legend>
+                <div class="seg">
+                  <label><input type="radio" name="wind" value="oost" checked><span>Uit het oosten</span></label>
+                  <label><input type="radio" name="wind" value="west"><span>Uit het westen</span></label>
+                </div>
+                <p class="hint" id="windHint">Zoals in het noorden van de Andes.</p>
+              </fieldset>
+            </div>
+
+            <div class="ctrl-group">
+              <fieldset>
+                <legend class="ctrl-head">Vormgeving</legend>
+                <div class="seg">
+                  <label><input type="radio" name="stijl" value="schematisch" checked><span>Schematisch</span></label>
+                  <label><input type="radio" name="stijl" value="realistisch"><span>Realistisch (3D)</span></label>
+                </div>
+                <p class="hint">Schematische 2D-doorsnede of draaibare 3D-maquette.</p>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="ctrl-col">
+            <button class="ctrl-btn" id="watVerandert" type="button">Wat verandert er?</button>
+            <div class="uitkomst" id="uitkomst" aria-live="polite">Verander de hoogte of de windrichting. Klik daarna op <b>Wat verandert er?</b></div>
+          </div>
+        </div>
+        <div class="legend-box">
+          <span class="legend-title">Legenda</span>
+          <div class="legend-row"><span class="balk" aria-hidden="true"></span><span>warmere lucht → koudere lucht</span></div>
+        </div>
+      </section>
     </div>
   </div>
 </section>
