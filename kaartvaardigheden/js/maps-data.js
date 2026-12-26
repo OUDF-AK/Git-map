@@ -341,7 +341,7 @@
   }
 
   function renderScaleBarRight(barW, ticks, scaleLine) {
-    const boxW = Math.max(barW + 30, 168);
+    const boxW = Math.max(barW + 52, 188);
     const boxH = 46;
     const x = SAFE_RIGHT - boxW;
     const y = SAFE_BOTTOM - boxH;
@@ -832,7 +832,7 @@
   }
 
   function matchNlProvince(props) {
-    const raw = String((props && (props.statnaam || props.name || props.provincie || props.PROVINCIENAAM)) || '').toLowerCase();
+    const raw = String((props && (props.statnaam || props.name || props.naam || props.provincie || props.PROVINCIENAAM || props.PROV_NAAM)) || '').toLowerCase();
     return NL_PROVINCES.find(function (p) {
       const target = p.name.toLowerCase();
       if (raw === target) return true;
@@ -841,38 +841,62 @@
     }) || null;
   }
 
-  function getNlProjection(extent) {
+  // Exacte analytische Mercator-projectie voor Nederland (immuun voor GeoJSON CW/CCW winding-order)
+  const NL_BOUNDS = { lonMin: 3.30, lonMax: 7.25, latMin: 50.73, latMax: 53.57 };
+
+  function mercY(lat) {
+    return Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  }
+
+  function makeNlProjector(extent) {
     const box = extent || [[182, 34], [588, 444]];
-    if (hasD3()) {
-      const target = geoCache.nlGeoJson || {
-        type: 'Feature',
-        geometry: {
-          type: 'Polygon',
-          coordinates: [[[3.28, 50.74], [7.24, 50.74], [7.24, 53.55], [3.28, 53.55], [3.28, 50.74]]]
-        }
-      };
-      return window.d3.geoMercator().fitExtent(box, target);
-    }
-    return null;
+    const w = box[1][0] - box[0][0];
+    const h = box[1][1] - box[0][1];
+    const lonMinR = (NL_BOUNDS.lonMin * Math.PI) / 180;
+    const lonMaxR = (NL_BOUNDS.lonMax * Math.PI) / 180;
+    const yMin = mercY(NL_BOUNDS.latMin);
+    const yMax = mercY(NL_BOUNDS.latMax);
+    const scale = Math.min(w / (lonMaxR - lonMinR), h / (yMax - yMin));
+    const midX = (box[0][0] + box[1][0]) / 2;
+    const midY = (box[0][1] + box[1][1]) / 2;
+    const midLonR = (lonMinR + lonMaxR) / 2;
+    const midMercY = (yMin + yMax) / 2;
+    return function (lon, lat) {
+      const x = midX + ((lon * Math.PI) / 180 - midLonR) * scale;
+      const y = midY - (mercY(lat) - midMercY) * scale;
+      return [x, y];
+    };
   }
 
   function nlProjectPoint(lon, lat, extent) {
-    const p = getNlProjection(extent);
-    if (p) {
-      const xy = p([lon, lat]);
-      if (xy) return xy;
+    return makeNlProjector(extent)(lon, lat);
+  }
+
+  function nlRingToPath(ring, projectFn) {
+    if (!Array.isArray(ring) || ring.length < 3) return '';
+    return ring.map(function (c, i) {
+      const xy = projectFn(c[0], c[1]);
+      return (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
+    }).join('') + 'Z';
+  }
+
+  function nlGeoFeatureToPath(feature, projectFn) {
+    const geom = feature && feature.geometry;
+    if (!geom || !Array.isArray(geom.coordinates)) return '';
+    if (geom.type === 'Polygon') {
+      return geom.coordinates.map(function (ring) { return nlRingToPath(ring, projectFn); }).join('');
     }
-    const box = extent || [[182, 34], [588, 444]];
-    const x = box[0][0] + ((lon - 3.28) / (7.24 - 3.28)) * (box[1][0] - box[0][0]);
-    const y = box[0][1] + ((53.55 - lat) / (53.55 - 50.74)) * (box[1][1] - box[0][1]);
-    return [x, y];
+    if (geom.type === 'MultiPolygon') {
+      return geom.coordinates.map(function (poly) {
+        return poly.map(function (ring) { return nlRingToPath(ring, projectFn); }).join('');
+      }).join('');
+    }
+    return '';
   }
 
   function nlWgsPoly(wgs, extent) {
-    return wgs.map(function (c, i) {
-      const xy = nlProjectPoint(c[0], c[1], extent);
-      return (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
-    }).join('') + 'Z';
+    const projectFn = makeNlProjector(extent);
+    return nlRingToPath(wgs, projectFn);
   }
 
   function renderNlProvincesMarkup(mode, extent, interactive) {
@@ -880,17 +904,17 @@
       ? function (p) { return napColor(p.napClass); }
       : function (p) { return densityColor(p.density); };
 
-    if (geoCache.nlGeoJson && hasD3()) {
-      const pathGen = window.d3.geoPath(getNlProjection(extent));
+    if (geoCache.nlGeoJson && Array.isArray(geoCache.nlGeoJson.features)) {
+      const projectFn = makeNlProjector(extent);
       return geoCache.nlGeoJson.features.map(function (f) {
         const prov = matchNlProvince(f.properties);
-        const d = pathGen(f);
+        const d = nlGeoFeatureToPath(f, projectFn);
         if (!d) return '';
         const fill = prov ? fillFn(prov) : '#e6e2d5';
         const attrs = interactive && prov
           ? ' class="nl-prov" data-prov-id="' + prov.id + '" tabindex="0" role="button" aria-label="' + prov.name + ': ' + prov.density + ' inwoners per km²"'
           : '';
-        return '<path d="' + d + '" fill="' + fill + '" stroke="#3c4f49" stroke-width="0.9" stroke-linejoin="round"' + attrs + '/>';
+        return '<path d="' + d + '" fill="' + fill + '" fill-rule="evenodd" stroke="#3c4f49" stroke-width="0.9" stroke-linejoin="round"' + attrs + '/>';
       }).join('');
     }
 
@@ -978,16 +1002,22 @@
   }
 
   // --------------------------------------------------------------------------
-  // KAART 4: AMERSFOORT · 1 : 25.000 (PDOK BRT / OSM tegels + rijke vector-fallback)
-  // Vergrendeld Web Mercator zoom 14 venster gecentreerd op 52.1495° NB, 5.3835° OL
-  // Resolutie z=14 op 52.1495° NB: 5.8621 m/px → 1.000 m = 170.6 px (1 cm = 250 m = 42.65 px)
+  // KAART 4: AMERSFOORT · 1 : 50.000 (PDOK BRT / OSM tegels + rijke vector-fallback)
+  // Vergrendeld Web Mercator zoom 12 venster gecentreerd op 52.1670° NB, 5.3880° OL
+  // met AM_TILE_SCALE = 1.12 zodat heel Amersfoort (~15 km × 9,1 km) mooi past:
+  //   - Birkhoven / Amersfoortse Berg & A28 in het zuiden
+  //   - Binnenstad, OLV-toren, Station CS & De Eem in het midden
+  //   - Hoogland, Nieuwland, Kattenbroek, Vathorst & A1 in het noorden
+  //   - Knooppunt Hoevelaken in het oosten
+  // Resolutie: ~20.92 m/px → 1.000 m ≈ 47.8 px, 1 cm (= 500 m) ≈ 23.9 px
   // --------------------------------------------------------------------------
-  const AM_ZOOM = 14;
-  const AM_CENTER_LAT = 52.1495;
-  const AM_CENTER_LON = 5.3835;
-  const AM_M_PER_PX = 156543.03392 * Math.cos((AM_CENTER_LAT * Math.PI) / 180) / Math.pow(2, AM_ZOOM);
-  const AM_PX_PER_1000M = 1000 / AM_M_PER_PX; // ≈ 170.59 px
-  const AM_PX_PER_CM = AM_PX_PER_1000M / 4;   // ≈ 42.65 px (1 cm = 250 m)
+  const AM_ZOOM = 12;
+  const AM_TILE_SCALE = 1.12;
+  const AM_CENTER_LAT = 52.1670;
+  const AM_CENTER_LON = 5.3880;
+  const AM_M_PER_PX = (156543.03392 * Math.cos((AM_CENTER_LAT * Math.PI) / 180) / Math.pow(2, AM_ZOOM)) / AM_TILE_SCALE;
+  const AM_PX_PER_1000M = 1000 / AM_M_PER_PX;
+  const AM_PX_PER_CM = 500 / AM_M_PER_PX; // 1 : 50.000 → 1 cm = 500 m
 
   function lonLatToWorldPx(lon, lat, z) {
     const scale = 256 * Math.pow(2, z);
@@ -1000,7 +1030,10 @@
   function amProject(lon, lat) {
     const c = lonLatToWorldPx(AM_CENTER_LON, AM_CENTER_LAT, AM_ZOOM);
     const p = lonLatToWorldPx(lon, lat, AM_ZOOM);
-    return [INNER_X + INNER_W / 2 + (p[0] - c[0]), INNER_Y + INNER_H / 2 + (p[1] - c[1])];
+    return [
+      INNER_X + INNER_W / 2 + (p[0] - c[0]) * AM_TILE_SCALE,
+      INNER_Y + INNER_H / 2 + (p[1] - c[1]) * AM_TILE_SCALE
+    ];
   }
 
   function amPath(coords, closed) {
@@ -1027,119 +1060,129 @@
   const AM_POINTS = {
     station: { name: 'Station Amersfoort Centraal', short: 'Station CS', lon: 5.3706, lat: 52.1538 },
     olv: { name: 'Onze Lieve Vrouwetoren', short: 'OLV-toren', lon: 5.3873, lat: 52.1552 },
-    birkhoven: { name: 'Bosgebied Birkhoven', short: 'Birkhoven', lon: 5.3590, lat: 52.1486 }
+    birkhoven: { name: 'Bosgebied Birkhoven', short: 'Birkhoven', lon: 5.3590, lat: 52.1486 },
+    vathorst: { name: 'Amersfoort Vathorst', short: 'Vathorst', lon: 5.4337, lat: 52.1928 }
   };
 
   function buildAmersfoortVectorFallback() {
-    // Bos- en natuurgebieden (Birkhoven, Amersfoortse Berg, Klein Zwitserland, Den Treek rand)
+    // Bos- en natuurgebieden (Birkhoven / Amersfoortse Berg, Den Treek, Lockhorst, Park Schothorst)
     const birkhoven = [
-      [5.344, 52.154], [5.362, 52.153], [5.368, 52.146], [5.366, 52.137],
-      [5.344, 52.137], [5.338, 52.147]
+      [5.330, 52.156], [5.360, 52.154], [5.367, 52.145], [5.364, 52.132],
+      [5.330, 52.132], [5.324, 52.146]
     ];
     const denTreek = [
-      [5.346, 52.134], [5.380, 52.134], [5.386, 52.126], [5.342, 52.126]
+      [5.336, 52.130], [5.392, 52.132], [5.396, 52.118], [5.332, 52.118]
     ];
     const lockhorst = [
-      [5.397, 52.141], [5.412, 52.141], [5.418, 52.132], [5.400, 52.130]
+      [5.398, 52.141], [5.424, 52.142], [5.428, 52.128], [5.402, 52.128]
+    ];
+    const hooglandBos = [
+      [5.365, 52.198], [5.382, 52.197], [5.384, 52.186], [5.366, 52.186]
     ];
     const hoogtelijnen = [
-      [[5.354, 52.149], [5.366, 52.147], [5.376, 52.144], [5.384, 52.140], [5.375, 52.136], [5.356, 52.139]],
-      [[5.360, 52.147], [5.370, 52.146], [5.376, 52.143], [5.369, 52.140], [5.358, 52.142]]
+      [[5.344, 52.150], [5.362, 52.148], [5.378, 52.143], [5.386, 52.137], [5.374, 52.131], [5.348, 52.135]],
+      [[5.354, 52.148], [5.368, 52.146], [5.376, 52.141], [5.368, 52.137], [5.352, 52.140]]
     ];
 
-    // Bebouwde wijken (geïnspireerd op de echte stadsstructuur van Amersfoort)
+    // Bebouwde wijken van heel Amersfoort
     const wijken = [
-      [[5.381, 52.159], [5.392, 52.159], [5.395, 52.154], [5.390, 52.150], [5.382, 52.152]], // Binnenstad
-      [[5.364, 52.160], [5.380, 52.160], [5.380, 52.155], [5.364, 52.155]], // Soesterkwartier
-      [[5.368, 52.153], [5.382, 52.151], [5.384, 52.142], [5.368, 52.142]], // Bergkwartier
-      [[5.385, 52.150], [5.398, 52.151], [5.399, 52.142], [5.386, 52.141]], // Leusderkwartier / Vermeerkwartier
-      [[5.393, 52.162], [5.408, 52.162], [5.410, 52.154], [5.396, 52.153]], // Kruiskamp
-      [[5.372, 52.168], [5.394, 52.169], [5.398, 52.162], [5.374, 52.162]]  // De Koppel / Schothorst-zuid
+      [[5.380, 52.160], [5.393, 52.160], [5.396, 52.153], [5.390, 52.149], [5.381, 52.151]], // Binnenstad
+      [[5.358, 52.162], [5.379, 52.162], [5.379, 52.155], [5.358, 52.155]], // Soesterkwartier
+      [[5.367, 52.153], [5.383, 52.151], [5.385, 52.139], [5.367, 52.139]], // Bergkwartier
+      [[5.385, 52.150], [5.402, 52.151], [5.403, 52.140], [5.386, 52.139]], // Leusderkwartier / Vermeerkwartier
+      [[5.393, 52.164], [5.414, 52.165], [5.416, 52.153], [5.396, 52.152]], // Kruiskamp / Rustenburg / Liendert
+      [[5.372, 52.178], [5.399, 52.179], [5.403, 52.164], [5.374, 52.163]], // Schothorst / Zielhorst
+      [[5.352, 52.192], [5.376, 52.192], [5.376, 52.174], [5.352, 52.174]], // Hoogland
+      [[5.378, 52.195], [5.404, 52.196], [5.404, 52.179], [5.378, 52.179]], // Kattenbroek / Nieuwland
+      [[5.408, 52.201], [5.448, 52.202], [5.448, 52.182], [5.408, 52.181]]  // Vathorst
     ];
 
     // Rivier de Eem (kronkelend vanuit de stad naar het noordwesten)
     const eem = [
-      [5.383, 52.156], [5.380, 52.159], [5.376, 52.162], [5.370, 52.165], [5.363, 52.169], [5.356, 52.172]
+      [5.383, 52.156], [5.379, 52.160], [5.373, 52.165], [5.366, 52.172],
+      [5.356, 52.181], [5.344, 52.192], [5.332, 52.204]
     ];
     // Historische Stadsgracht om de binnenstad
     const gracht = [
-      [5.381, 52.156], [5.384, 52.1595], [5.391, 52.159], [5.395, 52.155], [5.392, 52.151], [5.385, 52.1515], [5.381, 52.156]
+      [5.380, 52.156], [5.384, 52.160], [5.392, 52.159], [5.396, 52.155], [5.392, 52.150], [5.384, 52.151], [5.380, 52.156]
     ];
 
-    // Spoorlijnen (echt knooppunt Amersfoort Centraal)
-    const spoorMain = [[5.340, 52.141], [5.358, 52.149], [5.3706, 52.1538], [5.384, 52.160], [5.402, 52.167], [5.424, 52.171]];
-    const spoorAdam = [[5.340, 52.166], [5.356, 52.160], [5.3706, 52.1538]];
-    const spoorApel = [[5.3706, 52.1538], [5.390, 52.157], [5.412, 52.156], [5.430, 52.152]];
+    // Spoorlijnen (knooppunt Amersfoort CS richting Utrecht, Amsterdam, Zwolle/Vathorst & Apeldoorn)
+    const spoorMain = [[5.320, 52.132], [5.352, 52.147], [5.3706, 52.1538], [5.392, 52.164], [5.418, 52.181], [5.4337, 52.1928], [5.458, 52.210]];
+    const spoorAdam = [[5.308, 52.182], [5.340, 52.166], [5.3706, 52.1538]];
+    const spoorApel = [[5.3706, 52.1538], [5.394, 52.157], [5.424, 52.155], [5.465, 52.146]];
 
-    // Hoofdwegen & Autosnelweg A28
-    const a28 = [[5.340, 52.132], [5.362, 52.136], [5.384, 52.138], [5.406, 52.141], [5.430, 52.147]];
-    const stadsring = [[5.372, 52.156], [5.380, 52.152], [5.386, 52.150], [5.395, 52.152], [5.398, 52.157], [5.391, 52.162], [5.379, 52.161]];
+    // Autosnelwegen A28 & A1 + knooppunt Hoevelaken
+    const a28 = [[5.318, 52.126], [5.362, 52.134], [5.394, 52.139], [5.418, 52.156], [5.430, 52.172], [5.448, 52.192], [5.468, 52.212]];
+    const a1 = [[5.298, 52.208], [5.352, 52.194], [5.398, 52.183], [5.426, 52.166], [5.456, 52.157], [5.490, 52.154]];
+    const stadsring = [[5.372, 52.156], [5.380, 52.152], [5.386, 52.149], [5.396, 52.152], [5.399, 52.158], [5.391, 52.163], [5.379, 52.162]];
     const hoofdwegen = [
-      [[5.340, 52.145], [5.358, 52.149], [5.372, 52.153], [5.384, 52.152]], // Utrechtseweg
-      [[5.386, 52.150], [5.389, 52.143], [5.392, 52.134]],                   // Leusderweg
-      [[5.350, 52.161], [5.372, 52.157], [5.382, 52.157]],                   // Amsterdamseweg
-      [[5.397, 52.155], [5.415, 52.159], [5.430, 52.162]]                    // Hoevelakenseweg
+      [[5.326, 52.142], [5.358, 52.149], [5.372, 52.153], [5.384, 52.152]],
+      [[5.386, 52.150], [5.390, 52.140], [5.396, 52.124]],
+      [[5.344, 52.163], [5.372, 52.157], [5.382, 52.157]],
+      [[5.397, 52.157], [5.416, 52.166], [5.428, 52.184]]
     ];
 
-    // Kleinere woonstraten binnen de wijken voor echt topografisch kaartbeeld
-    const straten = [
-      [[5.384, 52.1565], [5.391, 52.1555]], [[5.385, 52.1535], [5.392, 52.153]],
-      [[5.387, 52.1585], [5.388, 52.152]], [[5.371, 52.150], [5.382, 52.149]],
-      [[5.372, 52.147], [5.382, 52.146]], [[5.374, 52.149], [5.374, 52.143]],
-      [[5.388, 52.148], [5.397, 52.148]], [[5.388, 52.145], [5.397, 52.145]],
-      [[5.367, 52.158], [5.378, 52.158]], [[5.396, 52.160], [5.407, 52.159]],
-      [[5.398, 52.157], [5.407, 52.156]]
-    ];
+    const a28Lbl = amProject(5.378, 52.136);
+    const a1Lbl = amProject(5.360, 52.192);
 
     return (
       '<rect x="' + INNER_X + '" y="' + INNER_Y + '" width="' + INNER_W + '" height="' + INNER_H + '" fill="#eef3e4"/>' +
       '<path d="' + amPath(birkhoven, true) + '" fill="#bdd5a3" stroke="#8aa86e" stroke-width="0.9"/>' +
       '<path d="' + amPath(denTreek, true) + '" fill="#bdd5a3" stroke="#8aa86e" stroke-width="0.9"/>' +
       '<path d="' + amPath(lockhorst, true) + '" fill="#c7dca9" stroke="#8aa86e" stroke-width="0.8"/>' +
+      '<path d="' + amPath(hooglandBos, true) + '" fill="#c7dca9" stroke="#8aa86e" stroke-width="0.8"/>' +
       hoogtelijnen.map(function (h) {
         return '<path d="' + amSmooth(h) + '" fill="none" stroke="#9b7748" stroke-width="0.8" stroke-dasharray="4 3"/>';
       }).join('') +
       wijken.map(function (w, i) {
         return '<path d="' + amPath(w, true) + '" fill="' + (i === 0 ? '#ebd0ba' : '#f1dfd0') + '" stroke="#c7a184" stroke-width="0.8"/>';
       }).join('') +
-      straten.map(function (s) {
-        return '<path d="' + amPath(s, false) + '" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.85"/>';
-      }).join('') +
-      '<path d="' + amSmooth(eem) + '" fill="none" stroke="#5b9ec7" stroke-width="8.5" stroke-linecap="round"/>' +
-      '<path d="' + amSmooth(eem) + '" fill="none" stroke="#89c1e3" stroke-width="5.2" stroke-linecap="round"/>' +
-      '<path d="' + amSmooth(gracht) + '" fill="none" stroke="#7cb6d9" stroke-width="3.2"/>' +
+      '<path d="' + amSmooth(eem) + '" fill="none" stroke="#5b9ec7" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<path d="' + amSmooth(eem) + '" fill="none" stroke="#89c1e3" stroke-width="4.0" stroke-linecap="round"/>' +
+      '<path d="' + amSmooth(gracht) + '" fill="none" stroke="#7cb6d9" stroke-width="2.4"/>' +
       hoofdwegen.map(function (w) {
-        return '<path d="' + amSmooth(w) + '" fill="none" stroke="#e8b86d" stroke-width="3.1" stroke-linecap="round"/>';
+        return '<path d="' + amSmooth(w) + '" fill="none" stroke="#e8b86d" stroke-width="2.4" stroke-linecap="round"/>';
       }).join('') +
-      '<path d="' + amSmooth(stadsring) + '" fill="none" stroke="#e5a94c" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<path d="' + amSmooth(a28) + '" fill="none" stroke="#c85a11" stroke-width="6.4" stroke-linecap="round"/>' +
-      '<path d="' + amSmooth(a28) + '" fill="none" stroke="#fef3e2" stroke-width="1.2" stroke-dasharray="9 6"/>' +
+      '<path d="' + amSmooth(stadsring) + '" fill="none" stroke="#e5a94c" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="' + amSmooth(a28) + '" fill="none" stroke="#c85a11" stroke-width="5.2" stroke-linecap="round"/>' +
+      '<path d="' + amSmooth(a28) + '" fill="none" stroke="#fef3e2" stroke-width="1.0" stroke-dasharray="8 5"/>' +
+      '<path d="' + amSmooth(a1) + '" fill="none" stroke="#c85a11" stroke-width="5.2" stroke-linecap="round"/>' +
+      '<path d="' + amSmooth(a1) + '" fill="none" stroke="#fef3e2" stroke-width="1.0" stroke-dasharray="8 5"/>' +
       [spoorMain, spoorAdam, spoorApel].map(function (sp) {
-        return '<path d="' + amSmooth(sp) + '" fill="none" stroke="#26332f" stroke-width="2.1"/>' +
-          '<path d="' + amSmooth(sp) + '" fill="none" stroke="#26332f" stroke-width="5" stroke-dasharray="1.4 10"/>';
-      }).join('')
+        return '<path d="' + amSmooth(sp) + '" fill="none" stroke="#26332f" stroke-width="1.8"/>' +
+          '<path d="' + amSmooth(sp) + '" fill="none" stroke="#26332f" stroke-width="4.2" stroke-dasharray="1.3 9"/>';
+      }).join('') +
+      // A1 & A28 schildjes alleen in de vector-fallback (PDOK BRT toont ze zelf al)
+      '<g pointer-events="none">' +
+      '<rect x="' + (a28Lbl[0] - 14).toFixed(1) + '" y="' + (a28Lbl[1] - 7).toFixed(1) + '" width="28" height="14" rx="3" fill="#c85a11" stroke="#ffffff" stroke-width="0.8"/>' +
+      '<text x="' + a28Lbl[0].toFixed(1) + '" y="' + (a28Lbl[1] + 2.8).toFixed(1) + '" text-anchor="middle" font-size="7.6" font-weight="700" fill="#ffffff" font-family="IBM Plex Mono, monospace">A28</text>' +
+      '<rect x="' + (a1Lbl[0] - 12).toFixed(1) + '" y="' + (a1Lbl[1] - 7).toFixed(1) + '" width="24" height="14" rx="3" fill="#c85a11" stroke="#ffffff" stroke-width="0.8"/>' +
+      '<text x="' + a1Lbl[0].toFixed(1) + '" y="' + (a1Lbl[1] + 2.8).toFixed(1) + '" text-anchor="middle" font-size="7.6" font-weight="700" fill="#ffffff" font-family="IBM Plex Mono, monospace">A1</text>' +
+      '</g>'
     );
   }
 
   function buildAmersfoortTilesMarkup() {
     const centerPx = lonLatToWorldPx(AM_CENTER_LON, AM_CENTER_LAT, AM_ZOOM);
-    const leftPx = centerPx[0] - INNER_W / 2;
-    const topPx = centerPx[1] - INNER_H / 2;
+    const tileSize = 256 * AM_TILE_SCALE;
+    const leftPx = centerPx[0] - (INNER_W / 2) / AM_TILE_SCALE;
+    const topPx = centerPx[1] - (INNER_H / 2) / AM_TILE_SCALE;
     const txMin = Math.floor(leftPx / 256);
-    const txMax = Math.floor((leftPx + INNER_W) / 256);
+    const txMax = Math.floor((leftPx + INNER_W / AM_TILE_SCALE) / 256);
     const tyMin = Math.floor(topPx / 256);
-    const tyMax = Math.floor((topPx + INNER_H) / 256);
+    const tyMax = Math.floor((topPx + INNER_H / AM_TILE_SCALE) / 256);
 
     let tiles = '';
     for (let tx = txMin; tx <= txMax; tx++) {
       for (let ty = tyMin; ty <= tyMax; ty++) {
-        const x = INNER_X + tx * 256 - leftPx;
-        const y = INNER_Y + ty * 256 - topPx;
+        const x = INNER_X + (tx * 256 - leftPx) * AM_TILE_SCALE;
+        const y = INNER_Y + (ty * 256 - topPx) * AM_TILE_SCALE;
         // Let op: GEEN crossorigin attribuut zodat PDOK/OSM altijd zonder CORS-fout laden
         const pdokUrl = 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/' + AM_ZOOM + '/' + tx + '/' + ty + '.png';
         const osmUrl = 'https://tile.openstreetmap.org/' + AM_ZOOM + '/' + tx + '/' + ty + '.png';
         tiles += '<image class="tile-img" href="' + pdokUrl + '" data-osm-src="' + osmUrl +
-          '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="256" height="256" preserveAspectRatio="none"/>';
+          '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + tileSize.toFixed(2) + '" height="' + tileSize.toFixed(2) + '" preserveAspectRatio="none"/>';
       }
     }
     return tiles;
@@ -1149,24 +1192,24 @@
     const st = amProject(AM_POINTS.station.lon, AM_POINTS.station.lat);
     const olv = amProject(AM_POINTS.olv.lon, AM_POINTS.olv.lat);
     const birk = amProject(AM_POINTS.birkhoven.lon, AM_POINTS.birkhoven.lat);
-    const eem = amProject(5.3820, 52.1585);
-    const a28 = amProject(5.3790, 52.1392);
+    const vat = amProject(AM_POINTS.vathorst.lon, AM_POINTS.vathorst.lat);
+    const eem = amProject(5.3670, 52.1740);
 
     let html =
       '<g pointer-events="none">' +
-      '<rect x="' + (a28[0] - 15).toFixed(1) + '" y="' + (a28[1] - 8).toFixed(1) + '" width="30" height="16" rx="4" fill="#c85a11" stroke="#ffffff" stroke-width="0.9"/>' +
-      '<text x="' + a28[0].toFixed(1) + '" y="' + (a28[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="8.2" font-weight="700" fill="#ffffff" font-family="IBM Plex Mono, monospace">A28</text>' +
-      '<text class="map-sea-label" x="' + eem[0].toFixed(1) + '" y="' + (eem[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="9.5">De Eem</text>' +
-      '<text class="map-city-label" x="' + birk[0].toFixed(1) + '" y="' + (birk[1] + 16).toFixed(1) + '" text-anchor="middle" font-size="8.2" fill="#1f4539">Birkhoven /</text>' +
-      '<text class="map-city-label" x="' + birk[0].toFixed(1) + '" y="' + (birk[1] + 25).toFixed(1) + '" text-anchor="middle" font-size="8.2" fill="#1f4539">Amersfoortse Berg</text>' +
-      '<text class="map-city-label" x="' + (olv[0] + 6).toFixed(1) + '" y="' + (olv[1] - 8).toFixed(1) + '" font-size="8.4">Onze Lieve Vrouwetoren</text>' +
-      '<text class="map-city-label" x="' + st[0].toFixed(1) + '" y="' + (st[1] + 17).toFixed(1) + '" text-anchor="middle" font-size="8.2">Station Amersfoort CS</text>';
+      '<text class="map-sea-label" x="' + eem[0].toFixed(1) + '" y="' + (eem[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="9">De Eem</text>' +
+      '<text class="map-city-label" x="' + birk[0].toFixed(1) + '" y="' + (birk[1] + 14).toFixed(1) + '" text-anchor="middle" font-size="7.8" fill="#1f4539">Birkhoven /</text>' +
+      '<text class="map-city-label" x="' + birk[0].toFixed(1) + '" y="' + (birk[1] + 22).toFixed(1) + '" text-anchor="middle" font-size="7.8" fill="#1f4539">Amersfoortse Berg</text>' +
+      '<text class="map-city-label" x="' + (olv[0] + 6).toFixed(1) + '" y="' + (olv[1] - 6).toFixed(1) + '" font-size="8.0">Onze Lieve Vrouwetoren</text>' +
+      '<text class="map-city-label" x="' + (st[0] - 4).toFixed(1) + '" y="' + (st[1] - 8).toFixed(1) + '" text-anchor="end" font-size="7.8">Station Amersfoort CS</text>' +
+      '<text class="map-city-label" x="' + (vat[0] - 6).toFixed(1) + '" y="' + (vat[1] - 7).toFixed(1) + '" text-anchor="end" font-size="8.0">Vathorst</text>';
 
     if (showMarkers) {
       html +=
-        '<rect x="' + (st[0] - 5).toFixed(1) + '" y="' + (st[1] - 5).toFixed(1) + '" width="10" height="10" rx="2" fill="#1f4539" stroke="#ffffff" stroke-width="1.3"/>' +
-        '<circle cx="' + olv[0].toFixed(1) + '" cy="' + olv[1].toFixed(1) + '" r="4.8" fill="#d97706" stroke="#ffffff" stroke-width="1.4"/>' +
-        '<circle cx="' + birk[0].toFixed(1) + '" cy="' + birk[1].toFixed(1) + '" r="4.4" fill="#1f6a4f" stroke="#ffffff" stroke-width="1.4"/>';
+        '<rect x="' + (st[0] - 4.5).toFixed(1) + '" y="' + (st[1] - 4.5).toFixed(1) + '" width="9" height="9" rx="2" fill="#1f4539" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<circle cx="' + olv[0].toFixed(1) + '" cy="' + olv[1].toFixed(1) + '" r="4.3" fill="#d97706" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<circle cx="' + birk[0].toFixed(1) + '" cy="' + birk[1].toFixed(1) + '" r="3.9" fill="#1f6a4f" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<circle cx="' + vat[0].toFixed(1) + '" cy="' + vat[1].toFixed(1) + '" r="4.0" fill="#1f4539" stroke="#ffffff" stroke-width="1.3"/>';
     }
     html += '</g>';
     return html;
@@ -1174,18 +1217,18 @@
 
   function buildAmersfoortTopoSVG() {
     const xTicks = [
-      { x: amProject(5.35, AM_CENTER_LAT)[0], label: "5°21' OL" },
+      { x: amProject(5.3333, AM_CENTER_LAT)[0], label: "5°20' OL" },
       { x: amProject(5.3833, AM_CENTER_LAT)[0], label: "5°23' OL" },
-      { x: amProject(5.4167, AM_CENTER_LAT)[0], label: "5°25' OL" }
+      { x: amProject(5.4333, AM_CENTER_LAT)[0], label: "5°26' OL" }
     ];
     const yTicks = [
       { y: amProject(AM_CENTER_LON, 52.1333)[1], label: "52°08' NB" },
-      { y: amProject(AM_CENTER_LON, 52.15)[1], label: "52°09' NB" },
-      { y: amProject(AM_CENTER_LON, 52.1667)[1], label: "52°10' NB" }
+      { y: amProject(AM_CENTER_LON, 52.1667)[1], label: "52°10' NB" },
+      { y: amProject(AM_CENTER_LON, 52.2000)[1], label: "52°12' NB" }
     ];
 
     return (
-      '<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" role="img" aria-label="Topografische detailkaart van Amersfoort op schaal 1 op 25.000">' +
+      '<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" role="img" aria-label="Topografische overzichtskaart van heel Amersfoort op schaal 1 op 50.000">' +
       '<defs><clipPath id="amFrameClip"><rect x="' + INNER_X + '" y="' + INNER_Y + '" width="' + INNER_W + '" height="' + INNER_H + '"/></clipPath></defs>' +
       renderNeatline('amFrameClip', xTicks, yTicks) +
       '<g class="map-base-layer" clip-path="url(#amFrameClip)">' +
@@ -1194,16 +1237,16 @@
       buildAmersfoortLabels(true) +
       '</g>' +
       renderNeatlineBorderOnly() +
-      renderTitleBanner('Amersfoort — 1 : 25.000', 'Topografische kaart · PDOK BRT / OpenStreetMap', 284) +
+      renderTitleBanner('Amersfoort — 1 : 50.000', 'Topografische kaart · PDOK BRT / OpenStreetMap', 284) +
       renderNorthArrow(702, 62) +
       renderLegendBox(194, 'TOPOGRAFISCHE SYMBOLEN', [
         { color: '#ebd0ba', label: 'Bebouwd gebied / binnenstad' },
         { color: '#bdd5a3', label: 'Bos / natuurgebied' },
         { color: '#6aa6cc', label: 'Water (De Eem / gracht)', line: true },
-        { color: '#c85a11', label: 'Autosnelweg (A28)', line: true, lineW: 3.6 },
+        { color: '#c85a11', label: 'Autosnelweg (A1 / A28)', line: true, lineW: 3.6 },
         { color: '#26332f', label: 'Spoorweg & Station', line: true, dash: '3 3' }
       ]) +
-      renderScaleBarRight(Math.round(AM_PX_PER_1000M), ['0', '250', '500', '750', '1.000 m'], '1 : 25.000 · 1 cm = 250 m') +
+      renderScaleBarRight(Math.round(AM_PX_PER_1000M * 3), ['0', '1', '2', '3 km'], '1 : 50.000 · 1 cm = 500 m') +
       '</svg>'
     );
   }
@@ -1313,26 +1356,26 @@
     },
     {
       id: 'amersfoort-topo',
-      tabLabel: 'Amersfoort · 1 : 25.000',
-      category: 'Topografische detailkaart',
-      description: 'Echte open Nederlandse kaarttegels (PDOK BRT / OpenStreetMap) van Amersfoort met herkenningspunten: de Onze Lieve Vrouwetoren, De Eem, Station Amersfoort Centraal, Birkhoven en de A28.',
+      tabLabel: 'Amersfoort · 1 : 50.000',
+      category: 'Topografische overzichtskaart',
+      description: 'Echte open Nederlandse kaarttegels (PDOK BRT / OpenStreetMap) van heel Amersfoort: Binnenstad (Onze Lieve Vrouwetoren), Station Amersfoort CS, Birkhoven, De Eem, Hoogland, Nieuwland, Vathorst en de snelwegen A1 en A28.',
       svg: buildAmersfoortTopoSVG,
       elementNotes: {
         titel: {
-          reads: 'Gebied: Amersfoort. Soort: topografische detailkaart op schaal 1 : 25.000.',
-          missing: 'Zonder titel weet je niet welke stad of omgeving deze detailkaart laat zien.'
+          reads: 'Gebied: heel Amersfoort. Soort: topografische kaart op schaal 1 : 50.000.',
+          missing: 'Zonder titel weet je niet welke stad of omgeving deze kaart laat zien.'
         },
         legenda: {
-          reads: 'Legt de kleuren en lijnen uit voor bebouwd gebied, bos/natuur (Birkhoven), water (De Eem), autosnelweg A28 en het spoorwegknooppunt.',
+          reads: 'Legt de kleuren en lijnen uit voor bebouwd gebied, bos/natuur (Birkhoven), water (De Eem), autosnelwegen (A1 / A28) en het spoorwegknooppunt.',
           missing: 'Zonder legenda kun je een spoorlijn, wandelpad of snelweg niet snel uit elkaar houden.'
         },
         schaal: {
-          reads: '1 cm = 250 m, dus 4 cm op de kaart is exact 1.000 m (1 km) in het echt — ideaal om afstanden in Amersfoort te meten!',
-          missing: 'Zonder schaal kun je niet inschatten hoe lang je wandeling van het station naar de Onze Lieve Vrouwetoren duurt.'
+          reads: '1 cm = 500 m, dus 2 cm op de kaart is exact 1.000 m (1 km) in het echt — ideaal om afstanden door heel Amersfoort te meten!',
+          missing: 'Zonder schaal kun je niet inschatten hoe ver Vathorst van Station Amersfoort Centraal ligt.'
         },
         noordpijl: {
-          reads: 'De A28 loopt langs de zuidkant van de stad; rivier De Eem stroomt richting het noordwesten.',
-          missing: 'Zonder noordpijl kun je in de stad niet goed bepalen welke richting je op moet lopen.'
+          reads: 'De A28 loopt langs de zuidkant van de stad; Vathorst en de A1 liggen in het noorden en noordoosten.',
+          missing: 'Zonder noordpijl kun je in de stad niet goed bepalen welke richting je op moet.'
         }
       }
     }
@@ -1454,21 +1497,195 @@
     );
   }
 
-  function buildNederlandCompareLayer(kind) {
-    const ext = [[190, 26], [570, 444]];
-    const labels = NL_ANCHOR_CITIES.map(function (c) {
-      const p = nlProjectPoint(c.lon, c.lat, ext);
+  // --------------------------------------------------------------------------
+  // OOSTENRIJK: Hoogteligging (reliëf) vs. Bevolkingsdichtheid (Tab 2)
+  // Analytische Mercator-projectie (immuun voor GeoJSON winding-order)
+  // --------------------------------------------------------------------------
+  const AT_BOUNDS = { lonMin: 8.85, lonMax: 17.65, latMin: 45.85, latMax: 49.55 };
+  const AT_NEIGHBOR_IDS = ['276', '203', '703', '348', '705', '380', '756']; // DE, CZ, SK, HU, SI, IT, CH
+
+  const AT_FALLBACK_WGS = [
+    [9.53, 47.27], [9.62, 47.55], [10.17, 47.28], [10.45, 47.53], [11.20, 47.43],
+    [12.16, 47.69], [12.99, 47.60], [12.78, 48.10], [13.50, 48.56], [13.84, 48.77],
+    [14.90, 48.59], [15.05, 49.02], [16.05, 48.76], [16.95, 48.62], [17.16, 48.01],
+    [16.54, 47.70], [16.48, 47.37], [16.12, 46.87], [15.90, 46.66], [15.02, 46.64],
+    [14.48, 46.42], [13.71, 46.52], [12.80, 46.64], [12.14, 46.97], [11.45, 46.99],
+    [10.47, 46.85], [9.95, 47.06], [9.53, 47.27]
+  ];
+
+  const AT_CITIES = [
+    { name: 'Wenen', lon: 16.3738, lat: 48.2082, dx: -7, dy: -6, anchor: 'end' },
+    { name: 'Graz', lon: 15.4395, lat: 47.0707, dx: 6, dy: 4, anchor: 'start' },
+    { name: 'Linz', lon: 14.2858, lat: 48.3069, dx: 0, dy: -8, anchor: 'middle' },
+    { name: 'Salzburg', lon: 13.0550, lat: 47.8095, dx: -6, dy: -6, anchor: 'end' },
+    { name: 'Innsbruck', lon: 11.4041, lat: 47.2692, dx: 0, dy: -8, anchor: 'middle' },
+    { name: 'Klagenfurt', lon: 14.3050, lat: 46.6247, dx: 6, dy: 4, anchor: 'start' },
+    { name: 'Bregenz', lon: 9.7471, lat: 47.5031, dx: 6, dy: 3, anchor: 'start' }
+  ];
+
+  const AT_DONAU = [
+    [13.46, 48.57], [13.86, 48.46], [14.29, 48.31], [14.78, 48.22],
+    [15.60, 48.40], [16.37, 48.21], [16.95, 48.14]
+  ];
+  const AT_INN = [
+    [10.50, 47.14], [11.05, 47.29], [11.40, 47.27], [11.88, 47.41], [12.17, 47.58]
+  ];
+
+  function makeAtProjector() {
+    const W = 760;
+    const H = 475;
+    const lonMinR = (AT_BOUNDS.lonMin * Math.PI) / 180;
+    const lonMaxR = (AT_BOUNDS.lonMax * Math.PI) / 180;
+    const yMin = mercY(AT_BOUNDS.latMin);
+    const yMax = mercY(AT_BOUNDS.latMax);
+    const scale = Math.min(W / (lonMaxR - lonMinR), H / (yMax - yMin));
+    const midLonR = (lonMinR + lonMaxR) / 2;
+    const midMercY = (yMin + yMax) / 2;
+    return function (lon, lat) {
+      return [
+        W / 2 + ((lon * Math.PI) / 180 - midLonR) * scale,
+        H / 2 - (mercY(lat) - midMercY) * scale
+      ];
+    };
+  }
+
+  function atSmoothPath(coords, projFn) {
+    if (!coords || coords.length < 2) return '';
+    const pts = coords.map(function (c) { return projFn(c[0], c[1]); });
+    let d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ' Q' + pts[i][0].toFixed(1) + ',' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1);
+    }
+    const last = pts[pts.length - 1];
+    return d + ' L' + last[0].toFixed(1) + ',' + last[1].toFixed(1);
+  }
+
+  function atPoly(coords, projFn) {
+    return coords.map(function (c, i) {
+      const p = projFn(c[0], c[1]);
+      return (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join('') + 'Z';
+  }
+
+  function buildAustriaCompareLayer(kind) {
+    const W = 760;
+    const H = 475;
+    const atProj = makeAtProjector();
+    const cid = 'clipAt_' + kind;
+    const blurId = 'atBlur_' + kind;
+
+    let neighborsSvg = '';
+    let austriaClipPath = '';
+    let austriaBorderPath = '';
+
+    if (geoCache.worldCountries && Array.isArray(geoCache.worldCountries)) {
+      geoCache.worldCountries.forEach(function (f) {
+        const idStr = String(f.id || '').padStart(3, '0');
+        if (idStr === '040') {
+          const d = nlGeoFeatureToPath(f, atProj);
+          austriaClipPath = '<path d="' + d + '" clip-rule="evenodd"/>';
+          austriaBorderPath = '<path d="' + d + '" fill="none" fill-rule="evenodd" stroke="#2c3f39" stroke-width="1.6" stroke-linejoin="round"/>';
+        } else if (AT_NEIGHBOR_IDS.indexOf(idStr) !== -1) {
+          const d = nlGeoFeatureToPath(f, atProj);
+          neighborsSvg += '<path d="' + d + '" fill="#e6e3d9" fill-rule="evenodd" stroke="#b8b7ad" stroke-width="0.9" stroke-linejoin="round"/>';
+        }
+      });
+    }
+
+    if (!austriaClipPath) {
+      const d = atPoly(AT_FALLBACK_WGS, atProj);
+      austriaClipPath = '<path d="' + d + '"/>';
+      austriaBorderPath = '<path d="' + d + '" fill="none" stroke="#2c3f39" stroke-width="1.6" stroke-linejoin="round"/>';
+    }
+
+    let content = '';
+    if (kind === 'relief') {
+      const h400_800 = [
+        [[12.6, 48.6], [15.4, 48.8], [15.6, 47.9], [14.7, 47.0], [15.2, 46.6], [13.2, 46.6], [11.9, 47.1], [9.5, 47.0], [9.6, 47.7], [12.6, 47.9]]
+      ];
+      const h800_1500 = [
+        [[10.0, 47.4], [12.8, 47.6], [14.9, 47.8], [15.8, 47.6], [15.2, 47.1], [14.6, 46.6], [13.0, 46.5], [10.4, 46.8], [9.8, 47.1]]
+      ];
+      const h1500 = [
+        [[10.1, 47.25], [11.2, 47.18], [12.3, 47.22], [13.4, 47.18], [14.0, 47.05], [13.4, 46.78], [12.2, 46.85], [10.8, 46.88], [10.1, 47.02]],
+        [[13.4, 47.55], [14.2, 47.58], [14.4, 47.35], [13.6, 47.35]] // Dachstein / Tauern
+      ];
+      // Laag Inndal als groene/geelgroene snede in de westelijke Alpen
+      const innValley = [[10.7, 47.19], [11.4, 47.27], [12.15, 47.52]];
+
+      content =
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#7ab856"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        h400_800.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#c2d583"/>'; }).join('') +
+        h800_1500.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#d8a359"/>'; }).join('') +
+        h1500.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#9e512d"/>'; }).join('') +
+        '<path d="' + atSmoothPath(innValley, atProj) + '" fill="none" stroke="#c2d583" stroke-width="11" stroke-linecap="round"/>' +
+        '</g>';
+    } else {
+      const popBands = [
+        // Donaucorridor Linz–St. Pölten–Wenen & Burgenland
+        { d: atPoly([[13.2, 48.55], [16.9, 48.55], [16.9, 47.65], [15.4, 47.95], [13.3, 47.85]], atProj), fill: '#f5d282' },
+        { d: atPoly([[13.8, 48.45], [16.8, 48.42], [16.8, 47.98], [15.0, 48.10], [13.9, 48.18]], atProj), fill: '#ea9e4e' },
+        // Graz & Zuidoost-Stiermarken
+        { d: atPoly([[14.9, 47.30], [16.1, 47.25], [16.1, 46.68], [15.0, 46.68]], atProj), fill: '#f5d282' },
+        { d: atPoly([[15.18, 47.22], [15.72, 47.22], [15.72, 46.88], [15.18, 46.88]], atProj), fill: '#cf6336' },
+        // Klagenfurter Bekken (Karinthië)
+        { d: atPoly([[13.6, 46.82], [14.8, 46.82], [14.8, 46.50], [13.6, 46.50]], atProj), fill: '#f5d282' },
+        // Salzburg & Vorarlberg (Rijndal)
+        { d: atPoly([[12.85, 48.00], [13.32, 48.00], [13.32, 47.65], [12.85, 47.65]], atProj), fill: '#cf6336' },
+        { d: atPoly([[9.50, 47.58], [9.95, 47.58], [9.95, 47.18], [9.50, 47.18]], atProj), fill: '#ea9e4e' },
+        // Smalle bevolkte strook in het Inndal (Innsbruck)
+        { d: atSmoothPath([[10.65, 47.18], [11.40, 47.27], [12.16, 47.56]], atProj), stroke: '#ea9e4e', sw: 14 },
+        // Stedelijke kerngebieden: Linz & metropoolregio Wenen
+        { d: atPoly([[14.05, 48.42], [14.52, 48.42], [14.52, 48.18], [14.05, 48.18]], atProj), fill: '#cf6336' },
+        { d: atPoly([[16.02, 48.42], [16.72, 48.42], [16.72, 47.96], [16.02, 47.96]], atProj), fill: '#cf6336' },
+        { d: atPoly([[16.18, 48.32], [16.56, 48.32], [16.56, 48.09], [16.18, 48.09]], atProj), fill: '#8f2d24' }
+      ];
+
+      content =
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4f1d0"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        popBands.map(function (b) {
+          return b.stroke
+            ? '<path d="' + b.d + '" fill="none" stroke="' + b.stroke + '" stroke-width="' + b.sw + '" stroke-linecap="round"/>'
+            : '<path d="' + b.d + '" fill="' + b.fill + '"/>';
+        }).join('') +
+        '</g>';
+    }
+
+    const riversSvg =
+      '<path d="' + atSmoothPath(AT_DONAU, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>' +
+      '<path d="' + atSmoothPath(AT_INN, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="1.35" stroke-linecap="round" opacity="0.88"/>';
+
+    const mtnCurveId = 'atMtn_' + kind;
+    const mtnCurve = kind === 'relief'
+      ? '<defs><path id="' + mtnCurveId + '" d="' + atSmoothPath([[10.4, 47.03], [12.3, 47.05], [14.1, 46.96]], atProj) + '"/></defs>' +
+        '<text class="map-mtn-label" font-size="11.5"><textPath href="#' + mtnCurveId + '" startOffset="50%" text-anchor="middle">ALPEN</textPath></text>'
+      : '';
+
+    const citiesSvg = AT_CITIES.map(function (c) {
+      const p = atProj(c.lon, c.lat);
       return (
-        '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="#162521" stroke="#ffffff" stroke-width="1.1"/>' +
+        '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="#162521" stroke="#ffffff" stroke-width="1.15"/>' +
         '<text class="map-city-label" x="' + (p[0] + c.dx).toFixed(1) + '" y="' + (p[1] + c.dy).toFixed(1) + '" text-anchor="' + c.anchor + '" font-size="10.2">' + c.name + '</text>'
       );
     }).join('');
+
     return (
-      '<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="#c5dfee"/>' +
-      renderNlNeighborsMarkup(ext) +
-      renderNlProvincesMarkup(kind === 'nap' ? 'nap' : 'pop', ext, false) +
-      labels +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs>' +
+      '<clipPath id="' + cid + '">' + austriaClipPath + '</clipPath>' +
+      '<filter id="' + blurId + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="11"/></filter>' +
+      '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="#eceae2"/>' +
+      neighborsSvg +
+      '<g clip-path="url(#' + cid + ')">' + content + '</g>' +
+      riversSvg +
+      austriaBorderPath +
+      mtnCurve +
+      citiesSvg +
       '</svg>'
     );
   }
@@ -1543,43 +1760,44 @@
       feedback: 'Goed doorgedacht! Eén kaartlaag (neerslag) vertelt niet het hele verhaal. Ook temperatuur, geschiedenis van vestiging en handelshavens spelen een grote rol.'
     },
     {
-      id: 'nederland-nap',
-      tabLabel: 'Nederland · Hoogte & Bevolking',
-      meta: 'Gelijke schaal · 12 provincies · PDOK / CBS-richtwaarden',
-      leftTitle: 'Hoogteligging t.o.v. NAP',
+      id: 'oostenrijk',
+      tabLabel: 'Oostenrijk · Hoogte & Bevolking',
+      meta: 'Gelijke schaal · gelijke uitsnede · Natural Earth 50m',
+      leftTitle: 'Hoogteligging (reliëf)',
       rightTitle: 'Bevolkingsdichtheid (inw./km²)',
       leftLegend: [
-        { color: '#7cb0cc', label: 'Laag-Nederland (< 1 m NAP)' },
-        { color: '#d4e2a8', label: 'Overgangsgebied' },
-        { color: '#c99b63', label: 'Hoog-Nederland (> 5 m NAP)' }
+        { color: '#7ab856', label: 'Laagland (< 400 m)' },
+        { color: '#c2d583', label: 'Heuvelland & dalen (400 – 800 m)' },
+        { color: '#d8a359', label: 'Middelgebergte (800 – 1.500 m)' },
+        { color: '#9e512d', label: 'Hooggebergte (> 1.500 m)' }
       ],
       rightLegend: [
-        { color: '#f4f1d0', label: '< 200 inw./km²' },
-        { color: '#f5d282', label: '200 – 350 inw./km²' },
-        { color: '#ea9e4e', label: '350 – 550 inw./km²' },
-        { color: '#cf6336', label: '550 – 1.000 inw./km²' },
+        { color: '#f4f1d0', label: '< 50 inw./km²' },
+        { color: '#f5d282', label: '50 – 150 inw./km²' },
+        { color: '#ea9e4e', label: '150 – 400 inw./km²' },
+        { color: '#cf6336', label: '400 – 1.000 inw./km²' },
         { color: '#8f2d24', label: '> 1.000 inw./km²' }
       ],
-      leftSvg: function () { return buildNederlandCompareLayer('nap'); },
-      rightSvg: function () { return buildNederlandCompareLayer('pop'); },
+      leftSvg: function () { return buildAustriaCompareLayer('relief'); },
+      rightSvg: function () { return buildAustriaCompareLayer('pop'); },
       steps: [
-        { title: 'Beschrijven', text: 'Noord- en Zuid-Holland liggen grotendeels onder of rond zeeniveau (blauw), terwijl Drenthe en Gelderland hoger liggen.' },
-        { title: 'Patroon vergelijken (analyse)', text: 'Verrassend contrast: juist in Laag-Nederland (de Randstad) wonen de meeste mensen per km².' },
-        { title: 'Verklaren met voorkennis (interpretatie)', text: 'Dankzij dijken, gemalen en polders is het veilig genoeg om er te wonen — en de ligging aan zee en grote rivieren (handel!) trekt al eeuwen mensen aan.' }
+        { title: 'Beschrijven', text: 'Het westen en midden van Oostenrijk zijn hooggebergte (Alpen, bruin); het noordoosten en oosten zijn juist groen laagland langs de Donau.' },
+        { title: 'Patroon vergelijken (analyse)', text: 'De meeste mensen wonen in het lage Donaugebied (Wenen, Linz), rond Graz en in brede dalen — de hoge Alpen zijn juist dunbevolkt.' },
+        { title: 'Verklaren met voorkennis (interpretatie)', text: 'Steile berghellingen en koude hoogtes maken bouwen, landbouw en verkeer lastig; in vlakke, vruchtbare dalen en langs grote rivieren is wonen en werken veel makkelijker.' }
       ],
-      question: 'Wat is hier de beste verklaring voor het feit dat Laag-Nederland juist het dichtstbevolkt is?',
+      question: 'Midden in de hoge Alpen (Tirol) loopt bij Innsbruck toch een smalle strook waar meer mensen wonen. Hoe komt dat?',
       options: [
-        'Mensen wonen wereldwijd altijd het liefst onder zeeniveau.',
-        'Waterbeheersing (dijken en gemalen) maakte de vruchtbare rivier- en kustdelta met wereldhavens geschikt voor grote steden.',
-        'In Hoog-Nederland mag wettelijk niemand wonen.'
+        'Mensen in Tirol bouwen hun steden het liefst op de hoogste, koudste bergtoppen.',
+        'Daar ligt het lagere, brede Inndal met een rivier, vlakkere bouwgrond en belangrijke vervoersroutes door de Alpen.',
+        'De bevolkingskaart gebruikt rond Innsbruck een andere schaal dan de hoogtekaart.'
       ],
       correct: 1,
-      feedback: 'Uitstekend! Dit is een mooi voorbeeld van wisselwerking tussen mens en natuur: natuurlijke nadelen (hoogwater) worden opgevangen omdat de ligging aan rivieren en zee economisch heel gunstig is.'
+      feedback: 'Helemaal goed! Juist in een bergland als Oostenrijk zie je scherp hoe sterk de mens de lagere rivierdalen opzoekt voor woningen, landbouw, wegen en spoorlijnen.'
     }
   ];
 
   // --------------------------------------------------------------------------
-  // TAB 3: SCHAAL & LINIAAL (gekalibreerd op Amersfoort 1:25.000 & Nederland)
+  // TAB 3: SCHAAL & LINIAAL (gekalibreerd op Amersfoort 1:50.000 & Nederland)
   // --------------------------------------------------------------------------
   const SCALE_COMPARISON = [
     {
@@ -1643,7 +1861,7 @@
   function getRulerTasks() {
     const st = amProject(AM_POINTS.station.lon, AM_POINTS.station.lat);
     const olv = amProject(AM_POINTS.olv.lon, AM_POINTS.olv.lat);
-    const birk = amProject(AM_POINTS.birkhoven.lon, AM_POINTS.birkhoven.lat);
+    const vat = amProject(AM_POINTS.vathorst.lon, AM_POINTS.vathorst.lat);
 
     const nlExt = [[190, 26], [570, 444]];
     const ams = nlProjectPoint(4.9041, 52.3676, nlExt);
@@ -1658,26 +1876,26 @@
         title: 'Station Amersfoort CS → Onze Lieve Vrouwetoren',
         prompt: 'Meet op de kaart van Amersfoort de hemelsbrede afstand van Station Amersfoort Centraal naar de Onze Lieve Vrouwetoren.',
         mapType: 'amersfoort',
-        scaleLabel: '1 : 25.000  (1 cm = 250 m)',
+        scaleLabel: '1 : 50.000  (1 cm = 500 m)',
         pxPerCm: AM_PX_PER_CM,
-        cmToUnit: 250,
+        cmToUnit: 500,
         unit: 'm',
         ptA: { name: 'Station CS', x: st[0], y: st[1] },
         ptB: { name: 'OLV-toren', x: olv[0], y: olv[1] },
-        hint: 'Vermenigvuldig de gemeten centimeters met 250 meter (4 cm = 1.000 m).'
+        hint: 'Vermenigvuldig de gemeten centimeters met 500 meter (2 cm = 1.000 m).'
       },
       {
-        id: 'cs-birkhoven',
-        title: 'Station Amersfoort CS → Bosgebied Birkhoven',
-        prompt: 'Meet de hemelsbrede afstand van Station Amersfoort Centraal naar de gemarkeerde plek in bosgebied Birkhoven.',
+        id: 'cs-vathorst',
+        title: 'Station Amersfoort CS → Amersfoort Vathorst',
+        prompt: 'Meet de hemelsbrede afstand van Station Amersfoort Centraal naar de wijk Vathorst in het noordoosten.',
         mapType: 'amersfoort',
-        scaleLabel: '1 : 25.000  (1 cm = 250 m)',
+        scaleLabel: '1 : 50.000  (1 cm = 500 m)',
         pxPerCm: AM_PX_PER_CM,
-        cmToUnit: 250,
-        unit: 'm',
+        cmToUnit: 0.5,
+        unit: 'km',
         ptA: { name: 'Station CS', x: st[0], y: st[1] },
-        ptB: { name: 'Birkhoven', x: birk[0], y: birk[1] },
-        hint: '1 cm op deze kaart is 250 m in het echt. Kijk ook naar de schaalbalk op de kaart!'
+        ptB: { name: 'Vathorst', x: vat[0], y: vat[1] },
+        hint: '1 cm = 500 m = 0,5 km; deel het aantal cm door 2 voor kilometers.'
       },
       {
         id: 'ams-gro',
