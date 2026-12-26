@@ -58,12 +58,6 @@ window.CURRICULUM_DATA = [
             note: '6 kaartlagen (landschap & reliëf, vegetatie & natuurzones, neerslag, bevolkingsdichtheid, oorspronkelijke bevolking, coördinatenraster), schaalvergelijking NL/Europa, 11 plekken met landschapsfoto & 4 analysevragen'
           },
           {
-            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
-            url: 'kaartvaardigheden/index.html',
-            type: 'Interactieve kaart',
-            note: 'Interactieve Kaart-Inspector (4 kaartelementen & 4 open-data kaarten), Verbanden-Legger met schuifbalk, Schaal & Liniaal met traptabel, Atlas-zoekvaktrainer, 12 begrippenkaarten & Kaart-Challenge'
-          },
-          {
             title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
             url: 'australie-h1/index.html',
             type: 'Opdracht',
@@ -264,7 +258,7 @@ window.CURRICULUM_DATA = [
     chapters: [
       {
         id: 'kaarten-wereldkaart',
-        title: 'Wereldkaart',
+        title: 'Kaarten & Kaartvaardigheden',
         description: '',
         links: [
           {
@@ -272,6 +266,12 @@ window.CURRICULUM_DATA = [
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
             note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
+          },
+          {
+            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
+            url: 'kaartvaardigheden/index.html',
+            type: 'Interactieve kaart',
+            note: 'Algemene kaarttrainer (klas 1–3): Kaart-Inspector (4 kaartelementen & open-data kaarten o.a. Europa, NL en Amersfoort), Verbanden-Legger, Schaal & Liniaal met traptabel, Atlas-zoekvaktrainer, 12 begrippenkaarten & Kaart-Challenge'
           }
         ]
       },
