@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261224b" />
+  <link rel="stylesheet" href="css/style.css?v=20261226a" />
   <link rel="stylesheet" href="css/draw3d.css?v=20261224a" />
 </head>
 <body>
@@ -202,6 +202,10 @@
             <span>Oefen verval &amp; verhang berekenen</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
+          <button type="button" id="btn-open-river-lab" class="profile-calc-cta lab-cta">
+            <span>Lab: Meander-groei &amp; Rivierbalans</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
         </div>
 
         <!-- Seizoen / Gemengde Rivier (Smeltwater vs Regenwater) -->
@@ -316,7 +320,27 @@
             <span class="legend-title">SAMENVATTING</span>
             <p id="summary-text" class="summary-paragraph"></p>
           </div>
-          <p class="attribution-note">Gebaseerd op het open-source 3D-model van <a href="https://meneersijs.nl/index.html#model/riviersystemen" target="_blank" rel="noopener noreferrer">meneersijs.nl</a> &middot; Aangepast en uitgebreid met oefenvragen voor ak-oudf.nl (Klas 2 &middot; H2).</p>
+          <div class="summary-videos-card">
+            <span class="legend-title">VERDER KIJKEN (3 VIDEO&rsquo;S)</span>
+            <ul class="summary-videos-list">
+              <li>
+                <a href="https://www.youtube.com/watch?v=8nMYOzEc_Xc" target="_blank" rel="noopener noreferrer">
+                  <strong>Aardrijkskunde Bijles</strong> &mdash; Erosie &amp; Sedimentatie (exogene krachten) &#8599;
+                </a>
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=8a3r-cG8Wic" target="_blank" rel="noopener noreferrer">
+                  <strong>MinuteEarth</strong> &mdash; Why Do Rivers Curve? (meanders &amp; hoefijzermeren) &#8599;
+                </a>
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=UBivwxBgdPQ" target="_blank" rel="noopener noreferrer">
+                  <strong>Practical Engineering</strong> &mdash; Why Rivers Move (stroomgoot &amp; rivierbalans) &#8599;
+                </a>
+              </li>
+            </ul>
+          </div>
+          <p class="attribution-note">Gebaseerd op het open-source 3D-model van <a href="https://meneersijs.nl/index.html#model/riviersystemen" target="_blank" rel="noopener noreferrer">meneersijs.nl</a> &middot; Aangepast en uitgebreid met oefenvragen en labs voor ak-oudf.nl (Klas 2 &middot; H2).</p>
         </div>
 
         <div class="summary-footer">
@@ -337,8 +361,9 @@
           <button type="button" id="quiz-close" class="mini-btn" aria-label="Sluiten">&times;</button>
         </div>
         <div class="quiz-tabs-bar" role="tablist" aria-label="Kies type oefening">
-          <button type="button" class="quiz-tab-btn is-active" data-quiz-tab="concept" role="tab" aria-selected="true">Begripsvragen (6)</button>
+          <button type="button" class="quiz-tab-btn is-active" data-quiz-tab="concept" role="tab" aria-selected="true">Begripsvragen (8)</button>
           <button type="button" class="quiz-tab-btn" data-quiz-tab="profile" role="tab" aria-selected="false">Rekenen: Verval &amp; Verhang (5)</button>
+          <button type="button" class="quiz-tab-btn" data-quiz-tab="lab" role="tab" aria-selected="false">Lab: Meander &amp; Rivierbalans</button>
         </div>
         <div class="quiz-progress-track" aria-hidden="true">
           <div id="quiz-progress-bar" class="quiz-progress-bar" style="width: 16.6%;"></div>
@@ -424,16 +449,16 @@
 
   <!-- Modulaire 3D-simulatiebestanden -->
   <script src="js/noise.js?v=20261224b"></script>
-  <script src="js/data.js?v=20261224c"></script>
+  <script src="js/data.js?v=20261226a"></script>
   <script src="js/textures.js?v=20261221c"></script>
   <script src="js/terrain.js?v=20261224c"></script>
   <script src="js/river.js?v=20261224c"></script>
   <script src="js/landscape.js?v=20261224c"></script>
-  <script src="js/processes.js?v=20261224b"></script>
+  <script src="js/processes.js?v=20261226a"></script>
   <script src="js/camera.js?v=20261224b"></script>
-  <script src="js/hotspots.js?v=20261224c"></script>
+  <script src="js/hotspots.js?v=20261226a"></script>
   <script src="js/draw3d.js?v=20261224a"></script>
   <script src="js/app.js?v=20261224b"></script>
-  <script src="js/quiz.js?v=20261224b"></script>
+  <script src="js/quiz.js?v=20261226a"></script>
 </body>
 </html>

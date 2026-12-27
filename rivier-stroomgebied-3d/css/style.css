@@ -1671,6 +1671,231 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   color: #78350f;
 }
 
+.profile-calc-cta.lab-cta {
+  margin-top: 6px;
+  background: var(--green-tint);
+  border-color: rgba(31, 69, 57, 0.36);
+  color: var(--green-deep);
+}
+
+.profile-calc-cta.lab-cta:hover {
+  background: #d5e8df;
+  border-color: var(--green-deep);
+  color: var(--green-hover);
+}
+
+/* Verder kijken (video's) in Samenvatting-modal */
+.summary-videos-card {
+  padding: 11px 14px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--green-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-videos-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+.summary-videos-list a {
+  display: inline-block;
+  font-size: 12.6px;
+  line-height: 1.4;
+  color: var(--green-deep);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.summary-videos-list a:hover {
+  color: var(--sand-deep);
+  border-bottom-color: var(--sand-deep);
+}
+
+/* Lab sub-switcher & interactive SVGs (Meander-groei & Rivierbalans) */
+.lab-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lab-subtab-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--slate-volcanic);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lab-subtab-btn:hover {
+  background: var(--green-tint);
+  border-color: var(--green-deep);
+  color: var(--green-deep);
+}
+
+.lab-subtab-btn.is-active {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #fcfaf5;
+}
+
+.lab-stage-card {
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-controls-bar .sim-slider {
+  flex: 1 1 180px;
+  min-width: 140px;
+}
+
+.lab-stage-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lab-pill-btn {
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-ocean);
+  font-family: var(--font-sans);
+  font-size: 11.2px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lab-pill-btn:hover {
+  background: var(--green-tint);
+  border-color: var(--green-deep);
+}
+
+.lab-pill-btn.is-active {
+  background: var(--sand-soft);
+  border-color: var(--sand-deep);
+  color: #78350f;
+}
+
+.lab-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-ocean);
+  font-family: var(--font-sans);
+  font-size: 11.6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lab-toggle-btn.is-on {
+  background: var(--green-tint);
+  border-color: var(--green-deep);
+  color: var(--green-deep);
+}
+
+.lab-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.lab-slider-field {
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lab-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.8px;
+}
+
+.lab-slider-head strong {
+  color: var(--ink-ocean);
+}
+
+.lab-slider-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green-deep);
+}
+
+.lab-status-card {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--green-deep);
+  background: var(--green-tint);
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-ocean);
+  user-select: text;
+}
+
+.lab-status-card.is-erosion {
+  border-left-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.lab-status-card.is-deposition {
+  border-left-color: var(--sand-deep);
+  background: var(--sand-soft);
+}
+
+.lab-status-card strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+}
+
 /* Tab switcher inside Oefenen modal */
 .quiz-tabs-bar {
   display: flex;

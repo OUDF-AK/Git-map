@@ -4,7 +4,7 @@
  * ============================================================================
  *
  * FASE 2 (huidige staat):
- * Bevat alle officiële vragen van drie Centraal Examens Aardrijkskunde HAVO:
+ * Bevat alle officiële vragen van vier Centraal Examens Aardrijkskunde HAVO:
  * - 2026 Tijdvak 1 (HA-0131-a-26-1): 33 vragen, 67 punten (7 opgaven, 18 bronnen,
  *   13 kaartenkatern-pagina's in ./bronnen/2026-tv1/).
  * - 2026 Tijdvak 2 (HA-0131-a-26-2): 32 vragen, 66 punten (8 opgaven, 23 bronnen,
@@ -13,7 +13,9 @@
  * - 2025 Tijdvak 1 (HA-0131-a-25-1): 35 vragen, 67 punten (7 opgaven, 19 bronnen,
  *   12 kaartenkatern-pagina's in ./bronnen/2025-tv1/, incl. CvTE-aanvullingen
  *   HA-0131-a-25-1-c-A1 bij vragen 15 & 31 en HA-0131-a-25-1-c-A2 bij vraag 26).
- * Totaal: 100 officiële vragen, 200 punten.
+ * - 2025 Tijdvak 2 (HA-0131-a-25-2): 32 vragen, 65 punten (8 opgaven, 23 bronnen,
+ *   14 kaartenkatern-pagina's in ./bronnen/2025-tv2/).
+ * Totaal: 132 officiële vragen, 265 punten.
  *
  * Markup in `modelantwoord`:
  * - [[vakbegrip]]    -> wordt visueel uitgelicht als vakbegrip (groen/teal)
@@ -566,6 +568,44 @@
     };
   }
 
+  const BRONNEN_2025_TV2 = {
+    bron1: { titel: "Bron 1 · De demografische krimp van China", afbeelding: "./bronnen/2025-tv2/bron-p02.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 2) — toelichting over bevolkingskrimp en grafiek geboorte- en sterftecijfers in China (1950–2100)." },
+    bron2: { titel: "Bron 2 · Vier bevolkingsdiagrammen van China", afbeelding: "./bronnen/2025-tv2/bron-p03.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 3) — vier bevolkingsdiagrammen (a t/m d) in willekeurige volgorde." },
+    bron3: { titel: "Bron 3 · Chinese binnenlandse migratie (2010–2015)", afbeelding: "./bronnen/2025-tv2/bron-p04.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 4) — stroomdiagram en kaart van de vier macroregio's (oost, midden, west, noordoost)." },
+    bron4: { titel: "Bron 4 · Pedego Electric Bikes", afbeelding: "./bronnen/2025-tv2/bron-p05.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 5) — tekst met invulplekken a, b en c en overzicht van fietsonderdelen per land van herkomst." },
+    bron5: { titel: "Bron 5 · Marktaandeel elektrische fietsen", afbeelding: "./bronnen/2025-tv2/bron-p06.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 6) — lijngrafiek (2016–2025) voor Nederland, Duitsland, Japan en Verenigde Staten." },
+    bron6: { titel: "Bron 6 · De Nyiragongo", afbeelding: "./bronnen/2025-tv2/bron-p07.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 7) — korte tekst en twee foto's van Goma en het lavameer in de krater." },
+    bron7: { titel: "Bron 7 · Platentektoniek in het oosten van Afrika", afbeelding: "./bronnen/2025-tv2/bron-p08.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 8) — hoogtekaart met breuklijnen, plaatgrenzen, vulkanen en oostelijke/westelijke riftvallei." },
+    bron8: { titel: "Bron 8 · Monument Valley", afbeelding: "./bronnen/2025-tv2/bron-p09.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 9) — tekst over het ontstaan van het Colorado Plateau en foto van de rotsformaties." },
+    bron9: { titel: "Bron 9 · Meanders in de San Juan", afbeelding: "./bronnen/2025-tv2/bron-p10.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 10, boven) — foto van diep ingesneden meanders in gesteente." },
+    bron10: { titel: "Bron 10 · Meanders in de Amazone", afbeelding: "./bronnen/2025-tv2/bron-p10.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 10, onder) — luchtfoto van meanders door laagland en regenwoud." },
+    bron11: { titel: "Bron 11 · Inheemse talen in Brazilië", afbeelding: "./bronnen/2025-tv2/bron-p11.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 11) — tekst en stippenkaart van inheemse taalfamilies (Tupi, Macro-Jê, overige)." },
+    bron12: { titel: "Bron 12 · De Pataxó in Brazilië", afbeelding: "./bronnen/2025-tv2/bron-p12.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 12) — tekst, spreidingskaart (Bahia, Minas Gerais, Paraty) en foto's." },
+    bron13: { titel: "Bron 13 · De cerrado", afbeelding: "./bronnen/2025-tv2/bron-p13.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 13, boven) — uitleg en schema van cerradão naar campo limpo." },
+    bron14: { titel: "Bron 14 · De cerradão nabij Cuiabá", afbeelding: "./bronnen/2025-tv2/bron-p13.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 13, onder) — landschapsfoto 60 km ten noordoosten van Cuiabá." },
+    bron15: { titel: "Bron 15 · De campo limpo nabij Brasília", afbeelding: "./bronnen/2025-tv2/bron-p14.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 14, boven) — landschapsfoto 200 km ten noorden van Brasília." },
+    bron16: { titel: "Bron 16 · Klimaatdiagram van Brasília", afbeelding: "./bronnen/2025-tv2/bron-p14.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 14, onder) — neerslag en temperatuur per maand in Brasília." },
+    bron17: { titel: "Bron 17 · Hoogwatergeul het Reevediep bij Kampen", afbeelding: "./bronnen/2025-tv2/bron-p15.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 15) — tekst en overzichtskaart met IJssel, Kampen, Vossemeer, Drontermeer en Reevediep." },
+    bron18: { titel: "Bron 18 · Luchtfoto van het Reevediep", afbeelding: "./bronnen/2025-tv2/bron-p16.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 16) — luchtfoto met watergeul, zijgeulen, natuurzone en Kampen op de achtergrond." },
+    bron19: { titel: "Bron 19 · De Afrikaanderwijk", afbeelding: "./bronnen/2025-tv2/bron-p17.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 17) — tekst over geschiedenis en herstructurering plus foto uit 1950." },
+    bron20: { titel: "Bron 20 · Zuidoever van de Nieuwe Maas", afbeelding: "./bronnen/2025-tv2/bron-p18.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 18, boven) — luchtfoto met Erasmusbrug, Kop van Zuid en Afrikaanderwijk." },
+    bron21: { titel: "Bron 21 · Kop van Zuid en Erasmusbrug", afbeelding: "./bronnen/2025-tv2/bron-p18.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 18, onder) — foto van hoogbouw op Kop van Zuid." },
+    bron22: { titel: "Bron 22 · Sloop in de Afrikaanderwijk", afbeelding: "./bronnen/2025-tv2/bron-p19.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 19, boven) — foto van sloop van oudere portiekwoningen." },
+    bron23: { titel: "Bron 23 · Impressie nieuwbouw Afrikaanderwijk", afbeelding: "./bronnen/2025-tv2/bron-p19.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 19, onder) — tekening van nieuwbouwblokken rond een groene binnentuin." }
+  };
+
+  function bron2025tv2(key) {
+    return BRONNEN_2025_TV2[key];
+  }
+
+  function kaartenkatern2025tv2(toelichting) {
+    return {
+      titel: "Kaartenkatern 2025 TV2",
+      kaartenkaternKey: "2025|Tijdvak 2",
+      omschrijving: "Kaartenkatern 2025 TV2 — " + toelichting
+    };
+  }
+
   window.EXAMENBLAD_LINKS = {
     "2026|Tijdvak 1": {
       url: "https://www.examenblad.nl/vak/aardrijkskunde-havo/2026",
@@ -584,6 +624,12 @@
       label: "Examenblad.nl · CE HAVO 2025 TV1",
       bronnenboekjeCode: "HA-0131-a-25-1-b",
       kaartenkaternCode: "HA-0131-a-25-1-k"
+    },
+    "2025|Tijdvak 2": {
+      url: "https://www.examenblad.nl/vak/aardrijkskunde-havo/2025",
+      label: "Examenblad.nl · CE HAVO 2025 TV2",
+      bronnenboekjeCode: "HA-0131-a-25-2-b",
+      kaartenkaternCode: "HA-0131-a-25-2-k"
     }
   };
 
@@ -638,6 +684,25 @@
         { pagina: 11, titel: "p. 11 · Aarde Klimaatgebieden / Zeestromen", afbeelding: "./bronnen/2025-tv1/kaart-p11.jpg" },
         { pagina: 12, titel: "p. 12 · Aarde Luchtdruk en wind", afbeelding: "./bronnen/2025-tv1/kaart-p12.jpg" },
         { pagina: 13, titel: "p. 13 · Nederland Reliëf", afbeelding: "./bronnen/2025-tv1/kaart-p13.jpg" }
+      ]
+    },
+    "2025|Tijdvak 2": {
+      titel: "Kaartenkatern HAVO 2025 · Tijdvak 2",
+      paginas: [
+        { pagina: 1, titel: "p. 1 · Inhoudsopgave", afbeelding: "./bronnen/2025-tv2/kaart-p01.jpg" },
+        { pagina: 3, titel: "p. 3 · Wereld", afbeelding: "./bronnen/2025-tv2/kaart-p03.jpg" },
+        { pagina: 4, titel: "p. 4 · Europa", afbeelding: "./bronnen/2025-tv2/kaart-p04.jpg" },
+        { pagina: 5, titel: "p. 5 · Afrika", afbeelding: "./bronnen/2025-tv2/kaart-p05.jpg" },
+        { pagina: 6, titel: "p. 6 · Noord-Amerika zuidelijk deel en Midden-Amerika", afbeelding: "./bronnen/2025-tv2/kaart-p06.jpg" },
+        { pagina: 7, titel: "p. 7 · Oost-Azië", afbeelding: "./bronnen/2025-tv2/kaart-p07.jpg" },
+        { pagina: 8, titel: "p. 8 · Brazilië", afbeelding: "./bronnen/2025-tv2/kaart-p08.jpg" },
+        { pagina: 9, titel: "p. 9 · Midden-Nederland", afbeelding: "./bronnen/2025-tv2/kaart-p09.jpg" },
+        { pagina: 10, titel: "p. 10 · Aarde Platentektoniek", afbeelding: "./bronnen/2025-tv2/kaart-p10.jpg" },
+        { pagina: 11, titel: "p. 11 · Aarde Klimaatgebieden en zeestromen", afbeelding: "./bronnen/2025-tv2/kaart-p11.jpg" },
+        { pagina: 12, titel: "p. 12 · Aarde Luchtdruk en Wind", afbeelding: "./bronnen/2025-tv2/kaart-p12.jpg" },
+        { pagina: 13, titel: "p. 13 · Aarde Landschapszones", afbeelding: "./bronnen/2025-tv2/kaart-p13.jpg" },
+        { pagina: 14, titel: "p. 14 · China Bodemgebruik / Administratieve indeling / Etnische groepen", afbeelding: "./bronnen/2025-tv2/kaart-p14.jpg" },
+        { pagina: 15, titel: "p. 15 · China Mijnbouw, industrie en dienstverlening", afbeelding: "./bronnen/2025-tv2/kaart-p15.jpg" }
       ]
     }
   };
@@ -4099,6 +4164,938 @@
       modelantwoord:
         "1. Het [[(militair / maritiem) cultureel erfgoed]], zoals de oude [[forten]] (beschermd stadsgezicht).\n2. De ligging nabij [[stranden / duingebieden]] en [[Texel]] (ook goed: de historische binnenstad).",
       examentip: "Combineer gerust één cultureel kenmerk (forten/erfgoed) met één natuurlijk/liggingskenmerk (strand, duinen of Texel)."
+    },
+
+    // ========================================================================
+    // CE HAVO 2025 TIJDVAK 2 (HA-0131-a-25-2) — 32 vragen, 65 punten
+    // ========================================================================
+
+    // OPGAVE 1 — De demografie van China (Wereld | 7 punten)
+    {
+      id: "havo-2025-tv2-vr01",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De demografie van China",
+      vraagnummer: 1,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Noteer",
+      context:
+        "Gebruik de bronnen 1 en 2. De grafiek in bron 1 toont de demografische ontwikkeling van China. In bron 2 staan in willekeurige volgorde de bevolkingsdiagrammen van 1965, 1980, 2005 en 2025.",
+      vraagtekst: "Noteer de letters van deze bevolkingsdiagrammen in de juiste chronologische volgorde van vroeger naar later.",
+      bronnen: [bron2025tv2("bron1"), bron2025tv2("bron2")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["c - b - d - a", "cbda", "c, b, d, a"]],
+      formuleerhint: "Kijk in elk diagram naar de breedte van de onderste leeftijdsgroepen (0–4 en 5–9 jaar) en schuif de geboortegolven stap voor stap naar boven.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Opmerking CV: als door het weglaten van één foutief geplaatste letter een verder complete en foutloze reeks ontstaat, 1 punt." },
+        { punten: 1, beschrijving: "Volledige reeks juist: c - b - d - a (totaal 2 punten)." }
+      ],
+      modelantwoord: "Chronologische volgorde (1965 → 1980 → 2005 → 2025): [[c - b - d - a]].",
+      examentip: "Bij reeksvragen helpt het om eerst alleen het oudste (breedste basis = c) en het jongste (smalste basis/meeste vergrijzing = a) diagram vast te leggen."
+    },
+    {
+      id: "havo-2025-tv2-vr02",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De demografie van China",
+      vraagnummer: 2,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context:
+        "Gebruik bron 1. Ondanks de eenkindpolitiek groeide de Chinese bevolking tussen 1980 en 2023 nog steeds. Dat hing samen met de leeftijdsopbouw.",
+      vraagtekst: "Geef twee oorzaken waardoor de leeftijdsopbouw van China in die periode ervoor zorgde dat de bevolking toch toenam.",
+      bronnen: [bron2025tv2("bron1")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["vruchtbare leeftijd", "grote groep", "veel kinderen"],
+        ["jonge bevolking", "sterftecijfer", "levensverwachting"]
+      ],
+      formuleerhint: "Bevolkingsgroei hangt af van zowel het aantal geboorten als het aantal sterfgevallen. Hoe werkte de jonge opbouw op beide cijfers door?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Eerste juiste oorzaak uit: veel Chinezen in de vruchtbare leeftijd (veel geboorten); jonge bevolkingsopbouw → laag sterftecijfer; stijgende levensverwachting." },
+        { punten: 1, beschrijving: "Tweede juiste (andere) oorzaak uit dezelfde lijst." }
+      ],
+      modelantwoord:
+        "1. Door het grote aantal Chinezen in de [[vruchtbare leeftijd]] bleven er relatief veel kinderen geboren worden.\n2. Door de [[jonge bevolkingsopbouw]] was het [[sterftecijfer]] laag (ook goed: de [[levensverwachting]] nam toe).",
+      examentip: "Dit heet demografisch momentum: zelfs bij weinig kinderen per vrouw groeit een jonge bevolking nog tientallen jaren door."
+    },
+    {
+      id: "havo-2025-tv2-vr03",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De demografie van China",
+      vraagnummer: 3,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context:
+        "Gebruik bron 3 en het kaartenkatern. De provincies Ningxia, Tibet en Qinghai liggen in regio west.\nKenmerk 1: autonome provincie met vooral Chinese moslims (Hui-Chinezen).\nKenmerk 2: zeer dunbevolkte provincie in de Gobiwoestijn.\nKenmerk 3: provincie met lange regionale autonomie in een hooggebergte.",
+      vraagtekst: "Geef bij elk kenmerk aan over welke provincie het gaat.",
+      bronnen: [bron2025tv2("bron3"), kaartenkatern2025tv2("kaart China Administratieve indeling / Etnische groepen en regionale autonomie (p. 14) en Oost-Azië (p. 7).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["ningxia"], ["qinghai"], ["tibet"]],
+      formuleerhint: "Leg de kaarten op p. 14 (provincies + etnische groepen) en p. 7 (hoogte en woestijn) naast elkaar.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Alle drie juist: kenmerk 1 = Ningxia, kenmerk 2 = Qinghai, kenmerk 3 = Tibet." }
+      ],
+      modelantwoord: "Kenmerk 1: [[Ningxia]]\nKenmerk 2: [[Qinghai]]\nKenmerk 3: [[Tibet]]",
+      examentip: "Controleer zowel de provincienaam als de geografische ligging op kaart p. 14; voor deze 1-puntsvraag moeten alle drie goed zijn."
+    },
+    {
+      id: "havo-2025-tv2-vr04",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De demografie van China",
+      vraagnummer: 4,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context:
+        "Gebruik bron 3 en het kaartenkatern. Het stroomdiagram laat binnenlandse migratie (2010–2015) zien. In regio midden veranderde dat patroon daarna.",
+      vraagtekst: "Geef aan\n• welke verandering optrad in het migratiepatroon in regio midden na de periode 2010 - 2015;\n• waardoor het migratiepatroon veranderde.",
+      bronnen: [bron2025tv2("bron3"), kaartenkatern2025tv2("kaart China Mijnbouw, industrie en dienstverlening (p. 15) en Oost-Azië (p. 7).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["vertrekregio", "vestigingsregio", "omgekeerd"],
+        ["economische activiteit", "werkgelegenheid", "industrie", "toegenomen"]
+      ],
+      formuleerhint: "Kijk in bron 3 wat regio midden in 2010–2015 vooral was (vertrek of vestiging?) en bedenk welk economisch pull-effect dit omkeerde.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Regio midden veranderde van een vertrekregio naar een vestigingsregio." },
+        { punten: 1, beschrijving: "De economische activiteit / werkgelegenheid is in regio midden toegenomen." }
+      ],
+      modelantwoord:
+        "• Verandering: regio midden veranderde van een [[vertrekregio]] naar een [[vestigingsregio]].\n• Oorzaak: in regio midden is de [[economische activiteit / werkgelegenheid]] toegenomen.",
+      examentip: "Gebruik bij migratievraagstukken de exacte begrippen 'vertrekregio' en 'vestigingsregio'."
+    },
+
+    // OPGAVE 2 — Pedego Electric Bikes (Wereld | 9 punten)
+    {
+      id: "havo-2025-tv2-vr05",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Pedego Electric Bikes",
+      vraagnummer: 5,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 3,
+      vraagtype: "Noem",
+      examenwerkwoord: "Noteer",
+      context:
+        "Gebruik bron 4. Kies uit deze acht begrippen:\nde-industrialisatie, handelsbelemmering, industrialisatie, internationale arbeidsverdeling, offshoring, reshoring, ruilvoet, vrijhandel.",
+      vraagtekst: "Noteer de letters a tot en met c uit bron 4 op je antwoordblad en schrijf achter elke letter het juiste begrip.",
+      bronnen: [bron2025tv2("bron4")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["offshoring"], ["internationale arbeidsverdeling"], ["vrijhandel"]],
+      formuleerhint: "Lees in bron 4 telkens de zin direct vóór ...a..., ...b... en ...c... om precies het passende begrip te kiezen.",
+      scorepunten: [
+        { punten: 1, beschrijving: "a = offshoring." },
+        { punten: 1, beschrijving: "b = internationale arbeidsverdeling." },
+        { punten: 1, beschrijving: "c = vrijhandel." }
+      ],
+      modelantwoord: "a: [[offshoring]]\nb: [[internationale arbeidsverdeling]]\nc: [[vrijhandel]]",
+      examentip: "Verwar offshoring (verplaatsen naar het buitenland) niet met reshoring (terughalen naar het eigen land)."
+    },
+    {
+      id: "havo-2025-tv2-vr06",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Pedego Electric Bikes",
+      vraagnummer: 6,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "De mondiale productieketen van Pedego-fietsen kon ontstaan door tijd-ruimtecompressie.",
+      vraagtekst: "Geef met twee verschillende technologische ontwikkelingen aan dat tijd-ruimtecompressie heeft geleid tot mondialisering van deze productieketen.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["transport", "containerschip", "vliegtuig", "goedkoop"],
+        ["ict", "communicatie", "internet", "mobiel"]
+      ],
+      formuleerhint: "Tijd-ruimtecompressie rust op twee pijlers: hoe beweeg je spullen snel/goedkoop over de wereld en hoe stem je dat digitaal af?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Transporttechnologie (bijv. containerschepen / vliegtuigen): goederen/grondstoffen kunnen goedkoop wereldwijd vervoerd worden." },
+        { punten: 1, beschrijving: "Informatie- en communicatietechnologie (bijv. mobiele telefonie / internet): mondiale communicatie is makkelijker geworden." }
+      ],
+      modelantwoord:
+        "1. [[Transporttechnologie]] (zoals containerschepen/vliegtuigen) maakt goedkoop vervoer van onderdelen en grondstoffen mogelijk.\n2. [[ICT]] (zoals internet en mobiele telefonie) maakt snelle mondiale communicatie en aansturing mogelijk.",
+      examentip: "Noem naast de techniek (bijv. containerschepen) altijd ook het effect (goedkoper/sneller wereldwijd vervoer)."
+    },
+    {
+      id: "havo-2025-tv2-vr07",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Pedego Electric Bikes",
+      vraagnummer: 7,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 5. De grafiek toont het marktaandeel elektrische fietsen in vier landen.",
+      vraagtekst: "Geef voor de stijging van het aandeel elektrische fietsen in Nederland en Duitsland\n• een demografische oorzaak;\n• een economische oorzaak.",
+      bronnen: [bron2025tv2("bron5")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["vergrijz", "ouderen"],
+        ["welvaart", "prijs", "gedaald", "concurrentie"]
+      ],
+      formuleerhint: "Welke leeftijdsgroep groeit sterk in zowel Nederland als Duitsland, en wat maakt een e-bike voor hen betaalbaar?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Demografisch: Nederland en Duitsland hebben te maken met een vergrijzende bevolking." },
+        { punten: 1, beschrijving: "Economisch: hoge welvaart (onder ouderen) — OF: prijs van elektrische fietsen is (door concurrentie) gedaald." }
+      ],
+      modelantwoord:
+        "• Demografisch: Nederland en Duitsland hebben een [[vergrijzende bevolking]].\n• Economisch: de [[welvaart]] (onder ouderen) is hoog (of: de [[prijs]] van e-bikes is door concurrentie gedaald).",
+      examentip: "Zorg dat elk bolletje echt bij de gevraagde dimensie past."
+    },
+    {
+      id: "havo-2025-tv2-vr08",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Pedego Electric Bikes",
+      vraagnummer: 8,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context:
+        "Gebruik bron 4. In 2018 verhoogde de VS de importbelasting op elektrische fietsen uit China tot 25% om werkgelegenheid in eigen land te stimuleren.",
+      vraagtekst: "Beredeneer waarom het verhogen van deze importbelasting kan leiden tot meer werkgelegenheid in de Verenigde Staten.",
+      bronnen: [bron2025tv2("bron4")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["duurder", "import", "importbelasting"],
+        ["in de verenigde staten", "produceren", "eigen land", "werkgelegenheid"]
+      ],
+      formuleerhint: "Gebruik een oorzaak-gevolgketen: hogere importbelasting → wat gebeurt er met de prijs? → welke keuze maken fabrikanten dan?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Door hogere importbelasting worden geïmporteerde elektrische fietsen duurder in de VS." },
+        { punten: 1, beschrijving: "Zodat fietsfabrikanten gestimuleerd/gedwongen worden om in de VS zelf te gaan produceren (extra werkgelegenheid)." }
+      ],
+      modelantwoord:
+        "{{Door}} de hogere importbelasting worden geïmporteerde e-bikes in de VS [[duurder]], {{zodat}} fabrikanten worden verleid of gedwongen om in de [[Verenigde Staten te gaan produceren]] (wat banen oplevert).",
+      examentip: "Sla de tussenstap 'geïmporteerde fietsen worden duurder' niet over."
+    },
+
+    // OPGAVE 3 — De Nyiragongo (Aarde | 8 punten)
+    {
+      id: "havo-2025-tv2-vr09",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · De Nyiragongo",
+      vraagnummer: 9,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 3,
+      vraagtype: "Beschrijf",
+      examenwerkwoord: "Beschrijf",
+      context: "Gebruik de bronnen 6 en 7 en de kaart Aarde Platentektoniek. De Nyiragongo ligt in een slenk in Oost-Afrika.",
+      vraagtekst: "Beschrijf in drie stappen het ontstaan van deze slenk. Begin je beschrijving met de plaatbeweging in dit gebied.",
+      bronnen: [bron2025tv2("bron6"), bron2025tv2("bron7"), kaartenkatern2025tv2("kaart Aarde Platentektoniek (p. 10).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["rek", "divergent", "afrikaanse plaat"],
+        ["afschuivingsbreuk", "breuken"],
+        ["naar beneden", "lager", "schuiven", "aardkorst"]
+      ],
+      formuleerhint: "Nummer je drie schakels: (1) welk type beweging? (2) wat gebeurt er met de gesteentelaag? (3) hoe verplaatst een blok aardkorst langs de breuk?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Er vindt rek / divergente plaatbeweging plaats in de Afrikaanse plaat." },
+        { punten: 1, beschrijving: "Daardoor ontstaan (afschuivings)breuken." },
+        { punten: 1, beschrijving: "Stukken van de aardkorst schuiven langs deze breuken naar beneden (komen lager te liggen)." }
+      ],
+      modelantwoord:
+        "1. In de Afrikaanse plaat vindt [[rek / een divergente plaatbeweging]] plaats.\n2. {{Hierdoor}} ontstaan [[(afschuivings)breuken]].\n3. Stukken van de [[aardkorst]] schuiven langs die breuken [[naar beneden]], zodat een slenk ontstaat.",
+      examentip: "Bij een slenk is het exacte woord 'afschuivingsbreuk' (rek → afschuiving) een sterk vakbegrip."
+    },
+    {
+      id: "havo-2025-tv2-vr10",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · De Nyiragongo",
+      vraagnummer: 10,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 6. Bij effusieve uitbarstingen van de Nyiragongo komen meestal weinig aardbevingen vooraf.",
+      vraagtekst: "Geef een kenmerk van de lava waardoor uitbarstingen van de Nyiragongo effusief zijn.",
+      bronnen: [bron2025tv2("bron6")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["vloeibaar", "lage viscositeit", "dun", "ontgast makkelijk"]],
+      formuleerhint: "Wat is het tegenovergestelde van taaie, stroperige lava bij explosieve vulkanen?",
+      scorepunten: [
+        { punten: 1, beschrijving: "De lava is zeer vloeibaar / heeft een lage viscositeit — OF: de lava ontgast makkelijk." }
+      ],
+      modelantwoord: "De lava is [[zeer vloeibaar]] (heeft een [[lage viscositeit]]) / [[ontgast makkelijk]].",
+      examentip: "Eén kenmerk is genoeg voor 1 punt."
+    },
+    {
+      id: "havo-2025-tv2-vr11",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · De Nyiragongo",
+      vraagnummer: 11,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik bron 6.",
+      vraagtekst: "Leg uit waardoor uitbarstingen van de Nyiragongo nauwelijks vooraf worden gegaan door aardbevingen.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron6")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["open verbinding", "niet afgedekt", "lavameer"],
+        ["geen druk", "magmakamer", "opgebouwd"]
+      ],
+      formuleerhint: "Kijk naar de kraterfoto in bron 6: zit er een dichte 'kurk' op de vulkaan of is het systeem open naar de lucht?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Het lavameer is niet afgedekt door gesteentelagen / staat in open verbinding met de lucht (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor er geen druk wordt opgebouwd in de magmakamer (en dus geen aardbevingen ontstaan) (gevolg)." }
+      ],
+      modelantwoord:
+        "Het [[lavameer]] in de krater is [[niet afgedekt]] en staat in [[open verbinding met de lucht]], {{waardoor}} er [[geen druk]] wordt opgebouwd in de magmakamer (en dus vrijwel geen aardbevingen ontstaan).",
+      examentip: "Let erop dat de oorzaak ('open/niet afgedekt') en het gevolg ('geen drukopbouw') beide expliciet verbonden zijn."
+    },
+    {
+      id: "havo-2025-tv2-vr12",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · De Nyiragongo",
+      vraagnummer: 12,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik de bronnen 6 en 7 en het kaartenkatern. De Nyiragongo stoot vrijwel constant giftige gassen en dampen uit.",
+      vraagtekst: "Leg uit dat de inwoners van Goma daar normaal gesproken weinig last van hebben.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron6"), bron2025tv2("bron7"), kaartenkatern2025tv2("kaart Aarde Luchtdruk en Wind (p. 12).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["zuidoostpassaat", "passaat"],
+        ["goma", "vandaan", "ten zuiden", "weggeblazen"]
+      ],
+      formuleerhint: "Check de ligging van Goma t.o.v. de vulkaan (bron 6) en lees de windrichting nabij de evenaar af op kaart p. 12.",
+      scorepunten: [
+        { punten: 1, beschrijving: "In dit gebied overheerst de zuidoostpassaat (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor de gassen/dampen van de ten zuiden van de vulkaan gelegen stad Goma vandaan worden geblazen (gevolg)." }
+      ],
+      modelantwoord:
+        "Rond de Nyiragongo overheerst de [[zuidoostpassaat]], {{waardoor}} giftige gassen en dampen van de (ten zuiden van de vulkaan gelegen) stad [[Goma vandaan worden geblazen]].",
+      examentip: "Gebruik altijd de volledige windnaam (zuidoostpassaat) in plaats van alleen 'de wind'."
+    },
+
+    // OPGAVE 4 — Monument Valley (Aarde | 8 punten)
+    {
+      id: "havo-2025-tv2-vr13",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Monument Valley",
+      vraagnummer: 13,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 8. Monument Valley bestaat vooral uit dikke lagen zandsteen.",
+      vraagtekst: "Geef aan\n• tot welke hoofdgroep van gesteenten zandsteen behoort;\n• door welk proces in de gesteentekringloop zandsteen ontstaat.",
+      bronnen: [bron2025tv2("bron8")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["sedimentgesteente"],
+        ["samengedrukt", "sedimentatie", "verhard"]
+      ],
+      formuleerhint: "Check in bron 8 welke stap na het afzetten van zandlagen volgt om er hard gesteente van te maken.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Zandsteen behoort tot de sedimentgesteenten." },
+        { punten: 1, beschrijving: "Zand wordt samengedrukt tot zandsteen (sedimentvorming/verharding)." }
+      ],
+      modelantwoord:
+        "• Hoofdgroep: [[sedimentgesteente]].\n• Proces: zandlagen worden [[samengedrukt]] (en verkit) tot zandsteen.",
+      examentip: "Lees het woord 'samengedrukt' direct uit de toelichting van bron 8."
+    },
+    {
+      id: "havo-2025-tv2-vr14",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Monument Valley",
+      vraagnummer: 14,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik bron 8.",
+      vraagtekst: "Leg uit waardoor verwering tot de opvallende vorm van de rotsformaties in Monument Valley geleid heeft.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron8")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["niet even hard", "hardheid", "verschillende"],
+        ["even snel", "op dezelfde manier", "verweren"]
+      ],
+      formuleerhint: "Waarom ontstaan er trappen, steile randen en losstaande torens in een gelaagd gesteente?",
+      scorepunten: [
+        { punten: 1, beschrijving: "De gesteentelagen zijn niet allemaal even hard (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor de lagen niet allemaal even snel / niet op dezelfde manier verweren (gevolg)." }
+      ],
+      modelantwoord:
+        "De gesteentelagen in Monument Valley zijn [[niet allemaal even hard]], {{waardoor}} ze [[niet even snel]] (of niet op dezelfde manier) [[verweren]].",
+      examentip: "Koppel 'verschil in hardheid' direct met 'waardoor' aan 'verschil in verweringssnelheid'."
+    },
+    {
+      id: "havo-2025-tv2-vr15",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Monument Valley",
+      vraagnummer: 15,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 8 en het kaartenkatern.",
+      vraagtekst: "Geef aan\n• in welke landschapszone Monument Valley ligt;\n• waardoor verweringsmateriaal in deze landschapszone minder goed wordt vastgehouden dan in de gematigde zone.",
+      bronnen: [bron2025tv2("bron8"), kaartenkatern2025tv2("kaart Aarde Landschapszones (p. 13) en Noord-Amerika zuidelijk deel en Midden-Amerika (p. 6).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["aride", "semi-aride", "steppe", "woestijn", "halfwoestijn"],
+        ["vegetatie", "begroeiing", "planten"]
+      ],
+      formuleerhint: "Lees de landschapszone in het zuidwesten van de VS af op kaart p. 13 en vergelijk de begroeiing met de gematigde zone.",
+      scorepunten: [
+        { punten: 1, beschrijving: "(Semi-aride en) aride zone / steppe / woestijn en halfwoestijn." },
+        { punten: 1, beschrijving: "Er is weinig / geen vegetatie (die verweringsmateriaal met wortels vasthoudt)." }
+      ],
+      modelantwoord:
+        "• Landschapszone: de [[(semi-aride en) aride zone]] (steppe / woestijn en halfwoestijn).\n• Oorzaak: er is nauwelijks of geen [[vegetatie]] om verweringsmateriaal vast te houden.",
+      examentip: "De naam van de kaart (Aarde Landschapszones) geeft het precieze antwoord voor het eerste punt."
+    },
+    {
+      id: "havo-2025-tv2-vr16",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Monument Valley",
+      vraagnummer: 16,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik de bronnen 9 en 10. Ten noorden van Monument Valley liggen diepe meanders in de rivier de San Juan.",
+      vraagtekst: "Leg uit waardoor meanders in de San Juan zich minder makkelijk verleggen dan meanders in de Amazone.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron9"), bron2025tv2("bron10")],
+      checks: { oorzaakGevolg: true, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["hard gesteente", "sediment", "debiet", "stroomsnelheid"],
+        ["erosie", "buitenbochten", "langzamer"]
+      ],
+      formuleerhint: "Vergelijk beide foto's (bron 9 en 10): waarin snijdt de rivier zich in, óf hoe groot is de waterafvoer/stroomsnelheid, en wat betekent dat voor erosie in buitenbochten?",
+      scorepunten: [
+        { punten: 1, beschrijving: "San Juan is uitgesleten in (hard) gesteente en de Amazone in sediment — OF: het debiet/de stroomsnelheid van de San Juan is lager dan bij de Amazone (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor de erosie (in buitenbochten) bij de San Juan langzamer gaat dan bij de Amazone (gevolg)." }
+      ],
+      modelantwoord:
+        "De meanders in de San Juan zijn in [[hard gesteente]] uitgesleten, {{terwijl}} die in de Amazone in los [[sediment]] liggen (of: de San Juan heeft een lager [[debiet / stroomsnelheid]]), {{waardoor}} [[erosie]] in de buitenbochten bij de San Juan [[langzamer]] gaat.",
+      examentip: "Gebruik beide rivieren in je vergelijking ('terwijl') zodat je de relatie volledig maakt."
+    },
+
+    // OPGAVE 5 — Inheemse talen in Brazilië (Gebieden | 8 punten)
+    {
+      id: "havo-2025-tv2-vr17",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · Inheemse talen in Brazilië",
+      vraagnummer: 17,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik bron 11 en het kaartenkatern. In het noordwesten van Brazilië ontstonden veel verschillende talen.",
+      vraagtekst: "Leg uit dat juist daar veel verschillende talen konden ontstaan.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron11"), kaartenkatern2025tv2("kaart Aarde Landschapszones (p. 13) en Brazilië (p. 8).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["regenwoud", "ondoordringbaar", "moeilijk begaanbaar"],
+        ["weinig contact", "geen contact", "geisoleerd", "talen"]
+      ],
+      formuleerhint: "Wat voor landschap ligt in Noordwest-Brazilië en wat betekent dat voor het contact tussen verschillende inheemse groepen?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Noordwest-Brazilië bestaat uit ondoordringbaar / moeilijk begaanbaar (regen)woud (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor inheemse groepen onderling weinig/geen contact hadden en aparte talen ontstonden (gevolg)." }
+      ],
+      modelantwoord:
+        "Het noordwesten van Brazilië bestaat uit moeilijk begaanbaar, ondoordringbaar [[(regen)woud]], {{waardoor}} inheemse bevolkingsgroepen onderling [[weinig contact]] hadden en er veel verschillende talen ontstonden.",
+      examentip: "Het begrip 'isolatie' / 'weinig onderling contact' vormt de brug tussen fysieke geografie (regenwoud) en cultuur (taal)."
+    },
+    {
+      id: "havo-2025-tv2-vr18",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · Inheemse talen in Brazilië",
+      vraagnummer: 18,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Tijdens de koloniale periode veranderde het aantal talen in Brazilië sterk.",
+      vraagtekst: "Geef een oorzaak waardoor het aantal talen in Brazilië\n• in het begin van de koloniale periode toenam;\n• later tijdens de koloniale periode juist afnam.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["portugees", "europese talen", "afrikaanse talen", "geintroduceerd"],
+        ["lingua franca", "onderdrukt", "ziekten", "uitgestorven"]
+      ],
+      formuleerhint: "Denk bij het begin aan nieuwe bevolkingsgroepen die naar Brazilië kwamen, en later aan overheersing, taalbeleid en ziektes.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Begin koloniale periode: Europese talen / Portugees / Afrikaanse talen werden geïntroduceerd." },
+        { punten: 1, beschrijving: "Later: Portugees werd lingua franca / inheemse talen onderdrukt — OF: inheemse groepen stierven uit door (Europese) ziekten." }
+      ],
+      modelantwoord:
+        "• Toename (begin): [[Europese / Afrikaanse talen]] (zoals Portugees) werden in Brazilië geïntroduceerd.\n• Afname (later): Portugees werd de [[lingua franca]] en inheemse talen werden onderdrukt (of: inheemse groepen stierven uit door [[Europese ziekten]]).",
+      examentip: "Gebruik hier het vakbegrip 'lingua franca' voor de gemeenschappelijke voertaal."
+    },
+    {
+      id: "havo-2025-tv2-vr19",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · Inheemse talen in Brazilië",
+      vraagnummer: 19,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 11. De stippenkaart in bron 11 toont geen volledig beeld van de culturele diversiteit in Brazilië.",
+      vraagtekst: "Geef\n• hiervoor een reden vanuit de sociaal-culturele dimensie;\n• een reden waarom deze stippenkaart geen geschikte kaartvorm is om de spreiding van talen weer te geven.",
+      bronnen: [bron2025tv2("bron11")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["andere culturele aspecten", "religie", "identificeren"],
+        ["aantal mensen", "sprekers", "taalfamilies", "niet-inheemse"]
+      ],
+      formuleerhint: "Kijk naast taal ook naar andere cultuurkenmerken, en let op wat een stip in de legenda van bron 11 precies wél en níét laat zien.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Sociaal-cultureel: mensen kunnen zich op basis van andere culturele aspecten dan taal (zoals religie) identificeren met een groep." },
+        { punten: 1, beschrijving: "Kaartkritiek: de stippen geven niet het aantal sprekers aan (alleen de spreiding) — OF: de kaart toont taalfamilies i.p.v. aantallen (niet-inheemse) talen." }
+      ],
+      modelantwoord:
+        "• Sociaal-cultureel: cultuur omvat ook [[andere aspecten dan taal]] (zoals [[religie]]).\n• Kaartvorm: de stippen laten [[niet zien hoeveel mensen]] een taal spreken (alleen dát de taal er voorkomt; of: het gaat om taalfamilies, niet om alle niet-inheemse talen).",
+      examentip: "Bij vragen over kaartkritiek loont het altijd om te checken: missen er aantallen of schaalverschillen?"
+    },
+    {
+      id: "havo-2025-tv2-vr20",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · Inheemse talen in Brazilië",
+      vraagnummer: 20,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context:
+        "Gebruik bron 12. Stelling: de voorlichting en workshops van de Pataxó in Paraty dragen bij aan een betere beeldvorming van inheemse bevolkingsgroepen in Brazilië.",
+      vraagtekst: "Geef een argument\n• voor deze stelling;\n• tegen deze stelling.",
+      bronnen: [bron2025tv2("bron12")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["kennis", "leren", "gebruiken", "toeristen", "schoolkinderen"],
+        ["stereotype", "pretpark", "geld verdienen", "klein", "een van de vele"]
+      ],
+      formuleerhint: "Geef één duidelijk positief effect (voorlichting/kennis) én één kritische kanttekening uit bron 12 (representativiteit of beeldvorming voor toeristen).",
+      scorepunten: [
+        { punten: 1, beschrijving: "Voor: door toeristen / schoolkinderen te leren over traditionele gebruiken neemt de kennis over de Pataxó toe." },
+        { punten: 1, beschrijving: "Tegen: het kan als stereotypen / 'pretparkervaring' worden gezien — OF: de Pataxó is relatief klein / slechts één van de vele inheemse groepen." }
+      ],
+      modelantwoord:
+        "• Voor: bezoekers en schoolkinderen leren over traditionele gebruiken, {{waardoor}} de [[kennis]] over de Pataxó toeneemt.\n• Tegen: het risico bestaat op [[stereotypen / een 'pretparkervaring']] voor toeristen (of: de Pataxó-gemeenschap is slechts [[één van de vele]] inheemse volken).",
+      examentip: "Gebruik bij een stellingvraag nooit alleen je mening; onderbouw beide kanten met een concreet argument."
+    },
+
+    // OPGAVE 6 — De cerrado, de Braziliaanse savanne (Gebieden | 9 punten)
+    {
+      id: "havo-2025-tv2-vr21",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · De cerrado, de Braziliaanse savanne",
+      vraagnummer: 21,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 13 en het kaartenkatern. De cerrado heeft naast savanne ook kenmerken van twee andere landschappen.",
+      vraagtekst: "Geef\n• van de cerrado de letters van het klimaat volgens het klimaatsysteem van Köppen;\n• de Braziliaanse namen van de twee andere landschappen waarvan de cerrado ook kenmerken heeft.",
+      bronnen: [bron2025tv2("bron13"), kaartenkatern2025tv2("kaart Aarde Klimaatgebieden en zeestromen (p. 11) en Brazilië (p. 8).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["aw"], ["selva", "caatinga"]],
+      formuleerhint: "Check de tweelettercode van het savanneklimaat op kaart p. 11 en bedenk welke Braziliaanse namen horen bij tropisch regenwoud en droog struik-/grasland.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Köppen-letters: Aw." },
+        { punten: 1, beschrijving: "Twee Braziliaanse landschapsnamen: selva en caatinga." }
+      ],
+      modelantwoord: "• Klimaat (Köppen): [[Aw]].\n• Braziliaanse namen: [[selva]] en [[caatinga]].",
+      examentip: "Let op het verschil tussen de algemene namen (regenwoud/steppe) en de gevraagde Braziliaanse namen (selva/caatinga)."
+    },
+    {
+      id: "havo-2025-tv2-vr22",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · De cerrado, de Braziliaanse savanne",
+      vraagnummer: 22,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik de bronnen 13 tot en met 15. De overgang van cerradão naar campo limpo zie je op nationaal en op lager schaalniveau.",
+      vraagtekst: "Geef aan waardoor de overgang van cerradão naar campo limpo veroorzaakt wordt\n• op nationaal schaalniveau;\n• op een lager schaalniveau.",
+      bronnen: [bron2025tv2("bron13"), bron2025tv2("bron14"), bron2025tv2("bron15")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["neerslag", "hoeveelheid neerslag"],
+        ["rivier", "hoogteligging", "relief"]
+      ],
+      formuleerhint: "Wat verandert er op landelijk niveau van zuidwest naar noordoost, en wat zie je lokaal in het landschap op de foto in bron 15?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Nationaal schaalniveau: verschillen in de hoeveelheid neerslag." },
+        { punten: 1, beschrijving: "Lager schaalniveau: aanwezigheid van rivieren — OF: verschillen in hoogteligging / reliëf." }
+      ],
+      modelantwoord:
+        "• Nationaal schaalniveau: de [[hoeveelheid neerslag]] neemt af richting het noordoosten.\n• Lager schaalniveau: de [[aanwezigheid van rivieren]] (of verschillen in [[hoogteligging / reliëf]]).",
+      examentip: "Op bron 15 zie je direct donkere stroken bomen langs de beken/rivieren en op de hellingen."
+    },
+    {
+      id: "havo-2025-tv2-vr23",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · De cerrado, de Braziliaanse savanne",
+      vraagnummer: 23,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 3,
+      vraagtype: "Beschrijf",
+      examenwerkwoord: "Beschrijf",
+      context: "Gebruik bron 16 en het kaartenkatern. Brasília heeft een duidelijke droge periode (mei–september).",
+      vraagtekst: "Beschrijf in drie stappen het ontstaan van deze periode met weinig neerslag. Begin je beschrijving met de ligging van de ITCZ in deze periode.",
+      bronnen: [bron2025tv2("bron16"), kaartenkatern2025tv2("kaart Aarde Luchtdruk en Wind (p. 12) en Brazilië (p. 8).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["itcz", "ten noorden", "evenaar"],
+        ["hogedruk", "dalende lucht", "opwarmt"],
+        ["wolken oplossen", "meer waterdamp", "geen condensatie"]
+      ],
+      formuleerhint: "Bouw precies 3 schakels: (1) waar ligt de ITCZ? → (2) welk luchtdrukgebied / verticale beweging heerst dan bij Brasília? → (3) wat doet opwarmende lucht met wolken/waterdamp?",
+      scorepunten: [
+        { punten: 1, beschrijving: "De ITCZ ligt in deze periode ten noorden van de evenaar / in het noorden van Brazilië." },
+        { punten: 1, beschrijving: "Daardoor staat de cerrado onder invloed van een hogedrukgebied / dalende luchtstromen (waarin lucht opwarmt)." },
+        { punten: 1, beschrijving: "In opwarmende lucht lossen wolken op / kan de lucht meer waterdamp bevatten (geen neerslag)." }
+      ],
+      modelantwoord:
+        "1. In de droge periode ligt de [[ITCZ ten noorden van de evenaar]] / in het noorden van Brazilië.\n2. {{Waardoor}} de cerrado onder invloed komt van een [[hogedrukgebied / dalende luchtstromen]], waarin lucht [[opwarmt]].\n3. In opwarmende lucht lossen [[wolken op]] (en kan lucht meer waterdamp bevatten), {{zodat}} er weinig neerslag valt.",
+      examentip: "Dit is een vaste 3-stappenketen op het examen: schuiven ITCZ → dalende lucht/hogedruk → opwarming/wolken oplossen."
+    },
+    {
+      id: "havo-2025-tv2-vr24",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · De cerrado, de Braziliaanse savanne",
+      vraagnummer: 24,
+      domein: "Gebieden",
+      subdomein: "D · Brazilië",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "De cerrado wordt steeds vaker omgezet voor sojateelt.",
+      vraagtekst: "Leg uit welk effect de teelt van soja op de biodiversiteit in de cerrado heeft.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["oorspronkelijke vegetatie", "verwijderd", "een type gewas", "monocultuur"],
+        ["soortenrijkdom", "biodiversiteit", "neemt af"]
+      ],
+      formuleerhint: "Koppel de verandering van het landschap (wat vervangt wat?) met 'waardoor' aan het gevolg voor de variatie aan soorten.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Oorspronkelijke vegetatie maakt plaats voor één type gewas / eentonige begroeiing (soja) (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor de soortenrijkdom / variatie / biodiversiteit afneemt (gevolg)." }
+      ],
+      modelantwoord:
+        "Voor de teelt van soja wordt de oorspronkelijke vegetatie vervangen door [[één type gewas]] (eentonige [[monocultuur]]), {{waardoor}} de [[soortenrijkdom / biodiversiteit]] in de cerrado afneemt.",
+      examentip: "Leg het woord 'monocultuur' altijd even uit ('één gewas op grote schaal')."
+    },
+
+    // OPGAVE 7 — Het Reevediep bij Kampen (Leefomgeving | 8 punten)
+    {
+      id: "havo-2025-tv2-vr25",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Het Reevediep bij Kampen",
+      vraagnummer: 25,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Menselijk handelen in stroomgebieden beïnvloedt de vertragingstijd, het regiem en de afvoer.",
+      vraagtekst: "Geef twee voorbeelden van menselijk handelen in stroomgebieden die geleid hebben tot een kortere vertragingstijd, een onregelmatiger regiem en een verhoogde piekafvoer.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [["verstening"], ["ontbossing"], ["kanalisatie"], ["ontwatering"]],
+      formuleerhint: "Noem twee ingrepen waardoor regenwater minder goed in de grond zakt of sneller naar de rivier stroomt.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Eerste juiste voorbeeld uit: verstening, ontbossing, kanalisatie, ontwatering." },
+        { punten: 1, beschrijving: "Tweede juiste (andere) voorbeeld uit dezelfde lijst." }
+      ],
+      modelantwoord: "1. [[Verstening]] (en/of [[ontbossing]]).\n2. [[Kanalisatie]] (en/of [[ontwatering]]).",
+      examentip: "Gebruik niet meer dan twee voorbeelden; alleen de eerste twee worden beoordeeld."
+    },
+    {
+      id: "havo-2025-tv2-vr26",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Het Reevediep bij Kampen",
+      vraagnummer: 26,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 17 en het kaartenkatern. De hoogwatergeul het Reevediep ligt ten zuiden van Kampen.",
+      vraagtekst: "Geef twee redenen waarom het Reevediep juist ten zuiden van Kampen aangelegd is.",
+      bronnen: [bron2025tv2("bron17"), kaartenkatern2025tv2("kaart Midden-Nederland (p. 9).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["voordat", "wateroverlast", "minder gevoelig"],
+        ["weinig mensen", "weinig bebouwing", "kortste", "vossemeer"]
+      ],
+      formuleerhint: "Let op de stroomrichting van de IJssel, de hoeveelheid bebouwing ten zuiden van de stad en de afstand naar het Vossemeer/IJsselmeer.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Eerste juiste reden uit: water wordt afgevoerd vóórdat het Kampen bereikt (minder wateroverlast); ten zuiden van Kampen weinig bebouwing/inwoners; kortste route naar Vossemeer / IJsselmeer." },
+        { punten: 1, beschrijving: "Tweede juiste (andere) reden uit dezelfde lijst." }
+      ],
+      modelantwoord:
+        "1. Overtollig IJsselwater wordt al afgevoerd [[vóórdat het Kampen bereikt]], zodat de stad minder risico op wateroverlast loopt.\n2. Ten zuiden van Kampen ligt [[relatief weinig bebouwing]] (ook goed: dit is de [[kortste route]] naar het Vossemeer/IJsselmeer).",
+      examentip: "Combineer gerust één waterveiligheidsreden met één ruimtelijk argument (bebouwing/route)."
+    },
+    {
+      id: "havo-2025-tv2-vr27",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Het Reevediep bij Kampen",
+      vraagnummer: 27,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 1,
+      vraagtype: "Toon aan",
+      examenwerkwoord: "Toon",
+      context: "Gebruik de bronnen 17 en 18.",
+      vraagtekst: "Toon met de bronnen aan waardoor de aanleg van het Reevediep een voorbeeld is van integraal waterbeheer.",
+      bronnen: [bron2025tv2("bron17"), bron2025tv2("bron18")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["afvoeren", "vertragingstijd", "piekafvoer"],
+        ["natuur", "recreatie", "vasthouden", "landschap"]
+      ],
+      formuleerhint: "Noem expliciet TWEE verschillende doelen/functies die in bron 17 en 18 zichtbaar gecombineerd worden.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Combineert twee elementen van integraal waterbeheer, bijv.: waterafvoer + vasthouden in uiterwaarden, OF lagere piekafvoer + hogere natuurwaarden/recreatie. (Opmerking CV: alleen 1 pt bij twee elementen!)" }
+      ],
+      modelantwoord:
+        "De aanleg van het Reevediep zorgt niet alleen voor een langere [[vertragingstijd / lagere piekafvoer]] (of afvoer van overtollig water), {{maar}} ook voor hogere [[natuurwaarden]] en [[recreatiemogelijkheden]] (zichtbaar op bron 18).",
+      examentip: "Gebruik 'niet alleen…, maar ook…' zodat beide elementen van integraal waterbeheer erin staan."
+    },
+    {
+      id: "havo-2025-tv2-vr28",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Het Reevediep bij Kampen",
+      vraagnummer: 28,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 3,
+      vraagtype: "Beschrijf",
+      examenwerkwoord: "Beschrijf",
+      context: "Gebruik bron 17 en het kaartenkatern. In de winter van 2023 stroomde het Reevediep tijdens een noordwesterstorm vol.",
+      vraagtekst: "Beschrijf in drie stappen waardoor het Reevediep juist toen volstroomde met water.",
+      bronnen: [bron2025tv2("bron17"), kaartenkatern2025tv2("kaart Midden-Nederland (p. 9).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["winter", "veel water", "ijssel"],
+        ["noordwesterstorm", "opgestuwd", "oostelijke oever", "vossemeer", "ijsselmeer", "ketelmeer"],
+        ["extra hoog", "overtollig water", "reevediep"]
+      ],
+      formuleerhint: "Koppel de twee natuurfactoren uit de vraagstelling: (1) rivierafvoer in de winter; (2) windeffect op het meer; (3) het gecombineerde gevolg voor de waterstand.",
+      scorepunten: [
+        { punten: 1, beschrijving: "In de winter voert de IJssel veel water af." },
+        { punten: 1, beschrijving: "Een noordwesterstorm stuwt water op tegen de oostelijke oever van het IJsselmeer/Vossemeer/Ketelmeer (in de monding van de IJssel)." },
+        { punten: 1, beschrijving: "Door de combinatie wordt de waterstand extra hoog, zodat het Reevediep overtollig water opvangt/afvoert." }
+      ],
+      modelantwoord:
+        "1. In de winterperiode voert de IJssel [[veel water]] af.\n2. Tijdens een [[noordwesterstorm]] wordt water tegen de oostelijke oever van het [[IJsselmeer / Ketelmeer / Vossemeer]] opgestuwd.\n3. Door die combinatie stijgt de [[waterstand]] extra hoog, {{waardoor}} het Reevediep volstroomt om overtollig water af te voeren.",
+      examentip: "Bij dubbele pieksituaties (rivier + stormopzet) moet je beide kanten afzonderlijk benoemen én samenvoegen."
+    },
+
+    // OPGAVE 8 — De Afrikaanderwijk in Rotterdam (Leefomgeving | 8 punten)
+    {
+      id: "havo-2025-tv2-vr29",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · De Afrikaanderwijk in Rotterdam",
+      vraagnummer: 29,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 19. De Afrikaanderwijk behoorde tot de eerste multiculturele wijken in Nederland.",
+      vraagtekst: "Geef aan waarom juist in Rotterdam een van de eerste multiculturele wijken ontstond.",
+      bronnen: [bron2025tv2("bron19")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["werkgelegenheid", "havens", "arbeidsmigranten"]],
+      formuleerhint: "Welke economische activiteit in Rotterdam trok in de jaren zestig en zeventig veel werknemers uit het buitenland?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Er was toen veel werkgelegenheid in de havens waarvoor arbeidsmigranten werden geworven." }
+      ],
+      modelantwoord:
+        "In Rotterdam was destijds veel [[werkgelegenheid in de havens]], waarvoor [[arbeidsmigranten]] werden geworven.",
+      examentip: "Koppel de havenfunctie expliciet aan het werven van arbeidsmigranten."
+    },
+    {
+      id: "havo-2025-tv2-vr30",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · De Afrikaanderwijk in Rotterdam",
+      vraagnummer: 30,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 3,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik de bronnen 19 tot en met 23.",
+      vraagtekst: "Geef aan waarom de Afrikaanderwijk geschikt is voor transformatie door in te gaan op\n• de ligging van de Afrikaanderwijk;\n• twee verschillende woningkenmerken.",
+      bronnen: [bron2025tv2("bron19"), bron2025tv2("bron20"), bron2025tv2("bron21"), bron2025tv2("bron22"), bron2025tv2("bron23")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["centrum", "kop van zuid", "oude havens", "industrieterrein"],
+        ["vooroorlogs", "ouderdom", "woonstandaard", "verhuur", "eigendom", "portiek", "klein"]
+      ],
+      formuleerhint: "Kijk bij de ligging naar bron 20 en bij de twee woningkenmerken naar ouderdom, eigendom (huur/koop) en woningtype in bron 19 en 22.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Ligging: nabij het centrum van Rotterdam / Kop van Zuid — OF: in een gebied met oude havens / industrieterreinen." },
+        { punten: 1, beschrijving: "Eerste juiste woningkenmerk uit: vooroorlogse (arbeiders)woningen / voldoen niet aan huidige woonstandaard; overwegend huurwoningen (niet van bewoners zelf); portiekwoningen / kleine appartementen. (Opmerking CV: het type woningkenmerk hoeft niet expliciet benoemd te worden.)" },
+        { punten: 1, beschrijving: "Tweede juiste (andere) woningkenmerk uit dezelfde lijst." }
+      ],
+      modelantwoord:
+        "• Ligging: de wijk ligt nabij het [[centrum / Kop van Zuid]] (of bij oude havens/industrieterreinen).\n• Woningkenmerk 1: vooral [[vooroorlogse (arbeiders)woningen]] die niet meer voldoen aan de huidige woonstandaard.\n• Woningkenmerk 2: vooral [[huurwoningen]] (eigendom niet bij bewoners; ook goed: kleine [[portiekwoningen]]).",
+      examentip: "Gebruik bij woningen altijd kenmerken uit verschillende categorieën: ouderdom, eigendom of woningtype."
+    },
+    {
+      id: "havo-2025-tv2-vr31",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · De Afrikaanderwijk in Rotterdam",
+      vraagnummer: 31,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context: "Gebruik de bronnen 20 tot en met 23. De gemeente wil de zuidoever van de Maas een grootstedelijke functie geven.",
+      vraagtekst: "Beredeneer waarom deze beleidsvisie van de gemeente Rotterdam kan botsen met de belangen van de bewoners van de Afrikaanderwijk.",
+      bronnen: [bron2025tv2("bron20"), bron2025tv2("bron21"), bron2025tv2("bron22"), bron2025tv2("bron23")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["verandering", "woningvoorraad", "duurder", "transformatie"],
+        ["verhuizen", "gedwongen", "niet terug", "financieel"]
+      ],
+      formuleerhint: "Wat doet een grootstedelijke upgrade met de woningen en huur-/koopprijzen, en wat betekent dat voor de huidige bewoners?",
+      scorepunten: [
+        { punten: 1, beschrijving: "De transformatie leidt tot een verandering van de woningvoorraad in de Afrikaanderwijk." },
+        { punten: 1, beschrijving: "Zodat bewoners gedwongen worden te verhuizen / financieel niet meer kunnen terugkeren naar de wijk." }
+      ],
+      modelantwoord:
+        "De grootstedelijke transformatie leidt tot een verandering (duurdere woningen) van de [[woningvoorraad]], {{zodat}} huidige bewoners gedwongen moeten [[verhuizen]] en financieel niet meer naar de wijk kunnen [[terugkeren]].",
+      examentip: "Dit verschijnsel van verdringing door duurdere woningen heet gentrificatie."
+    },
+    {
+      id: "havo-2025-tv2-vr32",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · De Afrikaanderwijk in Rotterdam",
+      vraagnummer: 32,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik de bronnen 22 en 23. Sociale veiligheid hangt samen met openbare ruimte en sociale cohesie.",
+      vraagtekst: "Geef een oorzaak waardoor de sociale veiligheid na de transformatie van de Afrikaanderwijk\n• kan toenemen;\n• kan afnemen.",
+      bronnen: [bron2025tv2("bron22"), bron2025tv2("bron23")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["binnentuin", "gezamenlijk", "appartementen"],
+        ["sociale netwerken", "elkaar niet kennen", "nieuwe bewoners", "vertrek"]
+      ],
+      formuleerhint: "Kijk voor de toename naar het ontwerp van het bouwblok in bron 23, en voor de afname naar wat er met de buurtbewoners en hun onderlinge band gebeurt.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Toenemen: appartementencomplexen zijn gebouwd rondom een gezamenlijke binnentuin (sociale controle)." },
+        { punten: 1, beschrijving: "Afnemen: bestaande sociale netwerken worden verbroken door vertrek — OF: nieuwe bewoners kennen elkaar (nog) niet." }
+      ],
+      modelantwoord:
+        "• Toenemen: in bron 23 staan de appartementen rondom een [[gezamenlijke binnentuin]] (bevordert contact en sociale controle).\n• Afnemen: oorspronkelijke [[sociale netwerken]] vallen uit elkaar en [[nieuwe bewoners kennen elkaar (nog) niet]].",
+      examentip: "Koppel fysieke inrichting (binnentuin) aan de pluskant en sociale cohesie (elkaar kennen) aan de minkant."
     }
   ];
 })();

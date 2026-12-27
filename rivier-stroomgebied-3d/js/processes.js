@@ -62,6 +62,7 @@
     this.activeHotspotId = null;
 
     this._buildZoneDividers();
+    this._buildWatershedRidge();
     this._buildSedimentParticles();
     this._buildFlowArrows();
     this._buildJourneyBeacon();
@@ -74,17 +75,79 @@
 
   RhineProcesses.prototype.setActiveZone = function (zoneKey) {
     this.activeZone = zoneKey || 'all';
-    if (!this.zoneStrips) return;
-    for (let key in this.zoneStrips) {
-      if (!Object.prototype.hasOwnProperty.call(this.zoneStrips, key)) continue;
-      const mat = this.zoneStrips[key].material;
-      const isFocused = this.activeZone === 'all' || this.activeZone === key;
-      mat.opacity = isFocused ? 0.92 : 0.28;
+    if (this.zoneStrips) {
+      for (let key in this.zoneStrips) {
+        if (!Object.prototype.hasOwnProperty.call(this.zoneStrips, key)) continue;
+        const mat = this.zoneStrips[key].material;
+        const isFocused = this.activeZone === 'all' || this.activeZone === key;
+        mat.opacity = isFocused ? 0.92 : 0.28;
+      }
     }
+    this._updateWatershedOpacity();
   };
 
   RhineProcesses.prototype.setActiveHotspot = function (id) {
     this.activeHotspotId = id || null;
+    this._updateWatershedOpacity();
+  };
+
+  RhineProcesses.prototype._updateWatershedOpacity = function () {
+    if (!this.watershedMeshes) return;
+    const strong = this.activeZone === 'all' || this.activeHotspotId === 'waterscheiding';
+    const op = strong ? 0.88 : 0.36;
+    for (let i = 0; i < this.watershedMeshes.length; i++) {
+      this.watershedMeshes[i].material.opacity = op;
+    }
+  };
+
+  /**
+   * Subtiele warm-amber kammen langs de waterscheiding (grens van het stroomgebied).
+   */
+  RhineProcesses.prototype._buildWatershedRidge = function () {
+    const b = this.terrain.bounds;
+    const self = this;
+    this.watershedMeshes = [];
+
+    const ridgeMat = new THREE.MeshBasicMaterial({
+      color: 0xd97706,
+      transparent: true,
+      opacity: 0.72
+    });
+
+    function addCrest(pts) {
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tubeGeom = new THREE.TubeGeometry(curve, 64, 0.44, 5, false);
+      const mesh = new THREE.Mesh(tubeGeom, ridgeMat.clone());
+      self.zonesGroup.add(mesh);
+      self.watershedMeshes.push(mesh);
+    }
+
+    const xEnd = b.X_MIDDEN_END + 10;
+    const steps = 48;
+    const northPts = [];
+    const southPts = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const x = N.lerp(b.X_SOURCE, xEnd, i / steps);
+      const zn = self.terrain.getWatershedZ(x, -1);
+      const zs = self.terrain.getWatershedZ(x, +1);
+      northPts.push(new THREE.Vector3(x, self.terrain.getElevationAt(x, zn, false) + 0.85, zn));
+      southPts.push(new THREE.Vector3(x, self.terrain.getElevationAt(x, zs, false) + 0.85, zs));
+    }
+
+    addCrest(northPts);
+    addCrest(southPts);
+
+    // Verbindende Alpenkam achter het brongebied
+    const backPts = [];
+    const zBackStart = self.terrain.getWatershedZ(b.X_SOURCE, -1);
+    const zBackEnd = self.terrain.getWatershedZ(b.X_SOURCE, +1);
+    for (let i = 0; i <= 28; i++) {
+      const z = N.lerp(zBackStart, zBackEnd, i / 28);
+      backPts.push(new THREE.Vector3(b.X_SOURCE - 1, self.terrain.getElevationAt(b.X_SOURCE - 1, z, false) + 0.9, z));
+    }
+    addCrest(backPts);
+    this._updateWatershedOpacity();
   };
 
   // =========================================================================

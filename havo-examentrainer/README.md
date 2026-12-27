@@ -20,14 +20,15 @@ havo-examentrainer/
 └── README.md          # Deze handleiding
 ```
 
-## Status: Fase 2 (CE HAVO 2025 TV1, 2026 TV1 & TV2 geladen)
+## Status: Fase 2 (CE HAVO 2025 TV1 & TV2, 2026 TV1 & TV2 geladen)
 
-- Bevat alle **100 officiële vragen (totaal 200 punten)** uit drie Centraal Examens Aardrijkskunde HAVO:
+- Bevat alle **132 officiële vragen (totaal 265 punten)** uit vier Centraal Examens Aardrijkskunde HAVO:
   - **CE HAVO 2026 Tijdvak 1 (`HA-0131-a-26-1`)**: 33 vragen, 67 punten (7 opgaven), incl. alle 18 bronnen en 13 kaartenkatern-pagina’s in `./bronnen/2026-tv1/`.
   - **CE HAVO 2026 Tijdvak 2 (`HA-0131-a-26-2`)**: 32 vragen, 66 punten (8 opgaven), incl. de officiële **Aanvulling op het correctievoorschrift 2026-2** (`HA-0131-a-26-2-c-A1`) bij **vraag 14**, plus alle 23 bronnen en kaartenkatern-pagina’s in `./bronnen/2026-tv2/`.
   - **CE HAVO 2025 Tijdvak 1 (`HA-0131-a-25-1`)**: 35 vragen, 67 punten (7 opgaven), incl. beide officiële CvTE-aanvullingen (`HA-0131-a-25-1-c-A1` bij **vragen 15 & 31** en `HA-0131-a-25-1-c-A2` bij **vraag 26**), plus alle 19 bronnen en 12 kaartenkatern-pagina’s in `./bronnen/2025-tv1/`.
+  - **CE HAVO 2025 Tijdvak 2 (`HA-0131-a-25-2`)**: 32 vragen, 65 punten (8 opgaven), plus alle 23 bronnen en 14 kaartenkatern-pagina’s in `./bronnen/2025-tv2/`.
 - **Bronnen & kaarten:** alle pagina’s uit de Bronnenboekjes en Kaartenkaterns staan als geoptimaliseerde JPEGs in `./bronnen/` en worden direct groot onder het antwoordveld getoond (met klik-om-in-te-zoomen tot 300% en automatische Examenblad.nl-fallback als vangnet / via `?bronnen=extern`).
-- **Verder uitbreiden:** extra officiële HAVO-examens (bijv. 2025 TV2) kunnen op hetzelfde schema worden toegevoegd aan `window.EXAMEN_DATA`, `window.KAARTENKATERN_DATA` en `window.EXAMENBLAD_LINKS` in `data/examens.js`, met afbeeldingen in `./bronnen/<jaar>-tv<n>/`.
+- **Verder uitbreiden:** extra officiële HAVO-examens (bijv. 2024 TV1/TV2) kunnen op hetzelfde schema worden toegevoegd aan `window.EXAMEN_DATA`, `window.KAARTENKATERN_DATA` en `window.EXAMENBLAD_LINKS` in `data/examens.js`, met afbeeldingen in `./bronnen/<jaar>-tv<n>/`.
 
 ## Lokaal testen
 

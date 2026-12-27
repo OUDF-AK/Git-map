@@ -158,6 +158,56 @@
       progress: 0.36,
       channelized: null,
       month: 5
+    },
+    {
+      level: 'kennis',
+      levelLabel: 'Kennis · Exogene krachten',
+      topic: 'Verwering, erosie & waterscheiding',
+      question:
+        'Wat is het verschil tussen verwering en erosie, en welke rol speelt de waterscheiding bij een stroomgebied?',
+      options: [
+        'Verwering maakt gesteente ter plekke los; erosie neemt het losse materiaal mee binnen het stroomgebied dat wordt begrensd door de waterscheiding.',
+        'Erosie breekt stenen ter plekke af zonder ze te verplaatsen; verwering zorgt ervoor dat de rivier richting een andere zee stroomt.',
+        'Verwering en erosie betekenen precies hetzelfde; de waterscheiding is alleen de grens tussen de middenloop en de benedenloop.'
+      ],
+      correct: 0,
+      feedbackCorrect:
+        'Helemaal scherp! Verwering (vorst, zon, wortels) maakt steen ter plekke los. Zodra water, ijs of wind dat losse materiaal meeneemt en verder uitschurt, spreek je van erosie. De waterscheiding bepaalt naar welk stroomgebied dat water wegstroomt.',
+      feedbackWrong: [
+        '',
+        'Die twee begrippen zijn omgewisseld: verwering gebeurt ter plekke (zonder transport), terwijl erosie juist het uitschuren en meenemen van materiaal is.',
+        'Het zijn twee aparte stappen in de exogene kringloop (verwering → erosie → sedimentatie), en de waterscheiding ligt op de hoge kammen tussen twee verschillende stroomgebieden.'
+      ],
+      viewLabel: 'Waterscheiding',
+      sectionIdx: 0,
+      progress: 0.02,
+      channelized: null,
+      month: null
+    },
+    {
+      level: 'toepassing',
+      levelLabel: 'Toepassing · Rivierbalans',
+      topic: 'Dynamisch evenwicht & kanalisatie',
+      question:
+        'Volgens de rivierbalans (afvoer × verhang ↔ sediment × korrelgrootte) zoekt een rivier een nieuw evenwicht als één factor verandert. Wat gebeurt er als een rivier wordt rechtgetrokken of achter een stuwdam/meer bijna geen sediment meer krijgt?',
+      options: [
+        'De rivier verliest al haar energie en legt meteen dikke lagen grind en klei op de bodem neer.',
+        'Het water heeft energie over en gaat de eigen rivierbodem en oevers sterker eroderen om weer sediment op te nemen.',
+        'De vorm van de riviergeul verandert helemaal niet, omdat rivieren in de natuur vaste buizen zijn.'
+      ],
+      correct: 1,
+      feedbackCorrect:
+        'Precies! Een rivier is een levend, dynamisch systeem. Bij een groter verhang (rechttrekken) of minder sediment (achter een dam/meer) krijgt het water extra energie en schuurt het de bodem dieper uit (erosie) tot een nieuw evenwicht is bereikt.',
+      feedbackWrong: [
+        'Sedimentatie treedt juist op als het verhang kleiner wordt of als er heel veel grof sediment wordt aangevoerd — niet als de rivier steiler wordt of minder lading krijgt.',
+        '',
+        'Een rivier is geen vaste buis maar vervoert zowel water als sediment. Probeer het zelf uit in het tabblad Lab: Meander & Rivierbalans!'
+      ],
+      viewLabel: 'Gekanaliseerde benedenloop',
+      sectionIdx: 3,
+      progress: 0.82,
+      channelized: true,
+      month: null
     }
   ];
 
@@ -293,6 +343,7 @@
   const dom = {
     openBtn: document.getElementById('btn-open-quiz'),
     openProfileBtn: document.getElementById('btn-open-profile-calc'),
+    openLabBtn: document.getElementById('btn-open-river-lab'),
     modal: document.getElementById('quiz-modal'),
     closeBtn: document.getElementById('quiz-close'),
     badge: document.getElementById('quiz-progress-badge'),
@@ -306,7 +357,7 @@
   if (!dom.openBtn || !dom.modal || !dom.body || !dom.footer) return;
 
   const state = {
-    activeTab: 'concept', // 'concept' | 'profile'
+    activeTab: 'concept', // 'concept' | 'profile' | 'lab'
     // Tab 1: begripsvragen
     cIdx: 0,
     cAnswers: new Array(QUESTIONS.length).fill(null),
@@ -325,7 +376,16 @@
     pResults: new Array(CALC_TASKS.length).fill(null), // per field boolean map or boolean for mc
     pFinished: false,
     showFormula: false,
-    showHint: false
+    showHint: false,
+    // Tab 3: Interactief Lab (Meander-groei & Rivierbalans)
+    labSub: 'meander', // 'meander' | 'balance'
+    meanderT: 38,      // 0..100 (%)
+    meanderPlaying: false,
+    meanderTimer: null,
+    bankVeg: true,
+    balDischarge: 50,  // 10..100
+    balSlope: 50,      // 10..100
+    balSediment: 50    // 10..100
   };
 
   function escapeHtml(str) {
@@ -369,16 +429,26 @@
     return STATIONS.find(function (s) { return s.id === id; }) || STATIONS[0];
   }
 
+  function stopMeanderAnim() {
+    if (state.meanderTimer !== null) {
+      clearInterval(state.meanderTimer);
+      state.meanderTimer = null;
+    }
+    state.meanderPlaying = false;
+  }
+
   function openModal(tab) {
-    if (tab === 'concept' || tab === 'profile') {
+    if (tab === 'concept' || tab === 'profile' || tab === 'lab') {
       state.activeTab = tab;
     }
+    if (state.activeTab !== 'lab') stopMeanderAnim();
     syncTabs();
     dom.modal.classList.remove('hidden');
     render();
   }
 
   function closeModal() {
+    stopMeanderAnim();
     dom.modal.classList.add('hidden');
   }
 
@@ -1002,13 +1072,488 @@
     }
   }
 
+  // =========================================================================
+  // 7. Render Tab 3: Lab — Meander-groei & Rivierbalans (Lane's Balance)
+  // =========================================================================
+  function buildMeanderPlanSvg(tPct, bankVeg) {
+    const t = Math.max(0, Math.min(1, tPct / 100));
+    const W = 640;
+    const H = 190;
+    const midY = 95;
+    const isCutoff = t >= 0.84;
+    const growT = isCutoff ? 0.78 : t / 0.84;
+    // Amplitude groeit sterk mee tot een diepe hals (ca. 6x de rivierbreedte)
+    const amp = 8 + growT * 58;
+    const freq = 0.0158;
+    const skew = growT * 0.62;
+
+    // Bouw hoofdgeul-pad (bij doorbraak loopt de nieuwe geul rechtdoor door de hals!)
+    const pts = [];
+    const oldLoopPts = [];
+    const nPts = 64;
+    for (let i = 0; i <= nPts; i++) {
+      const u = i / nPts;
+      const x = 18 + u * (W - 36);
+      const phase = (x - 160) * freq * Math.PI * 0.92;
+      // Lichte S-asymmetry (typische meander-hals)
+      const oxbowShift = Math.sin(phase) * amp - Math.sin(phase * 2.0) * amp * 0.14 * skew;
+      const yFull = midY + oxbowShift;
+      if (isCutoff && u > 0.34 && u < 0.68) {
+        oldLoopPts.push([x, yFull]);
+        const cutBlend = Math.sin(((u - 0.34) / 0.34) * Math.PI);
+        const yCut = yFull * (1 - cutBlend * 0.86) + (midY + 6) * (cutBlend * 0.86);
+        pts.push([x, yCut]);
+      } else {
+        pts.push([x, yFull]);
+      }
+    }
+
+    const riverD = pts.map(function (p, i) {
+      return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join(' ');
+
+    // Snelle stroomdraad schuift in de buitenbocht steeds verder naar de rand!
+    const thalwegD = pts.map(function (p, i) {
+      const offset = (p[1] - midY) * 0.14;
+      const ty = p[1] + offset;
+      return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + ty.toFixed(1);
+    }).join(' ');
+
+    // Oude afgesneden meanderlus (hoefijzermeer)
+    let oxbowHtml = '';
+    if (isCutoff && oldLoopPts.length > 2) {
+      const oxD = oldLoopPts.map(function (p, i) {
+        return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ');
+      oxbowHtml =
+        '<path d="' + oxD + '" fill="none" stroke="#c8b082" stroke-width="26" stroke-linecap="round" opacity="0.55" />' +
+        '<path d="' + oxD + '" fill="none" stroke="#2c758a" stroke-width="18" stroke-linecap="round" opacity="0.88" />' +
+        '<text x="330" y="30" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" font-weight="700" fill="#164e63">Hoefijzermeer (afgesneden lus)</text>';
+    }
+
+    // Zandbanken (glij-oevers) in binnenbochten
+    let barHtml = '';
+    if (growT > 0.14) {
+      const op = Math.min(0.95, (growT - 0.1) * 1.3).toFixed(2);
+      const b1Y = midY + amp * 0.42;
+      const b2Y = midY - amp * 0.42;
+      barHtml =
+        '<ellipse cx="268" cy="' + b1Y.toFixed(1) + '" rx="' + (12 + growT * 18).toFixed(1) + '" ry="' + (6 + growT * 9).toFixed(1) + '" fill="#e5c989" opacity="' + op + '" />' +
+        '<ellipse cx="445" cy="' + b2Y.toFixed(1) + '" rx="' + (12 + growT * 18).toFixed(1) + '" ry="' + (6 + growT * 9).toFixed(1) + '" fill="#e5c989" opacity="' + op + '" />';
+    }
+
+    // Kleine verstoring (steen/hol) in fase 1
+    let obstHtml = '';
+    if (t < 0.22) {
+      obstHtml =
+        '<circle cx="176" cy="' + (midY - 8) + '" r="6" fill="#7c6c5e" stroke="#ffffff" stroke-width="1.2" />' +
+        '<text x="176" y="' + (midY - 20) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#4b3f35">Kleine verstoring</text>';
+    }
+
+    // Oevervegetatie (stippen van struiken/wortels langs de rivier)
+    let vegHtml = '';
+    if (bankVeg) {
+      for (let i = 4; i < pts.length - 4; i += 4) {
+        const p = pts[i];
+        vegHtml +=
+          '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] - 19).toFixed(1) + '" r="4.2" fill="#2f6b47" opacity="0.72" />' +
+          '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 19).toFixed(1) + '" r="4.2" fill="#3d7f55" opacity="0.72" />';
+      }
+    }
+
+    // Erosiepijl bij buitenbocht & lijn A–B dwarsdoorsnede
+    const peakY = midY - amp;
+    const crossHtml = !isCutoff && growT > 0.2
+      ? '<line x1="268" y1="' + Math.max(12, peakY - 12).toFixed(1) + '" x2="268" y2="' + Math.min(H - 12, midY + amp * 0.45).toFixed(1) + '" stroke="#162521" stroke-width="1.5" stroke-dasharray="4 3" />' +
+        '<text x="275" y="' + Math.max(22, peakY - 2).toFixed(1) + '" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#991b1b">A (buitenbocht → erosie)</text>' +
+        '<text x="275" y="' + Math.min(H - 14, midY + amp * 0.35 + 14).toFixed(1) + '" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#92400e">B (binnenbocht → zandbank)</text>'
+      : '';
+
+    return (
+      '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bovenaanzicht van een groeiende meander en hoefijzermeer">' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#dfe8d8" />' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="none" stroke="rgba(22,39,34,0.12)" />' +
+        barHtml +
+        oxbowHtml +
+        vegHtml +
+        '<path d="' + riverD + '" fill="none" stroke="#99b3c0" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />' +
+        '<path d="' + riverD + '" fill="none" stroke="#2c7fa3" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />' +
+        '<path d="' + thalwegD + '" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-dasharray="8 7" opacity="0.92" />' +
+        obstHtml +
+        crossHtml +
+        '<text x="14" y="18" font-family="IBM Plex Mono, monospace" font-size="9" fill="#374a44">STROOMRICHTING &rarr; &nbsp;|&nbsp; gele stippellijn = snelste stroomdraad</text>' +
+        '<text x="' + (W - 14) + '" y="' + (H - 10) + '" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#374a44">Oevervegetatie: ' + (bankVeg ? 'AAN (stabieler)' : 'UIT (snellere erosie)') + '</text>' +
+      '</svg>'
+    );
+  }
+
+  function buildCrossSectionSvg(tPct) {
+    const t = Math.max(0, Math.min(1, tPct / 100));
+    const asym = Math.min(1, t / 0.7);
+    const leftDepth = 42 + asym * 36;   // buitenbocht (dieper!)
+    const rightDepth = 42 - asym * 22;  // binnenbocht (ondieper!)
+    const W = 640;
+    const H = 104;
+    const waterY = 26;
+
+    const bedPath =
+      'M 0,18 L 88,18 Q 112,' + (waterY + leftDepth * 0.92).toFixed(1) + ' 170,' + (waterY + leftDepth).toFixed(1) +
+      ' Q 310,' + (waterY + (leftDepth + rightDepth) * 0.45).toFixed(1) + ' 450,' + (waterY + rightDepth).toFixed(1) +
+      ' L 548,22 L 640,22 L 640,' + H + ' L 0,' + H + ' Z';
+
+    return (
+      '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Dwarsdoorsnede A tot B door de rivierbocht">' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="6" fill="#f7f4ec" />' +
+        '<rect x="82" y="' + waterY + '" width="474" height="68" fill="#5da6c6" opacity="0.72" />' +
+        '<path d="' + bedPath + '" fill="#8f7858" />' +
+        '<path d="M 410,' + (waterY + rightDepth + 1).toFixed(1) + ' Q 470,' + (waterY + rightDepth - 6).toFixed(1) + ' 544,22 L 544,28 Q 475,' + (waterY + rightDepth + 8).toFixed(1) + ' 410,' + (waterY + rightDepth + 8).toFixed(1) + ' Z" fill="#e5c989" />' +
+        '<text x="12" y="14" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#991b1b">A · STOOTOEVER (diep &amp; snel → erosie)</text>' +
+        '<text x="' + (W - 12) + '" y="14" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#92400e">B · GLIJ-OEVER (ondiep &amp; traag → zandbank)</text>' +
+        '<text x="320" y="96" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" fill="#fcfaf5">Dwarsdoorsnede A–B: door de bochtwerking slijt A steil uit en groeit B aan met zand</text>' +
+      '</svg>'
+    );
+  }
+
+  function buildBalanceSvg(energyScore, loadScore) {
+    // Positieve diff -> links zwaarder (waterenergie wint = EROSIE)
+    // Negatieve diff -> rechts zwaarder (sediment wint = SEDIMENTATIE)
+    const diff = energyScore - loadScore;
+    const tiltDeg = Math.max(-18, Math.min(18, -diff * 0.24));
+    const rad = (tiltDeg * Math.PI) / 180;
+    const cx = 320;
+    const cy = 96;
+    const halfBeam = 158;
+    const lx = cx - Math.cos(rad) * halfBeam;
+    const ly = cy - Math.sin(rad) * halfBeam;
+    const rx = cx + Math.cos(rad) * halfBeam;
+    const ry = cy + Math.sin(rad) * halfBeam;
+
+    const leftColor = diff > 12 ? '#b91c1c' : '#1e5a78';
+    const rightColor = diff < -12 ? '#b45309' : '#6c5a44';
+    const beamState = diff > 12 ? 'EROSIE (bodem schuurt uit)' : (diff < -12 ? 'SEDIMENTATIE (zand/grind hoopt op)' : 'DYNAMISCH EVENWICHT');
+    const badgeFill = diff > 12 ? '#fef2f2' : (diff < -12 ? '#fef3e2' : '#e5f0eb');
+    const badgeStroke = diff > 12 ? '#991b1b' : (diff < -12 ? '#b45309' : '#1f4539');
+    const badgeText = diff > 12 ? '#991b1b' : (diff < -12 ? '#92400e' : '#1f4539');
+
+    return (
+      '<svg class="lab-svg" viewBox="0 0 640 196" role="img" aria-label="Rivierbalans tussen waterenergie en sedimentaanvoer">' +
+        '<rect x="0" y="0" width="640" height="196" rx="8" fill="#f7f4ec" />' +
+        // Voetstuk & draaipunt
+        '<polygon points="320,96 292,162 348,162" fill="#374a44" />' +
+        '<rect x="256" y="162" width="128" height="12" rx="4" fill="#1f4539" />' +
+        // Statusbadge bovenin
+        '<rect x="195" y="10" width="250" height="24" rx="12" fill="' + badgeFill + '" stroke="' + badgeStroke + '" stroke-width="1.4" />' +
+        '<text x="320" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.2" font-weight="500" fill="' + badgeText + '">' + beamState + '</text>' +
+        // Balansbalk
+        '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + ry.toFixed(1) + '" stroke="#162521" stroke-width="7" stroke-linecap="round" />' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#d97706" stroke="#fcfaf5" stroke-width="2" />' +
+        // Linkerschaal: Waterenergie (Afvoer x Verhang)
+        '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (ly + 30).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
+        '<rect x="' + (lx - 66).toFixed(1) + '" y="' + (ly + 30).toFixed(1) + '" width="132" height="36" rx="7" fill="' + leftColor + '" />' +
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 45).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Waterenergie</text>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 59).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#e0f2fe">afvoer × verhang = ' + Math.round(energyScore) + '</text>' +
+        // Rechterschaal: Sedimentlading (Sediment x Korrelgrootte)
+        '<line x1="' + rx.toFixed(1) + '" y1="' + ry.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + (ry + 30).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
+        '<rect x="' + (rx - 66).toFixed(1) + '" y="' + (ry + 30).toFixed(1) + '" width="132" height="36" rx="7" fill="' + rightColor + '" />' +
+        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 45).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Sedimentlading</text>' +
+        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 59).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#fef3e2">aanvoer × grootte = ' + Math.round(loadScore) + '</text>' +
+        '<text x="320" y="188" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" fill="#485c56">Geïnspireerd op Lane’s Balance (Practical Engineering): een rivier zoekt steeds opnieuw evenwicht</text>' +
+      '</svg>'
+    );
+  }
+
+  function renderLab() {
+    dom.badge.textContent = 'Interactief Lab · Stroomgoot & Rivierbalans';
+    dom.bar.style.width = '100%';
+
+    const subBarHtml =
+      '<div class="lab-subtabs" role="tablist" aria-label="Kies simulatie">' +
+        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'meander' ? ' is-active' : '') + '" data-lab-sub="meander">A. Hoe groeit een meander?</button>' +
+        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'balance' ? ' is-active' : '') + '" data-lab-sub="balance">B. De Rivierbalans</button>' +
+      '</div>';
+
+    if (state.labSub === 'meander') {
+      dom.title.textContent = 'Lab: Meander-groei & hoefijzermeer';
+      const t = state.meanderT;
+      let phaseTitle = '1. Kleine verstoring';
+      let phaseText =
+        'Een volkomen rechte rivier is in de natuur onstabiel. Eén kleine obstakel (zoals een steen of hol) duwt de snelste stroomdraad een beetje naar één oever.';
+      if (t >= 22 && t < 56) {
+        phaseTitle = '2. Zelfversterkende bochten groeien';
+        phaseText =
+          'Net als in een snelle autobocht wordt het water naar de buitenbocht geduwd (diep & snel → erosie / stootoever). In de luwe binnenbocht bezinkt zand (ondiep & traag → glij-oever).';
+      } else if (t >= 56 && t < 84) {
+        phaseTitle = '3. Smalle meanderhals (≈ 6× rivierbreedte)';
+        phaseText =
+          'De lussen worden steeds ruimer tot de bocht vaak ongeveer 6× zo breed is als de rivier zelf. Het stuk land tussen twee bochten (de meanderhals) wordt gevaarlijk smal.';
+      } else if (t >= 84) {
+        phaseTitle = '4. Doorbraak & hoefijzermeer!';
+        phaseText =
+          'Bij hoogwater kiest de rivier de kortere, steilere weg recht door de hals. Beide uiteinden van de oude lus slibben dicht en vormen een boogvormig hoefijzermeer.';
+      }
+
+      const vegNote = state.bankVeg
+        ? 'Met plantenwortels eroderen de oevers trager en schuiven meanders langzamer op.'
+        : 'Zonder oevervegetatie krijgt het water vrij spel en verplaatst de rivier zich veel sneller!';
+
+      dom.body.innerHTML =
+        subBarHtml +
+        '<div class="lab-stage-card" id="lab-meander-visual">' +
+          buildMeanderPlanSvg(t, state.bankVeg) +
+          buildCrossSectionSvg(t) +
+        '</div>' +
+        '<div class="lab-controls-bar">' +
+          '<button type="button" id="lab-meander-play" class="calc-check-btn">' + (state.meanderPlaying ? 'Pauze' : 'Afspelen') + '</button>' +
+          '<input type="range" id="lab-meander-slider" class="sim-slider" min="0" max="100" step="1" value="' + t + '" aria-label="Ontwikkeling van de meander in de tijd" />' +
+          '<button type="button" id="lab-veg-toggle" class="lab-toggle-btn' + (state.bankVeg ? ' is-on' : '') + '">Oevervegetatie: ' + (state.bankVeg ? 'Aan' : 'Uit') + '</button>' +
+        '</div>' +
+        '<div class="lab-stage-pills">' +
+          '<button type="button" class="lab-pill-btn' + (t < 22 ? ' is-active' : '') + '" data-meander-jump="8">1. Verstoring</button>' +
+          '<button type="button" class="lab-pill-btn' + (t >= 22 && t < 56 ? ' is-active' : '') + '" data-meander-jump="40">2. Bocht groeit</button>' +
+          '<button type="button" class="lab-pill-btn' + (t >= 56 && t < 84 ? ' is-active' : '') + '" data-meander-jump="74">3. Smalle hals</button>' +
+          '<button type="button" class="lab-pill-btn' + (t >= 84 ? ' is-active' : '') + '" data-meander-jump="96">4. Hoefijzermeer</button>' +
+        '</div>' +
+        '<div class="lab-status-card" id="lab-meander-status">' +
+          '<strong>' + phaseTitle + '</strong>' +
+          escapeHtml(phaseText + ' ' + vegNote) +
+        '</div>';
+
+      dom.footer.innerHTML =
+        '<button type="button" class="quiz-jump-btn" id="lab-jump-3d-mid">Bekijk meanders in 3D &rarr;</button>' +
+        '<div class="quiz-footer-right">' +
+          '<button type="button" id="lab-close-btn" class="nav-step-btn nav-step-primary">Sluiten</button>' +
+        '</div>';
+
+      function updateMeanderInPlace() {
+        const curT = state.meanderT;
+        let pTitle = '1. Kleine verstoring';
+        let pText =
+          'Een volkomen rechte rivier is in de natuur onstabiel. Eén kleine obstakel (zoals een steen of hol) duwt de snelste stroomdraad een beetje naar één oever.';
+        if (curT >= 22 && curT < 56) {
+          pTitle = '2. Zelfversterkende bochten groeien';
+          pText =
+            'Net als in een snelle autobocht wordt het water naar de buitenbocht geduwd (diep & snel → erosie / stootoever). In de luwe binnenbocht bezinkt zand (ondiep & traag → glij-oever).';
+        } else if (curT >= 56 && curT < 84) {
+          pTitle = '3. Smalle meanderhals (≈ 6× rivierbreedte)';
+          pText =
+            'De lussen worden steeds ruimer tot de bocht vaak ongeveer 6× zo breed is als de rivier zelf. Het stuk land tussen twee bochten (de meanderhals) wordt gevaarlijk smal.';
+        } else if (curT >= 84) {
+          pTitle = '4. Doorbraak & hoefijzermeer!';
+          pText =
+            'Bij hoogwater kiest de rivier de kortere, steilere weg recht door de hals. Beide uiteinden van de oude lus slibben dicht en vormen een boogvormig hoefijzermeer.';
+        }
+        const vNote = state.bankVeg
+          ? 'Met plantenwortels eroderen de oevers trager en schuiven meanders langzamer op.'
+          : 'Zonder oevervegetatie krijgt het water vrij spel en verplaatst de rivier zich veel sneller!';
+        const visEl = document.getElementById('lab-meander-visual');
+        const stEl = document.getElementById('lab-meander-status');
+        if (visEl) visEl.innerHTML = buildMeanderPlanSvg(curT, state.bankVeg) + buildCrossSectionSvg(curT);
+        if (stEl) stEl.innerHTML = '<strong>' + pTitle + '</strong>' + escapeHtml(pText + ' ' + vNote);
+        dom.body.querySelectorAll('[data-meander-jump]').forEach(function (b) {
+          const j = Number(b.getAttribute('data-meander-jump'));
+          const act = (j === 8 && curT < 22) || (j === 40 && curT >= 22 && curT < 56) || (j === 74 && curT >= 56 && curT < 84) || (j === 96 && curT >= 84);
+          b.classList.toggle('is-active', act);
+        });
+        const sl = document.getElementById('lab-meander-slider');
+        if (sl && Number(sl.value) !== Math.round(curT)) sl.value = String(Math.round(curT));
+      }
+
+      document.getElementById('lab-meander-play').addEventListener('click', function () {
+        if (state.meanderPlaying) {
+          stopMeanderAnim();
+          renderLab();
+          return;
+        }
+        if (state.meanderT >= 98) state.meanderT = 0;
+        state.meanderPlaying = true;
+        document.getElementById('lab-meander-play').textContent = 'Pauze';
+        state.meanderTimer = setInterval(function () {
+          if (!isOpen() || state.activeTab !== 'lab' || state.labSub !== 'meander') {
+            stopMeanderAnim();
+            return;
+          }
+          const step = state.bankVeg ? 1.4 : 2.6;
+          state.meanderT = Math.min(100, state.meanderT + step);
+          if (state.meanderT >= 100) {
+            stopMeanderAnim();
+            const pb = document.getElementById('lab-meander-play');
+            if (pb) pb.textContent = 'Afspelen';
+          }
+          updateMeanderInPlace();
+        }, 70);
+      });
+
+      document.getElementById('lab-meander-slider').addEventListener('input', function (e) {
+        stopMeanderAnim();
+        const pb = document.getElementById('lab-meander-play');
+        if (pb) pb.textContent = 'Afspelen';
+        state.meanderT = Number(e.target.value);
+        updateMeanderInPlace();
+      });
+
+      document.getElementById('lab-veg-toggle').addEventListener('click', function () {
+        state.bankVeg = !state.bankVeg;
+        renderLab();
+      });
+
+      dom.body.querySelectorAll('[data-meander-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopMeanderAnim();
+          state.meanderT = Number(btn.getAttribute('data-meander-jump'));
+          renderLab();
+        });
+      });
+
+      document.getElementById('lab-jump-3d-mid').addEventListener('click', function () {
+        jumpTo3D({ sectionIdx: 2, progress: 0.44, channelized: false });
+      });
+    } else {
+      dom.title.textContent = 'Lab: De Rivierbalans';
+      const energyScore = (state.balDischarge * state.balSlope) / 25; // 100 bij (50,50)
+      const loadScore = state.balSediment * 2.0;                         // 100 bij 50
+      const diff = energyScore - loadScore;
+
+      let statusCls = '';
+      let statusHead = 'Dynamisch evenwicht';
+      let statusMsg =
+        'De waterenergie past precies bij de hoeveelheid sediment. De rivier vervoert haar lading zonder dat de bodem als geheel sterk daalt of ophoopt.';
+      if (diff > 12) {
+        statusCls = 'is-erosion';
+        statusHead = 'Erosie overheerst (bodeminsnijding)';
+        statusMsg =
+          'Het water heeft energie over! Ofwel doordat de rivier steiler/korter is gemaakt (kanalisatie) of meer water afvoert, ofwel doordat een meer/stuwdam sediment tegenhoudt. De rivier schuurt haar eigen bodem en oevers weg.';
+      } else if (diff < -12) {
+        statusCls = 'is-deposition';
+        statusHead = 'Sedimentatie overheerst (aanzanding / delta)';
+        statusMsg =
+          'De lading is te zwaar voor de beschikbare stroming — bijvoorbeeld waar een bergrivier vlakker wordt (puinwaaier) of de Rijn Nederland binnenstroomt. Zand, grind en klei blijven liggen.';
+      }
+
+      dom.body.innerHTML =
+        subBarHtml +
+        '<div class="lab-stage-card" id="lab-balance-visual">' +
+          buildBalanceSvg(energyScore, loadScore) +
+        '</div>' +
+        '<div class="lab-stage-pills">' +
+          '<button type="button" class="lab-pill-btn" data-bal-preset="eq">Evenwicht</button>' +
+          '<button type="button" class="lab-pill-btn" data-bal-preset="canal">Kanalisatie (rechttrekken)</button>' +
+          '<button type="button" class="lab-pill-btn" data-bal-preset="dam">Achter stuwdam / Bodenmeer</button>' +
+          '<button type="button" class="lab-pill-btn" data-bal-preset="fan">Voet van de Alpen (puinwaaier)</button>' +
+        '</div>' +
+        '<div class="lab-sliders-grid">' +
+          '<label class="lab-slider-field">' +
+            '<span class="lab-slider-head"><strong>Waterafvoer</strong><span class="lab-slider-val" id="lab-val-q">' + state.balDischarge + '%</span></span>' +
+            '<input type="range" id="lab-bal-q" class="sim-slider" min="15" max="95" value="' + state.balDischarge + '" />' +
+          '</label>' +
+          '<label class="lab-slider-field">' +
+            '<span class="lab-slider-head"><strong>Verhang (helling)</strong><span class="lab-slider-val" id="lab-val-s">' + state.balSlope + '%</span></span>' +
+            '<input type="range" id="lab-bal-s" class="sim-slider" min="15" max="95" value="' + state.balSlope + '" />' +
+          '</label>' +
+          '<label class="lab-slider-field">' +
+            '<span class="lab-slider-head"><strong>Sedimentaanvoer</strong><span class="lab-slider-val" id="lab-val-sed">' + state.balSediment + '%</span></span>' +
+            '<input type="range" id="lab-bal-sed" class="sim-slider" min="10" max="95" value="' + state.balSediment + '" />' +
+          '</label>' +
+        '</div>' +
+        '<div class="lab-status-card ' + statusCls + '" id="lab-balance-status">' +
+          '<strong>' + statusHead + '</strong>' +
+          escapeHtml(statusMsg) +
+        '</div>';
+
+      dom.footer.innerHTML =
+        '<button type="button" class="quiz-jump-btn" id="lab-jump-3d-canal">Vergelijk Gekanaliseerd in 3D &rarr;</button>' +
+        '<div class="quiz-footer-right">' +
+          '<button type="button" id="lab-close-btn" class="nav-step-btn nav-step-primary">Sluiten</button>' +
+        '</div>';
+
+      function updateBalanceInPlace() {
+        const eScore = (state.balDischarge * state.balSlope) / 25;
+        const lScore = state.balSediment * 2.0;
+        const d = eScore - lScore;
+        let sCls = '';
+        let sHead = 'Dynamisch evenwicht';
+        let sMsg =
+          'De waterenergie past precies bij de hoeveelheid sediment. De rivier vervoert haar lading zonder dat de bodem als geheel sterk daalt of ophoopt.';
+        if (d > 12) {
+          sCls = 'is-erosion';
+          sHead = 'Erosie overheerst (bodeminsnijding)';
+          sMsg =
+            'Het water heeft energie over! Ofwel doordat de rivier steiler/korter is gemaakt (kanalisatie) of meer water afvoert, ofwel doordat een meer/stuwdam sediment tegenhoudt. De rivier schuurt haar eigen bodem en oevers weg.';
+        } else if (d < -12) {
+          sCls = 'is-deposition';
+          sHead = 'Sedimentatie overheerst (aanzanding / delta)';
+          sMsg =
+            'De lading is te zwaar voor de beschikbare stroming — bijvoorbeeld waar een bergrivier vlakker wordt (puinwaaier) of de Rijn Nederland binnenstroomt. Zand, grind en klei blijven liggen.';
+        }
+        const visEl = document.getElementById('lab-balance-visual');
+        const stEl = document.getElementById('lab-balance-status');
+        if (visEl) visEl.innerHTML = buildBalanceSvg(eScore, lScore);
+        if (stEl) {
+          stEl.className = 'lab-status-card ' + sCls;
+          stEl.innerHTML = '<strong>' + sHead + '</strong>' + escapeHtml(sMsg);
+        }
+        const vq = document.getElementById('lab-val-q');
+        const vs = document.getElementById('lab-val-s');
+        const vsed = document.getElementById('lab-val-sed');
+        if (vq) vq.textContent = state.balDischarge + '%';
+        if (vs) vs.textContent = state.balSlope + '%';
+        if (vsed) vsed.textContent = state.balSediment + '%';
+      }
+
+      document.getElementById('lab-bal-q').addEventListener('input', function (e) {
+        state.balDischarge = Number(e.target.value);
+        updateBalanceInPlace();
+      });
+      document.getElementById('lab-bal-s').addEventListener('input', function (e) {
+        state.balSlope = Number(e.target.value);
+        updateBalanceInPlace();
+      });
+      document.getElementById('lab-bal-sed').addEventListener('input', function (e) {
+        state.balSediment = Number(e.target.value);
+        updateBalanceInPlace();
+      });
+
+      const presets = {
+        eq:    { q: 50, s: 50, sed: 50 },
+        canal: { q: 60, s: 78, sed: 42 },
+        dam:   { q: 52, s: 50, sed: 14 },
+        fan:   { q: 52, s: 24, sed: 82 }
+      };
+      dom.body.querySelectorAll('[data-bal-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const p = presets[btn.getAttribute('data-bal-preset')];
+          if (!p) return;
+          state.balDischarge = p.q;
+          state.balSlope = p.s;
+          state.balSediment = p.sed;
+          renderLab();
+        });
+      });
+
+      document.getElementById('lab-jump-3d-canal').addEventListener('click', function () {
+        jumpTo3D({ sectionIdx: 3, progress: 0.82, channelized: true });
+      });
+    }
+
+    dom.body.querySelectorAll('[data-lab-sub]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        stopMeanderAnim();
+        state.labSub = btn.getAttribute('data-lab-sub') || 'meander';
+        renderLab();
+      });
+    });
+
+    const closeBtn = document.getElementById('lab-close-btn');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  }
+
   function render() {
     if (state.activeTab === 'profile') renderProfileTask();
+    else if (state.activeTab === 'lab') renderLab();
     else renderConcept();
   }
 
   // =========================================================================
-  // 7. Events & toetsenbordbeveiliging
+  // 8. Events & toetsenbordbeveiliging
   // =========================================================================
   dom.openBtn.addEventListener('click', function () {
     openModal(state.activeTab);
@@ -1020,8 +1565,15 @@
     });
   }
 
+  if (dom.openLabBtn) {
+    dom.openLabBtn.addEventListener('click', function () {
+      openModal('lab');
+    });
+  }
+
   dom.tabs.forEach(function (btn) {
     btn.addEventListener('click', function () {
+      stopMeanderAnim();
       state.activeTab = btn.getAttribute('data-quiz-tab') || 'concept';
       syncTabs();
       render();

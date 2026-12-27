@@ -74,6 +74,11 @@
               <strong>lezen &amp; typen</strong>, <strong>automatische formuleercheck</strong>,
               <strong>herschrijven</strong> en <strong>zelf nakijken</strong> met het correctievoorschrift.
             </p>
+            <div class="hero-pills" aria-label="Belangrijkste functies">
+              <span class="hero-pill">4-staps formuleercheck</span>
+              <span class="hero-pill">AI-coach (anti-spoiler) in Stap 2</span>
+              <span class="hero-pill">AI-nakijkhulp in Stap 4</span>
+            </div>
           </div>
           <div class="hero-stats" aria-label="Snelle voortgang">
             <div class="stat-tile">
@@ -92,6 +97,11 @@
           <div class="card-head">
             <h2>Kies je oefensessie</h2>
             <button type="button" class="btn-link" id="resetFiltersBtn">Wis filters</button>
+          </div>
+
+          <div class="field filter-search-field">
+            <label for="filterSearch">Zoek in opgave, context of vraag</label>
+            <input type="search" id="filterSearch" placeholder="Bijv. ITCZ, gentrificatie, Brazilië, waterschap..." autocomplete="off" />
           </div>
 
           <div class="filter-grid">
@@ -125,6 +135,26 @@
                 <option value="alles">Alle jaren &amp; tijdvakken</option>
               </select>
             </div>
+
+            <div class="field">
+              <label for="filterStatus">Status</label>
+              <select id="filterStatus">
+                <option value="alles">Alle statussen</option>
+                <option value="unseen">Nog niet geoefend</option>
+                <option value="refresh">Opfrissen (&lt;100%)</option>
+                <option value="mastered">Volledig gehaald</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterPunten">Aantal punten</label>
+              <select id="filterPunten">
+                <option value="alles">Alle punten</option>
+                <option value="1">1 punt</option>
+                <option value="2">2 punten</option>
+                <option value="3plus">3+ punten</option>
+              </select>
+            </div>
           </div>
 
           <fieldset class="mode-fieldset">
@@ -151,8 +181,22 @@
                   <span id="weakestCountText">Nog geen zwakke vragen opgeslagen</span>
                 </span>
               </label>
+              <label class="mode-option">
+                <input type="radio" name="practiceMode" value="opgave" />
+                <span class="mode-option-body">
+                  <strong>Per examencasus / opgave</strong>
+                  <span>Alle vragen van één gekozen examenopgave achter elkaar</span>
+                </span>
+              </label>
             </div>
           </fieldset>
+
+          <div class="opgave-picker-row" id="opgavePickerRow" hidden>
+            <div class="field">
+              <label for="filterOpgave">Kies examenopgave</label>
+              <select id="filterOpgave"></select>
+            </div>
+          </div>
 
           <div class="filter-footer">
             <p class="match-summary" id="matchSummary" aria-live="polite"></p>
@@ -169,10 +213,20 @@
         <section class="question-list-section" aria-labelledby="questionListHeading">
           <div class="section-head">
             <h2 id="questionListHeading">Geselecteerde examenvragen</h2>
-            <button type="button" class="btn-link" id="openSpiekkaartInlineBtn">Bekijk spiekkaart formuleren</button>
+            <div class="section-head-actions">
+              <button type="button" class="btn-link" id="toggleAllGroupsBtn">Alles uitklappen</button>
+              <button type="button" class="btn-link" id="openSpiekkaartInlineBtn">Bekijk spiekkaart formuleren</button>
+            </div>
           </div>
-          <div id="questionList" class="question-grid"></div>
+          <div id="questionList" class="question-accordion-list"></div>
         </section>
+
+        <!-- Mobiele sticky startbalk -->
+        <div class="mobile-start-bar" id="mobileStartBar">
+          <button type="button" class="btn btn-primary btn-lg mobile-start-btn" id="mobileStartSessionBtn">
+            Start oefensessie (0 vragen) →
+          </button>
+        </div>
       </section>
 
       <!-- ===================================================================
@@ -182,60 +236,91 @@
         <div class="practice-topbar">
           <button type="button" class="btn btn-ghost btn-sm" id="backToStartBtn">
             <span aria-hidden="true">←</span>
-            Terug naar overzicht
+            Alle vragen &amp; filters
           </button>
           <div class="practice-topbar-right">
             <button type="button" class="btn btn-outline btn-sm" id="openKaartenkaternTopBtn" hidden>
               Kaartenkatern
             </button>
-            <div class="session-counter" id="sessionCounter">Vraag 1 van 3</div>
+            <div class="practice-session-nav" role="group" aria-label="Navigeer door vragen">
+              <button type="button" class="btn btn-outline btn-sm" id="prevQuestionTopBtn">← Vorige</button>
+              <div class="session-counter" id="sessionCounter">Vraag 1 van 3</div>
+              <button type="button" class="btn btn-outline btn-sm" id="skipQuestionTopBtn">Sla over / Volgende →</button>
+            </div>
           </div>
         </div>
 
-        <!-- 4-staps voortgangsbalk -->
-        <ol class="stepper" id="stepper" aria-label="Stappen in de oefencyclus">
-          <li class="stepper-item active" data-step="1">
-            <span class="stepper-num">1</span>
-            <span class="stepper-label">Lezen &amp; schrijven</span>
-          </li>
-          <li class="stepper-item" data-step="2">
-            <span class="stepper-num">2</span>
-            <span class="stepper-label">Formuleercheck</span>
-          </li>
-          <li class="stepper-item" data-step="3">
-            <span class="stepper-num">3</span>
-            <span class="stepper-label">Herschrijven</span>
-          </li>
-          <li class="stepper-item" data-step="4">
-            <span class="stepper-num">4</span>
-            <span class="stepper-label">Zelf nakijken</span>
-          </li>
-        </ol>
+        <div class="practice-split" id="practiceSplit">
+          <!-- LINKER KOLOM: Vraag + Bronnen & kaarten -->
+          <div class="practice-col-left" id="practiceColLeft">
+            <!-- Vraagkaart (altijd bij de hand tijdens stappen 1–4) -->
+            <article class="card question-card" id="questionCard">
+              <div class="meta-row" id="questionMetaRow"></div>
+              <h1 class="question-title" id="questionTitle"></h1>
+              <p class="question-context" id="questionContext"></p>
 
-        <!-- Vraag- en bronnenkaart (altijd bij de hand tijdens stappen 1–4) -->
-        <article class="card question-card" id="questionCard">
-          <div class="meta-row" id="questionMetaRow"></div>
-          <h1 class="question-title" id="questionTitle"></h1>
-          <p class="question-context" id="questionContext"></p>
+              <div class="prompt-box">
+                <div class="prompt-header">
+                  <span class="prompt-label">Examenvraag</span>
+                  <span id="verbBadgeFallback" hidden></span>
+                </div>
+                <p class="prompt-text" id="questionPromptText"></p>
 
-          <div class="prompt-box">
-            <div class="prompt-header">
-              <span class="prompt-label">Examenvraag</span>
-              <span id="verbBadgeFallback" hidden></span>
-            </div>
-            <p class="prompt-text" id="questionPromptText"></p>
-
-            <!-- Popover/tooltip voor het aangeklikte examenwerkwoord -->
-            <div class="verb-tooltip" id="verbTooltip" role="region" aria-live="polite" hidden>
-              <div class="verb-tooltip-head">
-                <strong id="verbTooltipTitle">Examenwerkwoord</strong>
-                <button type="button" class="icon-close-sm" id="closeVerbTooltipBtn" aria-label="Sluit uitleg">×</button>
+                <!-- Popover/tooltip voor het aangeklikte examenwerkwoord -->
+                <div class="verb-tooltip" id="verbTooltip" role="region" aria-live="polite" hidden>
+                  <div class="verb-tooltip-head">
+                    <strong id="verbTooltipTitle">Examenwerkwoord</strong>
+                    <button type="button" class="icon-close-sm" id="closeVerbTooltipBtn" aria-label="Sluit uitleg">×</button>
+                  </div>
+                  <p id="verbTooltipBody"></p>
+                  <p class="verb-tooltip-signals" id="verbTooltipSignals"></p>
+                </div>
               </div>
-              <p id="verbTooltipBody"></p>
-              <p class="verb-tooltip-signals" id="verbTooltipSignals"></p>
-            </div>
+            </article>
+
+            <!-- Bronnen & kaarten (naast typveld op desktop, onder werkzone op tablet/mobiel) -->
+            <section class="card sources-card" id="sourcesBox" aria-labelledby="sourcesHeading" hidden>
+              <div class="sources-card-head">
+                <div class="sources-title-group">
+                  <h2 class="sources-title" id="sourcesHeading">Bronnen &amp; kaarten bij deze vraag</h2>
+                  <span class="sources-hint">Klik op een bron of kaart om extra in te zoomen</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="openKaartenkaternSourcesBtn" hidden>
+                  Kaartenkatern
+                </button>
+              </div>
+              <div class="source-tabs" id="sourceTabs" role="tablist" aria-label="Kies bron" hidden></div>
+              <div id="sourcesList" class="sources-list"></div>
+            </section>
           </div>
-        </article>
+
+          <!-- RECHTER KOLOM: 4-staps werkzone -->
+          <div class="practice-col-right" id="practiceColRight">
+            <!-- 4-staps voortgangsbalk -->
+            <ol class="stepper" id="stepper" aria-label="Stappen in de oefencyclus">
+              <li class="stepper-item active" data-step="1">
+                <span class="stepper-num">1</span>
+                <span class="stepper-label">Lezen &amp; schrijven</span>
+              </li>
+              <li class="stepper-item" data-step="2">
+                <span class="stepper-num">2</span>
+                <span class="stepper-label">Formuleercheck</span>
+              </li>
+              <li class="stepper-item" data-step="3">
+                <span class="stepper-num">3</span>
+                <span class="stepper-label">Herschrijven</span>
+              </li>
+              <li class="stepper-item" data-step="4">
+                <span class="stepper-num">4</span>
+                <span class="stepper-label">Zelf nakijken</span>
+              </li>
+            </ol>
+
+            <div class="mobile-jump-sources-wrap" id="mobileJumpSourcesWrap" hidden>
+              <button type="button" class="btn btn-outline btn-sm" id="mobileJumpSourcesBtn">
+                Bekijk bronnen ↓
+              </button>
+            </div>
 
         <!-- STAP 1: Eerste antwoord typen -->
         <div class="card step-panel" id="step-1">
@@ -258,6 +343,7 @@
             <div class="textarea-meta">
               <span id="firstWordCount">0 woorden</span>
               <span class="hint-muted" id="firstLengthTarget"></span>
+              <span class="kbd-hint">Ctrl+Enter = verder</span>
             </div>
           </div>
 
@@ -381,6 +467,7 @@
                 <div class="textarea-meta">
                   <span id="revisedWordCount">0 woorden</span>
                   <span class="hint-muted" id="revisedLengthTarget"></span>
+                  <span class="kbd-hint">Ctrl+Enter = nakijken</span>
                 </div>
               </div>
             </div>
@@ -499,20 +586,12 @@
               Terug naar herschrijven
             </button>
             <button type="button" class="btn btn-primary btn-lg" id="nextQuestionBtn">
-              Volgende vraag
-              <span aria-hidden="true">→</span>
+              Bevestig score &amp; volgende →
             </button>
           </div>
         </div>
-
-        <!-- Bronnen & kaarten (altijd direct onder het antwoord-/werkdeel tijdens stappen 1–4) -->
-        <section class="card sources-card" id="sourcesBox" aria-labelledby="sourcesHeading" hidden>
-          <div class="sources-card-head">
-            <h2 class="sources-title" id="sourcesHeading">Bronnen &amp; kaarten bij deze vraag</h2>
-            <span class="sources-hint">Klik op een bron of kaart om extra in te zoomen</span>
           </div>
-          <div id="sourcesList" class="sources-list"></div>
-        </section>
+        </div>
 
         <!-- Sessie-eindscherm -->
         <div class="card step-panel" id="step-summary" hidden>
@@ -548,6 +627,13 @@
             <h1 id="progressHeading">Jouw voortgangsoverzicht</h1>
           </div>
           <div class="reset-control">
+            <button type="button" class="btn btn-outline btn-sm" id="exportProgressBtn">
+              Exporteer voortgang (.json)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="importProgressBtn">
+              Importeer back-up
+            </button>
+            <input type="file" id="importProgressInput" accept=".json,application/json" hidden />
             <button type="button" class="btn btn-outline btn-danger-outline btn-sm" id="resetProgressBtn">
               Voortgang resetten
             </button>
@@ -558,6 +644,7 @@
             </div>
           </div>
         </div>
+        <div class="progress-transfer-status" id="progressTransferStatus" role="status" aria-live="polite" hidden></div>
 
         <div class="progress-kpi-grid">
           <div class="card kpi-card">
@@ -596,6 +683,23 @@
               Oefen mijn zwakste vragen
             </button>
           </div>
+          <div class="progress-table-tools">
+            <input type="search" id="progSearchInput" placeholder="Zoek op opgave, jaar of vraag..." autocomplete="off" aria-label="Zoek in voortgangsoverzicht" />
+            <select id="progStatusFilter" aria-label="Filter op status">
+              <option value="alles">Alle statussen</option>
+              <option value="attempted">Geoefend</option>
+              <option value="unseen">Nog niet geoefend</option>
+              <option value="refresh">Opfrissen (&lt;100%)</option>
+              <option value="mastered">Volledig gehaald</option>
+            </select>
+            <select id="progDomainFilter" aria-label="Filter op domein">
+              <option value="alles">Alle domeinen</option>
+              <option value="Wereld">Wereld</option>
+              <option value="Aarde">Aarde</option>
+              <option value="Gebieden">Gebieden</option>
+              <option value="Leefomgeving">Leefomgeving</option>
+            </select>
+          </div>
           <div id="progressQuestionTable" class="progress-question-list"></div>
         </div>
       </section>
@@ -631,7 +735,7 @@
           Examenwerkwoorden
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="methods">
-          6 werkwijzen (Syllabus)
+          Geografische werkwijzen (Syllabus)
         </button>
       </div>
 

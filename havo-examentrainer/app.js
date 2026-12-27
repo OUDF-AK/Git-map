@@ -310,11 +310,21 @@
       domein: "alles",
       vraagtype: "alles",
       jaarTijdvak: "alles",
+      status: "alles",
+      punten: "alles",
+      search: "",
+      opgaveKey: "",
       mode: "random"
     },
+    progressFilters: {
+      search: "",
+      status: "alles",
+      domein: "alles"
+    },
+    allAccordionsExpanded: false,
     sessionQueue: [],
     sessionIndex: 0,
-    sessionResults: [], // { questionId, score, maxPunten, gaveUp }
+    sessionResults: [], // { sessionIndex, question, score, maxPunten, gaveUp }
     currentStep: 1,
     draft: {
       firstAnswer: "",
@@ -322,6 +332,8 @@
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
+      scoreSaved: false,
+      activeSourceTab: 0,
       selfChecks: [],
       aiCoach: null,
       aiCoachForAnswer: "",
@@ -332,6 +344,26 @@
     },
     lastFocusedElement: null
   };
+
+  const FRIENDLY_AI_NETWORK_ERROR =
+    "De AI-hulp is op dit moment niet bereikbaar (bijvoorbeeld doordat je offline bent of door een school-/netwerkfilter). Gebruik gewoon de automatische formuleercheck en het correctievoorschrift hieronder.";
+
+  function formatFriendlyAiError(err, fallbackMsg) {
+    const raw = err && err.message ? String(err.message) : "";
+    const low = raw.toLowerCase();
+    if (
+      !raw ||
+      low.includes("failed to fetch") ||
+      low.includes("networkerror") ||
+      low.includes("load failed") ||
+      low.includes("cors") ||
+      low.includes("abort") ||
+      low.includes("fetch")
+    ) {
+      return FRIENDLY_AI_NETWORK_ERROR;
+    }
+    return raw || fallbackMsg || FRIENDLY_AI_NETWORK_ERROR;
+  }
 
   // --------------------------------------------------------------------------
   // Helpers voor tekst, opslag en veilige DOM-opbouw
@@ -678,7 +710,15 @@
   // --------------------------------------------------------------------------
   // Filteren & sorteren
   // --------------------------------------------------------------------------
+  function getQuestionStatus(q) {
+    const entry = state.progress[q.id];
+    if (!entry || !entry.attempts) return "unseen";
+    const max = Number(entry.maxPunten) || q.punten;
+    return Number(entry.lastScore) >= max ? "mastered" : "refresh";
+  }
+
   function getFilteredQuestions() {
+    const qNorm = normalizeText(state.filters.search || "");
     return allQuestions.filter(function (q) {
       if (state.filters.domein !== "alles" && q.domein !== state.filters.domein) {
         return false;
@@ -690,8 +730,78 @@
         const key = q.jaar + "|" + q.tijdvak;
         if (key !== state.filters.jaarTijdvak) return false;
       }
+      if (state.filters.status !== "alles" && getQuestionStatus(q) !== state.filters.status) {
+        return false;
+      }
+      if (state.filters.punten !== "alles") {
+        const pts = Number(q.punten) || 0;
+        if (state.filters.punten === "1" && pts !== 1) return false;
+        if (state.filters.punten === "2" && pts !== 2) return false;
+        if (state.filters.punten === "3plus" && pts < 3) return false;
+      }
+      if (qNorm) {
+        const hay = normalizeText(
+          [q.opgaveTitel, q.context, q.vraagtekst, q.domein, q.subdomein, q.jaar, q.tijdvak, "vraag " + q.vraagnummer].join(" ")
+        );
+        if (!hay.includes(qNorm)) return false;
+      }
       return true;
     });
+  }
+
+  function getOpgaveKey(q) {
+    return q.jaar + "|" + q.tijdvak + "|" + q.opgaveTitel;
+  }
+
+  function getOpgaveGroups(list) {
+    const ordered = sortOrdered(list);
+    const map = new Map();
+    ordered.forEach(function (q) {
+      const key = getOpgaveKey(q);
+      if (!map.has(key)) {
+        map.set(key, {
+          key: key,
+          examKey: q.jaar + "|" + q.tijdvak,
+          examLabel: q.jaar + " · " + q.tijdvak,
+          opgaveTitel: q.opgaveTitel,
+          domein: q.domein,
+          questions: []
+        });
+      }
+      map.get(key).questions.push(q);
+    });
+    return Array.from(map.values());
+  }
+
+  function populateOpgavePicker(filtered) {
+    if (!dom.opgavePickerRow || !dom.filterOpgave) return;
+    const showPicker = state.filters.mode === "opgave";
+    dom.opgavePickerRow.hidden = !showPicker;
+    const groups = getOpgaveGroups(filtered);
+    clearNode(dom.filterOpgave);
+
+    if (groups.length === 0) {
+      state.filters.opgaveKey = "";
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Geen opgaven binnen deze filters";
+      dom.filterOpgave.appendChild(opt);
+      dom.filterOpgave.disabled = true;
+      return;
+    }
+
+    dom.filterOpgave.disabled = false;
+    const exists = groups.some(function (g) { return g.key === state.filters.opgaveKey; });
+    if (!exists) {
+      state.filters.opgaveKey = groups[0].key;
+    }
+    groups.forEach(function (g) {
+      const opt = document.createElement("option");
+      opt.value = g.key;
+      opt.textContent = g.examLabel + " — " + g.opgaveTitel + " (" + g.questions.length + " vr.)";
+      dom.filterOpgave.appendChild(opt);
+    });
+    dom.filterOpgave.value = state.filters.opgaveKey;
   }
 
   function getWeakQuestions(list) {
@@ -723,6 +833,12 @@
     if (state.filters.mode === "weakest") {
       return getWeakQuestions(filtered);
     }
+    if (state.filters.mode === "opgave") {
+      if (!state.filters.opgaveKey) return [];
+      return sortOrdered(
+        filtered.filter(function (q) { return getOpgaveKey(q) === state.filters.opgaveKey; })
+      );
+    }
     if (state.filters.mode === "ordered") {
       return sortOrdered(filtered);
     }
@@ -752,20 +868,33 @@
     // Startscherm
     heroPct: document.getElementById("heroPct"),
     heroDone: document.getElementById("heroDone"),
+    filterSearch: document.getElementById("filterSearch"),
     filterDomein: document.getElementById("filterDomein"),
     filterVraagtype: document.getElementById("filterVraagtype"),
     filterJaarTijdvak: document.getElementById("filterJaarTijdvak"),
+    filterStatus: document.getElementById("filterStatus"),
+    filterPunten: document.getElementById("filterPunten"),
+    opgavePickerRow: document.getElementById("opgavePickerRow"),
+    filterOpgave: document.getElementById("filterOpgave"),
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
     weakestCountText: document.getElementById("weakestCountText"),
     matchSummary: document.getElementById("matchSummary"),
     startSessionBtn: document.getElementById("startSessionBtn"),
+    mobileStartBar: document.getElementById("mobileStartBar"),
+    mobileStartSessionBtn: document.getElementById("mobileStartSessionBtn"),
+    toggleAllGroupsBtn: document.getElementById("toggleAllGroupsBtn"),
     questionList: document.getElementById("questionList"),
 
     // Oefenscherm
     backToStartBtn: document.getElementById("backToStartBtn"),
     openKaartenkaternTopBtn: document.getElementById("openKaartenkaternTopBtn"),
+    openKaartenkaternSourcesBtn: document.getElementById("openKaartenkaternSourcesBtn"),
+    prevQuestionTopBtn: document.getElementById("prevQuestionTopBtn"),
+    skipQuestionTopBtn: document.getElementById("skipQuestionTopBtn"),
     sessionCounter: document.getElementById("sessionCounter"),
     stepper: document.getElementById("stepper"),
+    mobileJumpSourcesWrap: document.getElementById("mobileJumpSourcesWrap"),
+    mobileJumpSourcesBtn: document.getElementById("mobileJumpSourcesBtn"),
     questionCard: document.getElementById("questionCard"),
     questionMetaRow: document.getElementById("questionMetaRow"),
     questionTitle: document.getElementById("questionTitle"),
@@ -778,6 +907,7 @@
     verbTooltipSignals: document.getElementById("verbTooltipSignals"),
     closeVerbTooltipBtn: document.getElementById("closeVerbTooltipBtn"),
     sourcesBox: document.getElementById("sourcesBox"),
+    sourceTabs: document.getElementById("sourceTabs"),
     sourcesList: document.getElementById("sourcesList"),
 
     stepPanels: {
@@ -869,6 +999,13 @@
     typeBreakdown: document.getElementById("typeBreakdown"),
     progressQuestionTable: document.getElementById("progressQuestionTable"),
     progPracticeWeakBtn: document.getElementById("progPracticeWeakBtn"),
+    progSearchInput: document.getElementById("progSearchInput"),
+    progStatusFilter: document.getElementById("progStatusFilter"),
+    progDomainFilter: document.getElementById("progDomainFilter"),
+    exportProgressBtn: document.getElementById("exportProgressBtn"),
+    importProgressBtn: document.getElementById("importProgressBtn"),
+    importProgressInput: document.getElementById("importProgressInput"),
+    progressTransferStatus: document.getElementById("progressTransferStatus"),
     resetProgressBtn: document.getElementById("resetProgressBtn"),
     resetConfirmBox: document.getElementById("resetConfirmBox"),
     confirmResetBtn: document.getElementById("confirmResetBtn"),
@@ -900,6 +1037,7 @@
   // --------------------------------------------------------------------------
   function switchView(viewName) {
     state.currentView = viewName;
+    document.body.classList.toggle("is-practice-view", viewName === "practice");
     Object.keys(dom.views).forEach(function (key) {
       const isActive = key === viewName;
       dom.views[key].hidden = !isActive;
@@ -1178,6 +1316,8 @@
     const weakAll = getWeakQuestions(allQuestions);
     const weakFiltered = getWeakQuestions(filtered);
 
+    populateOpgavePicker(filtered);
+
     if (weakAll.length === 0) {
       dom.weakestCountText.textContent = "Nog geen zwakke vragen opgeslagen";
     } else {
@@ -1209,13 +1349,28 @@
       dom.startSessionBtn.disabled = false;
     }
 
-    renderQuestionList(state.filters.mode === "weakest" ? weakFiltered : sortOrdered(filtered));
+    if (dom.mobileStartSessionBtn) {
+      dom.mobileStartSessionBtn.disabled = pool.length === 0;
+      dom.mobileStartSessionBtn.textContent =
+        pool.length === 0
+          ? "Geen vragen geselecteerd"
+          : "Start oefensessie (" + pool.length + (pool.length === 1 ? " vraag" : " vragen") + ") →";
+    }
+
+    const displayList =
+      state.filters.mode === "weakest"
+        ? weakFiltered
+        : state.filters.mode === "opgave"
+          ? pool
+          : sortOrdered(filtered);
+    renderQuestionList(displayList);
   }
 
   function renderQuestionList(list) {
     clearNode(dom.questionList);
 
     if (list.length === 0) {
+      if (dom.toggleAllGroupsBtn) dom.toggleAllGroupsBtn.hidden = true;
       const empty = el("div", "empty-state");
       empty.appendChild(
         el(
@@ -1234,50 +1389,112 @@
       return;
     }
 
-    list.forEach(function (q) {
-      const card = el("article", "q-card");
+    const groups = getOpgaveGroups(list);
+    if (dom.toggleAllGroupsBtn) {
+      dom.toggleAllGroupsBtn.hidden = groups.length <= 2;
+      dom.toggleAllGroupsBtn.textContent = state.allAccordionsExpanded
+        ? "Alles inklappen"
+        : "Alles uitklappen";
+    }
 
-      const meta = el("div", "meta-row");
-      meta.appendChild(el("span", "badge badge-domain", q.domein));
-      meta.appendChild(el("span", "badge", q.vraagtype));
-      meta.appendChild(el("span", "badge badge-points", q.punten + " pt"));
-      if (q.isVoorbeeld) {
-        meta.appendChild(el("span", "badge badge-example", "Voorbeeld"));
+    const openAllByDefault = list.length <= 12 || state.allAccordionsExpanded;
+    let lastExamKey = "";
+
+    groups.forEach(function (group, gIdx) {
+      if (group.examKey !== lastExamKey) {
+        lastExamKey = group.examKey;
+        dom.questionList.appendChild(el("h3", "exam-section-heading", group.examLabel));
       }
-      card.appendChild(meta);
 
-      card.appendChild(
-        el(
-          "h3",
-          "q-card-title",
-          q.jaar + " · " + q.tijdvak + " · Vraag " + q.vraagnummer
-        )
-      );
-      card.appendChild(el("p", "q-card-excerpt", q.opgaveTitel));
+      const details = document.createElement("details");
+      details.className = "opgave-accordion";
+      details.open = openAllByDefault || gIdx < 2;
 
-      const footer = el("div", "q-card-footer");
-      const entry = state.progress[q.id];
-      if (entry && entry.attempts > 0) {
-        footer.appendChild(
+      const summary = el("summary", "opgave-accordion-summary");
+      const left = el("div", "opgave-summary-left");
+      left.appendChild(el("span", "opgave-chevron", "▸"));
+      const textWrap = el("div", "opgave-summary-text");
+      textWrap.appendChild(el("strong", "", group.opgaveTitel));
+      left.appendChild(textWrap);
+      summary.appendChild(left);
+
+      const right = el("div", "opgave-summary-right");
+      const totalPts = group.questions.reduce(function (s, q) { return s + q.punten; }, 0);
+      const doneCount = group.questions.filter(function (q) {
+        const e = state.progress[q.id];
+        return e && e.attempts > 0;
+      }).length;
+      right.appendChild(el("span", "badge badge-domain", group.domein));
+      right.appendChild(el("span", "badge badge-points", group.questions.length + " vr. · " + totalPts + " pt"));
+      if (doneCount > 0) {
+        right.appendChild(
+          el("span", doneCount === group.questions.length ? "badge badge-score-ok" : "badge badge-score-mid", doneCount + "/" + group.questions.length + " gedaan")
+        );
+      }
+
+      const practiceGroupBtn = el("button", "btn btn-outline btn-sm", "Oefen opgave →");
+      practiceGroupBtn.type = "button";
+      practiceGroupBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        startSession(group.questions);
+      });
+      right.appendChild(practiceGroupBtn);
+      summary.appendChild(right);
+      details.appendChild(summary);
+
+      const body = el("div", "opgave-accordion-body");
+      const grid = el("div", "question-grid");
+
+      group.questions.forEach(function (q) {
+        const card = el("article", "q-card");
+
+        const meta = el("div", "meta-row");
+        meta.appendChild(el("span", "badge badge-domain", q.domein));
+        meta.appendChild(el("span", "badge", q.vraagtype));
+        meta.appendChild(el("span", "badge badge-points", q.punten + " pt"));
+        if (q.isVoorbeeld) {
+          meta.appendChild(el("span", "badge badge-example", "Voorbeeld"));
+        }
+        card.appendChild(meta);
+
+        card.appendChild(
           el(
-            "span",
-            scoreBadgeClass(entry.lastScore, entry.maxPunten),
-            "Laatste score: " + entry.lastScore + " / " + entry.maxPunten
+            "h3",
+            "q-card-title",
+            q.jaar + " · " + q.tijdvak + " · Vraag " + q.vraagnummer
           )
         );
-      } else {
-        footer.appendChild(el("span", "badge", "Nog niet geoefend"));
-      }
+        card.appendChild(el("p", "q-card-excerpt", q.opgaveTitel));
 
-      const openBtn = el("button", "btn btn-outline btn-sm", entry ? "Opnieuw" : "Oefen");
-      openBtn.type = "button";
-      openBtn.addEventListener("click", function () {
-        startSession([q]);
+        const footer = el("div", "q-card-footer");
+        const entry = state.progress[q.id];
+        if (entry && entry.attempts > 0) {
+          footer.appendChild(
+            el(
+              "span",
+              scoreBadgeClass(entry.lastScore, entry.maxPunten),
+              "Laatste score: " + entry.lastScore + " / " + entry.maxPunten
+            )
+          );
+        } else {
+          footer.appendChild(el("span", "badge", "Nog niet geoefend"));
+        }
+
+        const openBtn = el("button", "btn btn-outline btn-sm", entry ? "Opnieuw" : "Oefen");
+        openBtn.type = "button";
+        openBtn.addEventListener("click", function () {
+          startSession([q]);
+        });
+        footer.appendChild(openBtn);
+        card.appendChild(footer);
+
+        grid.appendChild(card);
       });
-      footer.appendChild(openBtn);
-      card.appendChild(footer);
 
-      dom.questionList.appendChild(card);
+      body.appendChild(grid);
+      details.appendChild(body);
+      dom.questionList.appendChild(details);
     });
   }
 
@@ -1285,10 +1502,17 @@
     state.filters.domein = "alles";
     state.filters.vraagtype = "alles";
     state.filters.jaarTijdvak = "alles";
+    state.filters.status = "alles";
+    state.filters.punten = "alles";
+    state.filters.search = "";
+    state.filters.opgaveKey = "";
     state.filters.mode = "random";
+    if (dom.filterSearch) dom.filterSearch.value = "";
     dom.filterDomein.value = "alles";
     dom.filterVraagtype.value = "alles";
     dom.filterJaarTijdvak.value = "alles";
+    if (dom.filterStatus) dom.filterStatus.value = "alles";
+    if (dom.filterPunten) dom.filterPunten.value = "alles";
     const radio = document.querySelector('input[name="practiceMode"][value="random"]');
     if (radio) radio.checked = true;
     renderStartView();
@@ -1310,22 +1534,62 @@
     return state.sessionQueue[state.sessionIndex] || null;
   }
 
+  function updateSessionNavButtons() {
+    const total = state.sessionQueue.length;
+    dom.sessionCounter.textContent =
+      "Vraag " + (state.sessionIndex + 1) + " van " + total;
+    if (dom.prevQuestionTopBtn) {
+      dom.prevQuestionTopBtn.disabled = state.sessionIndex <= 0;
+    }
+    if (dom.skipQuestionTopBtn) {
+      const isLast = state.sessionIndex >= total - 1;
+      dom.skipQuestionTopBtn.textContent = isLast
+        ? "Afronden →"
+        : "Sla over / Volgende →";
+      dom.skipQuestionTopBtn.disabled = isLast && state.sessionResults.length === 0;
+    }
+  }
+
+  function goToPrevQuestion() {
+    if (state.sessionIndex > 0) {
+      state.sessionIndex--;
+      loadCurrentQuestion();
+    }
+  }
+
+  function skipOrNextQuestion() {
+    if (state.sessionIndex < state.sessionQueue.length - 1) {
+      state.sessionIndex++;
+      loadCurrentQuestion();
+    } else if (state.sessionResults.length > 0) {
+      showStep("summary");
+    }
+  }
+
   function updateTopbarKaartenkatern(q) {
-    if (!dom.openKaartenkaternTopBtn) return;
     const kkKey = q.jaar + "|" + q.tijdvak;
     const kk = kaartenkaterns[kkKey];
     const eb = examenbladLinks[kkKey];
     const hasLocal = kk && Array.isArray(kk.paginas) && kk.paginas.length > 0 && !isLocalMediaMissing(kkKey);
 
+    let text = "";
+    let show = false;
     if (hasLocal) {
       const tvShort = q.tijdvak === "Tijdvak 1" ? "TV1" : "TV2";
-      dom.openKaartenkaternTopBtn.textContent = "Kaartenkatern " + q.jaar + " " + tvShort;
-      dom.openKaartenkaternTopBtn.hidden = false;
+      text = "Kaartenkatern " + q.jaar + " " + tvShort;
+      show = true;
     } else if (eb && eb.url) {
-      dom.openKaartenkaternTopBtn.textContent = "Bronnen & Kaartenkatern (Examenblad.nl) ↗";
-      dom.openKaartenkaternTopBtn.hidden = false;
-    } else {
-      dom.openKaartenkaternTopBtn.hidden = true;
+      text = "Bronnen & Kaartenkatern (Examenblad.nl) ↗";
+      show = true;
+    }
+
+    if (dom.openKaartenkaternTopBtn) {
+      dom.openKaartenkaternTopBtn.textContent = text;
+      dom.openKaartenkaternTopBtn.hidden = !show;
+    }
+    if (dom.openKaartenkaternSourcesBtn) {
+      dom.openKaartenkaternSourcesBtn.textContent = hasLocal ? "Kaartenkatern" : text;
+      dom.openKaartenkaternSourcesBtn.hidden = !show;
     }
   }
 
@@ -1336,6 +1600,10 @@
       return;
     }
 
+    const existingResult = state.sessionResults.find(function (r) {
+      return r.sessionIndex === state.sessionIndex;
+    });
+
     state.currentStep = 1;
     state.draft = {
       firstAnswer: "",
@@ -1343,6 +1611,8 @@
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
+      scoreSaved: Boolean(existingResult),
+      activeSourceTab: 0,
       selfChecks: [],
       aiCoach: null,
       aiCoachForAnswer: "",
@@ -1352,9 +1622,7 @@
       needsClassCode: Boolean(AI_CONFIG.requireClassCode)
     };
 
-    dom.sessionCounter.textContent =
-      "Vraag " + (state.sessionIndex + 1) + " van " + state.sessionQueue.length;
-
+    updateSessionNavButtons();
     updateTopbarKaartenkatern(q);
 
     dom.questionCard.hidden = false;
@@ -1536,6 +1804,12 @@
       match = findIdx(function (t) { return t.includes("relief"); });
     } else if (norm.includes("bodemgebruik")) {
       match = findIdx(function (t) { return t.includes("bodemgebruik"); });
+    } else if (norm.includes("landschapszone")) {
+      match = findIdx(function (t) { return t.includes("landschapszone"); });
+    } else if (norm.includes("china") && (norm.includes("etnische") || norm.includes("administratieve"))) {
+      match = findIdx(function (t) { return t.includes("china") && (t.includes("etnische") || t.includes("administratieve")); });
+    } else if (norm.includes("china") && (norm.includes("mijnbouw") || norm.includes("industrie") || norm.includes("dienstverlening"))) {
+      match = findIdx(function (t) { return t.includes("china") && (t.includes("mijnbouw") || t.includes("industrie")); });
     } else if (norm.includes("migratie")) {
       match = findIdx(function (t) { return t.includes("migratie"); });
     } else if (norm.includes("new york")) {
@@ -1640,10 +1914,25 @@
     return firstNonToc >= 0 ? firstNonToc : 0;
   }
 
+  function getShortSourceLabel(src, idx) {
+    if (src.kaartenkaternKey) return "Kaartenkatern";
+    const t = String(src.titel || "");
+    const m = t.match(/^(Bron\s+\d+)/i);
+    if (m) return m[1];
+    return t.length > 18 ? "Bron " + (idx + 1) : t || "Bron " + (idx + 1);
+  }
+
   function renderSources(q) {
     clearNode(dom.sourcesList);
-    if (!Array.isArray(q.bronnen) || q.bronnen.length === 0) {
+    if (dom.sourceTabs) clearNode(dom.sourceTabs);
+
+    const hasSources = Array.isArray(q.bronnen) && q.bronnen.length > 0;
+    if (dom.mobileJumpSourcesWrap) {
+      dom.mobileJumpSourcesWrap.hidden = !hasSources || state.currentStep === "summary";
+    }
+    if (!hasSources) {
       dom.sourcesBox.hidden = true;
+      if (dom.sourceTabs) dom.sourceTabs.hidden = true;
       return;
     }
     dom.sourcesBox.hidden = state.currentStep === "summary";
@@ -1675,7 +1964,30 @@
       }
     }
 
+    // Verzamel alle bronafbeeldingen van deze vraag zodat de lightbox met pijlen door ALLE bronnen bladert
+    const allBronMediaItems = [];
+    const bronMediaStartIdx = [];
     q.bronnen.forEach(function (src) {
+      const paths = Array.isArray(src.afbeeldingen) && src.afbeeldingen.length > 0
+        ? src.afbeeldingen
+        : src.afbeelding
+          ? [src.afbeelding]
+          : [];
+      bronMediaStartIdx.push(allBronMediaItems.length);
+      paths.forEach(function (p, i) {
+        allBronMediaItems.push({
+          titel:
+            paths.length > 1
+              ? (src.titel || "Bron") + " (" + (i + 1) + "/" + paths.length + ")"
+              : src.titel || "Bronafbeelding",
+          afbeelding: p,
+          caption: src.omschrijving || ""
+        });
+      });
+    });
+
+    const sourceItems = [];
+    q.bronnen.forEach(function (src, srcIdx) {
       const item = el("div", "source-item");
       const head = el("div", "source-item-head");
       const meta = el("div", "source-item-meta");
@@ -1718,26 +2030,17 @@
         }
       } else {
         if (imgPaths.length > 0) {
-          const mediaItems = imgPaths.map(function (p, i) {
-            return {
-              titel:
-                imgPaths.length > 1
-                  ? (src.titel || "Bron") + " (" + (i + 1) + "/" + imgPaths.length + ")"
-                  : src.titel || "Bronafbeelding",
-              afbeelding: p,
-              caption: src.omschrijving || ""
-            };
-          });
+          const startAt = bronMediaStartIdx[srcIdx];
           const openBtn = el(
             "button",
             "btn btn-outline btn-sm",
-            imgPaths.length > 1
-              ? "Volledig scherm (" + imgPaths.length + " p.)"
+            allBronMediaItems.length > 1
+              ? "Volledig scherm (" + allBronMediaItems.length + " br.)"
               : "Vergroot / inzoomen"
           );
           openBtn.type = "button";
           openBtn.addEventListener("click", function () {
-            openMediaViewer(mediaItems, 0, src.titel || "Bronafbeelding");
+            openMediaViewer(allBronMediaItems, startAt, q.opgaveTitel || src.titel || "Bronafbeelding");
           });
           actions.appendChild(openBtn);
 
@@ -1751,7 +2054,7 @@
             }
             const imgBtn = el("button", "source-inline-img-btn");
             imgBtn.type = "button";
-            imgBtn.title = "Klik om extra in te zoomen (tot 300%)";
+            imgBtn.title = "Klik om extra in te zoomen (tot 300%) en door alle bronnen te bladeren";
             const img = document.createElement("img");
             img.className = "source-inline-img";
             img.src = p;
@@ -1762,7 +2065,7 @@
                 : src.titel || "Bronafbeelding";
             img.addEventListener("error", handleMediaError);
             imgBtn.addEventListener("click", function () {
-              openMediaViewer(mediaItems, i, src.titel || "Bronafbeelding");
+              openMediaViewer(allBronMediaItems, startAt + i, q.opgaveTitel || src.titel || "Bronafbeelding");
             });
             imgBtn.appendChild(img);
             fig.appendChild(imgBtn);
@@ -1968,7 +2271,58 @@
         item.appendChild(a);
       }
       dom.sourcesList.appendChild(item);
+      sourceItems.push(item);
     });
+
+    // Wissel-pills bij meerdere bronnen
+    if (dom.sourceTabs && q.bronnen.length > 1) {
+      dom.sourceTabs.hidden = false;
+      const tabButtons = [];
+      function applySourceTab(val) {
+        state.draft.activeSourceTab = val;
+        tabButtons.forEach(function (tb) {
+          const isActive = tb.getAttribute("data-src-tab") === String(val);
+          tb.classList.toggle("active", isActive);
+          tb.setAttribute("aria-selected", String(isActive));
+        });
+        sourceItems.forEach(function (elItem, i) {
+          elItem.hidden = val !== "all" && i !== val;
+        });
+      }
+
+      q.bronnen.forEach(function (src, i) {
+        const pill = el("button", "source-tab-pill", getShortSourceLabel(src, i));
+        pill.type = "button";
+        pill.setAttribute("role", "tab");
+        pill.setAttribute("data-src-tab", String(i));
+        pill.addEventListener("click", function () {
+          applySourceTab(i);
+        });
+        dom.sourceTabs.appendChild(pill);
+        tabButtons.push(pill);
+      });
+
+      const allPill = el("button", "source-tab-pill", "Alle (" + q.bronnen.length + ")");
+      allPill.type = "button";
+      allPill.setAttribute("role", "tab");
+      allPill.setAttribute("data-src-tab", "all");
+      allPill.addEventListener("click", function () {
+        applySourceTab("all");
+      });
+      dom.sourceTabs.appendChild(allPill);
+      tabButtons.push(allPill);
+
+      const initialTab =
+        state.draft.activeSourceTab === "all" ||
+        (typeof state.draft.activeSourceTab === "number" &&
+          state.draft.activeSourceTab >= 0 &&
+          state.draft.activeSourceTab < q.bronnen.length)
+          ? state.draft.activeSourceTab
+          : 0;
+      applySourceTab(initialTab);
+    } else if (dom.sourceTabs) {
+      dom.sourceTabs.hidden = true;
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -1999,14 +2353,19 @@
     if (stepKey === "summary") {
       dom.questionCard.hidden = true;
       dom.sourcesBox.hidden = true;
+      if (dom.mobileJumpSourcesWrap) dom.mobileJumpSourcesWrap.hidden = true;
+      dom.stepper.hidden = true;
       renderSessionSummary();
     } else {
+      dom.stepper.hidden = false;
       dom.questionCard.hidden = false;
       const curQ = getCurrentQuestion();
       if (curQ) {
         renderPromptWithVerbHighlight(curQ, stepKey !== 1);
       }
-      dom.sourcesBox.hidden = !(curQ && Array.isArray(curQ.bronnen) && curQ.bronnen.length > 0);
+      const hasSrc = Boolean(curQ && Array.isArray(curQ.bronnen) && curQ.bronnen.length > 0);
+      dom.sourcesBox.hidden = !hasSrc;
+      if (dom.mobileJumpSourcesWrap) dom.mobileJumpSourcesWrap.hidden = !hasSrc;
     }
 
     const panel = dom.stepPanels[stepKey];
@@ -2248,11 +2607,16 @@
     }
 
     const payload = buildAiPayload(mode, q, studentAnswer);
-    const res = await fetch(AI_CONFIG.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    let res;
+    try {
+      res = await fetch(AI_CONFIG.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {
+      throw new Error(FRIENDLY_AI_NETWORK_ERROR);
+    }
 
     let data = null;
     try {
@@ -2262,7 +2626,12 @@
     }
 
     if (!res.ok) {
-      const err = new Error((data && data.message) || "De AI-dienst gaf een foutmelding (" + res.status + ").");
+      const err = new Error(
+        formatFriendlyAiError(
+          { message: data && data.message ? data.message : "" },
+          "De AI-dienst gaf een foutmelding (" + res.status + ")."
+        )
+      );
       err.code = data && data.error ? data.error : "HTTP_" + res.status;
       err.status = res.status;
       throw err;
@@ -2409,7 +2778,9 @@
       dom.aiCoachResult.hidden = false;
       dom.aiCoachResult.classList.add("ai-result-error");
       clearNode(dom.aiCoachResult);
-      dom.aiCoachResult.appendChild(el("p", "", (err && err.message) || "Kon geen AI-hulpvragen ophalen."));
+      dom.aiCoachResult.appendChild(
+        el("p", "", formatFriendlyAiError(err, "Kon geen AI-hulpvragen ophalen."))
+      );
     } finally {
       state.draft.aiBusy = false;
       dom.aiCoachBtn.disabled = false;
@@ -2442,7 +2813,9 @@
       dom.aiGradeSummary.hidden = false;
       dom.aiGradeSummary.classList.add("ai-result-error");
       clearNode(dom.aiGradeSummary);
-      dom.aiGradeSummary.appendChild(el("p", "", (err && err.message) || "Kon antwoord niet laten nakijken."));
+      dom.aiGradeSummary.appendChild(
+        el("p", "", formatFriendlyAiError(err, "Kon antwoord niet laten nakijken."))
+      );
     } finally {
       state.draft.aiBusy = false;
       dom.aiGradeBtn.disabled = false;
@@ -2552,8 +2925,8 @@
     dom.step4FirstAnswer.textContent = state.draft.firstAnswer;
 
     dom.step4IntroDesc.textContent = state.draft.gaveUp
-      ? "Bekijk rustig de scorepunten en het voorbeeldantwoord. Vink alleen punten aan die echt al in jouw antwoord stonden — zo blijft je voortgang eerlijk."
-      : "Vink eerlijk per deelpunt aan wat echt in jouw definitieve antwoord staat (of een antwoord van gelijke strekking). Je voortgang wordt direct opgeslagen.";
+      ? "Bekijk rustig de scorepunten en het voorbeeldantwoord. Vink alleen punten aan die echt al in jouw antwoord stonden — je score wordt pas opgeslagen zodra je een punt aanvinkt of op bevestigen klikt."
+      : "Vink eerlijk per deelpunt aan wat echt in jouw definitieve antwoord staat (of een antwoord van gelijke strekking). Je score wordt opgeslagen zodra je een punt aanvinkt of bevestigt.";
 
     // Reset of behoud vinkjes binnen huidige vraagpoging
     if (state.draft.checkedIndices.length !== q.scorepunten.length) {
@@ -2562,18 +2935,30 @@
       });
     }
 
+    const alreadySaved = state.sessionResults.some(function (r) {
+      return r.sessionIndex === state.sessionIndex;
+    });
+    state.draft.scoreSaved = alreadySaved;
+
     updateAiGradeUI(q);
     renderRubric(q);
     renderModelAnswer(dom.step4ModelAnswer, q.modelantwoord);
     dom.step4ExamTip.textContent = q.examentip || "";
-
-    const isLast = state.sessionIndex >= state.sessionQueue.length - 1;
-    dom.nextQuestionBtn.textContent = isLast
-      ? "Bekijk sessieresultaat →"
-      : "Volgende vraag →";
-
-    persistCurrentQuestionScore(q);
+    updateNextQuestionBtnLabel();
     showStep(4);
+  }
+
+  function updateNextQuestionBtnLabel() {
+    const isLast = state.sessionIndex >= state.sessionQueue.length - 1;
+    if (!state.draft.scoreSaved) {
+      dom.nextQuestionBtn.textContent = isLast
+        ? "Bevestig score & bekijk resultaat →"
+        : "Bevestig score & volgende →";
+    } else {
+      dom.nextQuestionBtn.textContent = isLast
+        ? "Bekijk sessieresultaat →"
+        : "Volgende vraag →";
+    }
   }
 
   function renderRubric(q) {
@@ -2645,12 +3030,20 @@
 
   function updateLiveScorePill(q) {
     const score = calculateDraftScore(q);
-    dom.liveScorePill.textContent = score + " / " + q.punten + " punten";
+    if (state.draft.scoreSaved) {
+      dom.liveScorePill.textContent = score + " / " + q.punten + " punten · opgeslagen";
+      dom.liveScorePill.classList.remove("is-provisional");
+    } else {
+      dom.liveScorePill.textContent = score + " / " + q.punten + " punten (voorlopig)";
+      dom.liveScorePill.classList.add("is-provisional");
+    }
   }
 
   function persistCurrentQuestionScore(q) {
     const score = calculateDraftScore(q);
+    state.draft.scoreSaved = true;
     updateLiveScorePill(q);
+    updateNextQuestionBtnLabel();
 
     const prev = state.progress[q.id];
     const attempts = prev && prev.attempts ? prev.attempts : 0;
@@ -2686,9 +3079,14 @@
       state.sessionResults.push(record);
     }
     updateGlobalBadges();
+    updateSessionNavButtons();
   }
 
   function goToNextQuestion() {
+    const q = getCurrentQuestion();
+    if (q && state.currentStep === 4 && !state.draft.scoreSaved) {
+      persistCurrentQuestionScore(q);
+    }
     if (state.sessionIndex < state.sessionQueue.length - 1) {
       state.sessionIndex++;
       loadCurrentQuestion();
@@ -2856,9 +3254,40 @@
       startSession(weak);
     };
 
-    // Overzicht per vraag
+    // Overzicht per vraag (met zoek-/status-/domeinfilter)
+    renderProgressQuestionTable();
+  }
+
+  function renderProgressQuestionTable() {
     clearNode(dom.progressQuestionTable);
-    sortOrdered(allQuestions).forEach(function (q) {
+    const searchNorm = normalizeText(state.progressFilters.search || "");
+    const statusFilter = state.progressFilters.status || "alles";
+    const domainFilter = state.progressFilters.domein || "alles";
+
+    const list = sortOrdered(allQuestions).filter(function (q) {
+      if (domainFilter !== "alles" && q.domein !== domainFilter) return false;
+      const st = getQuestionStatus(q);
+      if (statusFilter === "attempted" && st === "unseen") return false;
+      if (statusFilter === "unseen" && st !== "unseen") return false;
+      if (statusFilter === "refresh" && st !== "refresh") return false;
+      if (statusFilter === "mastered" && st !== "mastered") return false;
+      if (searchNorm) {
+        const hay = normalizeText(
+          [q.opgaveTitel, formatYearTerm(q), "vraag " + q.vraagnummer, q.domein, q.vraagtype].join(" ")
+        );
+        if (!hay.includes(searchNorm)) return false;
+      }
+      return true;
+    });
+
+    if (list.length === 0) {
+      const empty = el("div", "empty-state");
+      empty.appendChild(el("p", "", "Geen vragen gevonden binnen deze voortgangsfilters."));
+      dom.progressQuestionTable.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (q) {
       const entry = state.progress[q.id];
       const row = el("div", "pq-row");
 
@@ -2898,6 +3327,82 @@
     });
   }
 
+  function showProgressTransferStatus(msg, kind) {
+    if (!dom.progressTransferStatus) return;
+    dom.progressTransferStatus.textContent = msg;
+    dom.progressTransferStatus.className = "progress-transfer-status" + (kind ? " " + kind : "");
+    dom.progressTransferStatus.hidden = false;
+  }
+
+  function exportProgressBackup() {
+    const payload = {
+      app: "ak-oudf-examentrainer",
+      niveau: STORAGE_KEY.startsWith("havo") ? "havo" : "vwo",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      progress: state.progress
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "ak-oudf-" + payload.niveau + "-voortgang-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showProgressTransferStatus("Back-up gedownload (" + Object.keys(state.progress).length + " opgeslagen vragen).", "ok");
+  }
+
+  function importProgressFromText(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (_) {
+      showProgressTransferStatus("Dit bestand bevat geen geldige JSON-back-up.", "error");
+      return false;
+    }
+    const sourceObj =
+      parsed && typeof parsed === "object" && parsed.progress && typeof parsed.progress === "object"
+        ? parsed.progress
+        : null;
+    if (!sourceObj) {
+      showProgressTransferStatus("Ongeldig back-upformaat: voortgangsgegevens ontbreken.", "error");
+      return false;
+    }
+    const validIds = new Set(allQuestions.map(function (q) { return q.id; }));
+    let importedCount = 0;
+    const nextProgress = Object.assign({}, state.progress);
+    Object.keys(sourceObj).forEach(function (id) {
+      if (!validIds.has(id)) return;
+      const entry = sourceObj[id];
+      if (!entry || typeof entry !== "object") return;
+      const maxP = Number(entry.maxPunten) || 1;
+      const lastS = Math.max(0, Math.min(maxP, Number(entry.lastScore) || 0));
+      const bestS = Math.max(lastS, Math.min(maxP, Number(entry.bestScore) || lastS));
+      nextProgress[id] = {
+        bestScore: bestS,
+        lastScore: lastS,
+        maxPunten: maxP,
+        attempts: Math.max(1, Number(entry.attempts) || 1),
+        checkedIndices: Array.isArray(entry.checkedIndices) ? entry.checkedIndices.map(Boolean) : [],
+        lastUpdated: typeof entry.lastUpdated === "string" ? entry.lastUpdated : new Date().toISOString(),
+        gaveUp: Boolean(entry.gaveUp)
+      };
+      importedCount++;
+    });
+    if (importedCount === 0) {
+      showProgressTransferStatus("Geen bijbehorende vragen gevonden in deze back-up (controleer of het juiste niveau is gekozen).", "error");
+      return false;
+    }
+    state.progress = nextProgress;
+    saveProgress();
+    renderProgressView();
+    showProgressTransferStatus("Back-up geïmporteerd: " + importedCount + " vragen bijgewerkt.", "ok");
+    return true;
+  }
+
   // --------------------------------------------------------------------------
   // Event listeners koppelen
   // --------------------------------------------------------------------------
@@ -2919,6 +3424,12 @@
     });
 
     // Filters
+    if (dom.filterSearch) {
+      dom.filterSearch.addEventListener("input", function () {
+        state.filters.search = dom.filterSearch.value;
+        renderStartView();
+      });
+    }
     dom.filterDomein.addEventListener("change", function () {
       state.filters.domein = dom.filterDomein.value;
       renderStartView();
@@ -2931,6 +3442,24 @@
       state.filters.jaarTijdvak = dom.filterJaarTijdvak.value;
       renderStartView();
     });
+    if (dom.filterStatus) {
+      dom.filterStatus.addEventListener("change", function () {
+        state.filters.status = dom.filterStatus.value;
+        renderStartView();
+      });
+    }
+    if (dom.filterPunten) {
+      dom.filterPunten.addEventListener("change", function () {
+        state.filters.punten = dom.filterPunten.value;
+        renderStartView();
+      });
+    }
+    if (dom.filterOpgave) {
+      dom.filterOpgave.addEventListener("change", function () {
+        state.filters.opgaveKey = dom.filterOpgave.value;
+        renderStartView();
+      });
+    }
     document.querySelectorAll('input[name="practiceMode"]').forEach(function (radio) {
       radio.addEventListener("change", function () {
         if (radio.checked) {
@@ -2943,11 +3472,40 @@
     dom.startSessionBtn.addEventListener("click", function () {
       startSession(getSessionPool());
     });
+    if (dom.mobileStartSessionBtn) {
+      dom.mobileStartSessionBtn.addEventListener("click", function () {
+        startSession(getSessionPool());
+      });
+    }
+    if (dom.toggleAllGroupsBtn) {
+      dom.toggleAllGroupsBtn.addEventListener("click", function () {
+        state.allAccordionsExpanded = !state.allAccordionsExpanded;
+        dom.questionList.querySelectorAll("details.opgave-accordion").forEach(function (d) {
+          d.open = state.allAccordionsExpanded;
+        });
+        dom.toggleAllGroupsBtn.textContent = state.allAccordionsExpanded
+          ? "Alles inklappen"
+          : "Alles uitklappen";
+      });
+    }
 
     // Oefenflow
     dom.backToStartBtn.addEventListener("click", function () {
       switchView("start");
     });
+    if (dom.prevQuestionTopBtn) {
+      dom.prevQuestionTopBtn.addEventListener("click", goToPrevQuestion);
+    }
+    if (dom.skipQuestionTopBtn) {
+      dom.skipQuestionTopBtn.addEventListener("click", skipOrNextQuestion);
+    }
+    if (dom.mobileJumpSourcesBtn) {
+      dom.mobileJumpSourcesBtn.addEventListener("click", function () {
+        if (dom.sourcesBox && !dom.sourcesBox.hidden) {
+          dom.sourcesBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
     dom.closeVerbTooltipBtn.addEventListener("click", function () {
       dom.verbTooltip.hidden = true;
       const btn = dom.questionCard.querySelector(".verb-highlight");
@@ -2955,6 +3513,12 @@
     });
 
     dom.firstAnswerInput.addEventListener("input", updateFirstAnswerControls);
+    dom.firstAnswerInput.addEventListener("keydown", function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !dom.toStep2Btn.disabled) {
+        ev.preventDefault();
+        enterStep2();
+      }
+    });
     dom.toStep2Btn.addEventListener("click", enterStep2);
 
     if (dom.aiCoachBtn) {
@@ -2992,6 +3556,12 @@
       state.draft.revisedAnswer = dom.revisedAnswerInput.value;
       updateRevisedWordCount();
     });
+    dom.revisedAnswerInput.addEventListener("keydown", function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        enterStep4(false);
+      }
+    });
     dom.toggleHintStep3Btn.addEventListener("click", function () {
       const open = dom.hintContentStep3.hidden;
       dom.hintContentStep3.hidden = !open;
@@ -3023,6 +3593,47 @@
     dom.summaryHomeBtn.addEventListener("click", function () {
       switchView("start");
     });
+
+    // Voortgangsfilters & back-up export/import
+    if (dom.progSearchInput) {
+      dom.progSearchInput.addEventListener("input", function () {
+        state.progressFilters.search = dom.progSearchInput.value;
+        renderProgressQuestionTable();
+      });
+    }
+    if (dom.progStatusFilter) {
+      dom.progStatusFilter.addEventListener("change", function () {
+        state.progressFilters.status = dom.progStatusFilter.value;
+        renderProgressQuestionTable();
+      });
+    }
+    if (dom.progDomainFilter) {
+      dom.progDomainFilter.addEventListener("change", function () {
+        state.progressFilters.domein = dom.progDomainFilter.value;
+        renderProgressQuestionTable();
+      });
+    }
+    if (dom.exportProgressBtn) {
+      dom.exportProgressBtn.addEventListener("click", exportProgressBackup);
+    }
+    if (dom.importProgressBtn && dom.importProgressInput) {
+      dom.importProgressBtn.addEventListener("click", function () {
+        dom.importProgressInput.value = "";
+        dom.importProgressInput.click();
+      });
+      dom.importProgressInput.addEventListener("change", function () {
+        const file = dom.importProgressInput.files && dom.importProgressInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          importProgressFromText(String(reader.result || ""));
+        };
+        reader.onerror = function () {
+          showProgressTransferStatus("Kon het geselecteerde bestand niet lezen.", "error");
+        };
+        reader.readAsText(file, "utf-8");
+      });
+    }
 
     // Voortgang reset (tweetraps-bevestiging)
     dom.resetProgressBtn.addEventListener("click", function () {
@@ -3056,30 +3667,35 @@
       });
     });
 
-    if (dom.openKaartenkaternTopBtn) {
-      dom.openKaartenkaternTopBtn.addEventListener("click", function () {
-        const q = getCurrentQuestion();
-        if (!q) return;
-        const key = q.jaar + "|" + q.tijdvak;
-        if (isLocalMediaMissing(key)) {
-          const eb = examenbladLinks[key];
-          if (eb && eb.url) {
-            window.open(eb.url, "_blank", "noopener,noreferrer");
-          }
-          return;
+    function openCurrentKaartenkatern() {
+      const q = getCurrentQuestion();
+      if (!q) return;
+      const key = q.jaar + "|" + q.tijdvak;
+      if (isLocalMediaMissing(key)) {
+        const eb = examenbladLinks[key];
+        if (eb && eb.url) {
+          window.open(eb.url, "_blank", "noopener,noreferrer");
         }
-        const kkSrc = Array.isArray(q.bronnen)
-          ? q.bronnen.find(function (b) { return b && b.kaartenkaternKey === key; })
-          : null;
-        const startIdx = kkSrc
-          ? findBestKaartenkaternIndex(kaartenkaterns[key], kkSrc.omschrijving || "")
-          : 0;
-        openKaartenkaternViewer(
-          key,
-          kkSrc && kkSrc.omschrijving ? kkSrc.omschrijving : "Officieel kaartenkatern bij " + q.jaar + " · " + q.tijdvak,
-          startIdx
-        );
-      });
+        return;
+      }
+      const kkSrc = Array.isArray(q.bronnen)
+        ? q.bronnen.find(function (b) { return b && b.kaartenkaternKey === key; })
+        : null;
+      const startIdx = kkSrc
+        ? findBestKaartenkaternIndex(kaartenkaterns[key], kkSrc.omschrijving || "")
+        : 0;
+      openKaartenkaternViewer(
+        key,
+        kkSrc && kkSrc.omschrijving ? kkSrc.omschrijving : "Officieel kaartenkatern bij " + q.jaar + " · " + q.tijdvak,
+        startIdx
+      );
+    }
+
+    if (dom.openKaartenkaternTopBtn) {
+      dom.openKaartenkaternTopBtn.addEventListener("click", openCurrentKaartenkatern);
+    }
+    if (dom.openKaartenkaternSourcesBtn) {
+      dom.openKaartenkaternSourcesBtn.addEventListener("click", openCurrentKaartenkatern);
     }
 
     // Viewer-navigatie, zoom & drag-to-pan
@@ -3145,12 +3761,18 @@
       if (!dom.imageModal.hidden) {
         if (ev.key === "Escape") {
           closeModal("imageModal");
-        } else if (ev.key === "ArrowLeft" && viewerState.index > 0) {
-          viewerState.index--;
-          renderViewerItem();
-        } else if (ev.key === "ArrowRight" && viewerState.index < viewerState.items.length - 1) {
-          viewerState.index++;
-          renderViewerItem();
+        } else if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          if (viewerState.index > 0) {
+            viewerState.index--;
+            renderViewerItem();
+          }
+        } else if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          if (viewerState.index < viewerState.items.length - 1) {
+            viewerState.index++;
+            renderViewerItem();
+          }
         } else if (ev.key === "+" || ev.key === "=") {
           stepViewerZoom(1);
         } else if (ev.key === "-") {

@@ -346,12 +346,35 @@
     .hud-right .hud-val { justify-content: flex-end; font-size: 17px; }
     .hud-ico { font-size: 17px; line-height: 1; }
     .hud-bar {
+      position: relative;
       margin-top: 6px;
       height: 5px;
       width: 100%;
       border-radius: 999px;
       background: rgba(22, 39, 34, 0.12);
-      overflow: hidden;
+      overflow: visible;
+    }
+    .hud-zero {
+      position: absolute;
+      left: 54.5%;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #162521;
+      border-radius: 1px;
+      opacity: 0.72;
+    }
+    .hud-zero::after {
+      content: "0°";
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8.6px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1;
+      white-space: nowrap;
     }
     .hud-bar-fill {
       height: 100%;
@@ -1343,7 +1366,7 @@
       <div class="hud-card hud-left" id="hudCond" aria-live="polite">
         <div class="hud-kicker" id="hudCondLabel">DAG</div>
         <div class="hud-val"><span class="hud-ico" id="hudCondIcon">&#9728;</span><span id="hudCondVal">45 &deg;C</span></div>
-        <div class="hud-bar"><div class="hud-bar-fill" id="hudCondBar"></div></div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="hudCondBar"></div><span class="hud-zero" id="hudZeroMark" hidden></span></div>
       </div>
 
       <div class="hud-card hud-right" id="hudTime" aria-live="polite">
@@ -2254,6 +2277,7 @@
         const hudCondIcon = $("hudCondIcon");
         const hudCondVal = $("hudCondVal");
         const hudCondBar = $("hudCondBar");
+        const hudZeroMark = $("hudZeroMark");
         const hudTime = $("hudTime");
         const hudTimeVal = $("hudTimeVal");
         const storyCallout = $("storyCallout");
@@ -2296,6 +2320,57 @@
         const starMat = new THREE.PointsMaterial({ color: 0xeef4ff, size: 0.24, transparent: true, opacity: 0.0, fog: false });
         const starField = new THREE.Points(starGeo, starMat);
         scene.add(starField);
+
+        // Gloeiende 3D-zon (dagfases van insolatie & dooi bij vorst)
+        const sunOrbGroup = new THREE.Group();
+        const sunCore = new THREE.Mesh(
+          new THREE.CircleGeometry(1.85, 28),
+          new THREE.MeshBasicMaterial({ color: 0xffe27a, fog: false, depthWrite: false, side: THREE.DoubleSide })
+        );
+        const sunHalo = new THREE.Mesh(
+          new THREE.CircleGeometry(3.55, 28),
+          new THREE.MeshBasicMaterial({ color: 0xffc952, transparent: true, opacity: 0.26, fog: false, depthWrite: false, side: THREE.DoubleSide })
+        );
+        sunHalo.position.z = -0.08;
+        sunOrbGroup.add(sunHalo, sunCore);
+        sunOrbGroup.position.set(9.0, 13.0, -26.0);
+        sunOrbGroup.visible = false;
+        scene.add(sunOrbGroup);
+
+        // Heldere 3D-maansikkel (nachtfases van insolatie & vriesnachten bij vorst)
+        const moonGroup = new THREE.Group();
+        const mShape = new THREE.Shape();
+        mShape.absarc(0, 0, 1.45, Math.PI * 0.22, Math.PI * 1.78, false);
+        mShape.absarc(0.62, 0.08, 1.18, Math.PI * 1.66, Math.PI * 0.34, true);
+        const moonMesh = new THREE.Mesh(
+          new THREE.ShapeGeometry(mShape, 24),
+          new THREE.MeshBasicMaterial({ color: 0xf4f7ff, fog: false, depthWrite: false, side: THREE.DoubleSide })
+        );
+        moonGroup.add(moonMesh);
+        moonGroup.position.set(-7.0, 12.2, -26.0);
+        moonGroup.visible = false;
+        scene.add(moonGroup);
+
+        // Gestileerde low-poly regenwolk (oplossing, oxidatie & smeltstart vorst)
+        const cloudGroup = new THREE.Group();
+        const cloudMatLight = new THREE.MeshStandardMaterial({ color: 0xc2cdd6, flatShading: true, roughness: 0.96, fog: false });
+        const cloudMatDark = new THREE.MeshStandardMaterial({ color: 0x8d9eab, flatShading: true, roughness: 0.96, fog: false });
+        [
+          [-1.35, -0.08, 0.0, 0.78, 0.52, 0.68, cloudMatDark],
+          [-0.45, 0.22, 0.1, 0.96, 0.68, 0.82, cloudMatLight],
+          [0.52, 0.18, -0.05, 0.88, 0.62, 0.76, cloudMatLight],
+          [1.38, -0.10, 0.05, 0.74, 0.48, 0.64, cloudMatDark],
+          [0.05, -0.22, 0.18, 1.18, 0.38, 0.74, cloudMatDark]
+        ].forEach((cl) => {
+          const cg = new THREE.IcosahedronGeometry(1, 1);
+          cg.scale(cl[3], cl[4], cl[5]);
+          const cm = new THREE.Mesh(cg, cl[6]);
+          cm.position.set(cl[0], cl[1], cl[2]);
+          cloudGroup.add(cm);
+        });
+        cloudGroup.position.set(0.0, 4.95, -0.6);
+        cloudGroup.visible = false;
+        scene.add(cloudGroup);
 
         /* -----------------------------------------------------------------
            LOW-POLY GEOMETRIEBOUWERS (flatShading: true, open landschap)
@@ -2603,6 +2678,7 @@
 
           g.add(heroGroup);
           isoData.heroGroup = heroGroup;
+          isoData.heroMat = heroMat;
           isoData.leftHalf = leftHalf;
           isoData.rightHalf = rightHalf;
 
@@ -2750,7 +2826,7 @@
             heightFn: hKarstG,
             colorFn: (x, y, z, c) => {
               const n = fbm2(x * 0.25, z * 0.25, 2, 509);
-              c.setRGB(0.36 + n * 0.08, 0.52 + n * 0.10, 0.28 + n * 0.06);
+              c.setRGB(0.36 + n * 0.08, 0.52 + n * 0.10, 0.28 + n * 0.06).convertSRGBToLinear();
             }
           }));
           g.add(createHorizonRange({ radius: 30, height: 8.5, baseH: 2.5, peakAmp: 5.0, baseColor: 0x8e9891, peakColor: 0xc2c6bc, seed: 517 }));
@@ -2781,7 +2857,7 @@
             const x = mPos.getX(i), y = mPos.getY(i), z = mPos.getZ(i);
             const n = fbm3(x * 1.1, y * 1.2, z * 1.1, 2, 541);
             if (y > 2.2) mc.setHex(0x52753d);
-            else mc.setRGB(0.76 + n * 0.12, 0.74 + n * 0.11, 0.66 + n * 0.10);
+            else mc.setRGB(0.76 + n * 0.12, 0.74 + n * 0.11, 0.66 + n * 0.10).convertSRGBToLinear();
             mCols[i * 3] = mc.r; mCols[i * 3 + 1] = mc.g; mCols[i * 3 + 2] = mc.b;
           }
           massGeo.setAttribute("color", new THREE.BufferAttribute(mCols, 3));
@@ -2833,6 +2909,45 @@
           const rain = createRainStreaks(32, { x0: -2.8, x1: 2.8, y0: 2.3, y1: 4.5, z0: -1.4, z1: 1.6 }, 593, 0x4b93d1);
           g.add(rain.lines);
           karstData.rain = rain;
+
+          // Zacht warm grot-interieurlicht zodat druipstenen helder uitkomen
+          const caveLight = new THREE.PointLight(0xfff1d6, 1.35, 7);
+          caveLight.position.set(0, 0.75, 0.35);
+          g.add(caveLight);
+
+          // 4 vallende kalkwaterdruppels vanaf de stalactietpunten
+          const kdGeo = new THREE.SphereGeometry(0.042, 7, 7);
+          const kdMat = new THREE.MeshPhysicalMaterial({ color: 0x7ec8f2, roughness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.85 });
+          const dripDrops = [];
+          [[-0.86, 0.42], [-0.32, 0.62], [0.38, 0.55], [0.88, 0.45]].forEach((dp, idx) => {
+            const m = new THREE.Mesh(kdGeo, kdMat);
+            m.position.set(dp[0], 0.85, dp[1]);
+            m.visible = false;
+            g.add(m);
+            dripDrops.push({ mesh: m, phase: idx * 0.27, x: dp[0], z: dp[1] });
+          });
+          karstData.dripDrops = dripDrops;
+
+          // 6 kleine kalksteenbrokjes voor doline-inzakking (t > 0.84)
+          const ccGeo = createAngularStoneGeo(597, 0.68);
+          const ccMat = new THREE.MeshStandardMaterial({ color: 0xc8bfa9, flatShading: true, roughness: 0.92 });
+          const collapseChunks = new THREE.InstancedMesh(ccGeo, ccMat, 6);
+          collapseChunks.castShadow = true;
+          const ccRand = makeSeededRand(598);
+          const ccMeta = [];
+          for (let i = 0; i < 6; i++) {
+            ccMeta.push({
+              x: -0.72 + (ccRand() - 0.5) * 0.82,
+              z: -0.10 + (ccRand() - 0.5) * 0.58,
+              y0: 2.58 + ccRand() * 0.08,
+              y1: 2.16 + ccRand() * 0.14,
+              rot: [ccRand() * 2.5, ccRand() * 2.5, ccRand() * 2.5],
+              s: 0.55 + ccRand() * 0.55
+            });
+          }
+          g.add(collapseChunks);
+          karstData.collapseChunks = collapseChunks;
+          karstData.collapseMeta = ccMeta;
         }
 
         /* -----------------------------------------------------------------
@@ -2849,8 +2964,8 @@
             heightFn: hOxG,
             colorFn: (x, y, z, c) => {
               const n = fbm2(x * 0.28, z * 0.28, 2, 607);
-              const soil = new THREE.Color().setRGB(0.56 + n * 0.1, 0.28 + n * 0.08, 0.16 + n * 0.06);
-              const green = new THREE.Color().setRGB(0.24 + n * 0.07, 0.42 + n * 0.1, 0.18 + n * 0.06);
+              const soil = new THREE.Color().setRGB(0.56 + n * 0.1, 0.28 + n * 0.08, 0.16 + n * 0.06).convertSRGBToLinear();
+              const green = new THREE.Color().setRGB(0.24 + n * 0.07, 0.42 + n * 0.1, 0.18 + n * 0.06).convertSRGBToLinear();
               c.copy(soil).lerp(green, smooth(2.8, 7.5, Math.hypot(x, z)) * 0.72);
             }
           }));
@@ -2883,7 +2998,7 @@
             const p = smooth(0.08, 0.92, t);
             for (let i = 0; i < oxMeta.length; i++) {
               const m = oxMeta[i];
-              gCol.setRGB(0.32 + m.patch * 0.12, 0.35 + m.patch * 0.12, 0.38 + m.patch * 0.12);
+              gCol.setRGB(0.32 + m.patch * 0.12, 0.35 + m.patch * 0.12, 0.38 + m.patch * 0.12).convertSRGBToLinear();
               const amt = clamp(p * (0.48 + m.patch * 0.7) * m.depth, 0, 1);
               if (amt < 0.36) out.copy(gCol).lerp(oCol, amt / 0.36);
               else if (amt < 0.72) out.copy(oCol).lerp(rCol, (amt - 0.36) / 0.36);
@@ -2935,7 +3050,7 @@
             heightFn: hBioG,
             colorFn: (x, y, z, c) => {
               const n = fbm2(x * 0.25, z * 0.25, 2, 709);
-              c.setRGB(0.32 + n * 0.08, 0.45 + n * 0.09, 0.24 + n * 0.05);
+              c.setRGB(0.32 + n * 0.08, 0.45 + n * 0.09, 0.24 + n * 0.05).convertSRGBToLinear();
             }
           }));
           g.add(createHorizonRange({ radius: 30, height: 9, baseH: 2.6, peakAmp: 5.2, baseColor: 0x3b5f3d, peakColor: 0x6b8a62, seed: 713 }));
@@ -2973,7 +3088,7 @@
               const m = bMeta[i];
               if (Math.abs(m.x) < 0.02) { out.setHex(0x524c44); }
               else {
-                rC.setRGB(0.56 + m.gL * 0.10, 0.54 + m.gL * 0.10, 0.49 + m.gL * 0.09);
+                rC.setRGB(0.56 + m.gL * 0.10, 0.54 + m.gL * 0.10, 0.49 + m.gL * 0.09).convertSRGBToLinear();
                 out.copy(rC);
                 const gT = lerp(0.68, 0.44, p);
                 const oT = lerp(0.74, 0.52, p);
@@ -3126,7 +3241,11 @@
           $("stageChip").hidden = !state.neutralScene;
 
           const t = state.t;
-          activeStory = { text: "", anchor: [0, 2.2, 0], arrows: [] };
+          activeStory = { text: "", anchor: [0, 2.2, 0], arrows: [], tags: [] };
+          sunOrbGroup.visible = false;
+          moonGroup.visible = false;
+          cloudGroup.visible = false;
+          hudZeroMark.hidden = true;
 
           if (activeKey === "neutral") {
             setSky("sky-neutral", 0xd6dee2, 1.75, 0xfff3dc, 0.8, 0);
@@ -3205,6 +3324,23 @@
             else if (dayFrac < 0.68) setSky("sky-desert-dusk", 0x8a929e, 1.05, 0xe8c4a0, 0.52, 0.22);
             else setSky("sky-desert", 0xdfb98a, 1.98, 0xffe8c2, 0.86, 0);
 
+            // 3D-zon en maansikkel synchroon met dag-nachtcyclus
+            sunOrbGroup.visible = dayFrac >= 0.35;
+            sunOrbGroup.position.set(8.8, lerp(6.8, 13.4, dayFrac), -26.0);
+            moonGroup.visible = dayFrac < 0.55;
+            moonGroup.position.set(-7.2, lerp(12.6, 6.8, dayFrac), -26.0);
+
+            // Subtiele warmte-/koudegloed op de hoofdrots
+            if (dayFrac > 0.68) {
+              isoData.heroMat.emissive.setHex(0x5c1d05);
+              isoData.heroMat.emissiveIntensity = 0.14 * smooth(0.68, 0.95, dayFrac);
+            } else if (dayFrac < 0.32) {
+              isoData.heroMat.emissive.setHex(0x0b2242);
+              isoData.heroMat.emissiveIntensity = 0.11 * smooth(0.32, 0.05, dayFrac);
+            } else {
+              isoData.heroMat.emissiveIntensity = 0;
+            }
+
             isoData.heroGroup.scale.setScalar(pulseScale);
             isoData.leftHalf.position.x = -split;
             isoData.leftHalf.rotation.z = vTilt;
@@ -3271,6 +3407,14 @@
             if (isFreeze) setSky("sky-night", 0x182538, 0.55, 0x9fc2ef, 0.34, 0.86);
             else setSky("", 0xcddce8, 1.9, 0xfff3de, 0.85, 0);
 
+            hudZeroMark.hidden = false;
+            sunOrbGroup.visible = !isFreeze;
+            sunOrbGroup.position.set(8.6, 12.6, -26.0);
+            moonGroup.visible = isFreeze;
+            moonGroup.position.set(-7.0, 12.2, -26.0);
+            cloudGroup.visible = t < 0.30;
+            cloudGroup.position.set(0.0, 4.45, -0.35);
+
             vorstData.waterWedge.visible = freezeAmt < 0.85;
             vorstData.waterWedge.scale.y = Math.max(0.15, smooth(0, 0.28, t));
             vorstData.iceGroup.visible = freezeAmt > 0.02;
@@ -3324,11 +3468,58 @@
             karstData.river.scale.y = 0.65 + p * 0.85;
             karstData.spring.scale.set(0.6 + p * 0.75, 1, 0.6 + p * 0.7);
             animateRainStreaks(karstData.rain, nowSec);
+            cloudGroup.visible = true;
+            cloudGroup.position.set(0.0, 4.95, -0.45);
 
-            if (t < 0.28) activeStory = { text: "Licht zuur regenwater (CO₂) zakt in fijne scheuren", anchor: [-0.5, 2.55, 0.4], arrows: [{ from: [-0.7, 3.3, 0], dir: [0, 1], color: "#2563eb" }, { from: [0.6, 3.3, 0], dir: [0, 1], color: "#2563eb" }] };
-            else if (t < 0.58) activeStory = { text: "Kalksteen lost chemisch op: spleten en holten groeien", anchor: [0, 1.35, 0.9], arrows: [{ from: [-0.45, 0.95, 0.8], dir: [-1, 0], color: "#2563eb" }, { from: [0.45, 0.95, 0.8], dir: [1, 0], color: "#2563eb" }] };
-            else if (t < 0.82) activeStory = { text: "Ondergrondse gangen en een rivier ontstaan", anchor: [-0.35, 0.25, 1.3], arrows: [{ from: [-0.45, 0.25, 1.2], dir: [1, 0], color: "#0284c7" }] };
-            else activeStory = { text: "Druipsteengrot met stalactieten, stalagmieten en zuil", anchor: [0.85, 0.95, 0.6], arrows: [] };
+            // Vallende kalkwaterdruppels in de grot
+            karstData.dripDrops.forEach((d) => {
+              d.mesh.visible = drip > 0.08;
+              if (d.mesh.visible) {
+                const ph = (nowSec * 0.82 + d.phase) % 1;
+                d.mesh.position.set(d.x, lerp(0.92, 0.16, ph * ph), d.z);
+              }
+            });
+
+            // Doline-inzakking met vallende kalksteenbrokjes (t > 0.84)
+            const colP = smooth(0.84, 0.98, t);
+            karstData.doline.position.y = 2.58 - p * 0.16 - colP * 0.18;
+            karstData.collapseMeta.forEach((cm, i) => {
+              if (colP <= 0.02) tmpM.makeScale(0.001, 0.001, 0.001);
+              else {
+                tmpE.set(cm.rot[0] * colP, cm.rot[1] * colP, cm.rot[2] * colP);
+                tmpQ.setFromEuler(tmpE);
+                tmpS.setScalar(cm.s);
+                tmpP.set(cm.x, lerp(cm.y0, cm.y1, colP * colP), cm.z);
+                tmpM.compose(tmpP, tmpQ, tmpS);
+              }
+              karstData.collapseChunks.setMatrixAt(i, tmpM);
+            });
+            karstData.collapseChunks.instanceMatrix.needsUpdate = true;
+
+            if (t < 0.28) activeStory = {
+              text: "Licht zuur regenwater (CO₂) zakt in fijne scheuren", anchor: [-0.5, 2.55, 0.4],
+              arrows: [{ from: [-0.7, 3.3, 0], dir: [0, 1], color: "#2563eb" }, { from: [0.6, 3.3, 0], dir: [0, 1], color: "#2563eb" }],
+              tags: [{ pos: [0.05, 3.15, 0.35], text: "H₂O + CO₂", color: "#2563eb" }]
+            };
+            else if (t < 0.58) activeStory = {
+              text: "Kalksteen lost chemisch op: spleten en holten groeien", anchor: [0, 1.35, 0.9],
+              arrows: [{ from: [-0.45, 0.95, 0.8], dir: [-1, 0], color: "#2563eb" }, { from: [0.45, 0.95, 0.8], dir: [1, 0], color: "#2563eb" }],
+              tags: [{ pos: [0.0, 1.68, 1.15], text: "H₂O + CO₂ → lost kalk op", color: "#1d4ed8" }]
+            };
+            else if (t < 0.82) activeStory = {
+              text: "Ondergrondse gangen en een rivier ontstaan", anchor: [-0.35, 0.25, 1.3],
+              arrows: [{ from: [-0.45, 0.25, 1.2], dir: [1, 0], color: "#0284c7" }],
+              tags: [{ pos: [-0.72, 2.68, 0.15], text: "Doline", color: "#485c56" }]
+            };
+            else activeStory = {
+              text: "Druipsteengrot met stalactieten, stalagmieten en zuil", anchor: [0.85, 0.95, 0.6],
+              arrows: [],
+              tags: [
+                { pos: [-0.72, 2.62, 0.15], text: "Doline", color: "#485c56" },
+                { pos: [-0.86, 1.15, 0.95], text: "Stalactiet", color: "#b45309" },
+                { pos: [0.88, 0.35, 0.95], text: "Stalagmiet", color: "#b45309" }
+              ]
+            };
 
             setHud("REGEN + CO₂", "&#127783;", "pH 5,6", 35 + p * 55, "linear-gradient(90deg,#2563eb,#06b6d4)", `± ${years.toLocaleString("nl-NL")} jaar`);
           }
@@ -3339,6 +3530,8 @@
             const bucket = Math.round(t * 50);
             if (bucket !== oxData.lastBucket) { oxData.lastBucket = bucket; oxData.updateRust(t); }
             animateRainStreaks(oxData.rain, nowSec);
+            cloudGroup.visible = true;
+            cloudGroup.position.set(0.1, 4.85, -0.5);
             const years = Math.round(lerp(200, 8000, t));
             oxData.grItems.forEach((it, i) => {
               const p = it.isBase ? 1 : smooth(it.thresh - 0.1, it.thresh + 0.08, t);
@@ -3348,8 +3541,16 @@
             });
             oxData.gravel.instanceMatrix.needsUpdate = true;
 
-            if (t < 0.28) activeStory = { text: "Zuurstof (O₂) en warm regenwater raken het gesteente", anchor: [0.35, 2.25, 0.3], arrows: [{ from: [0.25, 2.85, 0], dir: [0, 1], color: "#d97706" }, { from: [1.85, 1.35, 0], dir: [-1, 0], color: "#2563eb" }] };
-            else if (t < 0.60) activeStory = { text: "IJzer roest (ijzeroxide): buitenkant kleurt roodbruin", anchor: [0.85, 1.45, 0.8], arrows: [] };
+            if (t < 0.28) activeStory = {
+              text: "Zuurstof (O₂) en warm regenwater raken het gesteente", anchor: [0.35, 2.25, 0.3],
+              arrows: [{ from: [0.25, 2.85, 0], dir: [0, 1], color: "#d97706" }, { from: [1.85, 1.35, 0], dir: [-1, 0], color: "#2563eb" }],
+              tags: [{ pos: [0.55, 3.05, 0.35], text: "O₂ + H₂O", color: "#b45309" }, { pos: [1.95, 1.85, 0.3], text: "IJzer", color: "#485c56" }]
+            };
+            else if (t < 0.60) activeStory = {
+              text: "IJzer roest (ijzeroxide): buitenkant kleurt roodbruin", anchor: [0.85, 1.45, 0.8],
+              arrows: [],
+              tags: [{ pos: [1.55, 1.95, 0.45], text: "O₂ + H₂O → roest", color: "#b44324" }]
+            };
             else if (t < 0.82) activeStory = { text: "Roestkorst wordt bros; de kern links blijft grijs", anchor: [-1.15, 1.25, 0.5], arrows: [] };
             else activeStory = { text: "De roestkorst brokkelt af tot roestgruis", anchor: [1.55, 0.25, 1.0], arrows: [{ from: [1.55, 0.95, 0.6], dir: [0, 1], color: "#b45309" }] };
 
@@ -3375,10 +3576,10 @@
             });
             bioData.debris.instanceMatrix.needsUpdate = true;
 
-            if (t < 0.28) activeStory = { text: "Een jonge boom kiemt en korstmossen vestigen zich", anchor: [-0.8, 1.75, 0.8], arrows: [] };
-            else if (t < 0.62) activeStory = { text: "Wortels duwen mechanisch; zuren verzwakken de rots", anchor: [0.15, 1.35, 0.8], arrows: [{ from: [-0.15, 1.25, 0.5], dir: [-1, 0], color: "#1f4539" }, { from: [0.25, 1.25, 0.5], dir: [1, 0], color: "#1f4539" }] };
-            else if (t < 0.84) activeStory = { text: "De rotsspleet wordt steeds verder opengewrikt", anchor: [0.25, 1.15, 0.8], arrows: [{ from: [-0.25, 1.15, 0.5], dir: [-1, 0], color: "#d97706" }, { from: [0.35, 1.15, 0.5], dir: [1, 0], color: "#d97706" }] };
-            else activeStory = { text: "Rotsblokken breken los door worteldruk en zuren", anchor: [1.35, 0.95, 0.6], arrows: [] };
+            if (t < 0.28) activeStory = { text: "Een jonge boom kiemt en korstmossen vestigen zich", anchor: [-0.8, 1.75, 0.8], arrows: [], tags: [{ pos: [-1.35, 1.35, 0.95], text: "Korstmos", color: "#5c6f28" }] };
+            else if (t < 0.62) activeStory = { text: "Wortels duwen mechanisch; zuren verzwakken de rots", anchor: [0.15, 1.35, 0.8], arrows: [{ from: [-0.15, 1.25, 0.5], dir: [-1, 0], color: "#1f4539" }, { from: [0.25, 1.25, 0.5], dir: [1, 0], color: "#1f4539" }], tags: [{ pos: [-1.35, 1.25, 1.0], text: "Zwakke zuren", color: "#b45309" }, { pos: [0.38, 0.68, 1.05], text: "Worteldruk", color: "#1f4539" }] };
+            else if (t < 0.84) activeStory = { text: "De rotsspleet wordt steeds verder opengewrikt", anchor: [0.25, 1.15, 0.8], arrows: [{ from: [-0.25, 1.15, 0.5], dir: [-1, 0], color: "#d97706" }, { from: [0.35, 1.15, 0.5], dir: [1, 0], color: "#d97706" }], tags: [{ pos: [-1.35, 1.25, 1.0], text: "Zwakke zuren", color: "#b45309" }] };
+            else activeStory = { text: "Rotsblokken breken los door worteldruk en zuren", anchor: [1.35, 0.95, 0.6], arrows: [], tags: [] };
 
             setHud("GROEI & ZUREN", "&#127793;", `${years} jr`, clamp(15 + grow * 82, 15, 100), "linear-gradient(90deg,#1f4539,#7ca13d)", `± ${years} jaar`);
           }
@@ -3423,6 +3624,27 @@
           addSvg("polygon", { points: pts, fill: color, stroke: "rgba(255,255,255,0.9)", "stroke-width": "1.6", "stroke-linejoin": "round" });
         }
 
+        function drawTagBadge(x, y, text, color) {
+          const padX = 9;
+          const w = Math.max(54, text.length * 6.8 + padX * 2);
+          const h = 21;
+          addSvg("rect", {
+            x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1),
+            width: w.toFixed(1), height: h, rx: "10.5",
+            fill: "rgba(252,250,245,0.95)", stroke: color, "stroke-width": "1.6"
+          });
+          const tEl = document.createElementNS(SVG_NS, "text");
+          tEl.setAttribute("x", x.toFixed(1));
+          tEl.setAttribute("y", (y + 3.8).toFixed(1));
+          tEl.setAttribute("text-anchor", "middle");
+          tEl.setAttribute("fill", color);
+          tEl.setAttribute("font-family", "Atkinson Hyperlegible, sans-serif");
+          tEl.setAttribute("font-size", "11");
+          tEl.setAttribute("font-weight", "700");
+          tEl.textContent = text;
+          leaderSvg.appendChild(tEl);
+        }
+
         function rebuildLabels() {
           labelsLayer.innerHTML = "";
         }
@@ -3448,6 +3670,17 @@
             const ay = (-projV.y * 0.5 + 0.5) * H;
             drawArrow2D(ax, ay, ar.dir[0], ar.dir[1], ar.color, pulse);
           });
+
+          // Compacte chemische reactie- & onderdeelbadges
+          if (activeStory.tags && activeStory.tags.length) {
+            activeStory.tags.forEach((tg) => {
+              projV.set(tg.pos[0], tg.pos[1], tg.pos[2]).project(camera);
+              if (projV.z <= -1 || projV.z >= 1) return;
+              const tx = clamp((projV.x * 0.5 + 0.5) * W, 62, W - 62);
+              const ty = clamp((-projV.y * 0.5 + 0.5) * H, 76, H - 72);
+              drawTagBadge(tx, ty, tg.text, tg.color || "#1f4539");
+            });
+          }
 
           // Verhalende callout-pil met dunne aanwijslijn + stipje
           projV.set(activeStory.anchor[0], activeStory.anchor[1], activeStory.anchor[2]).project(camera);

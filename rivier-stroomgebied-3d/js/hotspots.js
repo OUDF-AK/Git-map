@@ -90,6 +90,10 @@
     } else if (id === 'kanalisatie-monding') {
       const x = 162;
       outVec.set(x, 3.2, 2.0);
+    } else if (id === 'waterscheiding') {
+      const x = -40;
+      const z = t.getWatershedZ(x, -1);
+      outVec.set(x, t.getElevationAt(x, z, false) + 5.0, z);
     }
   };
 

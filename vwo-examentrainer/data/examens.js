@@ -4,14 +4,16 @@
  * ============================================================================
  *
  * FASE 2 (huidige staat):
- * Bevat alle officiële vragen van drie Centraal Examens Aardrijkskunde VWO:
+ * Bevat alle officiële vragen van vier Centraal Examens Aardrijkskunde VWO:
  * - 2026 Tijdvak 1 (VW-0131-a-26-1): 33 vragen, 68 punten (incl. CvTE-aanvulling
  *   vraag 21a en letterlijke bronteksten uit het Bronnenboekje).
  * - 2026 Tijdvak 2 (VW-0131-a-26-2): 34 vragen, 66 punten (8 opgaven, met zuivere
  *   bronverwijzingen naar Bronnenboekje en Kaartenkatern 2026 tijdvak 2).
  * - 2025 Tijdvak 1 (VW-0131-a-25-1): 32 vragen, 67 punten (7 opgaven, incl.
  *   letterlijke bronteksten en tabellen uit het Bronnenboekje 2025 tijdvak 1).
- * Totaal: 99 officiële CE-vragen, 201 punten.
+ * - 2025 Tijdvak 2 (VW-0131-a-25-2): 35 vragen, 69 punten (8 opgaven, incl.
+ *   CvTE-erratumblad VW-0131-a-25-2-b-E bij bron 12 / vraag 18).
+ * Totaal: 134 officiële CE-vragen, 270 punten.
  *
  * Opmerking:
  * - Dit bestand wordt geladen via <script src="./data/examens.js"></script>,
@@ -552,6 +554,40 @@
     };
   }
 
+  const BRONNEN_2025_TV2 = {
+    bron1: { titel: "Bron 1 · Import en export van Sri Lanka (2021)", afbeelding: "./bronnen/2025-tv2/bron-p02.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 2) — tabellen top 5 import-/exportproducten en handelspartners van Sri Lanka." },
+    bron2: { titel: "Bron 2 · Hambantota International Port", afbeelding: "./bronnen/2025-tv2/bron-p03.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 3) — tekst over Chinese investeringen, luchtfoto en liggingskaart aan de Indische Oceaan." },
+    bron3: { titel: "Bron 3 · Energieverbruik wereldwijd", afbeelding: "./bronnen/2025-tv2/bron-p04.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 4, boven) — wereldkaart energieverbruik per inwoner (2018)." },
+    bron4: { titel: "Bron 4 · Energiebalans wereldwijd", afbeelding: "./bronnen/2025-tv2/bron-p04.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 4, onder) — wereldkaart energietekort en -overschot (2018)." },
+    bron5: { titel: "Bron 5 · Verstedelijkingsgraad", afbeelding: "./bronnen/2025-tv2/bron-p05.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 5, boven) — lijngrafiek (1960–2020) voor VS, EU, China en Sub-Sahara Afrika." },
+    bron6: { titel: "Bron 6 · Elektriciteitsverbruik", afbeelding: "./bronnen/2025-tv2/bron-p05.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 5, onder) — lijngrafiek kWh per inwoner (1965–2020) voor VS, EU, China en Sub-Sahara Afrika." },
+    bron7: { titel: "Bron 7 · Energietransitie in Sub-Sahara Afrika", afbeelding: "./bronnen/2025-tv2/bron-p06.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 6) — tekst over kleinschalige zonne-energie en foto uit Nigeria." },
+    bron8: { titel: "Bron 8 · Rotsboog Azure Window (Malta)", afbeelding: "./bronnen/2025-tv2/bron-p07.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 7) — tekst over instorting van de kalkstenen boog en foto's vóór en ná 2017." },
+    bron9: { titel: "Bron 9 · Vier landschapszones", afbeelding: "./bronnen/2025-tv2/bron-p08.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 8) — vier landschapsfoto's uit verschillende mondiale zones." },
+    bron10a: { titel: "Bron 10a · Klimaatgebieden (1980–2016)", afbeelding: "./bronnen/2025-tv2/bron-p09.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 9) — wereldkaart Köppen-klimaatzones 1980–2016." },
+    bron10b: { titel: "Bron 10b · Klimaatgebieden (2071–2100)", afbeelding: "./bronnen/2025-tv2/bron-p10.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 10) — toekomstkaart Köppen-klimaatzones 2071–2100." },
+    bron11: { titel: "Bron 11 · Ligging drie plaatsen in de Andes", afbeelding: "./bronnen/2025-tv2/bron-p11.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 11, boven) — reliëfkaart met Antofagasta (1), San Pedro de Atacama (2) en Fuerte Esperanza (3)." },
+    bron12: { titel: "Bron 12 · Klimaatgrafieken a, b en c", afbeelding: "./bronnen/2025-tv2/bron-p11.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 11, onder) — klimaatgrafieken van de drie plaatsen in bron 11 (erratum VW-0131-a-25-2-b-E: in het boekje stond abusievelijk 'bron 12')." },
+    bron13: { titel: "Bron 13 · Kledingdump in de Atacamawoestijn", afbeelding: "./bronnen/2025-tv2/bron-p12.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 12) — foto van gedumpte kleding in de droge woestijn." },
+    bron14: { titel: "Bron 14 · Vrijhandel en transport in het Amazonegebied", afbeelding: "./bronnen/2025-tv2/bron-p13.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 13) — tekst over ZFM Manaus en infrastructuurkaart van het Amazonegebied." },
+    bron15: { titel: "Bron 15 · Stadsherstel Amsterdam", afbeelding: "./bronnen/2025-tv2/bron-p14.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 14) — tekst over burgerinitiatief en De Hallen, plus foto uit 1955." },
+    bron16: { titel: "Bron 16 · De Hallen vóór en ná transformatie", afbeelding: "./bronnen/2025-tv2/bron-p15.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 15) — twee foto's van de tramremise vóór en ná renovatie." },
+    bron17: { titel: "Bron 17 · Stormvloedkeringen in Nederland", afbeelding: "./bronnen/2025-tv2/bron-p16.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 16) — tekst en overzichtskaart met de zeven stormvloedkeringen (1 t/m 7)." },
+    bron18: { titel: "Bron 18 · Foto's vier stormvloedkeringen", afbeelding: "./bronnen/2025-tv2/bron-p17.jpg", omschrijving: "Bronnenboekje 2025 TV2 (p. 17) — foto's van Maeslantkering, Oosterscheldekering, Ramspol en Kromme Nol." }
+  };
+
+  function bron2025tv2(key) {
+    return BRONNEN_2025_TV2[key];
+  }
+
+  function kaartenkatern2025tv2(toelichting) {
+    return {
+      titel: "Kaartenkatern 2025 TV2",
+      kaartenkaternKey: "2025|Tijdvak 2",
+      omschrijving: "Kaartenkatern 2025 TV2 — " + toelichting
+    };
+  }
+
   window.EXAMENBLAD_LINKS = {
     "2026|Tijdvak 1": {
       url: "https://www.examenblad.nl/vak/aardrijkskunde-vwo/2026",
@@ -570,6 +606,12 @@
       label: "Examenblad.nl · CE 2025 TV1",
       bronnenboekjeCode: "VW-0131-a-25-1-b",
       kaartenkaternCode: "VW-0131-a-25-1-k"
+    },
+    "2025|Tijdvak 2": {
+      url: "https://www.examenblad.nl/vak/aardrijkskunde-vwo/2025",
+      label: "Examenblad.nl · CE VWO 2025 TV2",
+      bronnenboekjeCode: "VW-0131-a-25-2-b",
+      kaartenkaternCode: "VW-0131-a-25-2-k"
     }
   };
 
@@ -625,6 +667,24 @@
         { pagina: 12, titel: "p. 12 · Aarde Luchtdruk en wind", afbeelding: "./bronnen/2025-tv1/kaart-p12.jpg" },
         { pagina: 13, titel: "p. 13 · Aarde Klimaatgebieden en zeestromen", afbeelding: "./bronnen/2025-tv1/kaart-p13.jpg" },
         { pagina: 14, titel: "p. 14 · Zuid-Amerika Landschappen", afbeelding: "./bronnen/2025-tv1/kaart-p14.jpg" }
+      ]
+    },
+    "2025|Tijdvak 2": {
+      titel: "Kaartenkatern VWO 2025 · Tijdvak 2",
+      paginas: [
+        { pagina: 1, titel: "p. 1 · Inhoudsopgave", afbeelding: "./bronnen/2025-tv2/kaart-p01.jpg" },
+        { pagina: 3, titel: "p. 3 · Wereld", afbeelding: "./bronnen/2025-tv2/kaart-p03.jpg" },
+        { pagina: 4, titel: "p. 4 · Europa", afbeelding: "./bronnen/2025-tv2/kaart-p04.jpg" },
+        { pagina: 5, titel: "p. 5 · Afrika", afbeelding: "./bronnen/2025-tv2/kaart-p05.jpg" },
+        { pagina: 6, titel: "p. 6 · Zuid-Amerika", afbeelding: "./bronnen/2025-tv2/kaart-p06.jpg" },
+        { pagina: 7, titel: "p. 7 · Midden-Oosten en Zuid-Azië", afbeelding: "./bronnen/2025-tv2/kaart-p07.jpg" },
+        { pagina: 8, titel: "p. 8 · Middellandse Zeegebied", afbeelding: "./bronnen/2025-tv2/kaart-p08.jpg" },
+        { pagina: 9, titel: "p. 9 · Nederland", afbeelding: "./bronnen/2025-tv2/kaart-p09.jpg" },
+        { pagina: 10, titel: "p. 10 · Aarde Platentektoniek", afbeelding: "./bronnen/2025-tv2/kaart-p10.jpg" },
+        { pagina: 11, titel: "p. 11 · Aarde Luchtdruk en wind", afbeelding: "./bronnen/2025-tv2/kaart-p11.jpg" },
+        { pagina: 12, titel: "p. 12 · Aarde Landschapszones", afbeelding: "./bronnen/2025-tv2/kaart-p12.jpg" },
+        { pagina: 13, titel: "p. 13 · Zuid-Amerika Landschappen", afbeelding: "./bronnen/2025-tv2/kaart-p13.jpg" },
+        { pagina: 14, titel: "p. 14 · Zuid-Amerika Natuur", afbeelding: "./bronnen/2025-tv2/kaart-p14.jpg" }
       ]
     }
   };
@@ -5788,6 +5848,1022 @@
         "• Voordeel: door stroomopwaarts water te bergen / extra ruimte voor de rivier ([[bron 16]]) kan [[wateroverlast in stroomafwaarts gelegen (grootstedelijke) gebieden]] (zoals Rotterdam) worden voorkomen — óf ontstaat er extra ruimte voor [[natuur / recreatie]].\n• Nadeel: wanneer bewoonde gebieden of gebieden met economische activiteit onder water gezet worden, is de [[schade aanzienlijk]] (en moeten bewoners [[gecompenseerd]] worden).",
       examentip:
         "Maak het ruimtelijke verschil tussen stroomopwaarts (water bergen / kosten en schade) en stroomafwaarts (minder kans op wateroverlast in grootstedelijke gebieden) expliciet."
+    },
+
+    // ========================================================================
+    // CE VWO 2025 TIJDVAK 2 (VW-0131-a-25-2) — 35 vragen, 69 punten
+    // Incl. CvTE Erratumblad VW-0131-a-25-2-b-E (bron 12 / vr. 18)
+    // ========================================================================
+
+    // OPGAVE 1 — De positie van Sri Lanka in het wereldsysteem (Wereld | 8 pt)
+    {
+      id: "vwo-2025-tv2-vr01",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De positie van Sri Lanka in het wereldsysteem",
+      vraagnummer: 1,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Toon aan",
+      examenwerkwoord: "Onderbouw",
+      context:
+        "Gebruik bron 1.\nUitspraak 1: de handelsbalans van Sri Lanka was in 2021 negatief.\nUitspraak 2: de samenstelling van het exportpakket van Sri Lanka is kwetsbaar.",
+      vraagtekst: "Onderbouw elke uitspraak met gegevens uit bron 1.",
+      bronnen: [bron2025tv2("bron1")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["import", "export", "groter dan", "21,9", "14,1"],
+        ["textiel", "43,5", "een product", "verenigde staten", "22,8"]
+      ],
+      formuleerhint: "Haal voor beide uitspraken concrete bedragen of percentages uit de import- en exporttabellen van bron 1.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Uitspraak 1: de (totale) waarde van de import is groter dan de (totale) waarde van de export (21,9 vs. 14,1 mld $)." },
+        { punten: 1, beschrijving: "Uitspraak 2: sterke afhankelijkheid van één exportproduct (textiel, 43,5%) en/of één land (VS, 22,8%)." }
+      ],
+      modelantwoord:
+        "• Uitspraak 1: de [[importwaarde]] ($21,9 mld) is groter {{dan}} de [[exportwaarde]] ($14,1 mld), dus de handelsbalans is negatief.\n• Uitspraak 2: Sri Lanka is sterk afhankelijk van één exportproduct ([[textiel]], 43,5%) en/of één afzetmarkt ([[Verenigde Staten]], 22,8%).",
+      examentip: "Onderbouw altijd met exacte getallen uit de tabel om het begrip 'negatief' of 'kwetsbaar' hard te maken."
+    },
+    {
+      id: "vwo-2025-tv2-vr02",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De positie van Sri Lanka in het wereldsysteem",
+      vraagnummer: 2,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context: "Gebruik bron 1. Sri Lanka was van 1796 tot 1948 een kolonie van Groot-Brittannië.",
+      vraagtekst: "Beredeneer dat in die periode de basis werd gelegd voor de huidige positie van Sri Lanka in het wereldsysteem.",
+      bronnen: [bron2025tv2("bron1")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["exploitatiekolonie", "koloniaal", "kolonie"],
+        ["grondstoffen", "landbouwproducten", "infrastructuur", "afhankelijk"]
+      ],
+      formuleerhint: "Koppel het type kolonie met 'zodat' aan de eenzijdige opbouw van economie en infrastructuur.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Sri Lanka werd lange tijd gebruikt als exploitatiekolonie." },
+        { punten: 1, beschrijving: "Zodat economie/infrastructuur gericht bleef op export van onbewerkte grondstoffen/landbouwproducten (of langdurig afhankelijke positie)." }
+      ],
+      modelantwoord:
+        "In de koloniale periode werd Sri Lanka ingezet als [[exploitatiekolonie]], {{zodat}} de economie en infrastructuur vooral gericht raakten op de export van [[onbewerkte grondstoffen / landbouwproducten]] en een langdurig afhankelijke positie ontstond.",
+      examentip: "Gebruik het kernbegrip 'exploitatiekolonie' en koppel het aan de huidige exportstructuur in bron 1."
+    },
+    {
+      id: "vwo-2025-tv2-vr03",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De positie van Sri Lanka in het wereldsysteem",
+      vraagnummer: 3,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 2. Stelling: Hambantota International Port zal de economische positie van Sri Lanka versterken.",
+      vraagtekst: "Geef\n• een argument vóór deze stelling;\n• een argument tegen deze stelling.",
+      bronnen: [bron2025tv2("bron2")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["spread-effect", "werkgelegenheid", "groei", "infrastructuur"],
+        ["afhankelijk", "china", "alleenrecht", "99 jaar", "schulden"]
+      ],
+      formuleerhint: "Kijk in bron 2 naar de kansen (werkgelegenheid, regionale groei) én naar de voorwaarde waaronder China de haven exploiteert.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Vóór: kan leiden tot spread-effecten / extra werkgelegenheid in Sri Lanka." },
+        { punten: 1, beschrijving: "Tegen: door het Chinese alleenrecht (99 jaar) wordt Sri Lanka sterk afhankelijk van China / moeilijker voor andere landen om te investeren." }
+      ],
+      modelantwoord:
+        "• Vóór: de haven kan in het district zorgen voor [[spread-effecten]] en extra [[werkgelegenheid]].\n• Tegen: door het 99-jarig [[alleenrecht]] van een Chinees bedrijf raakt Sri Lanka sterk [[afhankelijk van China]] en wordt investeren voor andere bedrijven lastiger.",
+      examentip: "Gebruik het vakbegrip 'spread-effecten' voor positieve uitstraling naar de omliggende regio."
+    },
+    {
+      id: "vwo-2025-tv2-vr04",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 1 · De positie van Sri Lanka in het wereldsysteem",
+      vraagnummer: 4,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 2 en het kaartenkatern. China heeft met de haven niet alleen economische, maar ook geopolitieke belangen.",
+      vraagtekst: "Geef aan\n• welk Aziatisch land zich vanuit geopolitiek oogpunt het meest bedreigd zal voelen door de invloed van China op Sri Lanka;\n• waarom de aanleg van een haven in Sri Lanka voor China van geopolitiek belang is.",
+      bronnen: [bron2025tv2("bron2"), kaartenkatern2025tv2("kaart Midden-Oosten en Zuid-Azië (p. 7).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["india"],
+        ["indische oceaan", "scheepvaartroute", "invloed", "controle"]
+      ],
+      formuleerhint: "Bekijk de ligging van Sri Lanka op kaart p. 7: welke grote regionale buur ligt er direct boven en welke mondiale route loopt erlangs?",
+      scorepunten: [
+        { punten: 1, beschrijving: "India." },
+        { punten: 1, beschrijving: "China krijgt via Sri Lanka meer invloed / controle op een mondiaal belangrijke scheepvaartroute door de Indische Oceaan." }
+      ],
+      modelantwoord:
+        "• Land: [[India]].\n• Geopolitiek belang: aanwezigheid in Sri Lanka geeft China meer [[invloed / controle]] op een belangrijke mondiale [[scheepvaartroute in de Indische Oceaan]].",
+      examentip: "Bij geopolitiek draait het om macht, invloed en controle over strategische routes/gebieden."
+    },
+
+    // OPGAVE 2 — Energietransitie in Sub-Sahara Afrika (Wereld | 9 pt)
+    {
+      id: "vwo-2025-tv2-vr05",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Energietransitie in Sub-Sahara Afrika",
+      vraagnummer: 5,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context: "Gebruik de bronnen 3 en 4.",
+      vraagtekst: "Beredeneer waarom het centrum-periferiepatroon wél herkenbaar is op de kaart in bron 3, maar niet op de kaart in bron 4.",
+      bronnen: [bron2025tv2("bron3"), bron2025tv2("bron4")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["centrumlanden", "welvarend", "energieverbruik", "groter", "perifer"],
+        ["energiebalans", "fossiele", "brandstoffen", "potentieel", "onafhankelijk"]
+      ],
+      formuleerhint: "Vergelijk precies wat bron 3 meet (verbruik per inwoner) en wat bron 4 meet (aanwezig potentieel minus verbruik).",
+      scorepunten: [
+        { punten: 1, beschrijving: "Bron 3: energieverbruik per inwoner is in centrumlanden / welvarende landen hoger dan in (semi-)perifere landen." },
+        { punten: 1, beschrijving: "Bron 4: energiebalans hangt ook af van aanwezigheid van (fossiele/duurzame) energiebronnen, onafhankelijk van het ontwikkelingspeil." }
+      ],
+      modelantwoord:
+        "Op bron 3 is het patroon zichtbaar {{doordat}} het [[energieverbruik per inwoner]] in centrumlanden hoger is {{dan}} in (semi-)perifere landen. Op bron 4 verdwijnt dat patroon {{omdat}} de [[energiebalans]] ook afhangt van het aanwezige potentieel aan [[(fossiele/duurzame) brandstoffen]], wat losstaat van het ontwikkelingspeil.",
+      examentip: "Lees bij kaartenvergelijking altijd eerst exact de legenda-eenheid en definitietekst erboven."
+    },
+    {
+      id: "vwo-2025-tv2-vr06",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Energietransitie in Sub-Sahara Afrika",
+      vraagnummer: 6,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Vergelijk",
+      examenwerkwoord: "Geef",
+      context: "Gebruik de bronnen 5 en 6. In zowel China als Sub-Sahara Afrika stijgt de verstedelijkingsgraad.",
+      vraagtekst: "Geef aan\n• welk verschillend effect deze ontwikkeling heeft op het elektriciteitsverbruik in beide gebieden;\n• waardoor dit verschil ontstaat.",
+      bronnen: [bron2025tv2("bron5"), bron2025tv2("bron6")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["china", "toeneemt", "sub-sahara", "niet"],
+        ["levenstandaard", "steden", "groter", "verbruik"]
+      ],
+      formuleerhint: "Vergelijk de lijnen voor China (Ch) en Sub-Sahara Afrika (SSA) in bron 6 en koppel dit aan de welvaart/levensstandaard in steden.",
+      scorepunten: [
+        { punten: 1, beschrijving: "In China neemt het elektriciteitsverbruik per inwoner toe, terwijl dat in Sub-Sahara Afrika niet gebeurt." },
+        { punten: 1, beschrijving: "In Chinese steden is het energieverbruik / de levensstandaard groter dan in steden in Sub-Sahara Afrika." }
+      ],
+      modelantwoord:
+        "• Effect: in [[China]] stijgt het elektriciteitsverbruik per inwoner sterk, {{terwijl}} dat in [[Sub-Sahara Afrika]] vrijwel vlak blijft / niet stijgt.\n• Oorzaak: het energieverbruik en de [[levensstandaard]] in Chinese steden liggen hoger {{dan}} in steden in Sub-Sahara Afrika.",
+      examentip: "Gebruik een duidelijke vergelijking ('terwijl') waarbij beide regio's benoemd worden."
+    },
+    {
+      id: "vwo-2025-tv2-vr07",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Energietransitie in Sub-Sahara Afrika",
+      vraagnummer: 7,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context: "Gebruik bron 7. Veel landen in Sub-Sahara Afrika hebben nooit een dekkend fossiel elektriciteitsnetwerk aangelegd.",
+      vraagtekst: "Beredeneer waarom de regionale ongelijkheid in landen in Sub-Sahara Afrika door de energietransitie kleiner kan worden.",
+      bronnen: [bron2025tv2("bron7")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["zonne-energie", "lokaal", "kleinschalig", "goedkoper", "overal"],
+        ["afgelegen", "perifer", "ontwikkelen", "zonder netwerk"]
+      ],
+      formuleerhint: "Koppel een kenmerk van zonne-energie uit bron 7 (schaal/netwerk) met 'zodat' aan kansen voor het platteland/afgelegen regio's.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Zonne-energie (wordt goedkoper en) kan op lokale / kleine schaal overal opgewekt worden." },
+        { punten: 1, beschrijving: "Zodat afgelegen / perifere regio's zich ook zonder landelijk fossiel netwerk kunnen ontwikkelen." }
+      ],
+      modelantwoord:
+        "[[Zonne-energie]] kan goedkoop en [[op lokale / kleine schaal]] overal worden opgewekt, {{zodat}} ook [[afgelegen / perifere gebieden]] zich (zonder landelijk elektriciteitsnetwerk) kunnen ontwikkelen en het verschil met steden kleiner wordt.",
+      examentip: "Maak expliciet waarom het ontbreken van een groot netwerk geen belemmering meer is."
+    },
+    {
+      id: "vwo-2025-tv2-vr08",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Energietransitie in Sub-Sahara Afrika",
+      vraagnummer: 8,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 7.",
+      vraagtekst: "Geef aan waarom de energietransitie op lokale schaal kan bijdragen aan een gezondere leefomgeving.",
+      bronnen: [bron2025tv2("bron7")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["luchtvervuiling", "hout", "mest", "kerosine", "rook", "afnemen"]],
+      formuleerhint: "Lees in alinea 1 van bron 7 welke brandstoffen huishoudens nu nog gebruiken.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Door de energietransitie neemt luchtvervuiling (door verbranding van hout / mest / kerosine) af." }
+      ],
+      modelantwoord:
+        "Door de overstap op zonne-energie neemt de [[luchtvervuiling]] door het verbranden van [[hout, mest of kerosine]] af.",
+      examentip: "Noem zowel het effect (minder luchtvervuiling) als de oude vervuilende bronnen uit bron 7."
+    },
+    {
+      id: "vwo-2025-tv2-vr09",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 2 · Energietransitie in Sub-Sahara Afrika",
+      vraagnummer: 9,
+      domein: "Wereld",
+      subdomein: "B · Wereld",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik bron 7.",
+      vraagtekst: "Leg uit dat de energietransitie bodemerosie kan tegengaan.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron7")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["houtkap", "ontbossing", "minder afhankelijk", "zonne-energie"],
+        ["boomwortels", "bodem vasthouden", "bodemerosie"]
+      ],
+      formuleerhint: "Gebruik de keten: zonne-energie → effect op houtkap → rol van wortels in de bodem.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Met zonne-energie zijn mensen minder afhankelijk van houtkap / ontbossing (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor boomwortels de bodem beter blijven vasthouden en bodemerosie wordt tegengegaan (gevolg)." }
+      ],
+      modelantwoord:
+        "Met toegang tot [[zonne-energie]] zijn huishoudens minder afhankelijk van [[houtkap / ontbossing]], {{waardoor}} [[boomwortels]] de bodem beter blijven vasthouden en bodemerosie wordt tegengegaan.",
+      examentip: "Sla de fysieke tussenstap ('boomwortels houden bodem vast') niet over."
+    },
+
+    // OPGAVE 3 — Rotsboog Azure Window in Malta (Aarde | 8 pt)
+    {
+      id: "vwo-2025-tv2-vr10",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · Rotsboog Azure Window in Malta",
+      vraagnummer: 10,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Beschrijf",
+      examenwerkwoord: "Beschrijf",
+      context: "Gebruik bron 8 en het kaartenkatern. Malta is ontstaan door tektonische krachten in het Middellandse Zeegebied.",
+      vraagtekst: "Beschrijf in twee stappen het ontstaan van het eiland Malta. Ga in je beschrijving in op de betrokken platen.",
+      bronnen: [bron2025tv2("bron8"), kaartenkatern2025tv2("kaart Aarde Platentektoniek (p. 10) en Middellandse Zeegebied (p. 8).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["afrikaanse", "euraziatische", "convergeren", "naar elkaar"],
+        ["zeebodem", "omhoog", "opheffing", "breuken", "boven zeespiegel"]
+      ],
+      formuleerhint: "Check de plaatnamen en pijlrichting rond Malta op kaart p. 10. Wat gebeurt er vervolgens met kalksteenlagen op de zeebodem?",
+      scorepunten: [
+        { punten: 1, beschrijving: "De Afrikaanse en Euraziatische plaat convergeren / bewegen naar elkaar toe." },
+        { punten: 1, beschrijving: "Daardoor zijn delen van de zeebodem (langs breuken) omhooggeduwd tot boven zeeniveau." }
+      ],
+      modelantwoord:
+        "1. De [[Afrikaanse plaat]] en de [[Euraziatische plaat]] [[convergeren]] (bewegen naar elkaar toe).\n2. {{Hierdoor}} zijn delen van de [[zeebodem]] (langs breuken) [[omhooggeduwd]] tot boven de zeespiegel.",
+      examentip: "Gebruik exact de kaartnamen uit het kaartenkatern (Afrikaanse en Euraziatische plaat)."
+    },
+    {
+      id: "vwo-2025-tv2-vr11",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · Rotsboog Azure Window in Malta",
+      vraagnummer: 11,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Beschrijf",
+      examenwerkwoord: "Beschrijf",
+      context: "Gebruik bron 8. De kalkstenen rotsboog werd verzwakt door twee exogene processen vanuit zee.",
+      vraagtekst: "Beschrijf aan de hand van twee exogene processen vanuit zee waardoor de rotsboog verzwakte en uiteindelijk instortte.",
+      bronnen: [bron2025tv2("bron8")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["golven", "erosie", "erodeerden", "onderkant", "basis"],
+        ["chemische verwering", "oplossen", "kalksteen"]
+      ],
+      formuleerhint: "Noem zowel het mechanische proces van slaande golven als het chemische proces dat kalksteen aantast.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Golven erodeerden de onderkant / basis van de rotsboog." },
+        { punten: 1, beschrijving: "Door (chemische) verwering loste de kalksteen aan de onderkant / basis op." }
+      ],
+      modelantwoord:
+        "1. [[Erosie]]: golven schuurden en sloegen de onderkant/basis van de rotsboog weg.\n2. [[(Chemische) verwering]]: zeewater loste de [[kalksteen]] aan de basis langzaam op.",
+      examentip: "Verwar erosie (wegslijten/afvoer) niet met verwering (afbraak/oplossen op de plek zelf)."
+    },
+    {
+      id: "vwo-2025-tv2-vr12",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · Rotsboog Azure Window in Malta",
+      vraagnummer: 12,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik het kaartenkatern. Het Middellandse Zeegebied krijgt in herfst en winter vaak storm en veel neerslag.",
+      vraagtekst: "Leg uit dat door de verandering van de luchtdruk in de herfst- en wintermaanden in het Middellandse Zeegebied veel neerslag kan vallen.\nJe uitleg moet een oorzaak-gevolg bevatten.",
+      bronnen: [kaartenkatern2025tv2("kaart Aarde Luchtdruk en wind (p. 11) en Middellandse Zeegebied (p. 8).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["luchtdruk lager", "hogedrukgebied", "zuiden verschoven"],
+        ["lagedrukgebieden", "depressies", "atlantische oceaan", "binnendringen"]
+      ],
+      formuleerhint: "Wat gebeurt er in herfst/winter met het subtropisch hogedrukgebied, en welke neerslagsystemen krijgen daardoor vrij spel vanaf de oceaan?",
+      scorepunten: [
+        { punten: 1, beschrijving: "In herfst/winter ligt het hogedrukgebied zuidelijker / is de luchtdruk boven de Middellandse Zee lager dan in de zomer (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor lagedrukgebieden / depressies vanaf de Atlantische Oceaan kunnen binnendringen (gevolg)." }
+      ],
+      modelantwoord:
+        "In de herfst- en wintermaanden schuift het [[hogedrukgebied naar het zuiden]] (lagere luchtdruk boven het Middellandse Zeegebied), {{waardoor}} [[lagedrukgebieden / depressies]] vanaf de [[Atlantische Oceaan]] het gebied kunnen binnendringen en neerslag brengen.",
+      examentip: "Vergelijk expliciet met de zomer (hogedrukgebied schuift in de winter weg)."
+    },
+    {
+      id: "vwo-2025-tv2-vr13",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 3 · Rotsboog Azure Window in Malta",
+      vraagnummer: 13,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik het kaartenkatern. Ondanks gemiddeld 600 mm neerslag per jaar kampt Malta met waterschaarste.",
+      vraagtekst: "Geef\n• een kenmerk van kalksteen waardoor Malta te maken heeft met waterschaarste;\n• nog een andere oorzaak vanuit de dimensie natuur waardoor Malta te maken heeft met waterschaarste.",
+      bronnen: [kaartenkatern2025tv2("kaart Middellandse Zeegebied (p. 8) en Aarde Luchtdruk en wind (p. 11).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["waterdoorlatend", "poreus", "sijpelt"],
+        ["winter", "verdampt", "klein eiland", "zoetwatervoorraad"]
+      ],
+      formuleerhint: "Wat doet kalksteen met regenwater dat op de bodem valt? En denk voor het tweede punt aan seizoen, verdamping of eilandgrootte.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Kalksteen is waterdoorlatend." },
+        { punten: 1, beschrijving: "Andere natuurlijke oorzaak: neerslag valt vooral in de winter; hoge verdamping in de zomer; kleine ondergrondse zoetwatervoorraad door klein eiland." }
+      ],
+      modelantwoord:
+        "• Kenmerk kalksteen: kalksteen is [[waterdoorlatend]].\n• Andere oorzaak (natuur): veel neerslag valt alleen in de [[wintermaanden]] (of: hoge [[verdamping]] in de zomer / kleine ondergrondse [[zoetwatervoorraad]] op een klein eiland).",
+      examentip: "Gebruik precies één extra oorzaak bij het tweede bolletje."
+    },
+
+    // OPGAVE 4 — Landschapszones en geofactoren (Aarde | 10 pt)
+    {
+      id: "vwo-2025-tv2-vr14",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Landschapszones en geofactoren",
+      vraagnummer: 14,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 9 en het kaartenkatern. De zes landschapszones zijn: polair, boreaal, gematigd, subtropisch, (semi-)aride en tropisch.",
+      vraagtekst: "Van welke twee landschapszones staat er geen foto in bron 9?",
+      bronnen: [bron2025tv2("bron9"), kaartenkatern2025tv2("kaart Aarde Landschapszones (p. 12).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["gematigde"], ["subtropische"]],
+      formuleerhint: "Benoem eerst de vier foto's in bron 9 (savanne, naaldbos/taiga, steppe/(semi-)aride, toendra) en streep ze weg uit de lijst van zes.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Gematigde zone." },
+        { punten: 1, beschrijving: "Subtropische zone." }
+      ],
+      modelantwoord: "De twee ontbrekende landschapszones zijn de [[gematigde zone]] en de [[subtropische zone]].",
+      examentip: "Streep alle vier de zichtbare foto's zorgvuldig weg: rechtsboven = boreaal (taiga), rechtsonder = polair (toendra), linksboven = tropisch (savanne), linksonder = (semi-)aride."
+    },
+    {
+      id: "vwo-2025-tv2-vr15",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Landschapszones en geofactoren",
+      vraagnummer: 15,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 3,
+      vraagtype: "Toon aan",
+      examenwerkwoord: "Toon",
+      context: "Gebruik de bronnen 10a en 10b.",
+      vraagtekst:
+        "Toon in drie stappen aan waardoor de grenzen tussen gebieden met een A- en B-klimaat door klimaatverandering minder verschuiven dan de grenzen tussen klimaatgebieden op hogere breedten.\nGa in op: het verschil waarop beide typen grenzen gebaseerd zijn en de invloed van klimaatverandering daarop.",
+      bronnen: [bron2025tv2("bron10a"), bron2025tv2("bron10b")],
+      checks: { oorzaakGevolg: true, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [
+        ["droogte-index", "neerslag", "verdamping"],
+        ["temperatuur", "c-", "d-", "e-"],
+        ["temperatuurstijging", "mondiaal", "variabeler", "verschuiven"]
+      ],
+      formuleerhint: "Stap 1: waar hangt A/B van af? Stap 2: waar hangen C/D/E van af? Stap 3: hoe eenduidig verandert elk van die factoren bij klimaatverandering?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Grens tussen A- en B-klimaat is gebaseerd op droogte-index / verhouding neerslag en (potentiële) verdamping." },
+        { punten: 1, beschrijving: "Grens tussen C-, D- en E-klimaat (hogere breedten) is gebaseerd op temperatuur." },
+        { punten: 1, beschrijving: "Klimaatverandering geeft wereldwijd een duidelijke temperatuurstijging (terwijl neerslagveranderingen variabeler/minder eenduidig zijn)." }
+      ],
+      modelantwoord:
+        "1. De grens tussen [[A- en B-klimaat]] berust op de [[droogte-index]] (neerslag vs. verdamping).\n2. De grenzen tussen [[C-, D- en E-klimaten]] berusten op [[temperatuurverschillen]].\n3. Klimaatverandering leidt wereldwijd eenduidig tot [[temperatuurstijging]], {{terwijl}} veranderingen in neerslag variabeler zijn — {{waardoor}} de grenzen op hogere breedten sterker verschuiven.",
+      examentip: "Gebruik het vakbegrip 'droogte-index' voor de grens met de B-klimaten."
+    },
+    {
+      id: "vwo-2025-tv2-vr16",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Landschapszones en geofactoren",
+      vraagnummer: 16,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Klimaat en reliëf zijn twee geofactoren die elkaar beïnvloeden.",
+      vraagtekst: "Geef twee manieren waarop reliëf het klimaat beïnvloedt.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["hooggelegen", "kouder", "temperatuur"],
+        ["stuwingsregen", "lijzijde", "loefzijde", "gebergte"]
+      ],
+      formuleerhint: "Denk aan het effect van een gebergte op zowel de temperatuur als de neerslagverdeling.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Hooggelegen gebieden zijn kouder dan laaggelegen gebieden." },
+        { punten: 1, beschrijving: "Door gebergten ontstaat stuwingsneerslag / een loefzijde en een lijzijde (regenschaduw)." }
+      ],
+      modelantwoord:
+        "1. [[Hooggelegen gebieden]] zijn kouder {{dan}} laaggelegen gebieden.\n2. Gebergten veroorzaken [[stuwingsregens]] aan de [[loefzijde]] en droogte aan de [[lijzijde]] (regenschaduw).",
+      examentip: "Eén temperatuurfactor + één neerslagfactor geeft altijd twee duidelijk onderscheiden punten."
+    },
+    {
+      id: "vwo-2025-tv2-vr17",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 4 · Landschapszones en geofactoren",
+      vraagnummer: 17,
+      domein: "Aarde",
+      subdomein: "C · Aarde",
+      punten: 3,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Sommige aardwetenschappers pleiten voor het Antropoceen vanwege de grote menselijke invloed op geofactoren.",
+      vraagtekst: "Geef drie argumenten waarom de mens tegenwoordig als belangrijke geofactor gezien wordt. Gebruik drie verschillende geofactoren.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["plastic", "sediment", "gesteente", "broeikasgas", "klimaat"],
+        ["bodem", "uitgeput", "vervuild", "dammen", "rivier", "grondwater"],
+        ["vegetatie", "uitsterven", "flora", "fauna", "leefomgeving"]
+      ],
+      formuleerhint: "Kies drie duidelijk verschillende geofactoren uit: gesteenten/reliëf, klimaat/lucht, bodem, water, flora/fauna.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Eerste juist argument (uit bijv. gesteenten/reliëf: plastic/fosfaten in nieuw sediment; klimaat/lucht: broeikasgassen; bodem: uitputting/vervuiling; water: dammen/grondwater; flora/fauna: vegetatie verwijderen/uitsterven)." },
+        { punten: 1, beschrijving: "Tweede juist argument vanuit een andere geofactor. (Opmerking CV: namen van de geofactoren hoeven niet expliciet genoemd te worden.)" },
+        { punten: 1, beschrijving: "Derde juist argument vanuit nog een andere geofactor." }
+      ],
+      modelantwoord:
+        "1. (Klimaat & lucht) Uitstoot van [[broeikasgassen]] versterkt het broeikaseffect.\n2. (Water) Aanleg van [[dammen]] en oppompen van [[grondwater]] verandert de loop en voorraad van water.\n3. (Flora & fauna) Verwijderen van [[vegetatie]] en verlies aan leefgebied leidt tot uitsterven van soorten (ook goed: plastic/fosfaten in nieuw sediment of bodemvervuiling).",
+      examentip: "Het noemen van de geofactor tussen haakjes helpt jou controleren dat je echt drie verschillende kiest."
+    },
+
+    // OPGAVE 5 — De Andes in Chili en Argentinië (Gebieden | 9 pt)
+    {
+      id: "vwo-2025-tv2-vr18",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · De Andes in Chili en Argentinië",
+      vraagnummer: 18,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Noteer",
+      context: "Gebruik de bronnen 11 en 12 en het kaartenkatern. De drie klimaatgrafieken in bron 12 horen bij Antofagasta (1), San Pedro de Atacama (2) en Fuerte Esperanza (3).",
+      vraagtekst: "Noteer de namen van deze drie plaatsen en schrijf achter elke plaats de letter van de juiste klimaatgrafiek.",
+      bronnen: [bron2025tv2("bron11"), bron2025tv2("bron12"), kaartenkatern2025tv2("kaart Zuid-Amerika (p. 6) en Zuid-Amerika Landschappen (p. 13).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["antofagasta", "san pedro", "fuerte esperanza"]],
+      aanvulling:
+        "Officieel CvTE-erratumblad (VW-0131-a-25-2-b-E): op p. 11 van het bronnenboekje moet bij bron 12 'Klimaatgrafieken van de drie plaatsen in bron 12' worden vervangen door 'Klimaatgrafieken van de drie plaatsen in bron 11'.",
+      formuleerhint: "Gebruik twee ankers: welke plaats ligt ten oosten van de Andes (zomerregen) en welke ligt het hoogst in het gebergte (lager temperatuurgemiddelde)?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Antofagasta (1) - a, San Pedro de Atacama (2) - c, Fuerte Esperanza (3) - b. (Opmerking CV: alleen bij alle drie juist 1 punt.)" }
+      ],
+      modelantwoord:
+        "Antofagasta (1): [[a]]\nSan Pedro de Atacama (2): [[c]]\nFuerte Esperanza (3): [[b]]",
+      examentip: "Fuerte Esperanza (b) ligt in de subtropische laagvlakte met zomerregen; San Pedro (c) ligt hoog in de Andes (koeler); Antofagasta (a) ligt aan de kust (zeer droog, vlakke lijn)."
+    },
+    {
+      id: "vwo-2025-tv2-vr19",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · De Andes in Chili en Argentinië",
+      vraagnummer: 19,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 3,
+      vraagtype: "Vergelijk",
+      examenwerkwoord: "Geef",
+      context: "Voor een deel van de kust van Chili vindt vlakke subductie plaats, waarbij actief vulkanisme ontbreekt.",
+      vraagtekst: "Geef\n• nog twee andere verschillen in de geologische gevolgen van vlakke subductie ten opzichte van normale subductie;\n• een oorzaak waardoor vlakke subductie plaatsvindt.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: false },
+      kernbegrippen: [
+        ["verder landinwaarts", "ondiep", "aardbeving"],
+        ["breed", "uitgestrekt", "hoogland"],
+        ["dichtheid", "laag", "jonge", "lithosfeer", "niet zwaar"]
+      ],
+      formuleerhint: "Denk bij gevolgen aan de plek/diepte van aardbevingen en de breedte van het gebergte. Bedenk voor de oorzaak waarom een jonge oceanische plaat minder steil wegzinkt.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Verschil 1: bij vlakke subductie vinden aardbevingen ook verder landinwaarts nog ondiep plaats." },
+        { punten: 1, beschrijving: "Verschil 2: bij vlakke subductie ontstaat een breed / uitgestrekt hoogland (in tegenstelling tot normale subductie)." },
+        { punten: 1, beschrijving: "Oorzaak: de dichtheid van de (jonge) oceanische lithosfeer is te laag / niet zwaar genoeg om steil de mantel in te duiken." }
+      ],
+      modelantwoord:
+        "• Verschil 1: bij vlakke subductie komen [[ondiepe aardbevingen]] ook verder landinwaarts voor.\n• Verschil 2: er ontstaat een [[breed / uitgestrekt hoogland]], {{in tegenstelling tot}} bij normale subductie.\n• Oorzaak: jonge oceanische lithosfeer heeft een te [[lage dichtheid]] om steil de mantel in getrokken te worden.",
+      examentip: "Maak het verschil tussen vlakke en normale subductie expliciet met 'in tegenstelling tot'."
+    },
+    {
+      id: "vwo-2025-tv2-vr20",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · De Andes in Chili en Argentinië",
+      vraagnummer: 20,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 2,
+      vraagtype: "Verklaar / Leg uit",
+      examenwerkwoord: "Leg",
+      context: "Gebruik bron 13 en het kaartenkatern. In de Atacamawoestijn wordt veel fast-fashionkleding gedumpt die nauwelijks vergaat.",
+      vraagtekst: "Leg uit dat de gedumpte kleding hier nauwelijks vergaat.\nJe uitleg moet een oorzaak-gevolgrelatie bevatten.",
+      bronnen: [bron2025tv2("bron13"), kaartenkatern2025tv2("kaart Zuid-Amerika (p. 6) en Aarde Luchtdruk en wind (p. 11).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["nauwelijks neerslag", "droog", "geen regen", "atacama"],
+        ["chemische verwering", "aangetast", "vergaat"]
+      ],
+      formuleerhint: "Koppel het neerslagkenmerk van de Atacamawoestijn met 'waardoor' aan het type verwering dat nodig is om materiaal af te breken.",
+      scorepunten: [
+        { punten: 1, beschrijving: "In de Atacamawoestijn valt nauwelijks neerslag (oorzaak)." },
+        { punten: 1, beschrijving: "Waardoor de kleding nauwelijks door (chemische) verwering wordt aangetast (gevolg)." }
+      ],
+      modelantwoord:
+        "In de Atacamawoestijn valt [[nauwelijks neerslag]], {{waardoor}} de gedumpte kleding nauwelijks wordt aangetast door [[(chemische) verwering]] en dus niet vergaat.",
+      examentip: "Gebruik de vakterm '(chemische) verwering' voor het afbraakproces."
+    },
+    {
+      id: "vwo-2025-tv2-vr21",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · De Andes in Chili en Argentinië",
+      vraagnummer: 21,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik het kaartenkatern. Het Andesgebergte is rijk aan ertsen.",
+      vraagtekst: "Geef de definitie van een erts.",
+      bronnen: [kaartenkatern2025tv2("kaart Zuid-Amerika Natuur (p. 14).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [["gesteente", "delfstof", "metaal", "bruikbare", "winbaar"]],
+      formuleerhint: "Zeg kort wanneer een gesteente economisch/technisch een 'erts' mag heten.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Een gesteente waaruit in bruikbare / winbare hoeveelheden een delfstof of metaal gewonnen kan worden." }
+      ],
+      modelantwoord: "Een erts is een [[gesteente]] waarin een [[delfstof / metaal]] in [[bruikbare (winbare) hoeveelheden]] voorkomt.",
+      examentip: "Het kernwoord 'bruikbare/winbare hoeveelheden' maakt het verschil tussen een gewoon gesteente en een erts."
+    },
+    {
+      id: "vwo-2025-tv2-vr22",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 5 · De Andes in Chili en Argentinië",
+      vraagnummer: 22,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik het kaartenkatern.",
+      vraagtekst: "Geef aan\n• waardoor in het Andesgebergte ertsen gevormd worden;\n• waardoor bauxiet niet in het Andesgebergte gevormd kan worden.",
+      bronnen: [kaartenkatern2025tv2("kaart Zuid-Amerika Natuur (p. 14) en Aarde Platentektoniek (p. 10).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["vulkanische activiteit", "stollen", "magma"],
+        ["bauxiet", "verwering", "oxidatie", "tropische bodems"]
+      ],
+      formuleerhint: "Vergelijk het ontstaansproces van metaalertsen in een subductiegebergte met het klimaat/bodemproces waarin bauxiet ontstaat.",
+      scorepunten: [
+        { punten: 1, beschrijving: "In het Andesgebergte worden ertsen gevormd door vulkanische activiteit / het stollen van magma." },
+        { punten: 1, beschrijving: "Bauxiet ontstaat door verwering / oxidatie in tropische bodems (en die ontbreken in het Andesgebergte)." }
+      ],
+      modelantwoord:
+        "• Ertsen in de Andes: ontstaan door [[vulkanische activiteit / stollen van magma]].\n• Geen bauxiet: bauxiet wordt gevormd door [[verwering / oxidatie in tropische bodems]], en die komen in het Andesgebergte niet voor.",
+      examentip: "Leg bij bauxiet altijd de koppeling met tropische bodems (warm en nat)."
+    },
+
+    // OPGAVE 6 — Ontginning van het Amazonegebied (Gebieden | 8 pt)
+    {
+      id: "vwo-2025-tv2-vr23",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · Ontginning van het Amazonegebied",
+      vraagnummer: 23,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 1,
+      vraagtype: "Toon aan",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 14. In Europa bestaan stereotiepe beelden over Zuid-Amerika.",
+      vraagtekst: "Met welk gegeven uit bron 14 wordt een economisch stereotiep beeld van Zuid-Amerika ontkracht?",
+      bronnen: [bron2025tv2("bron14")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [["manaus", "600 bedrijven", "eindproducten", "vrijhandelszone"]],
+      formuleerhint: "Lees in bron 14 wat de 600 bedrijven in Zone Franca de Manaus precies maken (grondstoffen of eindproducten?).",
+      scorepunten: [
+        { punten: 1, beschrijving: "Bij Manaus ligt een vrijhandelszone waar 600 bedrijven eindproducten (elektronica, motoren, chemie) produceren (tegenbeeld van alleen grondstoffenexport)." }
+      ],
+      modelantwoord:
+        "In de vrijhandelszone van [[Manaus]] produceren ongeveer [[600 bedrijven eindproducten]] (elektronica, motoren, chemische producten), {{terwijl}} het stereotiepe beeld is dat Zuid-Amerika alleen grondstoffen exporteert.",
+      examentip: "Noem het concrete getal (600) en het type product (eindproducten) direct uit bron 14."
+    },
+    {
+      id: "vwo-2025-tv2-vr24",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · Ontginning van het Amazonegebied",
+      vraagnummer: 24,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 2,
+      vraagtype: "Beredeneer",
+      examenwerkwoord: "Beredeneer",
+      context: "Gebruik het kaartenkatern. In de jaren 60 groeide de bevolking in het Andesgebergte van Colombia, Ecuador en Peru sterk.",
+      vraagtekst: "Beredeneer waarom juist die bevolkingsgroei aanleiding was om het Amazonegebied te gaan ontsluiten.",
+      bronnen: [kaartenkatern2025tv2("kaart Zuid-Amerika (p. 6) en Zuid-Amerika Landschappen (p. 13).")],
+      checks: { oorzaakGevolg: true, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["bevolkingsgroei", "draagkracht", "andes", "druk"],
+        ["begaanbaar", "bereikbaar", "dunbevolkt", "amazone", "leefgebied"]
+      ],
+      formuleerhint: "Gebruik het begrip 'draagkracht' voor het Andesgebergte en verbind dit met 'zodat' aan het Amazonegebied als nieuw woon-/landbouwgebied.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Bevolkingsgroei zette druk op de beperkte draagkracht van het Andesgebergte." },
+        { punten: 1, beschrijving: "Zodat door ontsluiting van het dunbevolkte Amazonegebied nieuwe leef-/vestigingsruimte beschikbaar kwam." }
+      ],
+      modelantwoord:
+        "De snelle [[bevolkingsgroei]] zette druk op de beperkte [[draagkracht]] van het Andesgebergte, {{zodat}} overheden het dunbevolkte [[Amazonegebied]] bereikbaar maakten als nieuw [[leefgebied]].",
+      examentip: "Het vakbegrip 'draagkracht' vat de schaarste aan ruimte en voedselproductie in het hooggebergte kernachtig samen."
+    },
+    {
+      id: "vwo-2025-tv2-vr25",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · Ontginning van het Amazonegebied",
+      vraagnummer: 25,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 1,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 14. Manaus ligt ruim 1.000 km landinwaarts maar fungeert toch als zeehaven.",
+      vraagtekst: "Geef aan waardoor Manaus toch als zeehaven kan fungeren.",
+      bronnen: [bron2025tv2("bron14")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["bevaarbaar", "zeeschepen", "amazone", "manaus"]],
+      formuleerhint: "Kijk in de legenda van bron 14 naar het symbool en de vaarweg tot aan Manaus.",
+      scorepunten: [
+        { punten: 1, beschrijving: "De Amazone is tot ver landinwaarts / tot en met Manaus bevaarbaar voor grote zeeschepen." }
+      ],
+      modelantwoord: "De Amazone is tot en met [[Manaus]] diep genoeg en [[bevaarbaar voor grote zeeschepen]].",
+      examentip: "Kort en direct is genoeg voor 1 punt."
+    },
+    {
+      id: "vwo-2025-tv2-vr26",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · Ontginning van het Amazonegebied",
+      vraagnummer: 26,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 2,
+      vraagtype: "Toon aan",
+      examenwerkwoord: "Toon",
+      context: "Gebruik bron 14 en het kaartenkatern.",
+      vraagtekst: "Toon met de kaart in bron 14 aan dat Brazilië economische ambities heeft op:\n• nationaal schaalniveau;\n• continentaal schaalniveau.",
+      bronnen: [bron2025tv2("bron14"), kaartenkatern2025tv2("kaart Zuid-Amerika (p. 6).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["steden", "verbonden", "spoor", "vaarwegen", "wegen", "binnen brazilie"],
+        ["grensregio", "vrijhandelsgebieden", "buurlanden"]
+      ],
+      formuleerhint: "Let op de twee kaartpatronen in bron 14: nieuwe verbindingen binnen het land zelf vs. de ligging van de vrijhandelsgebieden (R$).",
+      scorepunten: [
+        { punten: 1, beschrijving: "Nationaal: binnen Brazilië worden veel steden/regio's verbonden door (spoor-/vaar-)wegen." },
+        { punten: 1, beschrijving: "Continentaal: nieuwe vrijhandelsgebieden liggen in de grensregio's met buurlanden." }
+      ],
+      modelantwoord:
+        "• Nationaal: binnen Brazilië worden regio's en steden verbonden door nieuwe [[wegen, spoor- en vaarwegen]].\n• Continentaal: de nieuwe [[vrijhandelsgebieden]] (R$) liggen in de [[grensregio's]] met omringende Zuid-Amerikaanse landen.",
+      examentip: "Wijs echt iets aan wat je op de kaart van bron 14 ziet."
+    },
+    {
+      id: "vwo-2025-tv2-vr27",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 6 · Ontginning van het Amazonegebied",
+      vraagnummer: 27,
+      domein: "Gebieden",
+      subdomein: "D · Zuid-Amerika",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Brazilië wil zijn economische ambities op continentaal schaalniveau waarmaken, maar dat is lastig.",
+      vraagtekst: "Geef hiervoor twee redenen, elk vanuit een andere dimensie.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["andes", "amazone", "lastig te bereiken", "natuur", "barriere"],
+        ["instabiel", "politiek", "samenwerking", "moeilijk"]
+      ],
+      formuleerhint: "Combineer één fysiek-geografische barrière (natuur) met één bestuurlijke/politieke belemmering in Zuid-Amerika.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Natuur: (delen van) buurlanden zijn door het Andesgebergte en het Amazonegebied lastig te bereiken." },
+        { punten: 1, beschrijving: "Politiek: samenwerkingsverbanden tussen Zuid-Amerikaanse landen zijn vaak instabiel / komen moeilijk van de grond. (Opmerking CV: dimensies hoeven niet expliciet genoemd te worden.)" }
+      ],
+      modelantwoord:
+        "1. (Natuur) Buurlanden zijn door barrières als het [[Andesgebergte]] en het [[Amazonegebied]] lastig te bereiken.\n2. (Politiek) Samenwerkingsverbanden tussen Zuid-Amerikaanse landen zijn vaak [[instabiel]] en komen moeilijk op gang.",
+      examentip: "Door de dimensie kort erbij te zetten laat je meteen zien dat je twee verschillende kiest."
+    },
+
+    // OPGAVE 7 — Stadsherstel Amsterdam (Leefomgeving | 8 pt)
+    {
+      id: "vwo-2025-tv2-vr28",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Stadsherstel Amsterdam",
+      vraagnummer: 28,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 15. In de jaren 50 en 60 ging de Amsterdamse binnenstad economisch achteruit.",
+      vraagtekst: "Geef twee oorzaken van de economische achteruitgang van de Amsterdamse binnenstad in de jaren 50 en 60.",
+      bronnen: [bron2025tv2("bron15")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["bedrijvigheid", "werkgelegenheid", "verdween"],
+        ["welvarend", "trokken", "suburbanisatie", "stad uit"]
+      ],
+      formuleerhint: "Denk aan het proces van suburbanisatie in Nederland in de jaren 50/60: wie en wat vertrokken er uit het centrum?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Bedrijvigheid / werkgelegenheid verdween uit de binnenstad." },
+        { punten: 1, beschrijving: "Vooral welvarende mensen trokken uit de stad (suburbanisatie)." }
+      ],
+      modelantwoord:
+        "1. [[Bedrijvigheid / werkgelegenheid]] verdween uit de binnenstad.\n2. Vooral [[welvarende bewoners]] trokken weg uit de stad (suburbanisatie).",
+      examentip: "Suburbanisatie had zowel een woon- als een werkcomponent; benoem ze allebei."
+    },
+    {
+      id: "vwo-2025-tv2-vr29",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Stadsherstel Amsterdam",
+      vraagnummer: 29,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "In de jaren 50 en 60 werd een aantal Amsterdamse grachten gedempt.",
+      vraagtekst: "Geef aan\n• waarom deze grachten toen werden gedempt;\n• waarom het dempen van grachten uiteindelijk leidde tot een achteruitgang van de leefbaarheid in de stad.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["infrastructuur", "wegen", "parkeer", "auto"],
+        ["onveiligheid", "vervuiling", "geluidsoverlast", "hitte-eiland", "asfalt"]
+      ],
+      formuleerhint: "Waar maakte water in de jaren 50/60 plaats voor, en welk nadeel geeft dat voor verkeersoverlast of stadsklimaat?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Grachten maakten plaats voor infrastructuur (wegen en parkeerruimte)." },
+        { punten: 1, beschrijving: "Leefbaarheid: toename onveiligheid / vervuiling / geluidsoverlast door auto's — OF: water werd asfalt, waardoor het hitte-eilandeffect toenam." }
+      ],
+      modelantwoord:
+        "• Reden dempen: grachten moesten plaatsmaken voor [[infrastructuur]] (wegen en parkeerruimte).\n• Gevolg leefbaarheid: meer auto's leidden tot [[onveiligheid, vervuiling en geluidsoverlast]] (of: asfalt in plaats van water versterkte het [[hitte-eilandeffect]]).",
+      examentip: "Het begrip 'hitte-eilandeffect' is een uitstekend vakbegrip bij het vervangen van water door steen/asfalt."
+    },
+    {
+      id: "vwo-2025-tv2-vr30",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Stadsherstel Amsterdam",
+      vraagnummer: 30,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 1,
+      vraagtype: "Vergelijk",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 15.",
+      vraagtekst: "Geef aan waarin de werkwijze van Stadsherstel Amsterdam verschilt van de manier waarop herstructurering in Nederlandse steden meestal tot stand komt.",
+      bronnen: [bron2025tv2("bron15")],
+      checks: { oorzaakGevolg: false, vergelijking: true, bronverwijzing: true },
+      kernbegrippen: [["burgers", "gemeente", "bedrijfsleven", "in handen"]],
+      formuleerhint: "Kijk in de eerste alinea van bron 15 wie Stadsherstel heeft opgericht en vergelijk dat met de gebruikelijke partijen.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Renovaties zijn bij Stadsherstel Amsterdam in handen van burgers (in plaats van gemeente of bedrijfsleven/projectontwikkelaars)." }
+      ],
+      modelantwoord:
+        "Bij Stadsherstel Amsterdam zijn renovaties in handen van [[burgers]], {{in plaats van}} de [[gemeente of het bedrijfsleven]] (projectontwikkelaars).",
+      examentip: "Benoem bij een verschilvraag altijd beide partijen."
+    },
+    {
+      id: "vwo-2025-tv2-vr31",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 7 · Stadsherstel Amsterdam",
+      vraagnummer: 31,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 3,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik de bronnen 15 en 16. De Hallen werd gerestaureerd en veranderd in een centrum voor media, cultuur, eten en ambachten.",
+      vraagtekst: "Geef aan\n• waarom de oorspronkelijke plannen tot weerstand van de lokale bevolking leidden;\n• welk sociaaleconomisch proces door de restauratie in gang werd gezet;\n• welk gevolg dit proces had voor de oorspronkelijke bewoners.",
+      bronnen: [bron2025tv2("bron15"), bron2025tv2("bron16")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["uitgaanscentr", "geluidsoverlast", "drukte"],
+        ["gentrificatie"],
+        ["huurprijzen", "stegen", "verdreven", "voorzieningen"]
+      ],
+      formuleerhint: "Lees het oorspronkelijke plan voor De Hallen in bron 15 en noem daarna het bekende stedelijke opwaardeer- en verdringingsproces.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Uitgaanscentrum kan leiden tot (geluids)overlast / drukte in de buurt." },
+        { punten: 1, beschrijving: "Gentrificatie." },
+        { punten: 1, beschrijving: "Gevolg: stijgende (huur)prijzen / verdrijving oorspronkelijke bewoners / voorzieningen die niet meer aansluiten." }
+      ],
+      modelantwoord:
+        "• Weerstand: het oorspronkelijke plan (groot [[uitgaanscentrum]]) zou [[(geluids)overlast / drukte]] geven.\n• Proces: [[gentrificatie]].\n• Gevolg: stijgende [[(huur)prijzen]], waardoor oorspronkelijke bewoners werden [[verdreven]] (of voorzieningen die niet meer aansloten bij hun wensen).",
+      examentip: "Gentrificatie is een veelgevraagd kernbegrip bij stedelijke transformatie en verdringing."
+    },
+
+    // OPGAVE 8 — Stormvloedkeringen in Nederland (Leefomgeving | 9 pt)
+    {
+      id: "vwo-2025-tv2-vr32",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · Stormvloedkeringen in Nederland",
+      vraagnummer: 32,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context:
+        "Gebruik de bronnen 17 en 18 en het kaartenkatern.\nUitspraak 1: aangelegd naar aanleiding van de overstromingen in 1995.\nUitspraak 2: beschermt het laagstgelegen gebied van Nederland en sluit eerder dan de Maeslantkering.",
+      vraagtekst: "Geef aan\n• op welke stormvloedkering uit bron 18 uitspraak 1 van toepassing is;\n• op welke stormvloedkering uit bron 17 uitspraak 2 van toepassing is.",
+      bronnen: [bron2025tv2("bron17"), bron2025tv2("bron18"), kaartenkatern2025tv2("kaart Nederland (p. 9).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [["kromme nol"], ["hollandsche ijsselkering"]],
+      formuleerhint: "Kijk naar de vier foto's in bron 18 (welke ligt langs een rivier in Brabant?) en op bron 17 welke kering direct achter de Maeslantkering ligt.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Uitspraak 1: Kromme Nol." },
+        { punten: 1, beschrijving: "Uitspraak 2: Hollandsche IJsselkering." }
+      ],
+      modelantwoord: "Uitspraak 1: [[Kromme Nol]] (bron 18).\nUitspraak 2: [[Hollandsche IJsselkering]] (bron 17).",
+      examentip: "Kromme Nol (6) ligt langs de Maas; de Hollandsche IJsselkering (3) beschermt Zuid-Holland (laagste punt bij Nieuwerkerk a/d IJssel)."
+    },
+    {
+      id: "vwo-2025-tv2-vr33",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · Stormvloedkeringen in Nederland",
+      vraagnummer: 33,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 3,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "In de Zuidwestelijke Delta neemt het overstromingsrisico sterk toe als drie natuurlijke omstandigheden samenvallen.",
+      vraagtekst: "Geef de drie natuurlijke omstandigheden die, als ze tegelijkertijd plaatsvinden, leiden tot een vergroot overstromingsrisico in de Zuidwestelijke Delta.",
+      bronnen: [],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: false },
+      kernbegrippen: [
+        ["springtij"],
+        ["noordwesterstorm"],
+        ["piekafvoer", "rivieren", "hoge rivierafvoer"]
+      ],
+      formuleerhint: "Combineer de factor van de maan/getij, de factor van de wind op de Noordzee en de factor vanuit de rivieren.",
+      scorepunten: [
+        { punten: 1, beschrijving: "Springtij." },
+        { punten: 1, beschrijving: "Een (zeer zware) noordwesterstorm." },
+        { punten: 1, beschrijving: "Piekafvoeren van de rivieren." }
+      ],
+      modelantwoord: "1. [[Springtij]]\n2. Een (zeer zware) [[noordwesterstorm]]\n3. [[Piekafvoeren]] van de rivieren",
+      examentip: "Zeg specifiek 'noordwesterstorm' (niet alleen 'storm') en 'springtij' (niet alleen 'vloed')."
+    },
+    {
+      id: "vwo-2025-tv2-vr34",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · Stormvloedkeringen in Nederland",
+      vraagnummer: 34,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 17 en het kaartenkatern. Stormvloedkeringen zijn duurder dan gesloten dammen.",
+      vraagtekst: "Geef vanuit twee verschillende dimensies een reden waarom de Nederlandse overheid in de Zuidwestelijke Delta toch voor stormvloedkeringen gekozen heeft.",
+      bronnen: [bron2025tv2("bron17"), kaartenkatern2025tv2("kaart Nederland (p. 9).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["haven", "scheepvaart", "economisch", "bereikbaar"],
+        ["ecologisch", "brakwater", "getijde", "natuur"]
+      ],
+      formuleerhint: "Kijk naar de belangrijkste havenroute (economisch) én naar het bijzondere zout-zoet/getijdenmilieu (natuur).",
+      scorepunten: [
+        { punten: 1, beschrijving: "Economisch: havengebieden / scheepvaartroutes blijven goed bereikbaar." },
+        { punten: 1, beschrijving: "Natuur: delen van de Zuidwestelijke Delta behouden hun ecologische waarde / brakwatermilieu / getijdewerking. (Opmerking CV: dimensies hoeven niet expliciet genoemd te worden.)" }
+      ],
+      modelantwoord:
+        "1. (Economisch) [[Havengebieden / scheepvaartroutes]] (zoals Rotterdam) blijven open en bereikbaar.\n2. (Natuur) Grote delen van de delta behouden hun [[getijdewerking / brakwatermilieu]] en ecologische waarde.",
+      examentip: "Met een beweegbare kering kies je bewust voor veiligheid én behoud van scheepvaart + natuur."
+    },
+    {
+      id: "vwo-2025-tv2-vr35",
+      isVoorbeeld: false,
+      jaar: 2025,
+      tijdvak: "Tijdvak 2",
+      opgaveTitel: "Opgave 8 · Stormvloedkeringen in Nederland",
+      vraagnummer: 35,
+      domein: "Leefomgeving",
+      subdomein: "E · Leefomgeving",
+      punten: 2,
+      vraagtype: "Noem",
+      examenwerkwoord: "Geef",
+      context: "Gebruik bron 17 en het kaartenkatern. De Afsluitdijk blijft na de renovatie een gesloten dam met sluizen.",
+      vraagtekst: "Geef twee redenen waarom de Afsluitdijk een gesloten dam moet blijven.",
+      bronnen: [bron2025tv2("bron17"), kaartenkatern2025tv2("kaart Nederland (p. 9).")],
+      checks: { oorzaakGevolg: false, vergelijking: false, bronverwijzing: true },
+      kernbegrippen: [
+        ["drinkwater", "ijsselmeer", "buffer", "zoetwater"],
+        ["verzilting", "tegengaan", "laag nederland"]
+      ],
+      formuleerhint: "Waarom is het cruciaal dat het IJsselmeer zoet blijft in plaats van zout/brak zeewater binnen te laten?",
+      scorepunten: [
+        { punten: 1, beschrijving: "Het IJsselmeer is een belangrijke nationale drinkwaterbuffer (zoetwatervoorraad)." },
+        { punten: 1, beschrijving: "Het zoete water helpt verzilting in Laag-Nederland / rond het IJsselmeer tegen te gaan." }
+      ],
+      modelantwoord:
+        "1. Het IJsselmeer vormt een belangrijke nationale [[drinkwaterbuffer]] / zoetwatervoorraad.\n2. Het zoete water gaat [[verzilting]] in Laag-Nederland en rond het IJsselmeer tegen.",
+      examentip: "Noem precies twee functies van het zoete IJsselmeer."
     }
   ];
 })();

@@ -146,7 +146,7 @@ window.CURRICULUM_DATA = [
             title: 'Loop van de rivier 3D (Stroomgebied van de Rijn)',
             url: 'rivier-stroomgebied-3d/index.html',
             type: '3D-model',
-            note: 'Van Alpen tot Noordzee: extra ruime midden- en benedenloop met meanders, natuurlijke delta vs. gekanaliseerd, seizoensregime, verval & verhang berekenen en oefenvragen'
+            note: 'Van Alpen tot Noordzee: waterscheiding, Bodensee, meanders & hoefijzermeer, natuurlijke delta vs. gekanaliseerd, verval & verhang berekenen, Meander- & Rivierbalans-lab en oefenvragen'
           },
           {
             title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',
@@ -310,13 +310,13 @@ window.CURRICULUM_DATA = [
             title: 'HAVO Aardrijkskunde Eindexamentrainer',
             url: 'havo-examentrainer/index.html',
             type: 'Open examentrainer',
-            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 100 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
+            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1 & TV2, 2026 TV1 & TV2 — 132 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
           },
           {
             title: 'VWO Aardrijkskunde Eindexamentrainer',
             url: 'vwo-examentrainer/index.html',
             type: 'Open examentrainer',
-            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1, 2026 TV1 & TV2 — 99 vragen, incl. spiekkaart & voortgang)'
+            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1 & TV2, 2026 TV1 & TV2 — 134 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
           }
         ]
       }

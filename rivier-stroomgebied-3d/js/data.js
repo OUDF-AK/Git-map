@@ -9,11 +9,12 @@
   'use strict';
 
   const LEARNING_GOALS = [
-    'Uitleggen wat een stroomgebied en een stroomstelsel zijn en hoe zijrivieren de Rijn voeden.',
+    'Uitleggen wat een stroomgebied, stroomstelsel en waterscheiding zijn en hoe zijrivieren de Rijn voeden.',
+    'Het verschil tussen endogene en exogene krachten en het proces verwering → erosie → sedimentatie uitleggen.',
     'De kenmerken van bovenloop, middenloop en benedenloop van de Rijn onderscheiden op basis van verhang en stroomsnelheid.',
-    'Verklaren waarom diepte-erosie (V-dal) in de Alpen overheerst en sedimentatie (delta) in Nederland.',
-    'Beschrijven hoe meanders, stootoevers, glij-oevers en hoefijzermeren ontstaan.',
-    'De effecten van rivierkanalisatie op stroomsnelheid, hoogwaterrisico, bodemdaling en natuur in de benedenloop uitleggen.',
+    'Verklaren hoe diepte-erosie (V-dal vs. U-dal) in de Alpen overheerst en sedimentatie (delta) in Nederland.',
+    'Beschrijven hoe meanders vanuit een kleine verstoring groeien (stoot- & glij-oever) en een hoefijzermeer ontstaat.',
+    'Met de rivierbalans (dynamisch evenwicht) uitleggen waarom kanalisatie of een stuwdam extra erosie veroorzaakt.',
     'Uitleggen waarom de Rijn een gemengde rivier is met een gelijkmatig regime door smelt- en regenwater.'
   ];
 
@@ -29,14 +30,14 @@
       targetProgress: 0.0,
       zoneKey: 'all',
       cameraPreset: 'overzicht',
-      summary: 'Een stroomgebied is het hele gebied waaruit een rivier en al haar zijrivieren regen- en smeltwater opvangen.',
-      detail: 'De Rijn ontspringt hoog in de Zwitserse Alpen (Gotthardmassief) en stroomt door Zwitserland, Duitsland en Nederland naar de Noordzee. Binnen het stroomgebied van ca. 185.000 km² maken we onderscheid tussen de bovenloop, middenloop en benedenloop.',
+      summary: 'Een stroomgebied is het hele gebied waaruit een rivier en al haar zijrivieren regen- en smeltwater opvangen, begrensd door de waterscheiding.',
+      detail: 'De Rijn ontspringt hoog in de Zwitserse Alpen (Gotthardmassief) en stroomt door Zwitserland, Duitsland en Nederland naar de Noordzee. Exogene krachten (verwering → erosie → transport → sedimentatie) breken het gebergte dat door endogene krachten is opgebouwd langzaam weer af.',
       points: [
-        'Al het regen- en smeltwater uit het hele rivierbekken verzamelt zich via beken en zijrivieren in de Rijn.',
-        'Grote zijrivieren zoals de Aare, Main en Moezel voeren water vanuit het heuvelland naar de hoofdrivier.',
-        'Van bron tot monding daalt de Rijn ruim 2.300 meter, waardoor landschap en rivierprocessen sterk veranderen.'
+        'De amberkleurige waterscheiding op de berg- en heuvelkammen bepaalt naar welk stroomgebied regenwater wegstroomt.',
+        'Exogene krachten (water, ijs, wind) schuren het landschap af en leggen zand en klei lagerop weer neer.',
+        'Grote zijrivieren zoals de Aare, Main en Moezel voeren water aan over een hoogteverschil van ruim 2.300 meter.'
       ],
-      terms: ['Stroomgebied', 'Stroomstelsel', 'Brongebied', 'Zijrivier']
+      terms: ['Stroomgebied', 'Stroomstelsel', 'Waterscheiding', 'Exogene krachten', 'Brongebied', 'Zijrivier']
     },
     {
       index: 1,
@@ -49,13 +50,13 @@
       zoneKey: 'bovenloop',
       cameraPreset: 'bovenloop',
       summary: 'In de Alpen heeft de Rijn een groot verhang en een hoge stroomsnelheid. Hier overheerst sterke verticale diepte-erosie.',
-      detail: 'Smeltwater van Alpengletsjers en bergneerslag verzamelen zich in wilde bergbeken (Voorrijn en Achterrijn). Het snelstromende water sleurt zware keien en grof grind mee, die als schuurpapier een smal, steil V-dal uitschuren. Bij het verlaten van het gebergte blijft het grofste puin achter in een puinwaaier.',
+      detail: 'Eerst breekt verwering (vorst, zon en wortels) het gesteente ter plekke in stukken. Daarna nemen gletsjer- en bergbeken die keien en grof grind mee als schuurpapier, waardoor een smal, steil V-dal ontstaat (anders dan een breed U-dal van een gletsjer).',
       points: [
-        'Groot verhang (> 5 m per km) en hoge stroomsnelheid door het steile bergreliëf.',
-        'Sterke diepte-erosie zaagt een scherp V-dal met steile rotswanden uit.',
-        'Transport van grof sediment: hoekige rotsblokken, keien en grof grind.'
+        'Verwering maakt steen los; erosie neemt het losse materiaal mee en schuurt de bodem uit.',
+        'Groot verhang (> 5 m per km) vormt een smal V-dal (rivier), in tegenstelling tot een breed U-dal (gletsjer).',
+        'Bij het verlaten van het gebergte blijft het grofste puin achter in een puinwaaier (en in het Bodenmeer).'
       ],
-      terms: ['Bovenloop', 'Brongebied', 'Diepte-erosie & V-dal', 'Verhang', 'Puinwaaier']
+      terms: ['Bovenloop', 'Verwering', 'Brongebied', 'Diepte-erosie & V-dal', 'Verhang', 'Puinwaaier']
     },
     {
       index: 2,
@@ -67,14 +68,14 @@
       targetProgress: 0.44,
       zoneKey: 'middenloop',
       cameraPreset: 'middenloop',
-      summary: 'In het Duitse heuvelland neemt het verhang af. Erosie en sedimentatie wisselen elkaar af, waardoor brede meanders en hoefijzermeren ontstaan.',
-      detail: 'Zodra de Rijn het hooggebergte verlaat, wordt het dal breder en voegen grote zijrivieren zoals de Aare, Main en Moezel zich bij de stroom. Het water stroomt rustiger en begint zijdelings te slingeren: in de buitenbocht schuurt de oever weg (stootoever), terwijl in de luwe binnenbocht zand bezinkt (glij-oever).',
+      summary: 'In het vlakke heuvelland is een rechte rivier onstabiel: één kleine verstoring start een zelfversterkende kettingreactie van steeds grotere meanders.',
+      detail: 'Zodra een steen of hol de stroom iets opzij duwt, wordt het water in de buitenbocht dieper en sneller (stootoever → erosie) en in de binnenbocht ondieper en trager (glij-oever → zandbank). Bochten groeien vaak tot ca. 6× de rivierbreedte voordat een meanderhals doorbreekt en een hoefijzermeer overblijft.',
       points: [
-        'Matig verhang (ca. 0,2 – 0,8 m/km): evenwicht tussen erosie, transport en sedimentatie.',
-        'Zijdelingse erosie in buitenbochten en zandafzetting in binnenbochten laten meanders groeien.',
-        'Bij hoogwater kan de rivier een smalle meanderhals doorbreken, waardoor een hoefijzermeer achterblijft.'
+        'Zelfversterkende lus: snelle buitenbocht erodeert, trage binnenbocht legt zand neer.',
+        'Oevervegetatie (plantenwortels) remt erosie en houdt oevers stabieler.',
+        'Bij een smalle meanderhals (bocht ≈ 6× rivierbreedte) breekt hoogwater door → hoefijzermeer.'
       ],
-      terms: ['Middenloop', 'Meander', 'Stootoever & glij-oever', 'Hoefijzermeer', 'Zijrivier']
+      terms: ['Middenloop', 'Meander', 'Stootoever & glij-oever', 'Hoefijzermeer', 'Rivierbalans (dynamisch evenwicht)', 'Zijrivier']
     },
     {
       index: 3,
@@ -100,11 +101,11 @@
         summary: 'Door de rivier recht te trekken, te versmallen en strak in te dijken wint de mens landbouwgrond en scheepvaartruimte — maar ontstaan grote risico’s voor het land.',
         detail: 'In de gekanaliseerde variant zijn zijtakken en moerassen afgedamd en drooggelegd tot strakke polders. Het water stroomt veel sneller door een diepe, met kades en kribben vastgelegde geul richting zee, terwijl het omliggende land inklinkt en droger wordt.',
         points: [
-          'Hogere stroomsnelheid en piekafvoer: zonder meanders en brede uiterwaarden stijgt het waterpeil bij hoogwater veel sneller tegen de hoge dijken.',
-          'Bodemdaling (inklinking) & verdroging: door diepe ontwatering van polders zakt het land onder rivierniveau en krijgt het geen vruchtbaar rivierslib meer.',
+          'Rivierbalans verstoord: kortere route → groter verhang → hogere stroomsnelheid → extra bodemerosie.',
+          'Bodemdaling (inklinking) & piekafvoer: zonder brede uiterwaarden stijgt het water sneller tegen de dijken.',
           'Verlies aan riviernatuur, maar meer ruimte voor intensieve landbouw, havenbouw en betrouwbare binnenvaart.'
         ],
-        terms: ['Kanalisatie (rechttrekken)', 'Piekafvoer & overstromingsrisico', 'Bodemdaling (inklinking)', 'Ruimte voor de Rivier', 'Benedenloop']
+        terms: ['Kanalisatie (rechttrekken)', 'Rivierbalans (dynamisch evenwicht)', 'Piekafvoer & overstromingsrisico', 'Bodemdaling (inklinking)', 'Ruimte voor de Rivier', 'Benedenloop']
       }
     },
     {
@@ -121,10 +122,10 @@
       detail: 'Gebruik de rivierschuif onderin om langs de 1.233 kilometer van de Rijn te reizen. Kijk naar de geologische zijkant van het model: in de Alpen rust het water op harde rots, terwijl in Nederland metersdikke lagen afgezet rivierzand en zeeklei zijn opgebouwd.',
       points: [
         'Verval: het totale hoogteverschil van bron (~2.345 m) tot zeeniveau (0 m).',
-        'Korrelsortering: keien en grind blijven achter in de bovenloop; zand in de middenloop; fijne klei en slib bereiken de delta.',
-        'De afvoer (debiet) groeit stroomafwaarts sterk doordat zijrivieren steeds meer water toevoegen.'
+        'Rivierbalans: afvoer × verhang houdt evenwicht met sediment × korrelgrootte.',
+        'Korrelsortering: keien blijven in de bovenloop; zand in de middenloop; fijne klei en slib bereiken de delta.'
       ],
-      terms: ['Verhang', 'Verval', 'Sedimentatie (afzetting)', 'Puinwaaier', 'Bovenloop', 'Benedenloop']
+      terms: ['Verhang', 'Verval', 'Rivierbalans (dynamisch evenwicht)', 'Sedimentatie (afzetting)', 'Puinwaaier', 'Bovenloop', 'Benedenloop']
     },
     {
       index: 5,
@@ -149,6 +150,17 @@
 
   // Interactieve 3D-hotspots (bovenloop, middenloop en natuurlijke + gekanaliseerde benedenloop)
   const HOTSPOTS = [
+    {
+      id: 'waterscheiding',
+      title: 'Waterscheiding',
+      zone: 'stroomgebied',
+      sectionIdx: 0,
+      locationLabel: 'Hoge berg- & heuvelkam · Grens van het stroomgebied',
+      explanation: 'De waterscheiding is de hoogste lijn tussen twee stroomgebieden: regenwater dat links valt stroomt naar de Rijn, rechts naar een andere rivier.',
+      detail: 'In het 3D-model zie je deze grens als de warm-amber lijn over de noordelijke, zuidelijke en Alpiene kammen. Alles binnen die lijn hoort bij het stroomgebied van de Rijn.',
+      termKey: 'Waterscheiding',
+      camera: { azimuth: 0.25, elevation: 0.72, distance: 185, target: { x: -38, y: 14, z: -58 } }
+    },
     {
       id: 'brongebied',
       title: 'Brongebied (Alpen)',
@@ -413,6 +425,34 @@
       hotspotId: 'zijrivier-moezel',
       def: 'Het hele gebied waaruit een hoofdrivier en al haar zijrivieren regen- en smeltwater opvangen.',
       extra: 'Het stroomgebied van de Rijn beslaat circa 185.000 km² verspreid over negen Europese landen, van Zwitserland tot Nederland.'
+    },
+    'Waterscheiding': {
+      section: 0,
+      level: 'onderbouw',
+      hotspotId: 'waterscheiding',
+      def: 'De hoge berg- of heuvelkam die twee stroomgebieden van elkaar scheidt.',
+      extra: 'Neerslag aan de ene kant van de waterscheiding stroomt naar de Rijn; neerslag aan de andere kant vloeit af naar bijvoorbeeld de Donau, Rhône of Elbe.'
+    },
+    'Exogene krachten': {
+      section: 0,
+      level: 'onderbouw',
+      hotspotId: 'vdal',
+      def: 'Krachten die van buitenaf het landschap afbreken en opnieuw opbouwen (water, ijs, wind en zwaartekracht).',
+      extra: 'Exogene krachten werken via verwering, erosie en sedimentatie en slijten gebergten af die door endogene krachten (platentektoniek, vulkanisme) zijn gevormd.'
+    },
+    'Verwering': {
+      section: 1,
+      level: 'onderbouw',
+      hotspotId: 'vdal',
+      def: 'Het ter plekke afbrokkelen en losmaken van gesteente door weer, temperatuurwisselingen, vorst en plantenwortels.',
+      extra: 'Belangrijk verschil: bij verwering blijft het gesteente nog liggen; pas zodra water, ijs of wind het meeneemt noemen we het erosie.'
+    },
+    'Rivierbalans (dynamisch evenwicht)': {
+      section: 4,
+      level: 'bovenbouw',
+      hotspotId: 'meander',
+      def: 'Het samenspel tussen waterenergie (afvoer × verhang) en lading (sedimentaanvoer × korrelgrootte) dat bepaalt of een rivier erodeert of opvult.',
+      extra: 'Verandert één factor — bijvoorbeeld een steilere geul door rechttrekken of minder sediment door een stuwdam/meer — dan zoekt de rivier via erosie of sedimentatie een nieuw evenwicht.'
     },
     'Stroomstelsel': {
       section: 0,
