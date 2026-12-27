@@ -2763,8 +2763,12 @@
       const w = orbitViewportEl.clientWidth;
       const h = orbitViewportEl.clientHeight;
       el.style.display = 'block';
-      el.style.left = `${(_proj.x * 0.5 + 0.5) * w}px`;
-      el.style.top = `${(-_proj.y * 0.5 + 0.5) * h}px`;
+      const padX = Math.max(24, (el.offsetWidth || 72) * 0.5 + 8);
+      const padY = Math.max(14, (el.offsetHeight || 20) * 0.5 + 6);
+      const px = Math.max(padX, Math.min(w - padX, (_proj.x * 0.5 + 0.5) * w));
+      const py = Math.max(padY, Math.min(h - padY, (-_proj.y * 0.5 + 0.5) * h));
+      el.style.left = `${px.toFixed(1)}px`;
+      el.style.top = `${py.toFixed(1)}px`;
     }
 
     // =========================================================================
@@ -2930,19 +2934,32 @@
           const np2 = projectEarth3DTo2D(new THREE.Vector3(0, 1.0, 0));
           const sp2 = projectEarth3DTo2D(new THREE.Vector3(0, -1.0, 0));
 
+          const shiftNP = state.observerLat >= 68;
+          const shiftSP = state.observerLat <= -68;
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
           ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(np2.x, np2.y - 2);
-          ctx.lineTo(np2.x, Math.max(18, np2.y - 16));
+          ctx.lineTo(shiftNP ? np2.x - 10 : np2.x, Math.max(18, np2.y - 16));
           ctx.moveTo(sp2.x, sp2.y + 2);
-          ctx.lineTo(sp2.x, Math.min(h - 18, sp2.y + 16));
+          ctx.lineTo(shiftSP ? sp2.x - 10 : sp2.x, Math.min(h - 18, sp2.y + 16));
           ctx.stroke();
 
-          ctx.textAlign = 'center';
           ctx.fillStyle = '#bae6fd';
-          ctx.fillText('noordpool', np2.x, Math.max(11, np2.y - 22));
-          ctx.fillText('zuidpool', sp2.x, Math.min(h - 10, sp2.y + 22));
+          if (shiftNP) {
+            ctx.textAlign = 'right';
+            ctx.fillText('noordpool', np2.x - 14, Math.max(12, np2.y - 18));
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText('noordpool', np2.x, Math.max(11, np2.y - 22));
+          }
+          if (shiftSP) {
+            ctx.textAlign = 'right';
+            ctx.fillText('zuidpool', sp2.x - 14, Math.min(h - 12, sp2.y + 18));
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText('zuidpool', sp2.x, Math.min(h - 10, sp2.y + 22));
+          }
 
           // Breedtecirkel-labels met nette aanwijslijntjes aan de linkerkant
           const circles = [
@@ -4124,12 +4141,36 @@
         }
         ctx.restore();
       } else {
-        // Duidelijke melding bij poolnacht (linksboven vrij van de infobox rechtsboven)
+        // Duidelijke melding bij poolnacht in compacte 2-regels pil linksboven (vrij van infobox rechtsboven)
         ctx.save();
-        ctx.font = '700 11.5px "Bricolage Grotesque", system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(248, 246, 241, 0.92)';
+        const maxPillW = Math.max(112, w - 210);
+        const pillW = Math.min(168, maxPillW);
+        const pillH = 38;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+        ctx.strokeStyle = 'rgba(248, 246, 241, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(18, 12);
+        ctx.lineTo(12 + pillW - 6, 12);
+        ctx.quadraticCurveTo(12 + pillW, 12, 12 + pillW, 18);
+        ctx.lineTo(12 + pillW, 12 + pillH - 6);
+        ctx.quadraticCurveTo(12 + pillW, 12 + pillH, 12 + pillW - 6, 12 + pillH);
+        ctx.lineTo(18, 12 + pillH);
+        ctx.quadraticCurveTo(12, 12 + pillH, 12, 12 + pillH - 6);
+        ctx.lineTo(12, 18);
+        ctx.quadraticCurveTo(12, 12, 18, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
         ctx.textAlign = 'left';
-        ctx.fillText('Poolnacht — zon blijft onder de horizon', 12, 22);
+        ctx.textBaseline = 'top';
+        ctx.font = '700 11.5px "Bricolage Grotesque", system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(248, 246, 241, 0.96)';
+        ctx.fillText('Poolnacht', 21, 18);
+        ctx.font = '400 10.2px "Atkinson Hyperlegible", system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+        ctx.fillText('Zon blijft onder de horizon', 21, 33);
         ctx.restore();
       }
 
@@ -4310,10 +4351,15 @@
         ctx.restore();
       } else {
         ctx.save();
-        ctx.font = '700 12px "Bricolage Grotesque", system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(248, 246, 241, 0.90)';
+        const safeCx = Math.max(115, (w - 205) * 0.5);
+        const safeY = Math.max(h * 0.42, 92);
         ctx.textAlign = 'center';
-        ctx.fillText('Poolnacht — geen directe zonnestraling (0% van max.)', cx, h * 0.28);
+        ctx.font = '700 12px "Bricolage Grotesque", system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(248, 246, 241, 0.94)';
+        ctx.fillText('Poolnacht', safeCx, safeY);
+        ctx.font = '400 10.8px "Atkinson Hyperlegible", system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.86)';
+        ctx.fillText('Geen directe zonnestraling (0%)', safeCx, safeY + 17);
         ctx.restore();
       }
 
@@ -4548,7 +4594,7 @@
 
       // Baannaam (in Baanweergave) vs Hemelequator / Ecliptica / Polen (in Hemelbol)
       projectOrbitLabel(new THREE.Vector3(ORBIT_RADIUS * 0.78, 0.14, -ORBIT_RADIUS * 0.72), orbitLabelEls.orbitName, show && isOrbit);
-      projectOrbitLabel(new THREE.Vector3(-CS_RADIUS * 0.75, 0.16, CS_RADIUS * 0.75), orbitLabelEls.celEq, show && !isOrbit);
+      projectOrbitLabel(new THREE.Vector3(-CS_RADIUS * 0.62, 0.16, CS_RADIUS * 0.78), orbitLabelEls.celEq, show && !isOrbit);
       projectOrbitLabel(new THREE.Vector3(CS_RADIUS * 0.68, CS_RADIUS * 0.44, -CS_RADIUS * 0.62), orbitLabelEls.ecliptic, show && !isOrbit);
       projectOrbitLabel(new THREE.Vector3(0, CS_RADIUS + 0.32, 0), orbitLabelEls.np, show && !isOrbit);
       projectOrbitLabel(new THREE.Vector3(0, -CS_RADIUS - 0.32, 0), orbitLabelEls.sp, show && !isOrbit);

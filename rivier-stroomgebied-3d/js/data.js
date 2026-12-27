@@ -355,8 +355,8 @@
       hint: 'Volledig 3D-stroomgebied van Alpen tot Noordzee (1)',
       azimuth: 0.18,
       elevation: 0.54,
-      distance: 410,
-      target: { x: -12, y: 10, z: 4 }
+      distance: 428,
+      target: { x: -46, y: 10, z: 4 }
     },
     bovenloop: {
       label: 'Bovenloop',

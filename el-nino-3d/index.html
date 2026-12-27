@@ -3616,6 +3616,10 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(container.clientWidth || 800, container.clientHeight || 430);
         if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+        if (THREE.ACESFilmicToneMapping !== undefined) {
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.08;
+        }
         container.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
@@ -4926,6 +4930,9 @@
           const ch = container.clientHeight;
           labelsLayer.style.display = state.labelsOn ? "block" : "none";
           if (state.labelsOn) {
+            const isCrossView = camState.phi < 0.22;
+            const visibleNodes = [];
+
             labelEls.forEach(({ def, el }) => {
               let show = true;
               if (def.windOnly && !state.layers.wind) show = false;
@@ -4935,6 +4942,7 @@
               if (def.fishOnly && !state.layers.fish) show = false;
               if (def.placeOnly && !state.layers.places) show = false;
               if ((def.depth || def.thermoFollow || def.seaLevelTag) && camState.phi > 1.05) show = false;
+              if (isCrossView && def.id === "china") show = false;
               if (!show) { el.style.display = "none"; return; }
 
               projVec.copy(def.pos);
@@ -4971,15 +4979,60 @@
 
               projVec.project(camera);
               if (projVec.z > 1 || projVec.z < -1) { el.style.display = "none"; return; }
-              const sx = (projVec.x * 0.5 + 0.5) * cw;
-              const sy = (-projVec.y * 0.5 + 0.5) * ch;
+              let sx = (projVec.x * 0.5 + 0.5) * cw;
+              let sy = (-projVec.y * 0.5 + 0.5) * ch;
               if (sx < -20 || sx > cw + 20 || sy < 36 || sy > ch - 50) {
                 el.style.display = "none";
                 return;
               }
+
+              if (isCrossView) {
+                if (def.id === "indo") sy -= 18;
+                else if (def.id === "aus") sy += 12;
+                else if (def.id === "eq") sy -= 16;
+                else if (def.id === "tahiti") sy += 14;
+              }
+
               el.style.display = def.hl ? "inline-flex" : "block";
-              el.style.left = `${sx}px`;
-              el.style.top = `${sy}px`;
+              const w = el.offsetWidth || 72;
+              const h = el.offsetHeight || 22;
+              visibleNodes.push({ def, el, sx, sy, w, h });
+            });
+
+            // 2e pass: anti-overlap ontspanning (6 iteraties)
+            const padX = 6;
+            const padY = 5;
+            for (let iter = 0; iter < 6; iter++) {
+              for (let i = 0; i < visibleNodes.length; i++) {
+                const a = visibleNodes[i];
+                for (let j = i + 1; j < visibleNodes.length; j++) {
+                  const b = visibleNodes[j];
+                  const dx = b.sx - a.sx;
+                  const dy = b.sy - a.sy;
+                  const minDistX = (a.w + b.w) * 0.5 + padX;
+                  const minDistY = (a.h + b.h) * 0.5 + padY;
+                  const overlapX = minDistX - Math.abs(dx);
+                  const overlapY = minDistY - Math.abs(dy);
+                  if (overlapX > 0 && overlapY > 0) {
+                    if (overlapY <= overlapX * 1.1) {
+                      const pushY = overlapY * 0.52 * (dy >= 0 ? 1 : -1);
+                      a.sy -= pushY;
+                      b.sy += pushY;
+                    } else {
+                      const pushX = overlapX * 0.52 * (dx >= 0 ? 1 : -1);
+                      a.sx -= pushX;
+                      b.sx += pushX;
+                    }
+                  }
+                }
+              }
+            }
+
+            visibleNodes.forEach((n) => {
+              const fx = clamp(n.sx, n.w * 0.5 + 8, cw - n.w * 0.5 - 8);
+              const fy = clamp(n.sy, 40, ch - 52);
+              n.el.style.left = `${fx.toFixed(1)}px`;
+              n.el.style.top = `${fy.toFixed(1)}px`;
             });
           }
         }
