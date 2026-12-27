@@ -58,7 +58,7 @@ window.ITCZ_MOESSON_DATA = (function () {
       id: 1,
       num: '01',
       shortTitle: 'Wereldbol & Luchtdruk',
-      badge: 'Onderdeel 1 / 4 · Mondiaal',
+      badge: 'Onderdeel 1 / 5 · Mondiaal',
       title: 'Wereldbol & Luchtdrukverdeling',
       theme: 'dark',
       summary: 'Rond de evenaar warmt de zon het aardoppervlak het sterkst op. Opstijgende lucht vormt een lagedrukgordel (ITCZ), terwijl dalende lucht bij 30° NB en ZB hogedrukgebieden creëert.',
@@ -84,7 +84,7 @@ window.ITCZ_MOESSON_DATA = (function () {
       id: 2,
       num: '02',
       shortTitle: 'Doorsnede Hadleycel',
-      badge: 'Onderdeel 2 / 4 · Atmosfeer',
+      badge: 'Onderdeel 2 / 5 · Atmosfeer',
       title: 'Dwarsdoorsnede van de Hadleycel',
       theme: 'light',
       summary: 'In de verticale doorsnede tussen 30° ZB en 30° NB zie je hoe één gesloten luchtcirculatie zowel het tropisch regenwoud als de grote subtropische woestijnen verklaart.',
@@ -110,7 +110,7 @@ window.ITCZ_MOESSON_DATA = (function () {
       id: 3,
       num: '03',
       shortTitle: 'ITCZ-verschuiving',
-      badge: 'Onderdeel 3 / 4 · Seizoenen',
+      badge: 'Onderdeel 3 / 5 · Seizoenen',
       title: 'Seizoensverschuiving van de ITCZ',
       theme: 'dark',
       summary: 'Door de scheve stand van de aardas (23,5°) schuift de loodrechte zonnestand in de loop van het jaar heen en weer — en de ITCZ trekt met de warmte mee.',
@@ -136,7 +136,7 @@ window.ITCZ_MOESSON_DATA = (function () {
       id: 4,
       num: '04',
       shortTitle: 'Moesson in India',
-      badge: 'Onderdeel 4 / 4 · Zuid-Azië',
+      badge: 'Onderdeel 4 / 5 · Zuid-Azië',
       title: 'Zomer- & Wintermoesson in India',
       theme: 'light',
       summer: {
@@ -175,6 +175,32 @@ window.ITCZ_MOESSON_DATA = (function () {
       goals: [
         'Het druk- en windverschil tussen de natte zomermoesson en droge wintermoesson in India verklaren.',
         'De rol van de West-Ghats, het Hoogland van Dekan en de Himalaya bij stuwingsregen en regenschaduw aanwijzen.'
+      ]
+    },
+    5: {
+      id: 5,
+      num: '05',
+      shortTitle: 'ITCZ-kaart',
+      badge: 'Onderdeel 5 / 5 · 2D Wereldkaart',
+      title: 'Interactieve ITCZ- & Windkaart',
+      theme: 'light',
+      summary: 'Verken op een 2D-wereldkaart hoe de loodrechte zonnestand, de ITCZ, neerslag, luchtdrukgebieden (H/L) en passaat- en moessonwinden maand na maand verschuiven.',
+      detail: 'Schakel afzonderlijke kaartlagen in of uit om patronen te vergelijken (bijvoorbeeld ITCZ + neerslag, of luchtdruk + wind). Klik op een meetlocatie op de kaart voor de maandelijkse neerslag en windrichting, en test je inzicht met de 5 ontdekopdrachten.',
+      metrics: [
+        { label: 'MAAND', value: 'Juli', cls: 'warm' },
+        { label: 'ZENITSTAND ZON', value: '21,5° NB', cls: 'accent' },
+        { label: 'ITCZ BIJ INDIA', value: '28° NB', cls: 'warm' },
+        { label: 'ITCZ BIJ AFRIKA', value: '18° NB', cls: 'success' }
+      ],
+      points: [
+        'De ITCZ volgt de loodrechte zonnestand (zenit), maar schiet boven grote landmassa’s zoals Azië en Afrika veel verder door.',
+        'Steekt een passaatwind de evenaar over, dan buigt deze door het Corioliseffect om tot een moessonwind (ZW in India, NW in Noord-Australië).',
+        'Rond de ITCZ valt zware stijgingsregen; bij de subtropische H-gebieden (30° NB/ZB) is het juist droog.'
+      ],
+      terms: ['ITCZ', 'Zenitstand van de zon', 'Passaatwinden', 'Corioliseffect', 'Moesson'],
+      goals: [
+        'Het jaarlijkse verband tussen zonnestand (zenit), ITCZ, luchtdruk (H/L) en neerslag op de wereldkaart aanwijzen.',
+        'Met hulp van de kaartlagen en meetlocaties verklaren waarom regio’s als India, de Sahel, Singapore en Noord-Australië totaal verschillende regenseizoenen hebben.'
       ]
     }
   };
@@ -291,6 +317,208 @@ window.ITCZ_MOESSON_DATA = (function () {
       phaseLabel: '04 Moesson India',
       def: 'Aanlandige wind waait vanaf zee het land op (vochtig); aflandige wind waait vanaf land richting zee (droog).',
       extra: 'In India is de ZW-moesson aanlandig (nat) en de NO-moesson aflandig (droog).'
+    },
+    {
+      term: 'Zenitstand van de zon',
+      level: 'onderbouw',
+      phaseId: 5,
+      phaseLabel: '05 ITCZ-kaart',
+      def: 'De breedtegraad waar de zon ’s middags precies loodrecht (90°) boven de horizon staat.',
+      extra: 'Door de scheve aardas (23,5°) schuift de zenitstand tussen de Kreeftskeerkring (juni, 23,5° NB) en de Steenbokskeerkring (december, 23,5° ZB). De ITCZ trekt met deze maximale verwarming mee.'
+    }
+  ];
+
+  // Klikbare meetlocaties op de interactieve 2D ITCZ-kaart (WMO-normalen, afgerond)
+  const MAP_STATIONS = [
+    {
+      id: 'mumbai',
+      name: 'Mumbai',
+      country: 'India',
+      lat: 19.1,
+      lon: 72.9,
+      koppen: 'Am · Moessonklimaat',
+      rainMm: [1, 1, 1, 2, 18, 520, 790, 560, 310, 85, 14, 4],
+      tempC:  [24, 25, 27, 29, 30, 29, 27, 27, 27, 28, 27, 25],
+      summerWind: 'ZW-moesson (aanlandig)',
+      winterWind: 'NO-moesson (aflandig)',
+      transitionWind: 'Wisselende zeewind / kentering',
+      explainSummer: 'De ITCZ ligt ten noorden van Mumbai. De vochtige ZW-moesson waait vanaf de Arabische Zee tegen de West-Ghats en veroorzaakt extreme stuwingsregen.',
+      explainWinter: 'De ITCZ ligt ver ten zuiden van de evenaar. Vanuit het droge Aziatische binnenland waait de aflandige NO-moesson: zonnig en vrijwel geen regen.',
+      explainTransition: 'De windrichting draait tijdens de kentering tussen de droge winter- en natte zomermoesson. De temperatuur loopt vlak voor de regenpiek hoog op.'
+    },
+    {
+      id: 'delhi',
+      name: 'New Delhi',
+      country: 'India',
+      lat: 28.6,
+      lon: 77.2,
+      koppen: 'Cwa/BSh · Droge moesson',
+      rainMm: [19, 20, 15, 12, 24, 74, 210, 233, 125, 15, 5, 10],
+      tempC:  [14, 17, 23, 29, 33, 34, 31, 30, 29, 26, 20, 15],
+      summerWind: 'ZW- / ZO-moesson (vochtig)',
+      winterWind: 'NO- / NW-landwind (droog)',
+      transitionWind: 'Warme continentale wind',
+      explainSummer: 'In juli en augustus bereikt de ITCZ het noorden van India. Het krachtige thermische laag zuigt vochtige moessonlucht aan, vooral vanuit de Golf van Bengalen.',
+      explainWinter: 'Boven Noord-India heerst in de winter koel, droog en stabiel hogedrukweer onder invloed van de continentale aflandige wind.',
+      explainTransition: 'In april en mei warmt het binnenland enorm op voordat de zomermoesson arriveert. Daardoor valt de hoogste temperatuur al vóór de regenpiek.'
+    },
+    {
+      id: 'lagos',
+      name: 'Lagos',
+      country: 'Nigeria',
+      lat: 6.5,
+      lon: 3.4,
+      koppen: 'Aw · Savanneklimaat',
+      rainMm: [25, 45, 95, 150, 250, 380, 210, 95, 195, 175, 65, 25],
+      tempC:  [27, 28, 29, 28, 27, 26, 25, 25, 26, 26, 27, 27],
+      summerWind: 'ZW-moesson (vanaf Golf van Guinee)',
+      winterWind: 'NO-passaat / Harmattan (droog)',
+      transitionWind: 'Kentering nabij ITCZ',
+      explainSummer: 'De ITCZ trekt twee keer langs Lagos (in juni en september–oktober), wat zorgt voor een duidelijke dubbele regenpiek door vochtige zeewind vanaf de Golf van Guinee.',
+      explainWinter: 'In december–januari ligt de ITCZ vlak ten zuiden of rond de kust. De droge, stoffige NO-wind uit de Sahara (Harmattan) dringt geregeld tot de kust door.',
+      explainTransition: 'De ITCZ passeert de kuststreek van Nigeria met zware buien en warme, benauwde lucht.'
+    },
+    {
+      id: 'niamey',
+      name: 'Niamey',
+      country: 'Niger (Sahel)',
+      lat: 13.5,
+      lon: 2.1,
+      koppen: 'BSh · Steppeklimaat',
+      rainMm: [0, 0, 3, 8, 35, 78, 155, 195, 92, 15, 0, 0],
+      tempC:  [24, 27, 31, 34, 34, 31, 29, 28, 29, 31, 28, 25],
+      summerWind: 'ZW-moesson (aanlandig, kort)',
+      winterWind: 'NO-passaat / Harmattan (kurkdroog)',
+      transitionWind: 'Hete, droge overgangstijd',
+      explainSummer: 'Alleen in de noordelijke zomer schuift de ITCZ ver genoeg op om de Sahel te bereiken. De West-Afrikaanse ZW-moesson zorgt dan voor één kort maar cruciaal regenseizoen.',
+      explainWinter: 'De ITCZ ligt ver naar het zuiden. Niamey ligt onder het subtropisch hogedrukgebied met droge, warme woestijnwind (NO-passaat): maandenlang 0 mm regen.',
+      explainTransition: 'Vóór de regen is het in de Sahel extreem heet en droog; zodra de ITCZ weer wegtrekt stopt de regen abrupt.'
+    },
+    {
+      id: 'singapore',
+      name: 'Singapore',
+      country: 'Singapore',
+      lat: 1.3,
+      lon: 103.8,
+      koppen: 'Af · Tropisch regenwoud',
+      rainMm: [235, 160, 185, 175, 170, 160, 160, 175, 170, 195, 250, 285],
+      tempC:  [26, 27, 27, 28, 28, 28, 28, 28, 27, 27, 27, 26],
+      summerWind: 'ZO- / ZW-moesson (vochtig)',
+      winterWind: 'NO-moesson (vochtig over zee)',
+      transitionWind: 'Zwakke kenteringswind (ITCZ)',
+      explainSummer: 'Ook in juli blijft Singapore dicht bij de evenaar en stroomt er warme, vochtige zeelucht over. De temperatuur blijft rond de 27 °C en er valt elke maand veel regen.',
+      explainWinter: 'In tegenstelling tot India waait de NO-moesson hier over de Zuid-Chinese Zee en neemt dus veel vocht op: het regenseizoen piekt juist rond november–januari.',
+      explainTransition: 'Rond de equinoxen ligt de ITCZ vrijwel recht boven Singapore, met warme opstijgende lucht en korte, hevige tropische onweersbuien.'
+    },
+    {
+      id: 'darwin',
+      name: 'Darwin',
+      country: 'Australië',
+      lat: -12.5,
+      lon: 130.8,
+      koppen: 'Aw · Tropische moesson/savanne',
+      rainMm: [425, 370, 320, 100, 20, 2, 1, 5, 15, 70, 140, 250],
+      tempC:  [28, 28, 28, 28, 27, 25, 25, 26, 28, 29, 29, 29],
+      summerWind: 'ZO-passaat (droog uit binnenland)',
+      winterWind: 'NW-moesson (aanlandig, nat)',
+      transitionWind: 'Kentering met onweersbuien',
+      explainSummer: 'In juli is het winter op het zuidelijk halfrond. De ITCZ ligt boven Azië en over Darwin waait de droge ZO-passaat uit het Australische binnenland: vrijwel geen regen.',
+      explainWinter: 'In januari is het zomer op het zuidelijk halfrond! De ITCZ ligt boven Noord-Australië en de overstekende NO-passaat buigt naar links af tot de natte NW-moesson.',
+      explainTransition: 'In oktober–november warmt Noord-Australië sterk op en bouwt zich een lagedrukgebied op dat de natte moesson weer binnenhaalt.'
+    }
+  ];
+
+  // Formatieve ontdekopdrachten bij de 2D ITCZ-kaart (Haubrich + Van Westrhenen, 3 opties)
+  const MAP_QUIZ = [
+    {
+      id: 'q1',
+      step: 'Beschrijven · Zon & ITCZ',
+      question: 'Zet de tijdbalk op juli. Waarom buigt de ITCZ boven Azië veel verder naar het noorden (~28° NB) dan boven de oceanen (~6–10° NB)?',
+      hintLabel: 'Zet kaart op juli (Azië)',
+      hintMonth: 6,
+      hintRegion: 'africa-asia',
+      hintStation: null,
+      hintLayers: { itcz: true, sun: true, pressure: true, rain: true, wind: false },
+      options: [
+        'Land warmt in de zomer veel sneller op dan zeewater, waardoor daar een krachtig lagedrukgebied ontstaat.',
+        'De zon staat in juli boven Azië dichter bij de aarde dan boven de oceanen.',
+        'Bergketens zoals de Himalaya duwen de evenaar ’s zomers omhoog naar het noorden.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Precies! Door de kleinere warmtecapaciteit warmt het Aziatische vasteland in juli veel sneller op dan de oceaan. Er ontstaat een sterk thermisch laag (L) dat de ITCZ ver voorbij de zenitstand van de zon (21,5° NB) noordwaarts trekt.',
+      feedbackWrong: 'Let op de gele stippellijn (zenitstand van de zon) en het rode L-symbool boven Noord-India. De zon schijnt op elke breedtegraad even dichtbij en bergen verplaatsen de evenaar niet: het grote verschil is dat land veel sneller opwarmt dan water.'
+    },
+    {
+      id: 'q2',
+      step: 'Verklaren · Coriolis & Moesson',
+      question: 'Bekijk in juli de oranje moessonpijlen over de Indische Oceaan. Wat gebeurt er met de ZO-passaat zodra deze de evenaar (0°) oversteekt richting India?',
+      hintLabel: 'Bekijk Coriolis-omslag in juli',
+      hintMonth: 6,
+      hintRegion: 'south-asia',
+      hintStation: null,
+      hintLayers: { itcz: true, wind: true, pressure: true, graticule: true },
+      options: [
+        'Hij buigt op het noordelijk halfrond naar links af en wordt een zuidoostelijke wind.',
+        'Hij buigt op het noordelijk halfrond naar rechts af en wordt de zuidwestmoesson (ZW).',
+        'Hij waait loodrecht van zuid naar noord totdat hij tegen de Himalaya botst.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Heel goed! Door de draaiing van de aarde (Corioliseffect) krijgt bewegende lucht op het noordelijk halfrond een afwijking naar rechts. Daardoor verandert de ZO-passaat boven de Indische Oceaan in de vochtige, aanlandige ZW-moesson.',
+      feedbackWrong: 'Volg de oranje pijl van 20° ZB naar 20° NB op de kaart. Onder de evenaar waait hij naar het noordwesten (afwijking naar links). Zodra hij de evenaar oversteekt naar het noorden, buigt hij door het Corioliseffect naar rechts af: je krijgt een ZW-wind.'
+    },
+    {
+      id: 'q3',
+      step: 'Relateren · Meetlocatie Mumbai',
+      question: 'Klik op Mumbai (westkust van India) en vergelijk januari met juli. Wat verklaart het enorme verschil tussen ~1 mm regen (jan) en ~790 mm regen (jul)?',
+      hintLabel: 'Open Mumbai in juli',
+      hintMonth: 6,
+      hintRegion: 'south-asia',
+      hintStation: 'mumbai',
+      hintLayers: { itcz: true, wind: true, rain: true, pressure: true, stations: true },
+      options: [
+        'In juli ligt Mumbai onder een subtropisch hogedrukgebied (H) dat koude lucht naar beneden duwt.',
+        'De zon schijnt in juli precies op 0° en zorgt in Mumbai voor directe stijgingsregens boven zee.',
+        'In juli voert de aanlandige ZW-moesson vochtige zeelucht aan (stuwingsregen); in januari waait de droge, aflandige NO-moesson vanaf land.'
+      ],
+      correctIndex: 2,
+      feedbackCorrect: 'Uitstekend verbonden! In de zomer ligt Mumbai aan de loefzijde van de aanlandige ZW-moesson: de vochtige zeelucht stijgt op tegen de West-Ghats en regent uit. In de winter komt de wind (NO-moesson) van het droge continent en valt er nauwelijks regen.',
+      feedbackWrong: 'Kijk in de meetlocatiekaart van Mumbai naar de windrichting in januari en juli. Een hogedrukgebied (H) geeft juist droog weer, geen 790 mm regen. Het draait om het omkeren van aanlandige vochtige wind (juli) naar aflandige droge landwind (januari).'
+    },
+    {
+      id: 'q4',
+      step: 'Toepassen · Noord-Australië (Darwin)',
+      question: 'Zet de tijdbalk op januari en klik op Darwin (Noord-Australië). Waarom valt het regenseizoen in Darwin precies in onze winter (dec–mrt)?',
+      hintLabel: 'Bekijk Darwin in januari',
+      hintMonth: 0,
+      hintRegion: 'africa-asia',
+      hintStation: 'darwin',
+      hintLayers: { itcz: true, sun: true, wind: true, rain: true, pressure: true, stations: true },
+      options: [
+        'In januari is het zomer op het zuidelijk halfrond: de ITCZ ligt over Noord-Australië en de NO-passaat buigt over de evenaar af tot de natte NW-moesson.',
+        'In januari is Australië het koudst, waardoor er een thermisch hogedrukgebied met veel regen ontstaat.',
+        'In januari bereikt de zuidwestmoesson uit India rechtstreeks de noordkust van Australië.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Top! Dat is hetzelfde moessonmechanisme in spiegelbeeld. In januari staat de zon loodrecht op het zuidelijk halfrond, zakt de ITCZ tot over Noord-Australië en buigt de overstekende NO-passaat naar links af (Coriolis op ZH) tot de natte NW-moesson.',
+      feedbackWrong: 'Bekijk in januari de gele zenitlijn en de blauwe regenband bij Australië. In januari is het daar juist zomer (warm!). Een hogedrukgebied levert droogte op, en de Indiase ZW-moesson waait alleen in juli.'
+    },
+    {
+      id: 'q5',
+      step: 'Verklaren · Singapore vs. Niamey',
+      question: 'Vergelijk Singapore (1° NB) met Niamey in de Sahel (14° NB). Waarom regent het in Singapore het hele jaar, maar heeft Niamey maar één kort regenseizoen in juli–augustus?',
+      hintLabel: 'Vergelijk op Afrika & Azië',
+      hintMonth: 7,
+      hintRegion: 'africa-asia',
+      hintStation: 'niamey',
+      hintLayers: { itcz: true, rain: true, graticule: true, stations: true },
+      options: [
+        'Niamey ligt veel hoger in een gebergte waardoor wolken er het hele jaar overheen waaien.',
+        'Singapore blijft dicht bij de evenaar en de ITCZ; Niamey wordt alleen bereikt wanneer de ITCZ in de noordelijke zomer ver opschuift.',
+        'De evenaar verschuift in augustus tijdelijk naar de Sahel en zakt in december terug naar Singapore.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Helemaal juist! De evenaar zelf verschuift natuurlijk nooit, alleen de ITCZ doet dat. Singapore ligt pal op 1° NB en blijft het hele jaar onder invloed van warme, vochtige tropische lucht. Niamey (14° NB) ligt het grootste deel van het jaar onder droge NO-passaten, tot de ITCZ in juli–augustus kort noordwaarts schuift.',
+      feedbackWrong: 'Kijk naar de breedteligging op de kaart: de evenaar (0°) ligt altijd vast. Controleer op welke breedtegraad Singapore en Niamey liggen en kijk hoe vaak de rode ITCZ-lijn in de buurt van elke stad komt.'
     }
   ];
 
@@ -328,6 +556,8 @@ window.ITCZ_MOESSON_DATA = (function () {
     MONTHS_NL,
     PHASES,
     GLOSSARY,
+    MAP_STATIONS,
+    MAP_QUIZ,
     SUMMARY_COMPARE,
     SUMMARY_TEXT,
     getItczLatJuly,

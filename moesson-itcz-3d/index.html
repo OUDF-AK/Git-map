@@ -54,6 +54,10 @@
           <span class="sec-num">04</span>
           <span>Moesson in India</span>
         </button>
+        <button type="button" class="sec-pill" data-phase="5" aria-pressed="false">
+          <span class="sec-num">05</span>
+          <span>ITCZ-kaart</span>
+        </button>
       </nav>
 
       <!-- Actieknoppen rechts -->
@@ -160,6 +164,57 @@
           </div>
         </div>
 
+        <!-- FASE 5: Kaartlagen & Formatieve Opdrachten bij 2D ITCZ-kaart -->
+        <div id="control-phase-5" class="control-box hidden">
+          <div class="map-subtabs" role="tablist" aria-label="Bediening ITCZ-kaart">
+            <button type="button" class="map-subtab active" data-map-subtab="layers" role="tab" aria-selected="true">Kaartlagen</button>
+            <button type="button" class="map-subtab" data-map-subtab="quiz" role="tab" aria-selected="false">Opdrachten (5)</button>
+          </div>
+
+          <div id="map-subpanel-layers" class="map-subpanel">
+            <div class="itcz-presets-row" role="group" aria-label="Snelle laagcombinaties">
+              <button type="button" class="itcz-preset-btn active" data-layer-preset="all">Alles aan</button>
+              <button type="button" class="itcz-preset-btn" data-layer-preset="itcz-rain">ITCZ + Regen</button>
+              <button type="button" class="itcz-preset-btn" data-layer-preset="pressure-wind">Druk + Wind</button>
+            </div>
+
+            <div class="map-layer-list">
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-itcz"></span>ITCZ-lijn &amp; referentie</span>
+                <input type="checkbox" class="map-switch" data-map-layer="itcz" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-rain"></span>Neerslagzone</span>
+                <input type="checkbox" class="map-switch" data-map-layer="rain" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-wind"></span>Windsystemen (passaat &amp; moesson)</span>
+                <input type="checkbox" class="map-switch" data-map-layer="wind" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-pressure"></span>Luchtdrukgebieden (H / L)</span>
+                <input type="checkbox" class="map-switch" data-map-layer="pressure" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-sun"></span>Zenitstand van de zon</span>
+                <input type="checkbox" class="map-switch" data-map-layer="sun" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-graticule"></span>Breedtegraden &amp; keerkringen</span>
+                <input type="checkbox" class="map-switch" data-map-layer="graticule" checked />
+              </label>
+              <label class="map-toggle-row">
+                <span class="map-toggle-info"><span class="map-dot dot-station"></span>Klikbare meetlocaties (6)</span>
+                <input type="checkbox" class="map-switch" data-map-layer="stations" checked />
+              </label>
+            </div>
+          </div>
+
+          <div id="map-subpanel-quiz" class="map-subpanel hidden">
+            <div id="map-quiz-box" class="map-quiz-box"></div>
+          </div>
+        </div>
+
         <!-- Belangrijkste processen & kenmerken -->
         <div class="legend-box">
           <span class="legend-title">BELANGRIJKSTE PROCESSEN &amp; KENMERKEN</span>
@@ -192,12 +247,99 @@
       <span>Uitleg</span>
     </button>
 
+    <!-- 2D Interactieve ITCZ-kaart Stage (Onderdeel 05) -->
+    <section id="itcz-map-stage" class="hidden" aria-label="Interactieve 2D ITCZ- en windkaart">
+      <div class="itcz-map-card glass-panel">
+        <!-- Kaartbovenbalk: Titel, Regio-focus & Ondergrond -->
+        <div class="itcz-map-topbar">
+          <div class="itcz-map-title-block">
+            <h2 id="itcz-map-title-text" class="itcz-map-title">Wereld — ITCZ, neerslag &amp; wind (Juli)</h2>
+            <p id="itcz-map-subtitle-text" class="itcz-map-subtitle">Zenitstand zon: 21,5° NB &middot; Bron: Natural Earth &amp; OSM/DEM</p>
+          </div>
+
+          <div class="itcz-topbar-controls">
+            <div class="itcz-seg-group" role="group" aria-label="Regio-focus">
+              <button type="button" class="itcz-chip active" data-map-region="world">Wereld</button>
+              <button type="button" class="itcz-chip" data-map-region="africa-asia">Afrika &amp; Azië</button>
+              <button type="button" class="itcz-chip" data-map-region="south-asia">Zuid-Azië</button>
+            </div>
+            <div class="itcz-seg-group" role="group" aria-label="Kaartondergrond">
+              <button type="button" class="itcz-chip active" data-map-basemap="overview">Overzicht</button>
+              <button type="button" class="itcz-chip" data-map-basemap="relief">Reliëf</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kaartkader met verplichte kaartelementen (noordpijl, schaalbalk, legenda) -->
+        <div class="itcz-map-frame">
+          <div id="itcz-map-svg-wrap" class="itcz-map-svg-wrap"></div>
+
+          <!-- Rechtsboven: Noordpijl & zoomknoppen -->
+          <div class="itcz-map-controls-tr">
+            <div class="itcz-north-arrow" title="Noorden" aria-label="Noordpijl">
+              <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true">
+                <text x="10" y="7" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="#122634">N</text>
+                <polygon points="10,9 14.5,22 10,19 5.5,22" fill="#122634" />
+                <polygon points="10,9 14.5,22 10,19" fill="#214037" />
+              </svg>
+            </div>
+            <button type="button" id="itcz-btn-zoom-in" class="mini-btn" aria-label="Kaart inzoomen" title="Inzoomen">+</button>
+            <button type="button" id="itcz-btn-zoom-out" class="mini-btn" aria-label="Kaart uitzoomen" title="Uitzoomen">&minus;</button>
+            <button type="button" id="itcz-btn-zoom-reset" class="mini-btn itcz-reset-icon" aria-label="Hele wereld tonen" title="Reset weergave (R)">&#8634;</button>
+          </div>
+
+          <!-- Linksonder: Legenda & Dynamische schaalbalk -->
+          <div class="itcz-map-overlay-bl">
+            <div id="itcz-map-legend" class="itcz-map-legend">
+              <span class="itcz-leg-item"><span class="itcz-leg-line leg-itcz"></span>ITCZ</span>
+              <span class="itcz-leg-item"><span class="itcz-leg-line leg-sun"></span>Zenit</span>
+              <span class="itcz-leg-item"><span class="itcz-leg-swatch leg-rain"></span>Neerslag</span>
+              <span class="itcz-leg-item"><span class="itcz-leg-line leg-trade"></span>Passaat</span>
+              <span class="itcz-leg-item"><span class="itcz-leg-line leg-monsoon"></span>Moesson</span>
+              <span class="itcz-leg-item"><span class="itcz-leg-badge badge-h">H</span>/<span class="itcz-leg-badge badge-l">L</span></span>
+              <span class="itcz-leg-item"><span class="itcz-leg-dot"></span>Meetpunt</span>
+            </div>
+            <div class="itcz-scale-wrap">
+              <div id="itcz-scale-bar" class="itcz-scale-bar"></div>
+              <span id="itcz-scale-label" class="itcz-scale-label">2.000 km (op evenaar)</span>
+            </div>
+          </div>
+
+          <!-- Rechtsonder: Detailkaart geselecteerde meetlocatie -->
+          <div id="itcz-station-card" class="itcz-station-card hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Maand-tijdlijn onder de kaart -->
+        <div class="itcz-timeline-bar">
+          <button type="button" id="map-btn-play" class="seg-btn itcz-play-btn">&#9654; Afspelen</button>
+          <div class="itcz-slider-area">
+            <input id="map-month-slider" class="sim-slider" type="range" min="0" max="11" step="0.05" value="6" aria-label="Maand van het jaar op de ITCZ-kaart" />
+            <div id="map-month-strip" class="itcz-month-strip" role="group" aria-label="Kies maand">
+              <button type="button" class="itcz-month-btn" data-map-month="0">Jan</button>
+              <button type="button" class="itcz-month-btn" data-map-month="1">Feb</button>
+              <button type="button" class="itcz-month-btn" data-map-month="2">Mrt</button>
+              <button type="button" class="itcz-month-btn" data-map-month="3">Apr</button>
+              <button type="button" class="itcz-month-btn" data-map-month="4">Mei</button>
+              <button type="button" class="itcz-month-btn" data-map-month="5">Jun</button>
+              <button type="button" class="itcz-month-btn active" data-map-month="6">Jul</button>
+              <button type="button" class="itcz-month-btn" data-map-month="7">Aug</button>
+              <button type="button" class="itcz-month-btn" data-map-month="8">Sep</button>
+              <button type="button" class="itcz-month-btn" data-map-month="9">Okt</button>
+              <button type="button" class="itcz-month-btn" data-map-month="10">Nov</button>
+              <button type="button" class="itcz-month-btn" data-map-month="11">Dec</button>
+            </div>
+          </div>
+          <div id="map-timeline-readout" class="itcz-timeline-readout">Juli &middot; 28° NB</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Begrippenlijst Modal (exact GeoAtlas stijl) -->
     <div id="glossary-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
       <div class="glossary-dialog glass-panel">
         <div class="glossary-header">
           <div>
-            <span class="section-badge" id="glossary-count">Begrippenlijst &middot; 4 onderdelen</span>
+            <span class="section-badge" id="glossary-count">Begrippenlijst &middot; 5 onderdelen</span>
             <h2 id="glossary-title">Alle begrippen in dit moessonmodel</h2>
           </div>
           <button type="button" id="glossary-close" class="mini-btn" aria-label="Sluiten">&times;</button>
@@ -267,7 +409,7 @@
 
     <!-- Subtiele camerabediening-tip -->
     <div id="controls-hint" class="glass-pill">
-      <span>Sleep om te draaien &bull; Scroll om te zoomen &bull; Rechtermuisknop om te verschuiven &bull; Toetsen 1&ndash;4 voor fasen</span>
+      <span>Sleep om te draaien &bull; Scroll om te zoomen &bull; Rechtermuisknop om te verschuiven &bull; Toetsen 1&ndash;5 voor onderdelen</span>
     </div>
 
     <!-- Laadscherm (Editorial Paper stijl) -->
@@ -316,9 +458,11 @@
     })();
   </script>
 
-  <script src="js/data.js?v=20261215c"></script>
-  <script src="js/textures.js?v=20261215c"></script>
-  <script src="js/scenes.js?v=20261215c"></script>
-  <script src="js/app.js?v=20261215c"></script>
+  <script src="../wereldkaart/js/world-geo.js"></script>
+  <script src="js/data.js?v=20261227a"></script>
+  <script src="js/textures.js?v=20261227a"></script>
+  <script src="js/scenes.js?v=20261227a"></script>
+  <script src="js/itcz-map.js?v=20261227a"></script>
+  <script src="js/app.js?v=20261227a"></script>
 </body>
 </html>

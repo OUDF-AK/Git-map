@@ -20,6 +20,9 @@
     const container = document.getElementById('webgl-container');
     const hotspotsLayer = document.getElementById('hotspots-layer');
     const loadingOverlay = document.getElementById('loading-overlay');
+    const itczMapStage = document.getElementById('itcz-map-stage');
+    const cameraBar = document.getElementById('camera-bar');
+    const controlsHint = document.getElementById('controls-hint');
 
     // Top bar
     const sectionPills = Array.from(document.querySelectorAll('#section-nav .sec-pill'));
@@ -48,8 +51,23 @@
       1: document.getElementById('control-phase-1'),
       2: document.getElementById('control-phase-2'),
       3: document.getElementById('control-phase-3'),
-      4: document.getElementById('control-phase-4')
+      4: document.getElementById('control-phase-4'),
+      5: document.getElementById('control-phase-5')
     };
+
+    // Fase 5 (2D ITCZ-kaart) DOM-referenties
+    const mapSubtabs = Array.from(document.querySelectorAll('#control-phase-5 .map-subtab'));
+    const mapSubpanelLayers = document.getElementById('map-subpanel-layers');
+    const mapSubpanelQuiz = document.getElementById('map-subpanel-quiz');
+    const mapLayerChecks = Array.from(document.querySelectorAll('#control-phase-5 input[data-map-layer]'));
+    const mapPresetBtns = Array.from(document.querySelectorAll('#control-phase-5 .itcz-preset-btn'));
+    const mapQuizBox = document.getElementById('map-quiz-box');
+    const mapRegionBtns = Array.from(document.querySelectorAll('#itcz-map-stage .itcz-chip[data-map-region]'));
+    const mapBasemapBtns = Array.from(document.querySelectorAll('#itcz-map-stage .itcz-chip[data-map-basemap]'));
+    const mapBtnPlay = document.getElementById('map-btn-play');
+    const mapMonthSlider = document.getElementById('map-month-slider');
+    const mapMonthBtns = Array.from(document.querySelectorAll('#map-month-strip .itcz-month-btn'));
+    const mapTimelineReadout = document.getElementById('map-timeline-readout');
 
     const tradesReadout = document.getElementById('trades-readout');
     const btnTradesOn = document.getElementById('btn-trades-on');
@@ -255,8 +273,11 @@
     let autoRotate = true;
     let showLabels = true;
     let isCyclePlaying = false;
+    let isMapPlaying = false;
     let currentSeason = 'summer';
     let currentMonth = 6;
+    let mapQuizIndex = 0;
+    const mapQuizAnswers = {};
     let phaseScenes = {};
     let hudElements = [];
 
@@ -449,6 +470,19 @@
           { label: 'HEERSENDE WIND', value: windLabel, cls: 'success' },
           { label: 'SEIZOENSSTAND', value: mObj.tag, cls: '' }
         ];
+      } else if (activePhase === 5) {
+        const mIdx = Math.round(currentMonth) % 12;
+        const mObj = DATA.MONTHS_NL[mIdx];
+        const sunLat = DATA.getSunLatForMonth(currentMonth);
+        const indiaLat = DATA.getItczLatForMonth(78, currentMonth);
+        const africaLat = DATA.getItczLatForMonth(12, currentMonth);
+        const fmtLat = (v) => Math.abs(v) < 0.4 ? '0°' : Math.round(Math.abs(v)) + '° ' + (v >= 0 ? 'NB' : 'ZB');
+        metrics = [
+          { label: 'MAAND', value: mObj.name, cls: 'warm' },
+          { label: 'ZENITSTAND ZON', value: Math.abs(sunLat).toFixed(1).replace('.', ',') + '° ' + (sunLat >= 0 ? 'NB' : 'ZB'), cls: 'accent' },
+          { label: 'ITCZ BIJ INDIA', value: fmtLat(indiaLat), cls: 'warm' },
+          { label: 'ITCZ BIJ AFRIKA', value: fmtLat(africaLat), cls: 'success' }
+        ];
       }
 
       phaseTitle.textContent = title;
@@ -470,7 +504,7 @@
       });
 
       btnPrevPhase.disabled = activePhase <= 1;
-      btnNextPhase.disabled = activePhase >= 4;
+      btnNextPhase.disabled = activePhase >= 5;
     }
 
     function updateCamPresetHighlight() {
@@ -483,11 +517,134 @@
       });
     }
 
+    function setMapPlaying(playing) {
+      isMapPlaying = Boolean(playing);
+      if (mapBtnPlay) {
+        mapBtnPlay.classList.toggle('active', isMapPlaying);
+        mapBtnPlay.innerHTML = isMapPlaying ? '&#10074;&#10074; Pauzeren' : '&#9654; Afspelen';
+      }
+    }
+
+    function syncMapLayerControls() {
+      if (!window.ITCZ_MAP) return;
+      const st = window.ITCZ_MAP.getLayers();
+      mapLayerChecks.forEach((chk) => {
+        const k = chk.dataset.mapLayer;
+        if (k in st) chk.checked = Boolean(st[k]);
+      });
+      const isAll = Object.keys(st).every((k) => st[k]);
+      const isItczRain = st.itcz && st.rain && !st.wind && !st.pressure && st.graticule && st.sun && st.stations;
+      const isPressWind = st.itcz && !st.rain && st.wind && st.pressure && st.graticule && !st.sun && !st.stations;
+      mapPresetBtns.forEach((btn) => {
+        const p = btn.dataset.layerPreset;
+        btn.classList.toggle(
+          'active',
+          (p === 'all' && isAll) ||
+          (p === 'itcz-rain' && isItczRain) ||
+          (p === 'pressure-wind' && isPressWind)
+        );
+      });
+    }
+
+    function setActiveRegionBtn(regionId) {
+      mapRegionBtns.forEach((b) => b.classList.toggle('active', b.dataset.mapRegion === regionId));
+    }
+
+    function setActiveBasemapBtn(mode) {
+      mapBasemapBtns.forEach((b) => b.classList.toggle('active', b.dataset.mapBasemap === mode));
+    }
+
+    function setMapSubtab(tabId) {
+      const isQuiz = tabId === 'quiz';
+      mapSubtabs.forEach((b) => {
+        const on = b.dataset.mapSubtab === tabId;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      if (mapSubpanelLayers) mapSubpanelLayers.classList.toggle('hidden', isQuiz);
+      if (mapSubpanelQuiz) mapSubpanelQuiz.classList.toggle('hidden', !isQuiz);
+      if (isQuiz) renderMapQuiz();
+    }
+
+    function renderMapQuiz() {
+      if (!mapQuizBox || !DATA.MAP_QUIZ) return;
+      const list = DATA.MAP_QUIZ;
+      const q = list[mapQuizIndex];
+      if (!q) return;
+
+      const answered = mapQuizAnswers[q.id] !== undefined;
+      const chosen = mapQuizAnswers[q.id];
+      const isCorrect = answered && chosen === q.correctIndex;
+      const correctCount = list.reduce((acc, item) => acc + (mapQuizAnswers[item.id] === item.correctIndex ? 1 : 0), 0);
+
+      const optsHtml = q.options.map((opt, idx) => {
+        let cls = 'mq-option';
+        if (answered) {
+          if (idx === q.correctIndex) cls += ' is-correct';
+          else if (idx === chosen) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '"' + (answered ? ' disabled' : '') + '>' + opt + '</button>';
+      }).join('');
+
+      const feedbackHtml = answered
+        ? '<div class="mq-feedback' + (isCorrect ? '' : ' is-wrong') + '">' +
+            '<strong>' + (isCorrect ? 'Goed! ' : 'Nog niet helemaal. ') + '</strong>' +
+            (isCorrect ? q.feedbackCorrect : q.feedbackWrong) +
+          '</div>'
+        : '';
+
+      mapQuizBox.innerHTML =
+        '<div class="mq-meta">' +
+          '<span class="mq-step">' + (mapQuizIndex + 1) + '/' + list.length + ' &middot; ' + q.step + '</span>' +
+          '<span class="mq-score">Goed: ' + correctCount + '/' + list.length + '</span>' +
+        '</div>' +
+        '<p class="mq-question">' + q.question + '</p>' +
+        '<button type="button" id="mq-apply-hint" class="mq-hint-btn">&#9654; ' + q.hintLabel + '</button>' +
+        '<div class="mq-options">' + optsHtml + '</div>' +
+        feedbackHtml +
+        '<div class="mq-nav">' +
+          '<button type="button" id="mq-prev" class="nav-step-btn"' + (mapQuizIndex <= 0 ? ' disabled' : '') + '>&larr; Vorige</button>' +
+          '<button type="button" id="mq-next" class="nav-step-btn nav-step-primary"' + (mapQuizIndex >= list.length - 1 ? ' disabled' : '') + '>Volgende &rarr;</button>' +
+        '</div>';
+
+      const hintBtn = document.getElementById('mq-apply-hint');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          setMapPlaying(false);
+          if (typeof q.hintMonth === 'number') setMonth(q.hintMonth);
+          if (window.ITCZ_MAP) {
+            if (q.hintRegion) {
+              window.ITCZ_MAP.setRegion(q.hintRegion);
+              setActiveRegionBtn(q.hintRegion);
+            }
+            if (q.hintLayers) {
+              Object.keys(q.hintLayers).forEach((lk) => window.ITCZ_MAP.setLayer(lk, q.hintLayers[lk]));
+              syncMapLayerControls();
+            }
+            window.ITCZ_MAP.selectStation(q.hintStation || null);
+          }
+        });
+      }
+
+      mapQuizBox.querySelectorAll('.mq-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mapQuizAnswers[q.id] = Number(btn.dataset.optIdx);
+          renderMapQuiz();
+        });
+      });
+
+      const prevBtn = document.getElementById('mq-prev');
+      const nextBtn = document.getElementById('mq-next');
+      if (prevBtn) prevBtn.addEventListener('click', () => { mapQuizIndex = Math.max(0, mapQuizIndex - 1); renderMapQuiz(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { mapQuizIndex = Math.min(list.length - 1, mapQuizIndex + 1); renderMapQuiz(); });
+    }
+
     function setPhase(phaseId) {
       activePhase = Number(phaseId);
       const info = DATA.PHASES[activePhase];
       if (!info) return;
 
+      const isMapPhase = activePhase === 5;
       const isLight = info.theme === 'light';
       targetBg.copy(isLight ? bgLight : bgDark);
 
@@ -505,9 +662,19 @@
         btnToggleRotate.setAttribute('aria-pressed', 'true');
       }
 
-      Object.keys(phaseScenes).forEach((k) => {
-        phaseScenes[k].root.visible = Number(k) === activePhase;
-      });
+      // 3D viewport vs 2D ITCZ-kaart omschakelen
+      container.classList.toggle('hidden', isMapPhase);
+      hotspotsLayer.classList.toggle('hidden', isMapPhase);
+      if (cameraBar) cameraBar.classList.toggle('hidden', isMapPhase);
+      if (controlsHint) controlsHint.classList.toggle('hidden', isMapPhase);
+      btnToggleRotate.classList.toggle('hidden', isMapPhase);
+      if (itczMapStage) itczMapStage.classList.toggle('hidden', !isMapPhase);
+
+      if (!isMapPhase) {
+        Object.keys(phaseScenes).forEach((k) => {
+          phaseScenes[k].root.visible = Number(k) === activePhase;
+        });
+      }
 
       sectionPills.forEach((p) => {
         const on = Number(p.dataset.phase) === activePhase;
@@ -516,7 +683,9 @@
       });
 
       Object.keys(controlBoxes).forEach((k) => {
-        controlBoxes[k].classList.toggle('hidden', Number(k) !== activePhase);
+        if (controlBoxes[k]) {
+          controlBoxes[k].classList.toggle('hidden', Number(k) !== activePhase);
+        }
       });
 
       if (activePhase !== 3) {
@@ -524,13 +693,27 @@
         btnPlayCycle.classList.remove('active');
         btnPlayCycle.innerHTML = '&#9654; Jaarcyclus afspelen';
       }
+      if (!isMapPhase) {
+        setMapPlaying(false);
+      }
 
       if ((activePhase === 1 || activePhase === 3) && phaseScenes[activePhase] && phaseScenes[activePhase].globeGroup) {
         phaseScenes[activePhase].globeGroup.rotation.y = 0;
       }
 
-      setCameraForPhase(activePhase, false);
-      rebuildHudDom(phaseScenes[activePhase]);
+      if (window.ITCZ_MAP) {
+        window.ITCZ_MAP.setActive(isMapPhase);
+        if (isMapPhase) {
+          window.ITCZ_MAP.setMonth(currentMonth);
+          window.ITCZ_MAP.setLabelsVisible(showLabels);
+          syncMapLayerControls();
+        }
+      }
+
+      if (!isMapPhase) {
+        setCameraForPhase(activePhase, false);
+        rebuildHudDom(phaseScenes[activePhase]);
+      }
       updatePanelContent();
       updateCamPresetHighlight();
     }
@@ -569,7 +752,19 @@
       if (phaseScenes[3]) {
         phaseScenes[3].setMonth(currentMonth);
       }
-      if (activePhase === 3) {
+      if (mapMonthSlider) {
+        mapMonthSlider.value = currentMonth.toFixed(2);
+      }
+      if (mapTimelineReadout) {
+        mapTimelineReadout.textContent = mObj.name + ' · ' + latStr;
+      }
+      mapMonthBtns.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.mapMonth) === mIdx);
+      });
+      if (window.ITCZ_MAP) {
+        window.ITCZ_MAP.setMonth(currentMonth);
+      }
+      if (activePhase === 3 || activePhase === 5) {
         updatePanelContent();
       }
     }
@@ -583,7 +778,8 @@
         { id: '1', label: '01 Wereldbol' },
         { id: '2', label: '02 Hadleycel' },
         { id: '3', label: '03 ITCZ-verschuiving' },
-        { id: '4', label: '04 Moesson India' }
+        { id: '4', label: '04 Moesson India' },
+        { id: '5', label: '05 ITCZ-kaart' }
       ];
       glossaryFiltersWrap.innerHTML = filters
         .map(
@@ -697,17 +893,19 @@
     });
 
     btnNextPhase.addEventListener('click', () => {
-      if (activePhase < 4) setPhase(activePhase + 1);
+      if (activePhase < 5) setPhase(activePhase + 1);
     });
 
     btnCollapsePanel.addEventListener('click', () => {
       infoPanel.classList.add('collapsed');
       btnReopenPanel.classList.remove('hidden');
+      if (itczMapStage) itczMapStage.classList.add('panel-collapsed');
     });
 
     btnReopenPanel.addEventListener('click', () => {
       infoPanel.classList.remove('collapsed');
       btnReopenPanel.classList.add('hidden');
+      if (itczMapStage) itczMapStage.classList.remove('panel-collapsed');
     });
 
     // Top-bar knoppen
@@ -746,6 +944,7 @@
       showLabels = !showLabels;
       btnToggleLabels.classList.toggle('active', showLabels);
       btnToggleLabels.setAttribute('aria-pressed', String(showLabels));
+      if (window.ITCZ_MAP) window.ITCZ_MAP.setLabelsVisible(showLabels);
     });
 
     // Fase 1 passaat-toggles
@@ -801,6 +1000,63 @@
     btnSeasonSummer.addEventListener('click', () => setSeason('summer'));
     btnSeasonWinter.addEventListener('click', () => setSeason('winter'));
 
+    // Fase 5 (2D ITCZ-kaart) bediening
+    mapSubtabs.forEach((btn) => {
+      btn.addEventListener('click', () => setMapSubtab(btn.dataset.mapSubtab));
+    });
+
+    mapLayerChecks.forEach((chk) => {
+      chk.addEventListener('change', () => {
+        if (window.ITCZ_MAP) {
+          window.ITCZ_MAP.setLayer(chk.dataset.mapLayer, chk.checked);
+          syncMapLayerControls();
+        }
+      });
+    });
+
+    mapPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.ITCZ_MAP) {
+          window.ITCZ_MAP.applyLayerPreset(btn.dataset.layerPreset);
+          syncMapLayerControls();
+        }
+      });
+    });
+
+    mapRegionBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const reg = btn.dataset.mapRegion;
+        setActiveRegionBtn(reg);
+        if (window.ITCZ_MAP) window.ITCZ_MAP.setRegion(reg);
+      });
+    });
+
+    mapBasemapBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mapBasemap;
+        setActiveBasemapBtn(mode);
+        if (window.ITCZ_MAP) window.ITCZ_MAP.setBasemap(mode);
+      });
+    });
+
+    if (mapBtnPlay) {
+      mapBtnPlay.addEventListener('click', () => setMapPlaying(!isMapPlaying));
+    }
+
+    if (mapMonthSlider) {
+      mapMonthSlider.addEventListener('input', () => {
+        setMapPlaying(false);
+        setMonth(parseFloat(mapMonthSlider.value));
+      });
+    }
+
+    mapMonthBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMapPlaying(false);
+        setMonth(Number(btn.dataset.mapMonth));
+      });
+    });
+
     // Onderste camerabalk
     camPresetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -833,15 +1089,22 @@
       camState.goalRadius = TEX.clamp(camState.goalRadius * 1.18, camState.minRadius, camState.maxRadius);
     });
 
-    // Sneltoetsen (identiek aan de rest van GeoAtlas: 1-4, I, H, R, Spatie, Esc)
+    // Sneltoetsen (identiek aan de rest van GeoAtlas: 1-5, I, H, R, Spatie, Esc)
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === '1') setPhase(1);
       else if (e.key === '2') setPhase(2);
       else if (e.key === '3') setPhase(3);
       else if (e.key === '4') setPhase(4);
-      else if (e.key === 'r' || e.key === 'R') btnResetCam.click();
-      else if (e.key === 'h' || e.key === 'H') btnToggleLabels.click();
+      else if (e.key === '5') setPhase(5);
+      else if (e.key === 'r' || e.key === 'R') {
+        if (activePhase === 5 && window.ITCZ_MAP) {
+          window.ITCZ_MAP.resetView();
+          setActiveRegionBtn('world');
+        } else {
+          btnResetCam.click();
+        }
+      } else if (e.key === 'h' || e.key === 'H') btnToggleLabels.click();
       else if (e.key === 'i' || e.key === 'I') {
         if (infoPanel.classList.contains('collapsed')) btnReopenPanel.click();
         else btnCollapsePanel.click();
@@ -854,6 +1117,8 @@
           setSeason(currentSeason === 'summer' ? 'winter' : 'summer');
         } else if (activePhase === 3) {
           btnPlayCycle.click();
+        } else if (activePhase === 5 && mapBtnPlay) {
+          mapBtnPlay.click();
         }
       }
     });
@@ -868,6 +1133,15 @@
     // Datasets laden & renderlus starten
     // ======================================================================
     populateSummaryModal();
+    if (window.ITCZ_MAP) {
+      window.ITCZ_MAP.init({
+        onSelectMonth: (m) => {
+          setMapPlaying(false);
+          setMonth(m);
+        }
+      });
+    }
+    renderMapQuiz();
 
     TEX.loadGeoDatasets().then(async (datasets) => {
       const earthTextures = await TEX.createEarthTextures(datasets);
@@ -899,6 +1173,16 @@
         const elapsed = clock.elapsedTime;
 
         scene.background.lerp(targetBg, Math.min(1, dt * 5.5));
+
+        if (activePhase === 5) {
+          if (isMapPlaying) {
+            setMonth(currentMonth + dt * 1.15);
+          }
+          if (window.ITCZ_MAP) {
+            window.ITCZ_MAP.tick(dt, elapsed);
+          }
+          return;
+        }
 
         if (activePhase === 3 && isCyclePlaying) {
           setMonth(currentMonth + dt * 1.45);
