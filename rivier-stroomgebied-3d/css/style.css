@@ -1757,10 +1757,10 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   background: #ffffff;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .lab-svg {
@@ -2160,11 +2160,11 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
 }
 
 .quiz-body {
-  padding: 18px 20px;
+  padding: 13px 18px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .quiz-meta-row {

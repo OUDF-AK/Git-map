@@ -1078,111 +1078,263 @@
   function buildMeanderPlanSvg(tPct, bankVeg) {
     const t = Math.max(0, Math.min(1, tPct / 100));
     const W = 640;
-    const H = 190;
-    const midY = 95;
-    const isCutoff = t >= 0.84;
-    const growT = isCutoff ? 0.78 : t / 0.84;
-    // Amplitude groeit sterk mee tot een diepe hals (ca. 6x de rivierbreedte)
-    const amp = 8 + growT * 58;
-    const freq = 0.0158;
-    const skew = growT * 0.62;
+    const H = 206;
+    const cx = 320;
+    const baseY = 156;
+    const halfW = 10; // 20 px rivierbreedte
 
-    // Bouw hoofdgeul-pad (bij doorbraak loopt de nieuwe geul rechtdoor door de hals!)
-    const pts = [];
-    const oldLoopPts = [];
-    const nPts = 64;
-    for (let i = 0; i <= nPts; i++) {
-      const u = i / nPts;
-      const x = 18 + u * (W - 36);
-      const phase = (x - 160) * freq * Math.PI * 0.92;
-      // Lichte S-asymmetry (typische meander-hals)
-      const oxbowShift = Math.sin(phase) * amp - Math.sin(phase * 2.0) * amp * 0.14 * skew;
-      const yFull = midY + oxbowShift;
-      if (isCutoff && u > 0.34 && u < 0.68) {
-        oldLoopPts.push([x, yFull]);
-        const cutBlend = Math.sin(((u - 0.34) / 0.34) * Math.PI);
-        const yCut = yFull * (1 - cutBlend * 0.86) + (midY + 6) * (cutBlend * 0.86);
-        pts.push([x, yCut]);
-      } else {
-        pts.push([x, yFull]);
+    const g = Math.min(1, t / 0.82);
+    const isCutoff = t >= 0.82;
+    const cutF = isCutoff ? Math.min(1, (t - 0.82) / 0.18) : 0;
+
+    function lerp(a, b, f) { return a + (b - a) * f; }
+    function sampleCubic(p0, p1, p2, p3, steps) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const m = 1 - u;
+        out.push([
+          m * m * m * p0[0] + 3 * m * m * u * p1[0] + 3 * m * u * u * p2[0] + u * u * u * p3[0],
+          m * m * m * p0[1] + 3 * m * m * u * p1[1] + 3 * m * u * u * p2[1] + u * u * u * p3[1]
+        ]);
       }
+      return out;
     }
 
-    const riverD = pts.map(function (p, i) {
-      return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
-    }).join(' ');
+    // Parametrische Ω-meander: van flauwe bocht (g=0) naar smalle hals (g=1)
+    const gp = Math.pow(g, 0.94);
+    const neckHalf = lerp(98, 20, Math.pow(g, 1.08));
+    const xL = cx - neckHalf;
+    const xR = cx + neckHalf;
+    const topY = lerp(142, 46, gp);
+    const shoulderY = lerp(148, 86, gp);
+    const bellyHalf = lerp(74, 84, gp);
+    const entryY = lerp(152, 146, gp);
+    const neckInX = lerp(-26, 12, Math.pow(g, 1.15)); // trekt de hals vloeiend naar binnen!
+    const neckCtrlY = lerp(152, 126, gp);
+    const topCtrlY = lerp(topY + 2, topY, gp);
 
-    // Snelle stroomdraad schuift in de buitenbocht steeds verder naar de rand!
-    const thalwegD = pts.map(function (p, i) {
-      const offset = (p[1] - midY) * 0.14;
-      const ty = p[1] + offset;
-      return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + ty.toFixed(1);
-    }).join(' ');
+    // 6 opeenvolgende kubische Bézier-segmenten
+    const seg1 = sampleCubic([16, baseY], [116, baseY], [xL - 52, lerp(baseY, 162, gp)], [xL - 8, entryY], 16);
+    const seg2 = sampleCubic([xL - 8, entryY], [xL + neckInX, neckCtrlY], [cx - bellyHalf, shoulderY + 24 * gp], [cx - bellyHalf, shoulderY], 18);
+    const seg3 = sampleCubic([cx - bellyHalf, shoulderY], [cx - bellyHalf, topCtrlY], [cx - bellyHalf * 0.44, topY], [cx, topY], 16);
+    const seg4 = sampleCubic([cx, topY], [cx + bellyHalf * 0.44, topY], [cx + bellyHalf, topCtrlY], [cx + bellyHalf, shoulderY], 16);
+    const seg5 = sampleCubic([cx + bellyHalf, shoulderY], [cx + bellyHalf, shoulderY + 24 * gp], [xR - neckInX, neckCtrlY], [xR + 8, entryY], 18);
+    const seg6 = sampleCubic([xR + 8, entryY], [xR + 52, lerp(baseY, 162, gp)], [524, baseY], [624, baseY], 16);
 
-    // Oude afgesneden meanderlus (hoefijzermeer)
-    let oxbowHtml = '';
-    if (isCutoff && oldLoopPts.length > 2) {
-      const oxD = oldLoopPts.map(function (p, i) {
+    function joinSegs(segs) {
+      const out = [];
+      segs.forEach(function (seg, sIdx) {
+        for (let i = sIdx === 0 ? 0 : 1; i < seg.length; i++) out.push(seg[i]);
+      });
+      return out;
+    }
+
+    const fullPts = joinSegs([seg1, seg2, seg3, seg4, seg5, seg6]);
+    const loopPts = joinSegs([seg2, seg3, seg4, seg5]);
+
+    // Rechte doorbraak-geul bij fase 4
+    const straightPts = [];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const x = 16 + u * (W - 32);
+      const y = baseY - Math.sin(u * Math.PI) * 2.5;
+      straightPts.push([x, y]);
+    }
+
+    function pathFrom(pts) {
+      return pts.map(function (p, i) {
         return (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
       }).join(' ');
+    }
+
+    // Tangenten, lokalenormalen & kromming voor nauwkeurige buitenbocht (erosie) en binnenbocht (sedimentatie)
+    function analyze(pts) {
+      const n = pts.length;
+      const arr = [];
+      for (let i = 0; i < n; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(n - 1, i + 1)];
+        let tx = next[0] - prev[0];
+        let ty = next[1] - prev[1];
+        const tl = Math.hypot(tx, ty) || 1;
+        tx /= tl;
+        ty /= tl;
+        const p2 = pts[Math.max(0, i - 3)];
+        const n2 = pts[Math.min(n - 1, i + 3)];
+        const v1x = pts[i][0] - p2[0];
+        const v1y = pts[i][1] - p2[1];
+        const v2x = n2[0] - pts[i][0];
+        const v2y = n2[1] - pts[i][1];
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+        const cross = (v1x * v2y - v1y * v2x) / (l1 * l2);
+        arr.push({ x: pts[i][0], y: pts[i][1], tx: tx, ty: ty, nx: -ty, ny: tx, k: cross });
+      }
+      return arr;
+    }
+
+    const activePts = isCutoff ? straightPts : fullPts;
+    const activeInfo = analyze(activePts);
+
+    // Bouw gekleurde erosie- (buitenbocht) en sedimentatiestroken (binnenbocht) in fases 1–3
+    let erosionBandsHtml = '';
+    let sedBandsHtml = '';
+    if (!isCutoff && g > 0.06) {
+      const thresh = 0.010;
+      let eroSeg = [];
+      let sedSeg = [];
+      const flushSeg = function (seg, isEro) {
+        if (seg.length < 3) return;
+        const d = pathFrom(seg);
+        if (isEro) {
+          erosionBandsHtml +=
+            '<path d="' + d + '" fill="none" stroke="#c88635" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="' + Math.min(0.88, 0.25 + g * 0.65).toFixed(2) + '" />' +
+            '<path d="' + d + '" fill="none" stroke="#a6641d" stroke-width="11" stroke-linecap="round" stroke-dasharray="1.5 6" opacity="0.55" />';
+        } else {
+          sedBandsHtml +=
+            '<path d="' + d + '" fill="none" stroke="#f2cf46" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="' + Math.min(0.95, 0.30 + g * 0.68).toFixed(2) + '" />';
+        }
+      };
+
+      for (let i = 1; i < activeInfo.length - 1; i++) {
+        const it = activeInfo[i];
+        if (Math.abs(it.k) > thresh) {
+          // cross > 0 -> buigt rechtsom (+y bij +x), dus buitenbocht = (-nx, -ny), binnenbocht = (+nx, +ny)
+          const signOut = it.k > 0 ? -1 : 1;
+          const outP = [it.x + it.nx * signOut * (halfW + 3.8), it.y + it.ny * signOut * (halfW + 3.8)];
+          const inP = [it.x - it.nx * signOut * (halfW + 2.4), it.y - it.ny * signOut * (halfW + 2.4)];
+          if (eroSeg.length && Math.hypot(outP[0] - eroSeg[eroSeg.length - 1][0], outP[1] - eroSeg[eroSeg.length - 1][1]) > 26) {
+            flushSeg(eroSeg, true);
+            eroSeg = [];
+          }
+          if (sedSeg.length && Math.hypot(inP[0] - sedSeg[sedSeg.length - 1][0], inP[1] - sedSeg[sedSeg.length - 1][1]) > 26) {
+            flushSeg(sedSeg, false);
+            sedSeg = [];
+          }
+          eroSeg.push(outP);
+          sedSeg.push(inP);
+        } else {
+          if (eroSeg.length) { flushSeg(eroSeg, true); eroSeg = []; }
+          if (sedSeg.length) { flushSeg(sedSeg, false); sedSeg = []; }
+        }
+      }
+      if (eroSeg.length) flushSeg(eroSeg, true);
+      if (sedSeg.length) flushSeg(sedSeg, false);
+    }
+
+    // Stroomdraad (snelste stroming) verschuift in bochten duidelijk richting de buitenbocht!
+    const flowPts = activeInfo.map(function (it) {
+      const shift = Math.max(-5.5, Math.min(5.5, -it.k * 42.0));
+      return [it.x + it.nx * shift, it.y + it.ny * shift];
+    });
+    const flowD = pathFrom(flowPts);
+
+    // Pijlpunten langs de snelste stroomdraad
+    let arrowsHtml = '';
+    const arrowFracs = isCutoff ? [0.14, 0.34, 0.50, 0.68, 0.86] : [0.09, 0.24, 0.39, 0.50, 0.61, 0.76, 0.91];
+    arrowFracs.forEach(function (frac) {
+      const idx = Math.max(1, Math.min(flowPts.length - 2, Math.round(frac * (flowPts.length - 1))));
+      const p0 = flowPts[idx - 1];
+      const p1 = flowPts[idx + 1];
+      const ang = (Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI;
+      const p = flowPts[idx];
+      arrowsHtml +=
+        '<path d="M -5,-3.6 L 3.5,0 L -5,3.6" transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')" fill="none" stroke="#155e75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />';
+    });
+
+    // Fase 4: Afgesneden hoefijzermeer + gele sedimentprop in de hals
+    let oxbowHtml = '';
+    if (isCutoff) {
+      const oxD = pathFrom(loopPts);
+      const plugOp = Math.min(1, 0.45 + cutF * 0.55).toFixed(2);
+      const plugW = (38 + cutF * 18).toFixed(1);
       oxbowHtml =
-        '<path d="' + oxD + '" fill="none" stroke="#c8b082" stroke-width="26" stroke-linecap="round" opacity="0.55" />' +
-        '<path d="' + oxD + '" fill="none" stroke="#2c758a" stroke-width="18" stroke-linecap="round" opacity="0.88" />' +
-        '<text x="330" y="30" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" font-weight="700" fill="#164e63">Hoefijzermeer (afgesneden lus)</text>';
+        '<path d="' + oxD + '" fill="none" stroke="#7fb3cc" stroke-width="23" stroke-linecap="round" opacity="0.92" />' +
+        '<path d="' + oxD + '" fill="none" stroke="#a8d5ea" stroke-width="17" stroke-linecap="round" opacity="0.95" />' +
+        // Gele sediment-afzetting (dichtslibben) tussen de rechte rivier en beide afgesneden uiteinden
+        '<polygon points="' + (cx - Number(plugW) * 0.85).toFixed(1) + ',148 ' + (cx - 18) + ',124 ' + cx + ',139 ' + (cx + 18) + ',124 ' + (cx + Number(plugW) * 0.85).toFixed(1) + ',148" fill="#f2cf46" stroke="#d9a926" stroke-width="1.2" opacity="' + plugOp + '" />' +
+        '<text x="' + cx + '" y="' + (topY + 48).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" font-weight="700" fill="#164e63">Hoefijzermeer</text>' +
+        '<text x="' + cx + '" y="' + (topY + 61).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.4" fill="#3b6e82">afgesneden lus (stilstaand water)</text>';
     }
 
-    // Zandbanken (glij-oevers) in binnenbochten
-    let barHtml = '';
-    if (growT > 0.14) {
-      const op = Math.min(0.95, (growT - 0.1) * 1.3).toFixed(2);
-      const b1Y = midY + amp * 0.42;
-      const b2Y = midY - amp * 0.42;
-      barHtml =
-        '<ellipse cx="268" cy="' + b1Y.toFixed(1) + '" rx="' + (12 + growT * 18).toFixed(1) + '" ry="' + (6 + growT * 9).toFixed(1) + '" fill="#e5c989" opacity="' + op + '" />' +
-        '<ellipse cx="445" cy="' + b2Y.toFixed(1) + '" rx="' + (12 + growT * 18).toFixed(1) + '" ry="' + (6 + growT * 9).toFixed(1) + '" fill="#e5c989" opacity="' + op + '" />';
-    }
-
-    // Kleine verstoring (steen/hol) in fase 1
-    let obstHtml = '';
-    if (t < 0.22) {
-      obstHtml =
-        '<circle cx="176" cy="' + (midY - 8) + '" r="6" fill="#7c6c5e" stroke="#ffffff" stroke-width="1.2" />' +
-        '<text x="176" y="' + (midY - 20) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#4b3f35">Kleine verstoring</text>';
-    }
-
-    // Oevervegetatie (stippen van struiken/wortels langs de rivier)
+    // Veilig geplaatste oevervegetatie (min. 26 px afstand tot rivier én hoefijzermeer!)
     let vegHtml = '';
     if (bankVeg) {
-      for (let i = 4; i < pts.length - 4; i += 4) {
-        const p = pts[i];
-        vegHtml +=
-          '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] - 19).toFixed(1) + '" r="4.2" fill="#2f6b47" opacity="0.72" />' +
-          '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 19).toFixed(1) + '" r="4.2" fill="#3d7f55" opacity="0.72" />';
-      }
+      const checkPts = isCutoff ? fullPts.concat(straightPts) : fullPts;
+      const candidates = [
+        [44, 122], [86, 118], [134, 114], [178, 92], [198, 56], [148, 62], [96, 68], [52, 74],
+        [44, 186], [108, 188], [178, 186], [248, 188], [392, 188], [462, 186], [534, 188], [592, 184],
+        [458, 94], [504, 118], [556, 120], [598, 118], [492, 82], [568, 86], [320, 108]
+      ];
+      candidates.forEach(function (pt, idx) {
+        let minD = 9999;
+        for (let i = 0; i < checkPts.length; i += 2) {
+          const d = Math.hypot(pt[0] - checkPts[i][0], pt[1] - checkPts[i][1]);
+          if (d < minD) minD = d;
+        }
+        if (minD >= 26) {
+          vegHtml +=
+            '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="4.8" fill="' + (idx % 2 === 0 ? '#2f6b47' : '#3d7f55') + '" opacity="0.72" />';
+        }
+      });
     }
 
-    // Erosiepijl bij buitenbocht & lijn A–B dwarsdoorsnede
-    const peakY = midY - amp;
-    const crossHtml = !isCutoff && growT > 0.2
-      ? '<line x1="268" y1="' + Math.max(12, peakY - 12).toFixed(1) + '" x2="268" y2="' + Math.min(H - 12, midY + amp * 0.45).toFixed(1) + '" stroke="#162521" stroke-width="1.5" stroke-dasharray="4 3" />' +
-        '<text x="275" y="' + Math.max(22, peakY - 2).toFixed(1) + '" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#991b1b">A (buitenbocht → erosie)</text>' +
-        '<text x="275" y="' + Math.min(H - 14, midY + amp * 0.35 + 14).toFixed(1) + '" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#92400e">B (binnenbocht → zandbank)</text>'
-      : '';
+    // Dwarsdoorsnede-lijn A–B over de top van de bocht (fases 2 & 3)
+    let labelsHtml = '';
+    if (t < 0.20) {
+      labelsHtml +=
+        '<circle cx="' + cx + '" cy="' + (topY + 13).toFixed(1) + '" r="5.5" fill="#7c6c5e" stroke="#ffffff" stroke-width="1.2" />' +
+        '<text x="' + cx + '" y="' + (topY - 10).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.8" font-weight="700" fill="#4b3f35">Kleine verstoring duwt de stroom opzij</text>';
+    } else if (!isCutoff) {
+      // A (buitenbocht) -> B (binnenbocht)
+      labelsHtml +=
+        '<line x1="' + cx + '" y1="' + (topY - 15).toFixed(1) + '" x2="' + cx + '" y2="' + (topY + 23).toFixed(1) + '" stroke="#162521" stroke-width="1.5" stroke-dasharray="3.5 2.5" />' +
+        '<text x="' + cx + '" y="' + (topY - 21).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#92400e">A · buitenbocht (erosie)</text>' +
+        '<text x="' + cx + '" y="' + (topY + 34).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" font-weight="700" fill="#7a5b00">B · binnenbocht (sedimentatie)</text>';
+      if (g >= 0.66) {
+        labelsHtml +=
+          '<line x1="' + (xL + 10).toFixed(1) + '" y1="145" x2="' + (xR - 10).toFixed(1) + '" y2="145" stroke="#991b1b" stroke-width="1.6" />' +
+          '<text x="' + cx + '" y="182" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.6" font-weight="700" fill="#991b1b">meanders komen dichter bij elkaar (smalle hals)</text>';
+      }
+    } else {
+      labelsHtml +=
+        '<text x="' + cx + '" y="184" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.6" font-weight="700" fill="#164e63">rivier breekt door &middot; uiteinden slibben dicht</text>';
+    }
+
+    // Compacte legenda rechtsboven (altijd vrij van de Ω-lus die tot x≈418 loopt!)
+    const legendHtml =
+      '<g transform="translate(442,10)">' +
+        '<rect x="0" y="0" width="188" height="58" rx="6" fill="rgba(252,250,245,0.95)" stroke="rgba(22,39,34,0.2)" stroke-width="1" />' +
+        '<text x="10" y="14" font-family="IBM Plex Mono, monospace" font-size="8.4" font-weight="500" fill="#162521">LEGENDA</text>' +
+        '<rect x="10" y="21" width="16" height="9" rx="2" fill="#c88635" stroke="#a6641d" stroke-width="0.8" />' +
+        '<text x="32" y="29" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" fill="#162521">erosie (buitenbocht)</text>' +
+        '<rect x="10" y="34" width="16" height="9" rx="2" fill="#f2cf46" stroke="#d9a926" stroke-width="0.8" />' +
+        '<text x="32" y="42" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" fill="#162521">sedimentatie (binnenbocht)</text>' +
+        '<line x1="10" y1="51" x2="26" y2="51" stroke="#155e75" stroke-width="1.8" />' +
+        '<path d="M 22,48 L 27,51 L 22,54" fill="none" stroke="#155e75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />' +
+        '<text x="32" y="54" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" fill="#162521">snelste stroming</text>' +
+      '</g>';
+
+    const riverD = pathFrom(activePts);
 
     return (
-      '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bovenaanzicht van een groeiende meander en hoefijzermeer">' +
-        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#dfe8d8" />' +
+      '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bovenaanzicht van de vorming van een meander en hoefijzermeer">' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#e5eccb" />' +
         '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="none" stroke="rgba(22,39,34,0.12)" />' +
-        barHtml +
-        oxbowHtml +
         vegHtml +
-        '<path d="' + riverD + '" fill="none" stroke="#99b3c0" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />' +
-        '<path d="' + riverD + '" fill="none" stroke="#2c7fa3" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />' +
-        '<path d="' + thalwegD + '" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-dasharray="8 7" opacity="0.92" />' +
-        obstHtml +
-        crossHtml +
-        '<text x="14" y="18" font-family="IBM Plex Mono, monospace" font-size="9" fill="#374a44">STROOMRICHTING &rarr; &nbsp;|&nbsp; gele stippellijn = snelste stroomdraad</text>' +
-        '<text x="' + (W - 14) + '" y="' + (H - 10) + '" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#374a44">Oevervegetatie: ' + (bankVeg ? 'AAN (stabieler)' : 'UIT (snellere erosie)') + '</text>' +
+        oxbowHtml +
+        erosionBandsHtml +
+        sedBandsHtml +
+        // Actieve riviergeul
+        '<path d="' + riverD + '" fill="none" stroke="#5b96b5" stroke-width="' + (halfW * 2 + 2.4) + '" stroke-linecap="round" stroke-linejoin="round" />' +
+        '<path d="' + riverD + '" fill="none" stroke="#a6d5eb" stroke-width="' + (halfW * 2 - 1.2) + '" stroke-linecap="round" stroke-linejoin="round" />' +
+        '<path d="' + flowD + '" fill="none" stroke="#155e75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />' +
+        arrowsHtml +
+        labelsHtml +
+        legendHtml +
+        '<text x="14" y="18" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#374a44">STROOMRICHTING &rarr;</text>' +
+        '<text x="' + (W - 14) + '" y="' + (H - 8) + '" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#374a44">Oevervegetatie: ' + (bankVeg ? 'AAN' : 'UIT') + '</text>' +
       '</svg>'
     );
   }
@@ -1190,26 +1342,26 @@
   function buildCrossSectionSvg(tPct) {
     const t = Math.max(0, Math.min(1, tPct / 100));
     const asym = Math.min(1, t / 0.7);
-    const leftDepth = 42 + asym * 36;   // buitenbocht (dieper!)
-    const rightDepth = 42 - asym * 22;  // binnenbocht (ondieper!)
+    const leftDepth = 30 + asym * 19;   // max y = 24 + 49 = 73 (ruimschoots boven onderschrift!)
+    const rightDepth = 28 - asym * 12;  // ondiepere glij-oever
     const W = 640;
-    const H = 104;
-    const waterY = 26;
+    const H = 96;
+    const waterY = 24;
 
     const bedPath =
-      'M 0,18 L 88,18 Q 112,' + (waterY + leftDepth * 0.92).toFixed(1) + ' 170,' + (waterY + leftDepth).toFixed(1) +
-      ' Q 310,' + (waterY + (leftDepth + rightDepth) * 0.45).toFixed(1) + ' 450,' + (waterY + rightDepth).toFixed(1) +
-      ' L 548,22 L 640,22 L 640,' + H + ' L 0,' + H + ' Z';
+      'M 0,18 L 88,18 Q 112,' + (waterY + leftDepth * 0.90).toFixed(1) + ' 172,' + (waterY + leftDepth).toFixed(1) +
+      ' Q 312,' + (waterY + (leftDepth + rightDepth) * 0.48).toFixed(1) + ' 452,' + (waterY + rightDepth).toFixed(1) +
+      ' L 548,20 L 640,20 L 640,' + H + ' L 0,' + H + ' Z';
 
     return (
       '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Dwarsdoorsnede A tot B door de rivierbocht">' +
         '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="6" fill="#f7f4ec" />' +
-        '<rect x="82" y="' + waterY + '" width="474" height="68" fill="#5da6c6" opacity="0.72" />' +
+        '<rect x="82" y="' + waterY + '" width="474" height="54" fill="#82bfd9" opacity="0.82" />' +
         '<path d="' + bedPath + '" fill="#8f7858" />' +
-        '<path d="M 410,' + (waterY + rightDepth + 1).toFixed(1) + ' Q 470,' + (waterY + rightDepth - 6).toFixed(1) + ' 544,22 L 544,28 Q 475,' + (waterY + rightDepth + 8).toFixed(1) + ' 410,' + (waterY + rightDepth + 8).toFixed(1) + ' Z" fill="#e5c989" />' +
-        '<text x="12" y="14" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#991b1b">A · STOOTOEVER (diep &amp; snel → erosie)</text>' +
-        '<text x="' + (W - 12) + '" y="14" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#92400e">B · GLIJ-OEVER (ondiep &amp; traag → zandbank)</text>' +
-        '<text x="320" y="96" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" fill="#fcfaf5">Dwarsdoorsnede A–B: door de bochtwerking slijt A steil uit en groeit B aan met zand</text>' +
+        '<path d="M 408,' + (waterY + rightDepth + 1).toFixed(1) + ' Q 468,' + (waterY + rightDepth - 5).toFixed(1) + ' 546,20 L 546,27 Q 472,' + (waterY + rightDepth + 8).toFixed(1) + ' 408,' + (waterY + rightDepth + 8).toFixed(1) + ' Z" fill="#f2cf46" />' +
+        '<text x="12" y="13" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="500" fill="#991b1b">A · STOOTOEVER (diep &amp; snel → erosie)</text>' +
+        '<text x="' + (W - 12) + '" y="13" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="500" fill="#92400e">B · GLIJ-OEVER (ondiep &amp; traag → zandbank)</text>' +
+        '<text x="320" y="89" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10" fill="#fcfaf5">Dwarsdoorsnede A–B: door de bochtwerking slijt A steil uit en groeit B aan met zand</text>' +
       '</svg>'
     );
   }

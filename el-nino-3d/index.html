@@ -1188,13 +1188,20 @@
 
     .map-pin {
       cursor: pointer;
-      transition: transform 0.14s ease;
-      transform-box: fill-box;
-      transform-origin: center;
     }
 
-    .map-pin:hover {
-      transform: scale(1.22);
+    .map-pin-dot {
+      transition: transform 0.14s ease;
+      transform-origin: 0 0;
+    }
+
+    .map-pin:hover .map-pin-dot {
+      transform: scale(1.18);
+    }
+
+    .map-pin:hover .map-pin-bg {
+      fill: #b45309;
+      stroke: #ffffff;
     }
 
     .map-impact-popup {
@@ -3053,8 +3060,11 @@
             <g id="${prefix}-impactsLayer" opacity="0" pointer-events="none">
               ${IMPACTS.map((imp) => `
                 <g class="map-pin" data-impact="${imp.id}" transform="translate(${imp.x}, ${imp.y})">
-                  <circle r="${isModal ? 13 : 12}" fill="#d97706" stroke="#faf7f0" stroke-width="2.4"/>
-                  <text y="4" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">!</text>
+                  <circle r="18" fill="transparent"/>
+                  <g class="map-pin-dot">
+                    <circle class="map-pin-bg" r="${isModal ? 13 : 12}" fill="#d97706" stroke="#faf7f0" stroke-width="2.4"/>
+                    <text y="4" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" pointer-events="none">!</text>
+                  </g>
                 </g>
               `).join("")}
             </g>
