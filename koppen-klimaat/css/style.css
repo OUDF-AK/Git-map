@@ -619,6 +619,42 @@ select:focus-visible,
   align-items: start;
 }
 
+.ann-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ann-head-row .card-subhead {
+  margin: 0;
+}
+
+.ann-reset-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft, #f3efe6);
+  color: var(--fg);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.ann-reset-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ann-reset-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .ann-btn-list {
   display: flex;
   flex-wrap: wrap;

@@ -374,11 +374,21 @@
         </div>
       </section>
 
-      <!-- RECHTERKOLOM: KAARTLAGEN + LEGENDA + ZIJPANEEL "ONTDEK DE KAART" -->
+      <!-- RECHTERKOLOM: TABBLADEN VOOR KAARTLAGEN/LEGENDA & OPDRACHTEN -->
       <aside class="side-column" aria-label="Kaartlagen, legenda en opdrachten">
 
+        <div class="side-tabbar" role="tablist" aria-label="Kies zijpaneel">
+          <button type="button" class="side-tab active" id="sideTabLayers" role="tab" aria-selected="true" aria-controls="sidePaneLayers">
+            Kaartlagen &amp; Legenda
+          </button>
+          <button type="button" class="side-tab" id="sideTabDiscover" role="tab" aria-selected="false" aria-controls="sidePaneDiscover">
+            <span>Opdrachten</span>
+            <span class="side-tab-badge" id="sideTabDiscoverBadge">0/4</span>
+          </button>
+        </div>
+
         <!-- KAART 1: KAARTLAGEN & DYNAMISCHE LEGENDA -->
-        <section class="card side-card layers-card" aria-labelledby="layersHeading">
+        <section class="card side-card layers-card" id="sidePaneLayers" role="tabpanel" aria-labelledby="sideTabLayers">
           <div class="card-head">
             <div>
               <h2 class="card-title" id="layersHeading">Kaartlagen &amp; Legenda</h2>
@@ -510,8 +520,8 @@
           <div class="legend-panel" id="dynamicLegend" aria-live="polite"></div>
         </section>
 
-        <!-- KAART 2: ZIJPANEEL "ONTDEK DE KAART" (3 ANALYSEVRAGEN) -->
-        <section class="card side-card discover-card" aria-labelledby="discoverHeading">
+        <!-- KAART 2: ZIJPANEEL "ONTDEK DE KAART" (4 ANALYSEVRAGEN) -->
+        <section class="card side-card discover-card" id="sidePaneDiscover" role="tabpanel" aria-labelledby="sideTabDiscover" hidden>
           <div class="card-head discover-head">
             <div>
               <h2 class="card-title" id="discoverHeading">Ontdek de kaart</h2>

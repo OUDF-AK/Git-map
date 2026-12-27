@@ -190,6 +190,13 @@
     opValGrid: document.getElementById('opValGrid'),
     dynamicLegend: document.getElementById('dynamicLegend'),
 
+    // Zijpaneel tabbladen
+    sideTabLayers: document.getElementById('sideTabLayers'),
+    sideTabDiscover: document.getElementById('sideTabDiscover'),
+    sideTabDiscoverBadge: document.getElementById('sideTabDiscoverBadge'),
+    sidePaneLayers: document.getElementById('sidePaneLayers'),
+    sidePaneDiscover: document.getElementById('sidePaneDiscover'),
+
     // Ontdek de kaart
     discoverProgress: document.getElementById('discoverProgress'),
     questionTabs: document.getElementById('questionTabs'),
@@ -717,19 +724,33 @@
       { text: 'Uluru', lon: 131.0, lat: -26.6, cls: 'svg-label svg-label-mountain' },
       { text: 'Pilbara (mijnbouw)', lon: 118.2, lat: -21.4, cls: 'svg-label svg-label-subfeature' },
       { text: 'Tropische savanne', lon: 132.8, lat: -15.0, cls: 'svg-label svg-label-subfeature' },
-      { text: 'Great Barrier Reef', lon: 151.9, lat: -20.2, cls: 'svg-label svg-label-reef', hideWithMarkers: true },
-      { text: '(koraalrif · ca. 2.300 km)', lon: 152.2, lat: -21.3, cls: 'svg-label svg-label-reef' },
-      { text: 'Groot Australisch', lon: 146.9, lat: -27.0, cls: 'svg-label svg-label-mountain' },
-      { text: 'Scheidingsgebergte', lon: 146.9, lat: -28.2, cls: 'svg-label svg-label-mountain' },
-      { text: 'Mt. Kosciuszko (2.228 m)', lon: 144.4, lat: -35.6, cls: 'svg-label svg-label-mountain' },
+      { text: 'Great Barrier Reef', lon: 153.6, lat: -19.7, cls: 'svg-label svg-label-reef', hideWithMarkers: true },
+      { text: '(koraalrif · ca. 2.300 km)', lon: 153.8, lat: -20.8, cls: 'svg-label svg-label-reef' },
+      { text: 'Groot Australisch', lon: 146.1, lat: -25.4, cls: 'svg-label svg-label-mountain' },
+      { text: 'Scheidingsgebergte', lon: 146.1, lat: -26.6, cls: 'svg-label svg-label-mountain' },
+      { text: 'Mt. Kosciuszko', lon: 150.6, lat: -36.3, cls: 'svg-label svg-label-mountain', anchor: 'start' },
+      { text: '(2.228 m)', lon: 150.6, lat: -37.2, cls: 'svg-label svg-label-subfeature', anchor: 'start' },
       { text: 'Wheatbelt', lon: 117.8, lat: -32.7, cls: 'svg-label svg-label-subfeature' },
       { text: '(akkerbouw)', lon: 117.8, lat: -33.7, cls: 'svg-label svg-label-subfeature' }
     ];
+    // Subtiele aanwijslijn voor Mt. Kosciuszko (van bergtop naar vrijstaand label in de Tasmanzee)
+    els.layerLandscapeLabels.appendChild(
+      svgEl('line', {
+        x1: lonToX(148.3).toFixed(1),
+        y1: latToY(-36.45).toFixed(1),
+        x2: lonToX(150.35).toFixed(1),
+        y2: latToY(-36.45).toFixed(1),
+        stroke: '#7E3418',
+        'stroke-width': '1.1',
+        'stroke-dasharray': '2.5 2',
+        'pointer-events': 'none'
+      })
+    );
     labels.forEach((lbl) => {
       const attrs = {
         x: lonToX(lbl.lon).toFixed(1),
         y: latToY(lbl.lat).toFixed(1),
-        'text-anchor': 'middle',
+        'text-anchor': lbl.anchor || 'middle',
         class: lbl.cls
       };
       if (lbl.hideWithMarkers) attrs['data-hide-with-markers'] = 'true';
@@ -1771,11 +1792,30 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. ZIJPANEEL "ONTDEK DE KAART" (3 ANALYSEVRAGEN)
+  // 7. ZIJPANEEL TABBLADEN & "ONTDEK DE KAART" (4 ANALYSEVRAGEN)
   // --------------------------------------------------------------------------
+  function setSideTab(tabName) {
+    const showDiscover = tabName === 'discover';
+    if (els.sideTabLayers && els.sideTabDiscover) {
+      els.sideTabLayers.classList.toggle('active', !showDiscover);
+      els.sideTabLayers.setAttribute('aria-selected', String(!showDiscover));
+      els.sideTabDiscover.classList.toggle('active', showDiscover);
+      els.sideTabDiscover.setAttribute('aria-selected', String(showDiscover));
+    }
+    if (els.sidePaneLayers && els.sidePaneDiscover) {
+      els.sidePaneLayers.hidden = showDiscover;
+      els.sidePaneDiscover.hidden = !showDiscover;
+    }
+  }
+
   function renderDiscoveryPanel() {
     const solvedCount = state.questionState.filter((s) => s.solved).length;
-    els.discoverProgress.textContent = `${solvedCount} / ${DATA.DISCOVERY_QUESTIONS.length} ontdekt`;
+    const totalQ = DATA.DISCOVERY_QUESTIONS.length;
+    els.discoverProgress.textContent = `${solvedCount} / ${totalQ} ontdekt`;
+    if (els.sideTabDiscoverBadge) {
+      els.sideTabDiscoverBadge.textContent = `${solvedCount}/${totalQ}`;
+      els.sideTabDiscoverBadge.classList.toggle('complete', solvedCount === totalQ);
+    }
 
     // Vraag-tabs
     els.questionTabs.innerHTML = '';
@@ -2173,6 +2213,13 @@
       }
     });
 
+    if (els.sideTabLayers) {
+      els.sideTabLayers.addEventListener('click', () => setSideTab('layers'));
+    }
+    if (els.sideTabDiscover) {
+      els.sideTabDiscover.addEventListener('click', () => setSideTab('discover'));
+    }
+
     window.addEventListener('resize', updateScaleBar);
   }
 
@@ -2186,6 +2233,7 @@
     syncLayersToView();
     renderCompareOverlay();
     renderDiscoveryPanel();
+    setSideTab('layers');
     applyPanZoom();
   }
 

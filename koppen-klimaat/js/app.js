@@ -372,7 +372,7 @@
     const btnList = document.getElementById('annBtnList');
     btnList.innerHTML = ANNOTATIONS.map((a) =>
       `<button type="button" class="ann-btn${activeAnn === a.id ? ' is-active' : ''}" data-ann-btn="${a.id}">${a.label}</button>`
-    ).join('') + `<button type="button" class="ann-btn${activeAnn === null ? ' is-active' : ''}" data-ann-btn="">Alles</button>`;
+    ).join('');
 
     btnList.querySelectorAll('[data-ann-btn]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -380,6 +380,15 @@
         renderDeBilt();
       });
     });
+
+    const resetBtn = document.getElementById('annResetBtn');
+    if (resetBtn) {
+      resetBtn.classList.toggle('is-active', activeAnn === null);
+      resetBtn.onclick = () => {
+        activeAnn = null;
+        renderDeBilt();
+      };
+    }
 
     const detail = document.getElementById('annDetail');
     const obj = ANNOTATIONS.find((a) => a.id === activeAnn);

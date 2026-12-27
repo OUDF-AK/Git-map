@@ -1037,15 +1037,22 @@
     }
 
     .amp-input {
-      width: 96px;
-      padding: 6px 9px;
+      width: 124px;
+      min-width: 124px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1.5px solid var(--border-strong);
       background: var(--card);
       font-family: var(--font-mono);
-      font-size: 0.90rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--fg);
+    }
+
+    .amp-input::placeholder {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
     }
 
     .amp-unit {
@@ -2202,7 +2209,7 @@
           desc: 'De "Mile-High City" op 1.609 m hoogte aan de droge oostvoet van de Rocky Mountains.',
           temp: [-0.2, 0.1, 5.3, 8.9, 13.8, 20.0, 23.9, 22.6, 18.0, 10.5, 4.5, -0.6],
           precip: [9, 10, 21, 44, 57, 46, 54, 40, 30, 25, 13, 9],
-          labelOffset: { us: [10, -5], na: [10, -4] },
+          labelOffset: { us: [14, -8], na: [12, -6] },
           anchor: { us: 'start', na: 'start' }
         },
         {
@@ -2215,7 +2222,7 @@
           desc: 'Een van de hoogstgelegen steden van de VS (ruim 3 km!), hoog in de Rocky Mountains.',
           temp: [-8.4, -7.2, -3.5, 0.6, 6.2, 11.7, 14.4, 13.3, 9.6, 3.6, -3.0, -7.8],
           precip: [16, 17, 25, 29, 27, 27, 45, 48, 30, 22, 20, 17],
-          labelOffset: { us: [-10, 12], na: [-9, 11] },
+          labelOffset: { us: [-14, 15], na: [-12, 13] },
           anchor: { us: 'end', na: 'end' }
         },
         {
@@ -2668,17 +2675,17 @@
 
       const MOUNTAIN_LABELS = [
         { text: 'Rocky Mountains', lon: -109.6, lat: 43.4, rot: 58, views: ['us', 'na'] },
-        { text: 'Cascade Range',   lon: -121.3, lat: 44.5, rot: -76, views: ['us'] },
+        { text: 'Cascade Range',   lon: -120.7, lat: 43.3, rot: -78, views: ['us'], size: 9.0 },
         { text: 'Sierra Nevada',   lon: -119.4, lat: 37.8, rot: 56, views: ['us'] },
         { text: 'Appalachen',      lon: -80.2,  lat: 37.2, rot: -52, views: ['us', 'na'] },
         { text: 'Alaska Range',    lon: -149.2, lat: 62.6, rot: -8, views: ['na'] }
       ];
 
       const SEA_LABELS = [
-        { text: 'GROTE OCEAAN',        lon: -129.0, lat: 34.5, rot: 0,   views: ['us'], size: 10.5 },
+        { lines: ['GROTE', 'OCEAAN'],  lon: -124.8, lat: 33.4, rot: 0,   views: ['us'], size: 10.0 },
         { text: 'ATLANTISCHE OCEAAN',  lon: -70.0,  lat: 37.2, rot: -48, views: ['us'], size: 10 },
         { text: 'GOLF VAN MEXICO',     lon: -90.2,  lat: 26.2, rot: 0,   views: ['us', 'na'], size: 9.8 },
-        { text: 'GROTE OCEAAN',        lon: -141.0, lat: 39.5, rot: 0,   views: ['na'], size: 9.8 },
+        { lines: ['GROTE', 'OCEAAN'],  lon: -149.0, lat: 43.0, rot: 0,   views: ['na'], size: 9.4 },
         { text: 'ATLANTISCHE OCEAAN',  lon: -59.0,  lat: 38.0, rot: -40, views: ['na'], size: 9.2 },
         { text: 'HUDSONBAAI',          lon: -85.0,  lat: 59.5, rot: 0,   views: ['na'], size: 8.6 },
         { text: 'NOORDELIJKE IJSZEE',  lon: -135.0, lat: 73.8, rot: 0,   views: ['na'], size: 8.5 }
@@ -3155,12 +3162,14 @@
             for (let lon = -170; lon <= -45; lon += 2.5) pts.push([lon, p.lat]);
             const d = coordsToPath(pts, proj, false);
             latSvg += `<path d="${d}" fill="none" stroke="${p.special ? '#1d5d8c' : '#2f453e'}" stroke-opacity="${p.special ? 0.68 : 0.30}" stroke-width="${p.special ? 1.5 : 0.95}" stroke-dasharray="${p.special ? '7 4' : '4 4'}" />`;
-            const labelLon = view === 'na' ? (p.lat > 60 ? -125 : -138) : -124.2;
+            const labelLon = view === 'na'
+              ? (p.lat > 60 ? -125 : p.lat === 50 ? -86.0 : p.lat === 40 ? -52.0 : -124.0)
+              : (p.lat === 50 ? -66.5 : p.lat === 40 ? -114.5 : -118.5);
             const [lx, ly] = proj.pt(labelLon, p.lat);
             const bw = p.special ? 116 : 44;
             const clx = Math.max(IX + 8, Math.min(IX + IW - bw - 8, lx));
             const cly = Math.max(IY + 18, Math.min(IY + IH - 10, ly - 5));
-            latSvg += `<rect x="${(clx - 3).toFixed(1)}" y="${(cly - 9.8).toFixed(1)}" width="${bw}" height="12.6" rx="3" fill="rgba(252,250,245,0.82)" />`;
+            latSvg += `<rect x="${(clx - 3).toFixed(1)}" y="${(cly - 9.8).toFixed(1)}" width="${bw}" height="12.6" rx="3" fill="rgba(252,250,245,0.88)" />`;
             latSvg += `<text x="${clx.toFixed(1)}" y="${cly.toFixed(1)}" font-size="8.9" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${p.special ? '#1d5d8c' : '#354b44'}">${p.label}</text>`;
           }
         }
@@ -3169,8 +3178,22 @@
         let atlasLabelsSvg = '';
         for (const s of SEA_LABELS) {
           if (!s.views.includes(view)) continue;
-          const [x, y] = proj.pt(s.lon, s.lat);
-          atlasLabelsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${s.rot} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" font-size="${s.size}" font-style="italic" font-weight="700" fill="#2c6685" fill-opacity="0.72" style="letter-spacing:0.14em;">${s.text}</text>`;
+          const [rawX, rawY] = proj.pt(s.lon, s.lat);
+          if (Array.isArray(s.lines) && s.lines.length) {
+            const maxChars = Math.max(...s.lines.map((ln) => ln.length));
+            const halfW = maxChars * s.size * 0.42;
+            const x = Math.max(IX + halfW + 8, Math.min(IX + IW - halfW - 8, rawX));
+            const y = Math.max(IY + s.size + 8, Math.min(IY + IH - (s.lines.length * (s.size + 2)) - 8, rawY));
+            const tspans = s.lines.map((ln, idx) =>
+              `<tspan x="${x.toFixed(1)}" dy="${idx === 0 ? 0 : (s.size + 2.6).toFixed(1)}">${ln}</tspan>`
+            ).join('');
+            atlasLabelsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${s.rot} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" font-size="${s.size}" font-style="italic" font-weight="700" fill="#2c6685" fill-opacity="0.78" style="letter-spacing:0.14em;">${tspans}</text>`;
+          } else {
+            const halfW = s.rot === 0 ? s.text.length * s.size * 0.40 : 28;
+            const x = Math.max(IX + halfW + 8, Math.min(IX + IW - halfW - 8, rawX));
+            const y = rawY;
+            atlasLabelsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${s.rot} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" font-size="${s.size}" font-style="italic" font-weight="700" fill="#2c6685" fill-opacity="0.72" style="letter-spacing:0.14em;">${s.text}</text>`;
+          }
         }
         for (const c of COUNTRY_LABELS) {
           if (!c.views.includes(view)) continue;
@@ -3181,7 +3204,7 @@
           for (const lbl of MOUNTAIN_LABELS) {
             if (!lbl.views.includes(view)) continue;
             const [x, y] = proj.pt(lbl.lon, lbl.lat);
-            atlasLabelsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${lbl.rot} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" font-size="${view === 'na' ? 9.0 : 10.2}" font-style="italic" font-weight="700" fill="#593c1e" stroke="rgba(252,250,245,0.72)" stroke-width="2.8" paint-order="stroke" style="letter-spacing:0.06em;">${lbl.text}</text>`;
+            atlasLabelsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${lbl.rot} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" font-size="${lbl.size || (view === 'na' ? 9.0 : 10.2)}" font-style="italic" font-weight="700" fill="#593c1e" stroke="rgba(252,250,245,0.78)" stroke-width="2.8" paint-order="stroke" style="letter-spacing:0.06em;">${lbl.text}</text>`;
           }
         }
 

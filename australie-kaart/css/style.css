@@ -460,10 +460,14 @@ body.digibord .card {
 .svg-label-ocean {
   font-family: var(--font-serif);
   font-style: italic;
-  fill: #4c7591;
+  fill: #2f5b78;
   font-size: 11.8px;
   letter-spacing: 0.12em;
-  opacity: 0.72;
+  opacity: 0.90;
+  paint-order: stroke fill;
+  stroke: rgba(235, 245, 252, 0.78);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
   pointer-events: none;
 }
 
@@ -472,11 +476,11 @@ body.digibord .card {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  fill: #4f6460;
-  opacity: 0.62;
+  fill: #2e423e;
+  opacity: 0.86;
   paint-order: stroke fill;
-  stroke: rgba(255, 255, 255, 0.68);
-  stroke-width: 2.5px;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 3px;
   pointer-events: none;
 }
 
@@ -1356,7 +1360,76 @@ body.digibord .card {
 .side-column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
+}
+
+.side-tabbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.side-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.side-tab:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.side-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.side-tab-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.side-tab.active .side-tab-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.side-tab-badge.complete {
+  background: #dcfce7;
+  color: #166534;
+  border-color: rgba(22, 101, 52, 0.3);
+}
+
+.side-tab.active .side-tab-badge.complete {
+  background: #22c55e;
+  color: #ffffff;
+  border-color: transparent;
 }
 
 .side-card {

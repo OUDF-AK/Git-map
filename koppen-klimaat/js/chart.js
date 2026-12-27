@@ -229,38 +229,78 @@
       { key: '0C',  val: 0,  color: '#475569', label: '0 °C (vorst)' },
       { key: '-3C', val: -3, color: '#2c7084', label: '−3 °C (C / D)' }
     ];
-    const placedGuides = []; // { slot, val }
+    const placedGuides = []; // { x, y, w, h }
+    const badgeH = 18;
+    const minYTop = padTop + 4;
+    const maxYTop = padTop + plotH - badgeH - 4;
+    const vOffsets = [-20, -9, 3]; // above line, centered on line, below line
+
     for (const g of guideDefs) {
       if (!guideSet.has(g.key)) continue;
       if (g.val < scales.tMin || g.val > scales.tMax) continue;
       const gy = yForT(g.val);
-      const labelW = opts.compact ? 84 : 96;
+      const labelW = opts.compact ? 88 : 98;
 
-      // Pick the horizontal slot (left / center / right) with maximum vertical clearance from the temperature curve
       const slotDefs = [
-        { name: 'left',   months: [0, 1, 2, 3],  x: padLeft + 6 },
+        { name: 'left',   months: [0, 1, 2, 3],  x: padLeft + 14 },
         { name: 'center', months: [4, 5, 6, 7],  x: padLeft + (plotW - labelW) / 2 },
-        { name: 'right',  months: [8, 9, 10, 11], x: padLeft + plotW - labelW - 6 }
+        { name: 'right',  months: [8, 9, 10, 11], x: padLeft + plotW - labelW - 14 }
       ];
-      const ranked = slotDefs
-        .map((sl) => {
-          const minDist = Math.min(...sl.months.map((m) => Math.abs(station.temp[m] - g.val)));
-          const collides = placedGuides.some((pg) => pg.slot === sl.name && Math.abs(pg.val - g.val) < 12);
-          return { slot: sl, minDist, collides };
-        })
-        .sort((a, b) => {
-          if (a.collides !== b.collides) return a.collides ? 1 : -1;
-          return b.minDist - a.minDist;
-        });
 
-      const chosen = ranked[0].slot;
-      placedGuides.push({ slot: chosen.name, val: g.val });
-      const lx = chosen.x;
+      let best = null;
+      for (const sl of slotDefs) {
+        for (const vo of vOffsets) {
+          const yTop = gy + vo;
+          if (yTop < minYTop || yTop > maxYTop) continue;
+          const yBot = yTop + badgeH;
+
+          // Check rectangle overlap with already placed badges
+          const collidesBadge = placedGuides.some((pg) =>
+            !(sl.x + labelW + 4 <= pg.x || sl.x >= pg.x + pg.w + 4 || yBot + 3 <= pg.y || yTop >= pg.y + pg.h + 3)
+          );
+
+          // Check vertical overlap with precipitation bars in this slot's months
+          let barOverlapPx = 0;
+          let minTempDist = Infinity;
+          for (const m of sl.months) {
+            const barTop = yForP(station.precip[m]);
+            const barBot = padTop + plotH;
+            if (station.precip[m] > 0) {
+              const ov = Math.min(yBot + 2, barBot) - Math.max(yTop - 2, barTop);
+              if (ov > 0) barOverlapPx += ov;
+            }
+            const tY = yForT(station.temp[m]);
+            const tDist = tY < yTop ? yTop - tY : (tY > yBot ? tY - yBot : 0);
+            if (tDist < minTempDist) minTempDist = tDist;
+          }
+
+          // Check if the temperature curve passes directly through the badge
+          const hitsTemp = minTempDist < 4;
+
+          // Lower score = better placement
+          const score =
+            (collidesBadge ? 10000 : 0) +
+            barOverlapPx * 18 +
+            (hitsTemp ? 420 : 0) +
+            Math.max(0, 12 - minTempDist) * 14 +
+            (vo === -9 ? 0 : 6);
+
+          if (!best || score < best.score) {
+            best = { x: sl.x, yTop, score };
+          }
+        }
+      }
+
+      const chosen = best || {
+        x: padLeft + 14,
+        yTop: Math.max(minYTop, Math.min(maxYTop, gy - 9))
+      };
+      placedGuides.push({ x: chosen.x, y: chosen.yTop, w: labelW, h: badgeH });
       guidesSvg += `
         <g class="kc-guide">
           <line x1="${padLeft}" y1="${gy.toFixed(1)}" x2="${padLeft + plotW}" y2="${gy.toFixed(1)}" stroke="${g.color}" stroke-width="1.8" stroke-dasharray="6 4" />
-          <rect x="${lx.toFixed(1)}" y="${(gy - 10).toFixed(1)}" width="${labelW}" height="18" rx="9" fill="#fcfaf5" stroke="${g.color}" stroke-width="1.2" />
-          <text x="${(lx + labelW / 2).toFixed(1)}" y="${(gy + 3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${g.color}">${g.label}</text>
+          <rect x="${chosen.x.toFixed(1)}" y="${chosen.yTop.toFixed(1)}" width="${labelW}" height="${badgeH}" rx="9" fill="#fcfaf5" stroke="${g.color}" stroke-width="1.2" />
+          <text x="${(chosen.x + labelW / 2).toFixed(1)}" y="${(chosen.yTop + 12.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${g.color}">${g.label}</text>
         </g>`;
     }
 
@@ -351,10 +391,10 @@
 
         <!-- 4. Blauwe staafjes -->
         <g class="kc-ann" data-ann="bars" role="button" tabindex="0" aria-label="Blauwe staafjes: neerslag per maand">
-          <rect x="10" y="${H - 64}" width="176" height="48" rx="10" fill="${activeBg('bars')}" stroke="${activeStroke('bars')}" stroke-width="${activeAnn === 'bars' ? 2 : 1}" />
-          <text x="98" y="${H - 44}" text-anchor="middle" font-size="12" font-weight="700" fill="#186082">blauwe staafjes:</text>
-          <text x="98" y="${H - 28}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('bars')}" fill="${activeCol('bars')}">neerslag per maand</text>
-          <line x1="146" y1="${H - 64}" x2="${(padLeft + 2.5 * colW).toFixed(1)}" y2="${(yForP(station.precip[2]) + 14).toFixed(1)}" stroke="${activeAnn === 'bars' ? '#186082' : '#4a5f58'}" stroke-width="${activeAnn === 'bars' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="8" y="${padTop + 156}" width="128" height="52" rx="10" fill="${activeBg('bars')}" stroke="${activeStroke('bars')}" stroke-width="${activeAnn === 'bars' ? 2 : 1}" />
+          <text x="72" y="${padTop + 176}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186082">blauwe staafjes:</text>
+          <text x="72" y="${padTop + 193}" text-anchor="middle" font-size="11" font-weight="${activeWeight('bars')}" fill="${activeCol('bars')}">neerslag per maand</text>
+          <line x1="136" y1="${padTop + 188}" x2="${(padLeft + 0.22 * colW).toFixed(1)}" y2="${padTop + 188}" stroke="${activeAnn === 'bars' ? '#186082' : '#4a5f58'}" stroke-width="${activeAnn === 'bars' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
 
         <!-- 5. Letters van de maanden -->
