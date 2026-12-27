@@ -196,6 +196,12 @@ window.CURRICULUM_DATA = [
             url: 'modellen/chicago-opbouw.html',
             type: 'Interactieve kaart',
             note: 'Verken Downtown, de centrale stad en de suburbs rond Lake Michigan'
+          },
+          {
+            title: 'Temperatuurverschillen & Factoren (VS)',
+            url: 'vs-temperatuurfactoren/index.html',
+            type: 'Interactieve kaart',
+            note: 'Vergelijk echte 1991–2020 klimaatgrafieken op een Natural Earth-kaart (reliëf, zeestromen & breedtecirkels), bereken de jaaramplitude, verklaar verschillen in 3 stappen met de 5 temperatuurfactoren en oefen met 4 mystery-cases & 8 quizvragen'
           }
         ]
       },
