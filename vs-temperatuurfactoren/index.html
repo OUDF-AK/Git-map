@@ -1963,7 +1963,7 @@
               Hoe hoger in de atmosfeer, hoe minder dicht de lucht en hoe minder warmte die vasthoudt. Vuistregel: ongeveer <strong>&minus;0,6 &deg;C per 100 m</strong> stijging (ca. &minus;6 &deg;C per 1.000 m).
             </div>
             <div class="ref-item">
-              <strong>3. Land en zee</strong>
+              <strong>3. Afstand tot de zee</strong>
               Water warmt langzamer op en koelt langzamer af dan land. Kuststeden met aanlandige wind hebben een <strong>kleine jaaramplitude</strong> (milde winters, koelere zomers); het binnenland heeft een <strong>grote jaaramplitude</strong>.
             </div>
             <div class="ref-item">
@@ -1971,7 +1971,7 @@
               Een <strong>warme zeestroom</strong> (Golfstroom, oostkust VS) verwarmt de lucht erboven. Een <strong>koude zeestroom</strong> (Californische Stroom, westkust VS) koelt de kustlucht juist sterk af, vooral in de zomer.
             </div>
             <div class="ref-item">
-              <strong>5. Ligging van gebergten</strong>
+              <strong>5. Ligging van gebergte</strong>
               Een bergketen (Cascade Range, Rocky Mountains) werkt als een muur en <strong>klimaatscheiding</strong>: zeelucht bereikt het gebied erachter niet, waardoor daar de jaaramplitude sterk stijgt (en het vaak droger wordt).
             </div>
           </div>
@@ -2008,7 +2008,7 @@
                   <p class="card-sub" id="caseDesc"></p>
                 </div>
                 <button type="button" class="overlay-toggle" id="caseOverlayBtn" aria-pressed="false">
-                  <span aria-hidden="true">&#8801;</span> Lijnen over elkaar
+                  <span aria-hidden="true">&#8801;</span> Temperatuurlijnen over elkaar
                 </button>
               </div>
 
@@ -2094,9 +2094,9 @@
       const FACTORS = [
         { id: 'breedte',   label: 'Breedteligging',      short: 'Breedte',        hint: 'Verschil in breedtegraad (NB)' },
         { id: 'hoogte',    label: 'Hoogteligging',       short: 'Hoogte',         hint: 'Groot hoogteverschil (m)' },
-        { id: 'landzee',   label: 'Land en zee',         short: 'Land & zee',     hint: 'Kust vs. binnenland' },
+        { id: 'landzee',   label: 'Afstand tot de zee',  short: 'Afstand tot de zee', hint: 'Kust vs. binnenland' },
         { id: 'zeestroom', label: 'Zeestromen',          short: 'Zeestromen',     hint: 'Warme vs. koude zeestroom' },
-        { id: 'gebergte',  label: 'Ligging van gebergten', short: 'Gebergten',    hint: 'Bergmuur / klimaatscheiding' }
+        { id: 'gebergte',  label: 'Ligging van gebergte', short: 'Ligging van gebergte', hint: 'Bergmuur / klimaatscheiding' }
       ];
 
       const STEP1_ITEMS = [
@@ -2439,7 +2439,7 @@
         {
           id: 'landzee',
           num: 3,
-          label: 'Land & zee',
+          label: 'Afstand tot de zee',
           a: 'seattle',
           b: 'bismarck',
           mapView: 'us',
@@ -2448,7 +2448,7 @@
           expectedSecondary: ['gebergte'],
           subtitle: 'Bijna gelijke breedtegraad (~47° NB): let op het verschil in jaaramplitude!',
           examText: (A, B, sA, sB) =>
-            `Hoewel ${A.name} (${fmtLat(A.lat)}) en ${B.name} (${fmtLat(B.lat)}) op bijna dezelfde breedtegraad liggen, heeft ${A.name} een veel kleinere jaaramplitude (${fmtTemp(sA.amp)}) dan ${B.name} (${fmtTemp(sB.amp)}). Dat komt door de factor land en zee: water warmt in de zomer langzamer op en koelt in de winter langzamer af dan land. Door de aanlandige wind vanaf de oceaan heeft ${A.name} dus mildere winters én koelere zomers, terwijl ${B.name} diep in het binnenland strenge winters (${fmtTemp(sB.minT)}) en warmere zomers (${fmtTemp(sB.maxT)}) kent. (Extra: ook de gebergten blokkeren de zeelucht richting Bismarck.)`
+            `Hoewel ${A.name} (${fmtLat(A.lat)}) en ${B.name} (${fmtLat(B.lat)}) op bijna dezelfde breedtegraad liggen, heeft ${A.name} een veel kleinere jaaramplitude (${fmtTemp(sA.amp)}) dan ${B.name} (${fmtTemp(sB.amp)}). Dat komt door de factor afstand tot de zee: water warmt in de zomer langzamer op en koelt in de winter langzamer af dan land. Door de aanlandige wind vanaf de oceaan heeft ${A.name} dus mildere winters én koelere zomers, terwijl ${B.name} diep in het binnenland strenge winters (${fmtTemp(sB.minT)}) en warmere zomers (${fmtTemp(sB.maxT)}) kent. (Extra: ook de gebergten blokkeren de zeelucht richting Bismarck.)`
         },
         {
           id: 'zeestroom',
@@ -2467,7 +2467,7 @@
         {
           id: 'gebergte',
           num: 5,
-          label: 'Gebergten',
+          label: 'Ligging van gebergte',
           a: 'seattle',
           b: 'spokane',
           mapView: 'us',
@@ -2556,10 +2556,10 @@
         }
         if (coastVsInland) {
           const coast = A.coastal ? A : B, inland = A.coastal ? B : A;
-          parts.push(`<strong>Land en zee:</strong> ${coast.name} ligt aan zee (water warmt langzamer op en koelt langzamer af), terwijl ${inland.name} in het binnenland grotere uitersten krijgt (${fmtTemp(STATS_MAP[coast.id].amp)} vs. ${fmtTemp(STATS_MAP[inland.id].amp)} jaaramplitude).`);
+          parts.push(`<strong>Afstand tot de zee:</strong> ${coast.name} ligt aan zee (water warmt langzamer op en koelt langzamer af), terwijl ${inland.name} in het binnenland grotere uitersten krijgt (${fmtTemp(STATS_MAP[coast.id].amp)} vs. ${fmtTemp(STATS_MAP[inland.id].amp)} jaaramplitude).`);
         }
         if (barrier) {
-          parts.push(`<strong>Gebergten:</strong> een bergketen tussen ${A.name} en ${B.name} werkt als klimaatscheiding en blokkeert een groot deel van de matigende zeelucht.`);
+          parts.push(`<strong>Ligging van gebergte:</strong> een bergketen tussen ${A.name} en ${B.name} werkt als klimaatscheiding en blokkeert een groot deel van de matigende zeelucht.`);
         }
         if (diffCurrents) {
           parts.push(`<strong>Zeestromen:</strong> langs ${A.name} stroomt ${CURRENT_LABEL[A.current]}, langs ${B.name} stroomt ${CURRENT_LABEL[B.current]}.`);
@@ -4519,7 +4519,7 @@
           level: 'Inzicht',
           lvlClass: 'lvl-inzicht',
           source: 'Seattle (kust, 47,5° NB): jan 5,6 °C, aug 19,6 °C. Bismarck (binnenland, 46,8° NB): jan −10,9 °C, jul 21,9 °C.',
-          question: 'Welke uitspraak over de invloed van land en zee klopt?',
+          question: 'Welke uitspraak over de invloed van afstand tot de zee klopt?',
           options: [
             {
               text: 'Een zeeklimaat is altijd het hele jaar door warmer dan een landklimaat op dezelfde breedtegraad.',
@@ -4636,12 +4636,12 @@
               text: 'De Bilt ligt op bijna 2.000 m hoogte in een warm dal, terwijl Montréal aan een koude oceaan ligt.',
               levelTag: 'Foutieve feiten',
               feedback: 'De Bilt ligt op 2 m hoogte in Nederland en Montréal ligt juist in het binnenland van Canada (op 36 m).',
-              deep: 'Samenhangend antwoord: het verschil ontstaat door <strong>zeestroom + land en zee</strong>: aanlandige wind over de warme Atlantische Oceaan houdt De Bilt zacht, continentale wind maakt Montréal ’s winters ijskoud.'
+              deep: 'Samenhangend antwoord: het verschil ontstaat door <strong>zeestroom + afstand tot de zee</strong>: aanlandige wind over de warme Atlantische Oceaan houdt De Bilt zacht, continentale wind maakt Montréal ’s winters ijskoud.'
             },
             {
               text: 'Bij De Bilt blazen westenwinden zachte lucht vanaf een door de warme Golfstroom opgewarmde oceaan aan; Montréal krijgt ’s winters ijskoude lucht uit het binnenland.',
               levelTag: 'Samenhangend (multifactor-transfer)',
-              feedback: 'Topscore-redenering! In de zomer merk je de zuidelijkere ligging van Montréal (21,7 °C vs. 18,3 °C), maar in de winter winnen <strong>land en zee + de warme Golfstroom</strong> het glansrijk voor De Bilt!'
+              feedback: 'Topscore-redenering! In de zomer merk je de zuidelijkere ligging van Montréal (21,7 °C vs. 18,3 °C), maar in de winter winnen <strong>afstand tot de zee + de warme Golfstroom</strong> het glansrijk voor De Bilt!'
             }
           ],
           correctIndex: 2
