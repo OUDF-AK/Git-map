@@ -279,7 +279,7 @@
 
     const W = 680;
     const H = 330;
-    const pad = { top: 44, right: 20, bottom: 36, left: 68 };
+    const pad = { top: 30, right: 20, bottom: 36, left: 68 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 

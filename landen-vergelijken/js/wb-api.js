@@ -110,9 +110,28 @@
     }
   }
 
+  function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function fetchJsonWithRetry(url, retries = 1) {
+    let lastErr;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      try {
+        return await fetchJsonWithTimeout(url);
+      } catch (err) {
+        lastErr = err;
+        if (attempt < retries) {
+          await delay(450 * (attempt + 1));
+        }
+      }
+    }
+    throw lastErr;
+  }
+
   async function fetchAllPages(pathWithQuery) {
     const sep = pathWithQuery.includes('?') ? '&' : '?';
-    const first = await fetchJsonWithTimeout(`${BASE_URL}${pathWithQuery}${sep}page=1`);
+    const first = await fetchJsonWithRetry(`${BASE_URL}${pathWithQuery}${sep}page=1`, 1);
     if (!Array.isArray(first) || first.length < 2 || !Array.isArray(first[1])) {
       throw new Error('Onverwacht World Bank responsformaat');
     }
@@ -123,7 +142,7 @@
     if (totalPages > 1) {
       const rest = await Promise.all(
         Array.from({ length: totalPages - 1 }, (_, i) =>
-          fetchJsonWithTimeout(`${BASE_URL}${pathWithQuery}${sep}page=${i + 2}`)
+          fetchJsonWithRetry(`${BASE_URL}${pathWithQuery}${sep}page=${i + 2}`, 1)
         )
       );
       rest.forEach((payload) => {
@@ -190,12 +209,35 @@
   async function loadWorldSnapshot() {
     const helper = getHelper();
     try {
-      const [countryRows, ...indicatorResults] = await Promise.all([
-        fetchAllPages('/country?format=json&per_page=400'),
-        ...INDICATOR_KEYS.map((key) =>
-          fetchAllPages(`/country/all/indicator/${INDICATORS[key].code}?format=json&mrnev=1&per_page=400`)
-        )
-      ]);
+      const countryRows = await fetchAllPages('/country?format=json&per_page=400');
+
+      // Haal indicatoren in kleine batches van 3 op om throttling/502 zonder CORS-header te voorkomen
+      const indicatorResults = [];
+      let succeededIndicators = 0;
+      const BATCH_SIZE = 3;
+      for (let i = 0; i < INDICATOR_KEYS.length; i += BATCH_SIZE) {
+        const batchKeys = INDICATOR_KEYS.slice(i, i + BATCH_SIZE);
+        const batchRes = await Promise.allSettled(
+          batchKeys.map((key) =>
+            fetchAllPages(`/country/all/indicator/${INDICATORS[key].code}?format=json&mrnev=1&per_page=400`)
+          )
+        );
+        batchRes.forEach((res, bi) => {
+          if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+            indicatorResults.push(res.value);
+            succeededIndicators += 1;
+          } else {
+            console.warn(`[WB_API] Indicator ${batchKeys[bi]} mislukt:`, res.reason);
+            indicatorResults.push([]);
+          }
+        });
+      }
+
+      const popIdx = INDICATOR_KEYS.indexOf('pop');
+      const popSucceeded = popIdx >= 0 && indicatorResults[popIdx].length > 0;
+      if (!popSucceeded && succeededIndicators < 4) {
+        throw new Error('Te weinig World Bank-indicatoren beschikbaar');
+      }
 
       const byIso = new Map();
 
@@ -246,6 +288,19 @@
           if (!existing || year > existing.year) {
             entry.metrics[key] = { value: numericValue, year };
             populatedCount += 1;
+          }
+        });
+      });
+
+      // Vul eventueel ontbrekende indicatoren voor de 11 kernlanden aan uit FALLBACK_DATA
+      const fallback = helper.FALLBACK_DATA || {};
+      Object.keys(fallback).forEach((iso3) => {
+        const entry = byIso.get(iso3);
+        const fbItem = fallback[iso3];
+        if (!entry || !fbItem || !fbItem.metrics) return;
+        INDICATOR_KEYS.forEach((key) => {
+          if (!entry.metrics[key] && fbItem.metrics[key]) {
+            entry.metrics[key] = { value: fbItem.metrics[key].value, year: fbItem.metrics[key].year };
           }
         });
       });

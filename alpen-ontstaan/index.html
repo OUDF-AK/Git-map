@@ -2446,7 +2446,7 @@
       ];
 
       /* =====================================================================
-       * 1B. ECHTE FOTO'S (Wikimedia Commons API + lokale img/*.jpg fallback)
+       * 1B. ECHTE FOTO'S (Wikimedia Commons API + directe open-licentie fallback)
        * ===================================================================== */
       const REAL_PHOTOS = {
         zeebodem: {
@@ -2456,7 +2456,8 @@
           title: "Ammonietfossiel in kalksteen",
           alt: "Spiraalvormig fossiel van een ammoniet ingebed in lichtgrijs tot crème kalksteen (oude zeebodem).",
           desc: "Wat zie je hier? Een spiraalvormig fossiel van een uitgestorven zeedier (ammoniet) in gelaagd kalksteen. Zulke kalklagen ontstonden diep op de bodem van de Tethysoceaan en liggen nu door plooiing hoog in de Alpen — het directe antwoord op de instapvraag!",
-          localImg: "img/zeebodem-sediment.jpg",
+          localImg: null,
+          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/Ammonite_in_limestone_(Mesozoic).jpg?width=900",
           repoFallback: "../gesteentekringloop/img/kalksteen.jpg",
           wikiFile: "File:Ammonite_in_limestone_(Mesozoic).jpg",
           wikiSearch: "ammonite fossil limestone",
@@ -2470,7 +2471,8 @@
           title: "Geplooide gesteentelagen in de Alpen",
           alt: "Duidelijk verbogen en golvend geplooide kalksteenlagen in een steile bergwand in de Franse Alpen.",
           desc: "Wat zie je hier? Ooit horizontale zeebodemlagen die door enorme zijwaartse druk tijdens de continentale botsing zichtbaar zijn verbogen en opgeplooid. Precies zo werkt een plooiingsgebergte in het echt!",
-          localImg: "img/plooiingsgebergte.jpg",
+          localImg: null,
+          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/Strata-french-alps.jpg?width=900",
           wikiFile: "File:Strata-french-alps.jpg",
           wikiSearch: "folded strata French Alps limestone",
           credit: "Wikimedia Commons (open licentie)",
@@ -2483,7 +2485,8 @@
           title: "De Alpen: spitse, steile bergtoppen",
           alt: "Steile, spitse, met sneeuw bedekte bergtop in de Zwitserse Alpen (Matterhorn) boven een dal.",
           desc: "Wat zie je hier? Een typisch jong hooggebergte: hoog, steil en scherp. Omdat de Alpen (geologisch gezien) nog jong zijn en nog steeds omhoog worden geduwd, zijn de toppen veel minder afgesleten dan bij oude, afgeronde gebergtes.",
-          localImg: "img/alpen-jong-gebergte.jpg",
+          localImg: null,
+          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/Matterhorn.jpg?width=900",
           wikiFile: "File:Matterhorn.jpg",
           wikiSearch: "Matterhorn Alps peak",
           credit: "Wikimedia Commons (open licentie)",
@@ -2496,7 +2499,8 @@
           title: "De Dolomieten (Tre Cime di Lavaredo)",
           alt: "Lichtgekleurde, steile kalksteen- en dolomiettorens van de Tre Cime di Lavaredo in de Dolomieten.",
           desc: "Wat zie je hier? De markante, lichtgekleurde kalkrotsen aan de zuidkant van de Alpen. Dit gesteente was ooit een koraalrif en zeebodem aan de rand van de Adriatische plaat en werd door de botsing steil omhoog geduwd.",
-          localImg: "img/dolomieten.jpg",
+          localImg: null,
+          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/Drei_Zinnen_Tre_Cime_di_Lavaredo_Dolomites.jpg?width=900",
           wikiFile: "File:Drei_Zinnen_Tre_Cime_di_Lavaredo_Dolomites.jpg",
           wikiSearch: "Tre Cime di Lavaredo Dolomites",
           credit: "Wolfgang Moroder · Wikimedia Commons",
@@ -2509,11 +2513,13 @@
           title: "Uitslijping tot U-dal in de Alpen",
           alt: "Diep U-vormig gletsjerdal (Lauterbrunnendal) met steile rotswanden, watervallen en groene dalbodem met huizen als schaal.",
           desc: "Wat zie je hier? Een diep U-dal in de Zwitserse Alpen, uitgesleten door gletsjers en bergrivieren. Terwijl de Alpen van binnenuit omhoogkomen, breken exogene krachten het gesteente van buitenaf voortdurend weer af.",
-          localImg: "img/gletsjerdal-alpen.jpg",
-          wikiFile: "File:Lauterbrunnen-valley.jpg",
+          localImg: null,
+          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/Lauterbrunnen_valley.jpg?width=900",
+          wikiFile: "File:Lauterbrunnen_valley.jpg",
+          wikiFallbacks: ["File:Lauterbrunnen-valley.jpg", "File:Lauterbrunnen_valley_in_summer.jpg", "File:Lauterbrunnen_Valley.jpg"],
           wikiSearch: "Lauterbrunnen valley Swiss Alps",
           credit: "Wikimedia Commons (open licentie)",
-          sourceUrl: "https://commons.wikimedia.org/wiki/File:Lauterbrunnen-valley.jpg"
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Lauterbrunnen_valley.jpg"
         }
       };
 
@@ -4355,7 +4361,7 @@
             const info = pg && pg.imageinfo && pg.imageinfo[0];
             if (!info) continue;
             const thumb = info.thumburl || info.url;
-            if (!thumb || /\.(svg|tif|tiff|pdf|webm|ogv)$/i.test(thumb)) continue;
+            if (!thumb || /\.(svg|tif|tiff|pdf|webm|ogv|ogg|djvu)$/i.test(thumb)) continue;
             const meta = info.extmetadata || {};
             const artist = stripHtmlTags(meta.Artist && meta.Artist.value).slice(0, 64);
             const license = stripHtmlTags(meta.LicenseShortName && meta.LicenseShortName.value);
@@ -4373,9 +4379,10 @@
         };
 
         try {
-          if (photo.wikiFile) {
-            const u1 = "https://commons.wikimedia.org/w/api.php?action=query&titles="
-              + encodeURIComponent(photo.wikiFile)
+          const fileCandidates = [photo.wikiFile, ...(photo.wikiFallbacks || [])].filter(Boolean);
+          for (const fileTitle of fileCandidates) {
+            const u1 = "https://commons.wikimedia.org/w/api.php?action=query&redirects=1&titles="
+              + encodeURIComponent(fileTitle)
               + "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
             const r1 = await fetch(u1);
             if (r1.ok) {
@@ -4387,7 +4394,7 @@
             }
           }
           if (photo.wikiSearch) {
-            const u2 = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch="
+            const u2 = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch="
               + encodeURIComponent(photo.wikiSearch)
               + "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
             const r2 = await fetch(u2);
@@ -4402,7 +4409,7 @@
         } catch (_err) {
           // Offline or blocked -> handled cleanly by fallback below
         }
-        wikiPhotoCache.set(photo.key, result);
+        if (result.url) wikiPhotoCache.set(photo.key, result);
         return result;
       }
 
@@ -4421,44 +4428,60 @@
         }
       }
 
-      function loadPhotoInto(imgEl, fallbackEl, fallbackTitleEl, creditEl, photo) {
+      async function loadPhotoInto(imgEl, fallbackEl, fallbackTitleEl, creditEl, photo) {
         const reqId = String(Date.now()) + Math.random();
         imgEl.dataset.reqId = reqId;
         imgEl.alt = photo.alt;
+        imgEl.removeAttribute("src");
         imgEl.hidden = false;
         fallbackEl.hidden = true;
         if (fallbackTitleEl) fallbackTitleEl.textContent = photo.title;
         renderCreditHtml(creditEl, photo.credit, photo.sourceUrl);
 
-        let stage = 0; // 0 = local img/*.jpg, 1 = Wikimedia API, 2 = repoFallback, 3 = fallback UI
         const showFallback = () => {
           if (imgEl.dataset.reqId !== reqId) return;
           imgEl.hidden = true;
           fallbackEl.hidden = false;
         };
 
-        imgEl.onerror = async () => {
-          if (imgEl.dataset.reqId !== reqId) return;
-          if (stage === 0) {
-            stage = 1;
-            const live = await fetchWikimediaPhoto(photo);
-            if (imgEl.dataset.reqId !== reqId) return;
-            if (live && live.url) {
-              renderCreditHtml(creditEl, live.credit, live.sourceUrl);
-              imgEl.src = live.url;
-              return;
-            }
-            stage = 2;
-          }
-          if (stage === 2 && photo.repoFallback) {
-            stage = 3;
-            imgEl.src = photo.repoFallback;
-            return;
-          }
-          showFallback();
+        const candidates = [];
+        const addCandidate = (url, credit, sourceUrl) => {
+          if (!url || candidates.some((c) => c.url === url)) return;
+          candidates.push({ url, credit, sourceUrl });
         };
 
-        imgEl.src = photo.localImg;
+        if (photo.localImg) addCandidate(photo.localImg, photo.credit, photo.sourceUrl);
+
+        const live = await fetchWikimediaPhoto(photo);
+        if (imgEl.dataset.reqId !== reqId) return;
+        if (live && live.url) {
+          addCandidate(live.url, live.credit, live.sourceUrl);
+        }
+        if (photo.directFallback) {
+          addCandidate(photo.directFallback, photo.credit, photo.sourceUrl);
+        }
+        if (photo.repoFallback) {
+          addCandidate(photo.repoFallback, photo.credit, photo.sourceUrl);
+        }
+
+        const tryIndex = (i) => {
+          if (imgEl.dataset.reqId !== reqId) return;
+          if (i >= candidates.length) {
+            showFallback();
+            return;
+          }
+          const cand = candidates[i];
+          renderCreditHtml(creditEl, cand.credit, cand.sourceUrl);
+          imgEl.onerror = () => tryIndex(i + 1);
+          imgEl.onload = () => {
+            if (imgEl.dataset.reqId !== reqId) return;
+            imgEl.hidden = false;
+            fallbackEl.hidden = true;
+          };
+          imgEl.src = cand.url;
+        };
+
+        tryIndex(0);
       }
 
       function renderPhotoTabs() {

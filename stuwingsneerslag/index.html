@@ -85,7 +85,8 @@ button{cursor:pointer}
 }
 .step-tab .snum{opacity:.72;font-variant-numeric:tabular-nums}
 .step-tab:hover{background:var(--chip-hover);color:var(--fg)}
-.step-tab[aria-current="step"]{background:var(--accent);color:var(--accent-ink)}
+.step-tab[aria-current="step"],
+.step-tab[aria-current="step"]:hover{background:var(--accent);color:#ffffff}
 .step-tab[aria-current="step"] .snum{opacity:.95}
 .step-tab.gedaan{color:var(--fg)}
 
@@ -109,7 +110,9 @@ button{cursor:pointer}
   font:700 .74rem/1 var(--font-display);color:var(--muted);transition:all .14s ease;
 }
 .view-tab:hover{background:var(--chip-hover);color:var(--fg)}
-.view-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.view-tab[aria-selected="true"],
+.view-tab[aria-selected="true"]:hover,
+.view-tab[aria-selected="true"]:focus-visible{background:var(--accent);color:#ffffff}
 
 /* ---------- Main Workspace ---------- */
 main{max-width:1540px;margin:0 auto;padding:12px 16px 32px}
@@ -196,7 +199,12 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0;cursor:po
 }
 .seg label:hover{background:var(--chip-hover)}
 .seg input{position:absolute;opacity:0;width:0;height:0}
-.seg label:has(input:checked), .seg label.is-checked{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg label:has(input:checked),
+.seg label:has(input:checked):hover,
+.seg label.is-checked,
+.seg label.is-checked:hover{background:var(--accent);color:#ffffff;border-color:var(--accent)}
+.seg label:has(input:checked) span,
+.seg label.is-checked span{color:#ffffff}
 .seg label:has(input:focus-visible){outline:2.5px solid var(--ice);outline-offset:2px}
 
 .ctrl-btn{
@@ -643,7 +651,7 @@ footer{
     <div class="stage-card">
       <svg id="kaart" class="kaartsvg" viewBox="0 0 520 710" role="img" aria-label="Kaart van Zuid-Amerika met de Andes, windpijlen en natte en droge gebieden"></svg>
       <div class="stage-foot">
-        <span>Klik op een gele stip op de kaart (of gebruik Tab) voor een voorbeeld uit het boek of de PowerPoint.</span>
+        <span>Klik op een gele stip op de kaart (of gebruik Tab) om een voorbeeld uit Zuid-Amerika te bekijken.</span>
       </div>
     </div>
   </div>
@@ -760,7 +768,7 @@ const BEGRIPPEN = {
     plus: 'De lucht daalt daar en wordt warmer. Aan die kant valt weinig of geen neerslag.' },
   stuwingsregen: { naam: 'stuwingsregen (stuwingsneerslag)', bron: 'boek',
     def: 'Neerslag die ontstaat door stijgende lucht tegen een gebergte.',
-    plus: 'Het leerboek zegt "stuwingsregen". In de PowerPoint heet het "stuwingsneerslag". Het is hetzelfde.' },
+    plus: 'Soms kom je de term "stuwingsregen" tegen en soms "stuwingsneerslag". Beide woorden betekenen precies hetzelfde.' },
   regenschaduw: { naam: 'regenschaduw', bron: 'boek',
     def: 'Het gebied achter de berg, aan de lijzijde.',
     plus: 'Daar valt weinig of geen neerslag.' },
@@ -771,7 +779,7 @@ const BEGRIPPEN = {
     plus: 'Ten zuiden van 40° Z.B. overheersen westenwinden (leerboek).' },
   condensatie: { naam: 'condensatie', bron: 'extra',
     def: 'Waterdamp (onzichtbaar water in de lucht) wordt vloeibaar water.',
-    plus: 'Zo ontstaan wolken. Deze uitleg staat niet in het leerboek of de PowerPoint.' }
+    plus: 'Zo ontstaan wolken. Dit is extra verdieping naast de basisuitleg.' }
 };
 const BRONLABEL = { boek: 'uit het leerboek', uitleg: 'uitleg bij het woord', extra: 'extra, niet in het leerboek' };
 
@@ -1155,6 +1163,12 @@ let lintSegs = [[], []], deeltjes = [], druppels = [], ijsjes = [];
 let lintHuidig = [0, 0], lintDoel = [0, 0], lintDirty = true;
 let real3D = null;
 
+function syncSegClasses() {
+  $$('input[name="stijl"], input[name="wind"]').forEach(inp => {
+    if (inp.parentElement) inp.parentElement.classList.toggle('is-checked', inp.checked);
+  });
+}
+
 function syncStyleUI() {
   const real = isReal();
   const wrap = $('#real3DWrap');
@@ -1165,10 +1179,9 @@ function syncStyleUI() {
   if (real) root.setAttribute('hidden', '');
   else root.removeAttribute('hidden');
   $$('input[name="stijl"]').forEach(inp => {
-    const isMatch = inp.value === state.style;
-    inp.checked = isMatch;
-    if (inp.parentElement) inp.parentElement.classList.toggle('is-checked', isMatch);
+    inp.checked = inp.value === state.style;
   });
+  syncSegClasses();
   if (footHint) {
     footHint.textContent = real
       ? 'Tip: sleep om de 3D-maquette te draaien, scroll om te zoomen, gebruik ← en → voor stappen.'
@@ -1461,8 +1474,7 @@ const STAPPEN = [
     tekst: r => `<p>Aan de loefzijde wordt de vochtige lucht omhooggestuwd. De lucht <b>koelt af</b>.</p>
                  <p>Kijk naar de kleur van de pijl: van rood (warmer) naar blauw (kouder).</p>` },
   { kort: 'Neerslag', titel: 'Stuwingsneerslag aan de loefzijde',
-    tekst: r => `<p>De afgekoelde lucht brengt neerslag. Neerslag die ontstaat door stijgende lucht tegen een gebergte, noem je [[stuwingsregen]].
-                 In de PowerPoint heet dat <b>stuwingsneerslag</b>.</p>
+    tekst: r => `<p>De afgekoelde lucht brengt neerslag. Neerslag die ontstaat door stijgende lucht tegen een gebergte, noem je [[stuwingsregen]] (ook wel <b>stuwingsneerslag</b> genoemd).</p>
                  <p>Aan de loefzijde (de ${r.kant}) is het dus nat.</p>
                  ${state.extra ? '<p class="extra"><b>Extra (niet in het leerboek):</b> de koude lucht kan minder waterdamp vasthouden. De waterdamp wordt vloeibaar water: [[condensatie]]. Zo ontstaan de wolken.</p>' : ''}` },
   { kort: 'Dalen', titel: 'Aan de lijzijde daalt de lucht',
@@ -1539,6 +1551,7 @@ $('#hoogte').addEventListener('input', e => {
 });
 $$('input[name="wind"]').forEach(r => r.addEventListener('change', e => {
   const nieuw = e.target.value === 'west' ? 1 : -1;
+  syncSegClasses();
   if (nieuw !== state.dir) { state.dir = nieuw; state.last = { type: 'wind' }; layout(); renderStap(); wisUitkomst(); }
 }));
 $$('input[name="stijl"]').forEach(r => r.addEventListener('change', e => {
@@ -1612,7 +1625,7 @@ const LOCATIES = [
   { id: 'zuidwest', naam: 'Westkant van de Andes, ten zuiden van 40° Z.B.', lon: -73.6, lat: -46.2, soort: 'nat', zijde: 'loefzijde', foto: null,
     tekst: 'Ten zuiden van 40° Z.B. overheersen [[westenwinden]]. Deze [[aanlandige wind|aanlandige winden]] brengen [[stuwingsregen|stuwingsregens]] aan de westkant van het Andesgebergte. Het is daar dus nat.' },
   { id: 'zuidoost', naam: 'Oostkant van de Andes, ten zuiden van 40° Z.B.', lon: -68.6, lat: -46.6, soort: 'droog', zijde: 'lijzijde, regenschaduw', foto: null,
-    tekst: 'Als de wind uit het westen komt, ligt de oostkant van de Andes aan de [[lijzijde]]. Daar is het droog, zoals je ook op de kaart in je PowerPoint ziet.' }
+    tekst: 'Als de wind uit het westen komt, ligt de oostkant van de Andes aan de [[lijzijde]]. Daar is het droog, zoals je ook aan de gele kleur op deze kaart ziet.' }
 ];
 let gekozenLocatie = null, antwoordZichtbaar = false;
 

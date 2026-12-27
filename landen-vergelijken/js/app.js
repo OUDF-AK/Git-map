@@ -48,7 +48,7 @@
       compare: 'NGA',
       tab: 'vital',
       question:
-        'Bekijk bij Nederland en Nigeria het verschil tussen het geboortecijfer en het sterftecijfer (zet desgewenst "Ook vergelijkingsland tonen" aan). Welke uitspraak klopt het best?',
+        'Klik op "Laad deze landen in de grafiek ↑" (of kies het tabblad "Geboorte- & sterftecijfer" en vink "Ook vergelijkingsland tonen" aan). Bekijk bij Nederland en Nigeria het verschil tussen het geboortecijfer en het sterftecijfer. Welke uitspraak klopt het best?',
       options: [
         'Nigeria zit in een vroege fase (hoog geboortecijfer, dalend sterftecijfer) met sterke natuurlijke groei; Nederland zit in fase 4/5 met bijna geen groei of zelfs lichte krimp.',
         'Beide landen zitten in dezelfde fase van het demografisch transitiemodel, alleen heeft Nigeria meer inwoners.',
@@ -262,12 +262,14 @@
   function updateSyncBadge() {
     if (state.live) {
       els.syncBadge.className = 'sync-badge is-live';
-      els.syncText.textContent = `Live Wereldbank (${formatTime(state.syncedAt)})`;
+      els.syncText.textContent = `Live (${formatTime(state.syncedAt)})`;
+      els.syncBadge.title = `Live Wereldbank-data gesynchroniseerd om ${formatTime(state.syncedAt)}`;
       els.fallbackNotice.hidden = true;
       els.footerSyncInfo.textContent = `${state.countries.length} gebieden · Live gesynchroniseerd om ${formatTime(state.syncedAt)}`;
     } else {
       els.syncBadge.className = 'sync-badge is-offline';
-      els.syncText.textContent = 'Offline voorbeelddataset';
+      els.syncText.textContent = 'Offline dataset';
+      els.syncBadge.title = `Offline voorbeelddataset (${state.countries.length} kernlanden)`;
       els.fallbackNotice.hidden = false;
       els.footerSyncInfo.textContent = `Offline fallback (${state.countries.length} kernlanden)`;
     }

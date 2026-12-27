@@ -3083,11 +3083,15 @@
       function buildPhaseStrip() {
         if (state.mode === 'quiz') return;
         var data = COAST_DATA[state.mode];
+        var activeIdx = M.clamp(Math.round(state.phaseIdx[state.mode]), 0, data.maxPhase);
+        state.phaseIdx[state.mode] = activeIdx;
         elPhaseStrip.innerHTML = '';
         data.phases.forEach(function (ph, idx) {
+          var isActive = idx === activeIdx;
           var btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'sec-pill' + (idx === state.phaseIdx[state.mode] ? ' active' : '');
+          btn.className = 'sec-pill' + (isActive ? ' active' : '');
+          if (isActive) btn.setAttribute('aria-current', 'step');
           if (state.checksDone[state.mode + '-' + idx] !== undefined) btn.classList.add('checked');
           btn.innerHTML = '<span class="sec-num">' + (idx + 1) + '</span><span>' + ph.short + '</span><span class="sec-check" title="Checkvraag beantwoord">&#10003;</span>';
           btn.addEventListener('click', function () {
@@ -3216,7 +3220,10 @@
 
         // Sync active phase pill
         elPhaseStrip.querySelectorAll('.sec-pill').forEach(function (pBtn, pIdx) {
-          pBtn.classList.toggle('active', pIdx === idx);
+          var isActive = pIdx === idx;
+          pBtn.classList.toggle('active', isActive);
+          if (isActive) pBtn.setAttribute('aria-current', 'step');
+          else pBtn.removeAttribute('aria-current');
         });
       }
 
@@ -3266,11 +3273,18 @@
         elBtnRefline.classList.toggle('hidden', newMode !== 'afbraak');
 
         if (!isQuiz) {
+          if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('sec-pill')) {
+            document.activeElement.blur();
+          }
           var data = COAST_DATA[newMode];
           elSlider.max = data.maxPhase;
-          if (typeof opts.phase === 'number') {
-            state.phaseIdx[newMode] = opts.phase;
-            state.progress[newMode] = opts.phase;
+          if (typeof opts.phase === 'number' && !isNaN(opts.phase)) {
+            var clamped = M.clamp(Math.round(opts.phase), 0, data.maxPhase);
+            state.phaseIdx[newMode] = clamped;
+            state.progress[newMode] = clamped;
+          } else {
+            state.progress[newMode] = M.clamp(state.progress[newMode], 0, data.maxPhase);
+            state.phaseIdx[newMode] = M.clamp(Math.round(state.progress[newMode]), 0, data.maxPhase);
           }
           elSlider.value = state.progress[newMode];
           buildPhaseStrip();
@@ -3300,18 +3314,22 @@
         elPopup.classList.add('hidden');
 
         var list = COAST_DATA[state.mode].hotspots.slice();
+        var prevPhase = state.phaseIdx[state.mode];
         state.practice = {
           active: true,
           queue: list,
           idx: 0,
           score: 0,
           solvedCurrent: false,
-          foundIds: {}
+          foundIds: {},
+          prevPhase: prevPhase
         };
         elBtnPractice.classList.add('active');
         elBtnPractice.setAttribute('aria-pressed', 'true');
         elBtnLabels.disabled = true;
         elPracticeBanner.classList.remove('hidden');
+        // Advance to the fully formed phase so every landform with a ?-pin is clearly visible in 3D
+        goToPhase(COAST_DATA[state.mode].maxPhase);
         showCurrentPracticeStep();
       }
 
@@ -3328,8 +3346,8 @@
         var pr = state.practice;
         var item = pr.queue[pr.idx];
         pr.solvedCurrent = false;
-        // Move to helpful phase so the landform is clearly visible
-        goToPhase(item.practicePhase);
+        // Keep the fully formed coastline visible so all ?-pins rest on actual landforms
+        goToPhase(COAST_DATA[state.mode].maxPhase);
         selectCameraPreset('overzicht');
         refreshHotspotAppearance();
 
