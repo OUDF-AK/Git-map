@@ -966,13 +966,23 @@
       background: var(--card);
     }
 
-    .check-pill input[type="checkbox"] {
+    .check-pill input[type="checkbox"],
+    .check-pill input[type="radio"] {
       margin: 2px 0 0;
       accent-color: var(--accent);
       width: 15px;
       height: 15px;
       flex-shrink: 0;
       cursor: pointer;
+    }
+
+    .step-sub-label {
+      margin: 6px 0 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
     }
 
     .check-pill.is-selected {
@@ -1885,27 +1895,17 @@
                 <span class="preset-goal-tag" id="presetFocusBadge">Preset 1</span>
               </div>
 
-              <!-- STAP 1 -->
+              <!-- STAP 1: Temperatuurverschillen beschrijven (incl. jaaramplitude) -->
               <div class="step-block" id="step1Block">
                 <div class="step-top">
-                  <span class="step-label"><span class="step-num">1</span> Ligging vergelijken op de kaart</span>
+                  <span class="step-label"><span class="step-num">1</span> Temperatuurverschillen beschrijven (incl. jaaramplitude)</span>
                   <span class="step-status" id="step1Status">Nog invullen</span>
                 </div>
-                <p class="step-prompt">Welke verschillen in <strong>ligging</strong> zie je tussen <strong id="s1CityA">Stad A</strong> en <strong id="s1CityB">Stad B</strong> op de kaart?</p>
-                <div class="check-pills" id="step1Checks"></div>
-                <div class="step-actions">
-                  <button type="button" class="btn btn-primary btn-sm" id="checkStep1Btn">Controleer Stap 1</button>
-                  <button type="button" class="btn btn-sm" id="resetStepsBtn">Opnieuw proberen</button>
-                </div>
-                <div class="feedback-box" id="step1Feedback" hidden aria-live="polite"></div>
-              </div>
+                <p class="step-sub-label">1a &middot; Patroon in de grafieken</p>
+                <p class="step-prompt">Welk verschil zie je in het temperatuurverloop tussen A en B?</p>
+                <div class="check-pills" id="step1PatternRadios"></div>
 
-              <!-- STAP 2 -->
-              <div class="step-block" id="step2Block">
-                <div class="step-top">
-                  <span class="step-label"><span class="step-num">2</span> Jaaramplitude berekenen</span>
-                  <span class="step-status" id="step2Status">Nog invullen</span>
-                </div>
+                <p class="step-sub-label" style="margin-top:9px;">1b &middot; Jaaramplitude berekenen</p>
                 <p class="step-prompt">Lees in beide grafieken de <strong>warmste</strong> en <strong>koudste maand</strong> af en bereken de jaaramplitude (komma of punt mag).</p>
                 <div class="amp-grid">
                   <div class="amp-field amp-field-a">
@@ -1928,24 +1928,39 @@
                   Let op bij getallen onder nul: <em>min &minus; min = plus!</em> Bijvoorbeeld: <code>21,9 &minus; (&minus;10,9) = 21,9 + 10,9 = 32,8 &deg;C</code>.
                 </div>
                 <div class="step-actions">
-                  <button type="button" class="btn btn-primary btn-sm" id="checkStep2Btn">Controleer Stap 2</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="checkStep1Btn">Controleer Stap 1</button>
                   <button type="button" class="btn btn-sm" id="toggleAmpHelpBtn">Rekenhulp</button>
                   <button type="button" class="btn btn-sm" id="revealAmpBtn">Toon berekening</button>
+                  <button type="button" class="btn btn-sm" id="resetStepsBtn">Opnieuw proberen</button>
                 </div>
-                <div class="feedback-box" id="step2Feedback" hidden aria-live="polite"></div>
-                <div id="step2TableWrap" hidden></div>
+                <div class="feedback-box" id="step1Feedback" hidden aria-live="polite"></div>
+                <div id="step1TableWrap" hidden></div>
               </div>
 
-              <!-- STAP 3 -->
+              <!-- STAP 2: Verschil in ligging beschrijven -->
+              <div class="step-block" id="step2Block">
+                <div class="step-top">
+                  <span class="step-label"><span class="step-num">2</span> Verschil in ligging beschrijven</span>
+                  <span class="step-status" id="step2Status">Nog invullen</span>
+                </div>
+                <p class="step-prompt">Bekijk nu <strong id="s2CityA">Stad A</strong> en <strong id="s2CityB">Stad B</strong> op de kaart. Welke verschillen in <strong>ligging</strong> zie je? (Meerdere antwoorden mogelijk)</p>
+                <div class="check-pills" id="step2Checks"></div>
+                <div class="step-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="checkStep2Btn">Controleer Stap 2</button>
+                </div>
+                <div class="feedback-box" id="step2Feedback" hidden aria-live="polite"></div>
+              </div>
+
+              <!-- STAP 3: Meest bepalende temperatuurfactor benoemen -->
               <div class="step-block" id="step3Block">
                 <div class="step-top">
-                  <span class="step-label"><span class="step-num">3</span> Verklaren met de 5 temperatuurfactoren</span>
+                  <span class="step-label"><span class="step-num">3</span> Meest bepalende temperatuurfactor benoemen</span>
                   <span class="step-status" id="step3Status">Nog invullen</span>
                 </div>
-                <p class="step-prompt">Welke <strong>temperatuurfactor(en)</strong> verklaren het temperatuurverschil tussen A en B het best?</p>
-                <div class="check-pills" id="step3Checks"></div>
+                <p class="step-prompt">Welke <strong>temperatuurfactor</strong> is hier het <strong>meest bepalend</strong> voor het temperatuurverschil? (Kies 1 hoofdfactor)</p>
+                <div class="check-pills" id="step3Radios"></div>
                 <div class="step-actions">
-                  <button type="button" class="btn btn-primary btn-sm" id="checkStep3Btn">Controleer verklaring</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="checkStep3Btn">Controleer temperatuurfactor</button>
                 </div>
                 <div class="feedback-box" id="step3Feedback" hidden aria-live="polite"></div>
                 <div class="exam-box" id="examAnswerBox" hidden aria-live="polite"></div>
@@ -3762,6 +3777,7 @@
         layers: { relief: true, currents: true, lat: true, states: true },
         overlay: false,
         step1Done: false,
+        step1AmpDone: false,
         step2Done: false,
         step3Done: false,
         casesSolved: {},
@@ -3796,22 +3812,23 @@
         presetFocusBadge: document.getElementById('presetFocusBadge'),
         step1Block: document.getElementById('step1Block'),
         step1Status: document.getElementById('step1Status'),
-        step1Checks: document.getElementById('step1Checks'),
+        step1PatternRadios: document.getElementById('step1PatternRadios'),
         step1Feedback: document.getElementById('step1Feedback'),
-        s1CityA: document.getElementById('s1CityA'),
-        s1CityB: document.getElementById('s1CityB'),
-        step2Block: document.getElementById('step2Block'),
-        step2Status: document.getElementById('step2Status'),
+        step1TableWrap: document.getElementById('step1TableWrap'),
         ampLabelA: document.getElementById('ampLabelA'),
         ampLabelB: document.getElementById('ampLabelB'),
         ampInputA: document.getElementById('ampInputA'),
         ampInputB: document.getElementById('ampInputB'),
         ampHelpBox: document.getElementById('ampHelpBox'),
+        step2Block: document.getElementById('step2Block'),
+        step2Status: document.getElementById('step2Status'),
+        step2Checks: document.getElementById('step2Checks'),
         step2Feedback: document.getElementById('step2Feedback'),
-        step2TableWrap: document.getElementById('step2TableWrap'),
+        s2CityA: document.getElementById('s2CityA'),
+        s2CityB: document.getElementById('s2CityB'),
         step3Block: document.getElementById('step3Block'),
         step3Status: document.getElementById('step3Status'),
-        step3Checks: document.getElementById('step3Checks'),
+        step3Radios: document.getElementById('step3Radios'),
         step3Feedback: document.getElementById('step3Feedback'),
         examAnswerBox: document.getElementById('examAnswerBox')
       };
@@ -3843,24 +3860,45 @@
         el.selectA.innerHTML = optsHtml;
         el.selectB.innerHTML = optsHtml;
 
-        el.step1Checks.innerHTML = STEP1_ITEMS.map((item) => `
-          <label class="check-pill" data-s1="${item.id}">
-            <input type="checkbox" name="s1" value="${item.id}" />
+        const PATTERN_OPTIONS = [
+          { id: 'hele-jaar', label: 'Eén stad is het hele jaar veel kouder', sub: 'Beide lijnen liggen het hele jaar duidelijk uit elkaar' },
+          { id: 'amplitude', label: 'Groot verschil in jaaramplitude', sub: 'Milde kust vs. grote schommeling tussen winter en zomer' },
+          { id: 'zomer-koel', label: 'Vooral de zomer is opvallend koeler', sub: 'Winters lijken op elkaar, maar één zomerpiek blijft veel lager' }
+        ];
+
+        el.step1PatternRadios.innerHTML = PATTERN_OPTIONS.map((item) => `
+          <label class="check-pill" data-s1p="${item.id}">
+            <input type="radio" name="s1pattern" value="${item.id}" />
             <span><strong>${item.label}</strong><small>${item.sub}</small></span>
           </label>
         `).join('');
 
-        el.step3Checks.innerHTML = FACTORS.map((f) => `
+        el.step2Checks.innerHTML = STEP1_ITEMS.map((item) => `
+          <label class="check-pill" data-s2="${item.id}">
+            <input type="checkbox" name="s2" value="${item.id}" />
+            <span><strong>${item.label}</strong><small>${item.sub}</small></span>
+          </label>
+        `).join('');
+
+        el.step3Radios.innerHTML = FACTORS.map((f) => `
           <label class="check-pill" data-s3="${f.id}">
-            <input type="checkbox" name="s3" value="${f.id}" />
+            <input type="radio" name="s3" value="${f.id}" />
             <span><strong>${f.label}</strong><small>${f.hint}</small></span>
           </label>
         `).join('');
 
-        // Actieve visuele highlight bij aanvinken
+        // Actieve visuele highlight bij aanklikken (checkbox en radio)
         document.querySelectorAll('.check-pill input[type="checkbox"]').forEach((cb) => {
           cb.addEventListener('change', () => {
             cb.closest('.check-pill').classList.toggle('is-selected', cb.checked);
+          });
+        });
+        document.querySelectorAll('.check-pill input[type="radio"]').forEach((rd) => {
+          rd.addEventListener('change', () => {
+            const grp = rd.name;
+            document.querySelectorAll(`.check-pill input[type="radio"][name="${grp}"]`).forEach((other) => {
+              other.closest('.check-pill').classList.toggle('is-selected', other.checked);
+            });
           });
         });
       }
@@ -3879,6 +3917,7 @@
 
       function resetStepsForPair() {
         state.step1Done = false;
+        state.step1AmpDone = false;
         state.step2Done = false;
         state.step3Done = false;
         el.step1Block.classList.remove('is-done');
@@ -3888,14 +3927,14 @@
         el.step2Status.textContent = 'Nog invullen';
         el.step3Status.textContent = 'Nog invullen';
         el.step1Feedback.hidden = true;
+        el.step1TableWrap.hidden = true;
         el.step2Feedback.hidden = true;
-        el.step2TableWrap.hidden = true;
         el.step3Feedback.hidden = true;
         el.examAnswerBox.hidden = true;
         el.ampInputA.value = '';
         el.ampInputB.value = '';
         el.ampHelpBox.hidden = true;
-        document.querySelectorAll('#step1Checks .check-pill, #step3Checks .check-pill').forEach((lbl) => {
+        document.querySelectorAll('#step1PatternRadios .check-pill, #step2Checks .check-pill, #step3Radios .check-pill').forEach((lbl) => {
           lbl.classList.remove('is-selected', 'is-correct', 'is-missed', 'is-wrong');
           lbl.querySelector('input').checked = false;
         });
@@ -3962,8 +4001,8 @@
         if ((stA.lat > 52 || stB.lat > 52) && state.mapView === 'us') {
           state.mapView = 'na';
         }
-        el.s1CityA.textContent = stA.name;
-        el.s1CityB.textContent = stB.name;
+        el.s2CityA.textContent = stA.name;
+        el.s2CityB.textContent = stB.name;
         el.ampLabelA.textContent = stA.name;
         el.ampLabelB.textContent = stB.name;
         el.overlayToggleBtn.setAttribute('aria-pressed', String(state.overlay));
@@ -3972,50 +4011,52 @@
         renderCompareMap();
         renderClimatePair(el.compareChartsHost, stA, stB, {
           overlay: state.overlay,
-          showAmpBracket: state.step2Done,
+          showAmpBracket: state.step1AmpDone,
           scaleBadgeEl: el.sharedScaleBadge,
           badgeA: 'A',
           badgeB: 'B'
         });
       }
 
-      // Stap 1 controleren
-      document.getElementById('checkStep1Btn').addEventListener('click', () => {
-        const picked = Array.from(el.step1Checks.querySelectorAll('input:checked')).map((i) => i.value);
-        if (!picked.length) {
-          el.step1Feedback.className = 'feedback-box fb-warn';
-          el.step1Feedback.textContent = 'Vink eerst minstens één verschil in ligging aan dat je op de kaart ziet.';
-          el.step1Feedback.hidden = false;
-          return;
+      // Patroonbepaling voor Stap 1a (presets + deterministische berekening voor vrije keuze)
+      function computeExpectedPattern(idA, idB, activePresetId) {
+        const preset = PRESETS.find((p) => p.id === activePresetId && ((p.a === idA && p.b === idB) || (p.a === idB && p.b === idA)));
+        if (preset) {
+          if (preset.id === 'breedte') return { primary: 'hele-jaar', secondary: [], closePair: false };
+          if (preset.id === 'hoogte') return { primary: 'hele-jaar', secondary: [], closePair: false };
+          if (preset.id === 'landzee') return { primary: 'amplitude', secondary: [], closePair: false };
+          if (preset.id === 'zeestroom') return { primary: 'zomer-koel', secondary: ['amplitude'], closePair: false };
+          if (preset.id === 'gebergte') return { primary: 'amplitude', secondary: [], closePair: false };
         }
-        const analysis = analyzePair(state.cityA, state.cityB, state.presetId);
-        const expected = new Set(analysis.step1Expected);
-        let missed = 0, wrong = 0;
-
-        el.step1Checks.querySelectorAll('.check-pill').forEach((lbl) => {
-          const id = lbl.dataset.s1;
-          lbl.classList.remove('is-correct', 'is-missed', 'is-wrong');
-          const checked = picked.includes(id);
-          if (checked && expected.has(id)) lbl.classList.add('is-correct');
-          else if (!checked && expected.has(id)) { lbl.classList.add('is-missed'); missed++; }
-          else if (checked && !expected.has(id)) { lbl.classList.add('is-wrong'); wrong++; }
-        });
-
-        state.step1Done = missed === 0 && wrong === 0;
-        el.step1Block.classList.toggle('is-done', state.step1Done);
-        el.step1Status.textContent = state.step1Done ? 'Goed afgelezen!' : 'Bekijk kaart opnieuw';
-
-        const A = STATION_MAP[state.cityA], B = STATION_MAP[state.cityB];
-        const summary = `Op de kaart: <strong>${A.name}</strong> (${fmtLat(A.lat)}, ${fmtElev(A.elevation)}, ${A.coastal ? 'kust' : 'binnenland'}) vs. <strong>${B.name}</strong> (${fmtLat(B.lat)}, ${fmtElev(B.elevation)}, ${B.coastal ? 'kust' : 'binnenland'}).`;
-        if (state.step1Done) {
-          el.step1Feedback.className = 'feedback-box fb-good';
-          el.step1Feedback.innerHTML = `<strong>Goed gezien!</strong> ${summary} Ga door naar Stap 2 en bereken de jaaramplitude.`;
-        } else {
-          el.step1Feedback.className = 'feedback-box fb-warn';
-          el.step1Feedback.innerHTML = `<strong>Bijna!</strong> Groen = klopt, oranje = miste je nog, rood = speelt hier minder sterk. ${summary}`;
+        const A = STATION_MAP[idA], B = STATION_MAP[idB];
+        const sA = STATS_MAP[idA], sB = STATS_MAP[idB];
+        let aColder = 0, bColder = 0;
+        for (let i = 0; i < 12; i++) {
+          if (B.temp[i] - A.temp[i] >= 3) aColder++;
+          if (A.temp[i] - B.temp[i] >= 3) bColder++;
         }
-        el.step1Feedback.hidden = false;
-      });
+        const colderCount = Math.max(aColder, bColder);
+        const summerDiff = Math.abs(sA.maxT - sB.maxT);
+        const winterDiff = Math.abs(sA.minT - sB.minT);
+        const ampDiff = Math.abs(sA.amp - sB.amp);
+
+        if (colderCount >= 10 && summerDiff >= 4 && winterDiff >= 4) {
+          return { primary: 'hele-jaar', secondary: ampDiff >= 12 ? ['amplitude'] : [], closePair: false };
+        }
+        if (summerDiff >= 6 && winterDiff <= 3.5) {
+          return { primary: 'zomer-koel', secondary: ampDiff >= 6 ? ['amplitude'] : [], closePair: false };
+        }
+        if (ampDiff >= 5) {
+          return { primary: 'amplitude', secondary: [], closePair: false };
+        }
+        return { primary: null, secondary: ['hele-jaar', 'amplitude', 'zomer-koel'], closePair: true };
+      }
+
+      const PATTERN_LABEL = {
+        'hele-jaar': 'Eén stad is het hele jaar veel kouder',
+        'amplitude': 'Groot verschil in jaaramplitude',
+        'zomer-koel': 'Vooral de zomer is opvallend koeler'
+      };
 
       function parseDutchNumber(val) {
         const cleaned = String(val || '').trim().replace(',', '.').replace('−', '-').replace('°c', '').replace('°C', '').trim();
@@ -4023,10 +4064,10 @@
         return Number(cleaned);
       }
 
-      function showStep2Table() {
+      function showStep1Table() {
         const A = STATION_MAP[state.cityA], B = STATION_MAP[state.cityB];
         const sA = STATS_MAP[state.cityA], sB = STATS_MAP[state.cityB];
-        el.step2TableWrap.innerHTML = `
+        el.step1TableWrap.innerHTML = `
           <table class="stats-table" aria-label="Berekende temperatuurkengetallen">
             <thead>
               <tr><th>Stad</th><th>Koudste maand</th><th>Warmste maand</th><th>Jaaramplitude</th><th>Gem.</th></tr>
@@ -4049,57 +4090,99 @@
             </tbody>
           </table>
         `;
-        el.step2TableWrap.hidden = false;
+        el.step1TableWrap.hidden = false;
       }
 
-      // Stap 2 controleren (met slimme minteken-detectie!)
-      document.getElementById('checkStep2Btn').addEventListener('click', () => {
+      // Stap 1 controleren (1a patroon + 1b jaaramplitude met minteken-detectie)
+      document.getElementById('checkStep1Btn').addEventListener('click', () => {
+        const patInput = el.step1PatternRadios.querySelector('input:checked');
+        const patPicked = patInput ? patInput.value : null;
         const vA = parseDutchNumber(el.ampInputA.value);
         const vB = parseDutchNumber(el.ampInputB.value);
-        if (!isFinite(vA) || !isFinite(vB)) {
-          el.step2Feedback.className = 'feedback-box fb-warn';
-          el.step2Feedback.textContent = 'Vul voor zowel Stad A als Stad B een getal in (bijvoorbeeld 14,5).';
-          el.step2Feedback.hidden = false;
+
+        if (!patPicked || !isFinite(vA) || !isFinite(vB)) {
+          el.step1Feedback.className = 'feedback-box fb-warn';
+          el.step1Feedback.textContent = 'Kies eerst het temperatuurpatroon (1a) én vul voor beide steden de jaaramplitude in (1b).';
+          el.step1Feedback.hidden = false;
           return;
         }
+
         const A = STATION_MAP[state.cityA], B = STATION_MAP[state.cityB];
         const sA = STATS_MAP[state.cityA], sB = STATS_MAP[state.cityB];
+        const patExp = computeExpectedPattern(state.cityA, state.cityB, state.presetId);
+
+        const patExact = patExp.closePair || patPicked === patExp.primary;
+        const patPartial = !patExact && patExp.secondary.includes(patPicked);
+
+        el.step1PatternRadios.querySelectorAll('.check-pill').forEach((lbl) => {
+          const id = lbl.dataset.s1p;
+          lbl.classList.remove('is-correct', 'is-missed', 'is-wrong');
+          if (id === patPicked) {
+            if (patExact) lbl.classList.add('is-correct');
+            else if (patPartial) lbl.classList.add('is-missed');
+            else lbl.classList.add('is-wrong');
+          } else if (!patExact && !patExp.closePair && id === patExp.primary) {
+            lbl.classList.add('is-missed');
+          }
+        });
+
         const okA = Math.abs(vA - sA.amp) <= 0.6;
         const okB = Math.abs(vB - sB.amp) <= 0.6;
-
-        // Detecteer typische mintekenfout: max - |min| i.p.v. max - (-|min|)
         const signErrA = !okA && sA.minT < 0 && Math.abs(vA - (sA.maxT + sA.minT)) <= 0.8;
         const signErrB = !okB && sB.minT < 0 && Math.abs(vB - (sB.maxT + sB.minT)) <= 0.8;
+        const ampOk = okA && okB;
 
-        if (okA && okB) {
-          state.step2Done = true;
-          el.step2Block.classList.add('is-done');
-          el.step2Status.textContent = 'Klopt precies!';
-          el.step2Feedback.className = 'feedback-box fb-good';
-          const biggest = sA.amp > sB.amp ? A.name : B.name;
-          el.step2Feedback.innerHTML = `<strong>Uitstekend gerekend!</strong> ${A.name}: <code>${fmtTemp(sA.amp)}</code> · ${B.name}: <code>${fmtTemp(sB.amp)}</code>. <strong>${biggest}</strong> heeft dus de grootste jaaramplitude (groter verschil tussen zomer en winter).`;
-          showStep2Table();
-          // Herteken grafiek met amplitude-accolades in overlay-modus
+        if (ampOk) {
+          state.step1AmpDone = true;
+          showStep1Table();
           if (state.overlay) {
             renderClimatePair(el.compareChartsHost, A, B, { overlay: true, showAmpBracket: true, scaleBadgeEl: el.sharedScaleBadge, badgeA: 'A', badgeB: 'B' });
           }
+        }
+
+        const msgs = [];
+        if (patExp.closePair) {
+          msgs.push('<strong>1a:</strong> Deze twee grafieken lijken erg op elkaar — elk genoemd verschil is klein.');
+        } else if (patExact) {
+          msgs.push(`<strong>1a klopt!</strong> Patroon: <em>${PATTERN_LABEL[patExp.primary]}</em>.`);
+        } else if (patPartial) {
+          msgs.push(`<strong>1a (bijna):</strong> Je ziet terecht ook een verschil in jaaramplitude, maar kijk vooral naar het hele verloop: de winters liggen dicht bij elkaar terwijl de zomerpieken sterk verschillen (<em>${PATTERN_LABEL[patExp.primary]}</em>).`);
         } else {
-          const hints = [];
+          msgs.push(`<strong>1a:</strong> Kijk nog eens goed naar beide lijnen (eventueel met <em>Leg temperatuurlijnen over elkaar</em>): het opvallendste patroon is <em>${PATTERN_LABEL[patExp.primary]}</em>.`);
+        }
+
+        if (ampOk) {
+          const biggest = sA.amp > sB.amp ? A.name : B.name;
+          msgs.push(`<strong>1b klopt precies!</strong> ${A.name}: <code>${fmtTemp(sA.amp)}</code> · ${B.name}: <code>${fmtTemp(sB.amp)}</code> (grootste amplitude: <strong>${biggest}</strong>).`);
+        } else {
           if (!okA) {
-            hints.push(signErrA
-              ? `Bij <strong>${A.name}</strong> lijkt het minteken weggevallen: ${fmtNum(sA.maxT)} − (${fmtNum(sA.minT)}) = <em>optellen</em>!`
-              : `Check <strong>${A.name}</strong>: warmste maand (${sA.maxMonth}) minus koudste maand (${sA.minMonth}).`);
+            msgs.push(signErrA
+              ? `<strong>1b (${A.name}):</strong> het minteken lijkt weggevallen: ${fmtNum(sA.maxT)} − (${fmtNum(sA.minT)}) = <em>optellen</em>!`
+              : `<strong>1b (${A.name}):</strong> check warmste maand (${sA.maxMonth}) minus koudste maand (${sA.minMonth}).`);
           }
           if (!okB) {
-            hints.push(signErrB
-              ? `Bij <strong>${B.name}</strong> lijkt het minteken weggevallen: ${fmtNum(sB.maxT)} − (${fmtNum(sB.minT)}) = <em>optellen</em>!`
-              : `Check <strong>${B.name}</strong>: warmste maand (${sB.maxMonth}) minus koudste maand (${sB.minMonth}).`);
+            msgs.push(signErrB
+              ? `<strong>1b (${B.name}):</strong> het minteken lijkt weggevallen: ${fmtNum(sB.maxT)} − (${fmtNum(sB.minT)}) = <em>optellen</em>!`
+              : `<strong>1b (${B.name}):</strong> check warmste maand (${sB.maxMonth}) minus koudste maand (${sB.minMonth}).`);
           }
-          el.step2Feedback.className = 'feedback-box fb-warn';
-          el.step2Feedback.innerHTML = `<strong>Nog niet helemaal.</strong> ${hints.join(' ')}`;
           el.ampHelpBox.hidden = false;
         }
-        el.step2Feedback.hidden = false;
+
+        state.step1Done = (patExact || patPartial) && ampOk;
+        el.step1Block.classList.toggle('is-done', state.step1Done);
+        if (patExact && ampOk) {
+          el.step1Status.textContent = 'Goed beschreven!';
+          el.step1Feedback.className = 'feedback-box fb-good';
+          msgs.push('Ga nu door naar <strong>Stap 2</strong> en vergelijk de ligging op de kaart.');
+        } else if (state.step1Done) {
+          el.step1Status.textContent = 'Amplitude klopt!';
+          el.step1Feedback.className = 'feedback-box fb-warn';
+        } else {
+          el.step1Status.textContent = 'Nog even checken';
+          el.step1Feedback.className = 'feedback-box fb-warn';
+        }
+        el.step1Feedback.innerHTML = msgs.join(' ');
+        el.step1Feedback.hidden = false;
       });
 
       document.getElementById('toggleAmpHelpBtn').addEventListener('click', () => {
@@ -4111,59 +4194,105 @@
         const sA = STATS_MAP[state.cityA], sB = STATS_MAP[state.cityB];
         el.ampInputA.value = fmtNum(sA.amp);
         el.ampInputB.value = fmtNum(sB.amp);
-        state.step2Done = true;
-        el.step2Block.classList.add('is-done');
-        el.step2Status.textContent = 'Berekening getoond';
-        el.step2Feedback.className = 'feedback-box fb-good';
-        el.step2Feedback.innerHTML = `<strong>Berekening:</strong> ${A.name}: <code>${fmtNum(sA.maxT)} − (${fmtNum(sA.minT)}) = ${fmtTemp(sA.amp)}</code> · ${B.name}: <code>${fmtNum(sB.maxT)} − (${fmtNum(sB.minT)}) = ${fmtTemp(sB.amp)}</code>.`;
-        el.step2Feedback.hidden = false;
-        showStep2Table();
+        state.step1AmpDone = true;
+        el.step1Status.textContent = 'Berekening getoond';
+        el.step1Feedback.className = 'feedback-box fb-good';
+        el.step1Feedback.innerHTML = `<strong>Berekening (1b):</strong> ${A.name}: <code>${fmtNum(sA.maxT)} − (${fmtNum(sA.minT)}) = ${fmtTemp(sA.amp)}</code> · ${B.name}: <code>${fmtNum(sB.maxT)} − (${fmtNum(sB.minT)}) = ${fmtTemp(sB.amp)}</code>.`;
+        el.step1Feedback.hidden = false;
+        showStep1Table();
         if (state.overlay) {
           renderClimatePair(el.compareChartsHost, A, B, { overlay: true, showAmpBracket: true, scaleBadgeEl: el.sharedScaleBadge, badgeA: 'A', badgeB: 'B' });
         }
       });
 
-      // Stap 3 controleren + "Zo formuleer je het op de toets" onthullen
-      document.getElementById('checkStep3Btn').addEventListener('click', () => {
-        const picked = Array.from(el.step3Checks.querySelectorAll('input:checked')).map((i) => i.value);
+      // Stap 2 controleren (verschil in ligging op de kaart, meerdere antwoorden mogelijk)
+      document.getElementById('checkStep2Btn').addEventListener('click', () => {
+        const picked = Array.from(el.step2Checks.querySelectorAll('input:checked')).map((i) => i.value);
         if (!picked.length) {
-          el.step3Feedback.className = 'feedback-box fb-warn';
-          el.step3Feedback.textContent = 'Vink eerst minstens één temperatuurfactor aan.';
-          el.step3Feedback.hidden = false;
+          el.step2Feedback.className = 'feedback-box fb-warn';
+          el.step2Feedback.textContent = 'Vink eerst minstens één verschil in ligging aan dat je op de kaart ziet.';
+          el.step2Feedback.hidden = false;
           return;
         }
         const analysis = analyzePair(state.cityA, state.cityB, state.presetId);
+        const expected = new Set(analysis.step1Expected);
+        let missed = 0, wrong = 0;
+
+        el.step2Checks.querySelectorAll('.check-pill').forEach((lbl) => {
+          const id = lbl.dataset.s2;
+          lbl.classList.remove('is-correct', 'is-missed', 'is-wrong');
+          const checked = picked.includes(id);
+          if (checked && expected.has(id)) lbl.classList.add('is-correct');
+          else if (!checked && expected.has(id)) { lbl.classList.add('is-missed'); missed++; }
+          else if (checked && !expected.has(id)) { lbl.classList.add('is-wrong'); wrong++; }
+        });
+
+        state.step2Done = missed === 0 && wrong === 0;
+        el.step2Block.classList.toggle('is-done', state.step2Done);
+        el.step2Status.textContent = state.step2Done ? 'Goed afgelezen!' : 'Bekijk kaart opnieuw';
+
+        const A = STATION_MAP[state.cityA], B = STATION_MAP[state.cityB];
+        const summary = `Op de kaart: <strong>${A.name}</strong> (${fmtLat(A.lat)}, ${fmtElev(A.elevation)}, ${A.coastal ? 'kust' : 'binnenland'}) vs. <strong>${B.name}</strong> (${fmtLat(B.lat)}, ${fmtElev(B.elevation)}, ${B.coastal ? 'kust' : 'binnenland'}).`;
+        if (state.step2Done) {
+          el.step2Feedback.className = 'feedback-box fb-good';
+          el.step2Feedback.innerHTML = `<strong>Goed gezien!</strong> ${summary} Kies nu in <strong>Stap 3</strong> de <em>meest bepalende</em> temperatuurfactor.`;
+        } else {
+          el.step2Feedback.className = 'feedback-box fb-warn';
+          el.step2Feedback.innerHTML = `<strong>Bijna!</strong> Groen = klopt, oranje = miste je nog, rood = speelt hier minder sterk. ${summary}`;
+        }
+        el.step2Feedback.hidden = false;
+      });
+
+      // Stap 3 controleren (1 meest bepalende temperatuurfactor) + "Zo formuleer je het op de toets"
+      document.getElementById('checkStep3Btn').addEventListener('click', () => {
+        const chosenInput = el.step3Radios.querySelector('input:checked');
+        if (!chosenInput) {
+          el.step3Feedback.className = 'feedback-box fb-warn';
+          el.step3Feedback.textContent = 'Kies eerst één temperatuurfactor die hier het meest bepalend is.';
+          el.step3Feedback.hidden = false;
+          return;
+        }
+        const picked = chosenInput.value;
+        const analysis = analyzePair(state.cityA, state.cityB, state.presetId);
         const primarySet = new Set(analysis.primary);
         const secondarySet = new Set(analysis.secondary);
-        const hitPrimary = analysis.primary.filter((id) => picked.includes(id));
-        const extraWrong = picked.filter((id) => !primarySet.has(id) && !secondarySet.has(id));
+        const isPrimary = primarySet.has(picked);
+        const isSecondary = !isPrimary && secondarySet.has(picked);
 
-        el.step3Checks.querySelectorAll('.check-pill').forEach((lbl) => {
+        el.step3Radios.querySelectorAll('.check-pill').forEach((lbl) => {
           const id = lbl.dataset.s3;
           lbl.classList.remove('is-correct', 'is-missed', 'is-wrong');
-          if (picked.includes(id) && (primarySet.has(id) || secondarySet.has(id))) lbl.classList.add('is-correct');
-          else if (!picked.includes(id) && primarySet.has(id)) lbl.classList.add('is-missed');
-          else if (picked.includes(id) && extraWrong.includes(id)) lbl.classList.add('is-wrong');
+          if (id === picked) {
+            if (isPrimary) lbl.classList.add('is-correct');
+            else if (isSecondary) lbl.classList.add('is-missed');
+            else lbl.classList.add('is-wrong');
+          } else if (!isPrimary && primarySet.has(id)) {
+            lbl.classList.add('is-missed');
+          }
         });
 
         const primaryLabels = analysis.primary.map((id) => FACTORS.find((f) => f.id === id).label).join(' en ');
+        const pickedLabel = FACTORS.find((f) => f.id === picked).label;
         const secLabels = analysis.secondary.map((id) => FACTORS.find((f) => f.id === id).label).join(', ');
 
-        if (hitPrimary.length === analysis.primary.length && extraWrong.length === 0) {
+        if (isPrimary) {
           state.step3Done = true;
           el.step3Block.classList.add('is-done');
           el.step3Status.textContent = 'Sterk verklaard!';
           el.step3Feedback.className = 'feedback-box fb-good';
-          el.step3Feedback.innerHTML = `<strong>Helemaal juist!</strong> De hoofdfactor is <strong>${primaryLabels}</strong>${secLabels ? ` (daarnaast spelen <em>${secLabels}</em> soms een kleinere bijrol)` : ''}.`;
-        } else if (hitPrimary.length > 0) {
+          el.step3Feedback.innerHTML = `<strong>Helemaal juist!</strong> De meest bepalende temperatuurfactor is <strong>${primaryLabels}</strong>${secLabels ? ` (daarnaast spelen <em>${secLabels}</em> soms een kleinere bijrol)` : ''}.`;
+        } else if (isSecondary) {
           state.step3Done = true;
           el.step3Block.classList.add('is-done');
-          el.step3Status.textContent = 'Bijna compleet';
+          el.step3Status.textContent = 'Goed op weg (bijrol)';
           el.step3Feedback.className = 'feedback-box fb-warn';
-          el.step3Feedback.innerHTML = `<strong>Goed op weg!</strong> Je hebt de kernfactor deels te pakken. De belangrijkste factor is <strong>${primaryLabels}</strong>${extraWrong.length ? ' (de rood gemarkeerde speelt hier geen grote rol)' : ''}.`;
+          el.step3Feedback.innerHTML = `<strong>Scherp gezien dat ${pickedLabel} ook meespeelt!</strong> Maar de <em>meest bepalende</em> temperatuurfactor is hier <strong>${primaryLabels}</strong>.`;
         } else {
+          state.step3Done = false;
+          el.step3Block.classList.remove('is-done');
+          el.step3Status.textContent = 'Bekijk opnieuw';
           el.step3Feedback.className = 'feedback-box fb-bad';
-          el.step3Feedback.innerHTML = `<strong>Kijk nog eens naar de kaart en grafieken.</strong> De belangrijkste factor hier is <strong>${primaryLabels}</strong>. Bekijk hieronder hoe je het verband op de toets opschrijft.`;
+          el.step3Feedback.innerHTML = `<strong>Kijk nog eens naar het temperatuurverloop en de kaart.</strong> De meest bepalende temperatuurfactor is hier <strong>${primaryLabels}</strong>. Bekijk hieronder hoe je het verband op de toets opschrijft.`;
         }
         el.step3Feedback.hidden = false;
 
@@ -4172,7 +4301,7 @@
           <div class="exam-kicker">&#9998; Zo formuleer je het op de toets (oorzaak &rarr; gevolg)</div>
           <p>${analysis.examText}</p>
           <div class="exam-tags">
-            ${analysis.primary.map((id) => `<span class="exam-tag" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border);">Hoofdfactor: ${FACTORS.find((f) => f.id === id).label}</span>`).join('')}
+            ${analysis.primary.map((id) => `<span class="exam-tag" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border);">Meest bepalend: ${FACTORS.find((f) => f.id === id).label}</span>`).join('')}
             ${analysis.secondary.map((id) => `<span class="exam-tag">Bijrol: ${FACTORS.find((f) => f.id === id).label}</span>`).join('')}
           </div>
         `;
@@ -4227,7 +4356,7 @@
         el.overlayToggleBtn.setAttribute('aria-pressed', String(state.overlay));
         renderClimatePair(el.compareChartsHost, STATION_MAP[state.cityA], STATION_MAP[state.cityB], {
           overlay: state.overlay,
-          showAmpBracket: state.step2Done,
+          showAmpBracket: state.step1AmpDone,
           scaleBadgeEl: el.sharedScaleBadge,
           badgeA: 'A',
           badgeB: 'B'
@@ -4594,7 +4723,7 @@
           level: 'Inzicht',
           lvlClass: 'lvl-inzicht',
           source: 'Seattle (westkant Cascade Range): 1.001 mm/jr, amplitude 14,5 °C. Spokane (oostkant Cascade Range): 425 mm/jr, amplitude 23,9 °C.',
-          question: 'Hoe werkt de Cascade Range hier als klimaatfactor tussen Seattle en Spokane?',
+          question: 'Hoe werkt de Cascade Range hier als temperatuurfactor tussen Seattle en Spokane?',
           options: [
             {
               text: 'De bergen stralen ’s winters koude lucht uit naar het westen, waardoor Seattle juist kouder is dan Spokane.',

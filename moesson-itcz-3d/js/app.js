@@ -594,6 +594,15 @@
         : '';
 
       mapQuizBox.innerHTML =
+        '<div class="mq-dots" role="group" aria-label="Spring naar opdracht">' +
+          list.map((item, i) => {
+            const ans = mapQuizAnswers[item.id];
+            let cls = 'mq-dot';
+            if (i === mapQuizIndex) cls += ' is-active';
+            if (ans !== undefined) cls += ans === item.correctIndex ? ' is-correct' : ' is-wrong';
+            return '<button type="button" class="' + cls + '" data-jump-q="' + i + '" aria-label="Opdracht ' + (i + 1) + '">' + (i + 1) + '</button>';
+          }).join('') +
+        '</div>' +
         '<div class="mq-meta">' +
           '<span class="mq-step">' + (mapQuizIndex + 1) + '/' + list.length + ' &middot; ' + q.step + '</span>' +
           '<span class="mq-score">Goed: ' + correctCount + '/' + list.length + '</span>' +
@@ -602,10 +611,32 @@
         '<button type="button" id="mq-apply-hint" class="mq-hint-btn">&#9654; ' + q.hintLabel + '</button>' +
         '<div class="mq-options">' + optsHtml + '</div>' +
         feedbackHtml +
+        (Object.keys(mapQuizAnswers).length === list.length
+          ? '<div class="mq-summary">' +
+              '<span>Alle opdrachten gemaakt: <strong>' + correctCount + ' van ' + list.length + '</strong> goed.</span>' +
+              '<button type="button" id="mq-reset" class="mq-reset-btn">Opnieuw oefenen</button>' +
+            '</div>'
+          : '') +
         '<div class="mq-nav">' +
           '<button type="button" id="mq-prev" class="nav-step-btn"' + (mapQuizIndex <= 0 ? ' disabled' : '') + '>&larr; Vorige</button>' +
           '<button type="button" id="mq-next" class="nav-step-btn nav-step-primary"' + (mapQuizIndex >= list.length - 1 ? ' disabled' : '') + '>Volgende &rarr;</button>' +
         '</div>';
+
+      mapQuizBox.querySelectorAll('.mq-dot').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mapQuizIndex = Number(btn.dataset.jumpQ);
+          renderMapQuiz();
+        });
+      });
+
+      const resetBtn = document.getElementById('mq-reset');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          Object.keys(mapQuizAnswers).forEach((k) => delete mapQuizAnswers[k]);
+          mapQuizIndex = 0;
+          renderMapQuiz();
+        });
+      }
 
       const hintBtn = document.getElementById('mq-apply-hint');
       if (hintBtn) {
@@ -669,6 +700,7 @@
       if (controlsHint) controlsHint.classList.toggle('hidden', isMapPhase);
       btnToggleRotate.classList.toggle('hidden', isMapPhase);
       if (itczMapStage) itczMapStage.classList.toggle('hidden', !isMapPhase);
+      infoPanel.classList.toggle('is-map-phase', isMapPhase);
 
       if (!isMapPhase) {
         Object.keys(phaseScenes).forEach((k) => {
@@ -1138,6 +1170,9 @@
         onSelectMonth: (m) => {
           setMapPlaying(false);
           setMonth(m);
+        },
+        onRegionChange: (regId) => {
+          setActiveRegionBtn(regId);
         }
       });
     }

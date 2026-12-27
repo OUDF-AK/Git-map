@@ -37,11 +37,11 @@ window.ITCZ_MAP = (function () {
     return latStr + ' · ' + lonStr;
   }
 
-  // Regio-presets (viewBox in 1000x500 SVG-eenheden)
+  // Breedbeeldvriendelijke regio-presets (viewBox in 1000x500 SVG-eenheden)
   const REGIONS = {
     world: { x: 0, y: 22, w: 1000, h: 456, label: 'Wereld' },
-    'africa-asia': { x: 410, y: 80, w: 460, h: 270, label: 'Afrika & Azië' },
-    'south-asia': { x: 605, y: 108, w: 255, h: 185, label: 'Zuid-Azië & Indische Oceaan' }
+    'africa-asia': { x: 400, y: 78, w: 500, h: 268, label: 'Afrika & Azië' },
+    'south-asia': { x: 580, y: 102, w: 320, h: 175, label: 'Zuid-Azië & Indische Oceaan' }
   };
 
   // Kaartlayer-presets
@@ -83,6 +83,9 @@ window.ITCZ_MAP = (function () {
   let currentBasemap = 'overview';
   let labelsVisible = true;
   let selectedStationId = null;
+  let lastRenderedMonthIdx = -1;
+  let lastRenderedStationId = '__init__';
+  let lastMarkerScale = 1.0;
 
   const layers = {
     itcz: true,
@@ -100,12 +103,12 @@ window.ITCZ_MAP = (function () {
   let isPanning = false;
   let panStartClient = { x: 0, y: 0 };
   let panStartVb = { x: 0, y: 0 };
-  let panMoved = false;
 
   // Callbacks naar app.js
   let callbacks = {
     onSelectMonth: null,
-    onStateChange: null
+    onStateChange: null,
+    onRegionChange: null
   };
 
   // DOM & SVG referenties
@@ -115,12 +118,33 @@ window.ITCZ_MAP = (function () {
   let subtitleTextEl = null;
   let scaleBarEl = null;
   let scaleLabelEl = null;
+  let cursorReadoutEl = null;
   let stationCardEl = null;
   let basemapOverviewG = null;
   let basemapReliefG = null;
+  let topoGroup = null;
   let layerGroups = {};
-  let dynamicWindPaths = [];
+  let windFlowEls = [];
   let flowPhase = 0;
+
+  // ------------------------------------------------------------------------
+  // Projectie-metrics voor preserveAspectRatio="xMidYMid meet"
+  // ------------------------------------------------------------------------
+  function getSvgMetrics() {
+    if (!svgEl) return null;
+    const rect = svgEl.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return null;
+    const scale = Math.min(rect.width / vb.w, rect.height / vb.h);
+    const renderW = vb.w * scale;
+    const renderH = vb.h * scale;
+    const offsetX = (rect.width - renderW) * 0.5;
+    const offsetY = (rect.height - renderH) * 0.5;
+    return { rect, scale, renderW, renderH, offsetX, offsetY };
+  }
+
+  function getMarkerScale() {
+    return clamp(Math.sqrt(vb.w / 1000), 0.52, 1.0);
+  }
 
   // ------------------------------------------------------------------------
   // SVG-paden bouwen voor vloeiende curven
@@ -160,7 +184,6 @@ window.ITCZ_MAP = (function () {
       .join('');
   }
 
-  // Eenvoudige ellips op (lon, lat) met (rLon, rLat) in graden
   function rainEllipseMarkup(lon, lat, rLon, rLat, fill, opacity) {
     const [cx, cy] = proj(lon, lat);
     const rx = (rLon / 360) * SVG_W;
@@ -170,6 +193,36 @@ window.ITCZ_MAP = (function () {
       '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) +
       '" fill="' + fill + '" fill-opacity="' + opacity.toFixed(2) + '" />'
     );
+  }
+
+  // ------------------------------------------------------------------------
+  // Topografische oriëntatielabels (functionele topografie)
+  // ------------------------------------------------------------------------
+  function updateTopoLabels() {
+    if (!topoGroup) return;
+    const ms = getMarkerScale();
+    const items = [
+      { text: 'Atlantische Oceaan', lon: -32, lat: 4, cls: 'itcz-topo-ocean' },
+      { text: 'Stille Oceaan', lon: -140, lat: 0, cls: 'itcz-topo-ocean' },
+      { text: 'Indische Oceaan', lon: 74, lat: -19, cls: 'itcz-topo-ocean' },
+      { text: 'Arabische Zee', lon: 64, lat: 15, cls: 'itcz-topo-sea', minZoom: 0.92 },
+      { text: 'Golf van Bengalen', lon: 88.5, lat: 15, cls: 'itcz-topo-sea', minZoom: 0.92 },
+      { text: 'Sahara', lon: 14, lat: 23.5, cls: 'itcz-topo-land' },
+      { text: 'Himalaya', lon: 86, lat: 31.2, cls: 'itcz-topo-land', minZoom: 0.95 },
+      { text: 'West-Ghats', lon: 76.2, lat: 13.8, cls: 'itcz-topo-land', minZoom: 0.72 }
+    ];
+
+    topoGroup.innerHTML = items
+      .filter((it) => !it.minZoom || ms <= it.minZoom)
+      .map((it) => {
+        const [x, y] = proj(it.lon, it.lat);
+        return (
+          '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+            '<text class="' + it.cls + ' itcz-map-label" text-anchor="middle">' + it.text + '</text>' +
+          '</g>'
+        );
+      })
+      .join('');
   }
 
   // ------------------------------------------------------------------------
@@ -243,8 +296,9 @@ window.ITCZ_MAP = (function () {
     // Referentielijnen ITCZ Jan & Jul (blijven subtiel zichtbaar voor vergelijking)
     const janRefPath = buildItczLinePath(DATA.getItczLatJanuary);
     const julRefPath = buildItczLinePath(DATA.getItczLatJuly);
+    const [julRefX, julRefY] = proj(155, DATA.getItczLatJuly(155));
+    const [janRefX, janRefY] = proj(155, DATA.getItczLatJanuary(155));
 
-    // Kustlijnen overlay boven reliëf en regen
     const coastOverlay = landMarkupParts.join('');
 
     svgWrap.innerHTML =
@@ -285,6 +339,9 @@ window.ITCZ_MAP = (function () {
         // Subtiele kustlijn over neerslag zodat continenten altijd haarscherp blijven
         '<g fill="none" stroke="#2D4A57" stroke-width="0.55" stroke-opacity="0.52" pointer-events="none">' + coastOverlay + '</g>' +
 
+        // Subtiele topografische labels
+        '<g id="itcz-layer-topo" pointer-events="none"></g>' +
+
         // Laag: Breedtegraden & keerkringen
         '<g id="itcz-layer-graticule" pointer-events="none">' + graticuleParts.join('') + '</g>' +
 
@@ -293,10 +350,12 @@ window.ITCZ_MAP = (function () {
 
         // Laag: ITCZ-lijn + referentie jan/jul
         '<g id="itcz-layer-itcz" pointer-events="none">' +
-          '<path d="' + janRefPath + '" fill="none" stroke="#1E5372" stroke-width="0.9" stroke-dasharray="3 3" stroke-opacity="0.45" />' +
-          '<path d="' + julRefPath + '" fill="none" stroke="#B84233" stroke-width="0.9" stroke-dasharray="3 3" stroke-opacity="0.45" />' +
-          '<path id="itcz-active-halo" d="" fill="none" stroke="#FAF9F5" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85" />' +
-          '<path id="itcz-active-line" d="" fill="none" stroke="#C93B2B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />' +
+          '<path d="' + janRefPath + '" fill="none" stroke="#1E5372" stroke-width="0.85" stroke-dasharray="3 3" stroke-opacity="0.50" />' +
+          '<path d="' + julRefPath + '" fill="none" stroke="#B84233" stroke-width="0.85" stroke-dasharray="3 3" stroke-opacity="0.50" />' +
+          '<text class="itcz-ref-tag itcz-map-label" x="' + julRefX.toFixed(1) + '" y="' + (julRefY - 3.2).toFixed(1) + '" text-anchor="middle" fill="#9A2D20">ITCZ jul</text>' +
+          '<text class="itcz-ref-tag itcz-map-label" x="' + janRefX.toFixed(1) + '" y="' + (janRefY + 7.2).toFixed(1) + '" text-anchor="middle" fill="#1E5372">ITCZ jan</text>' +
+          '<path id="itcz-active-halo" d="" fill="none" stroke="#FAF9F5" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.86" />' +
+          '<path id="itcz-active-line" d="" fill="none" stroke="#C93B2B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />' +
           '<g id="itcz-active-badge"></g>' +
         '</g>' +
 
@@ -313,6 +372,7 @@ window.ITCZ_MAP = (function () {
     svgEl = document.getElementById('itcz-map-svg');
     basemapOverviewG = document.getElementById('itcz-basemap-overview');
     basemapReliefG = document.getElementById('itcz-basemap-relief');
+    topoGroup = document.getElementById('itcz-layer-topo');
 
     layerGroups = {
       rain: document.getElementById('itcz-layer-rain'),
@@ -328,15 +388,13 @@ window.ITCZ_MAP = (function () {
   }
 
   // ------------------------------------------------------------------------
-  // Dynamische lagen updaten op basis van currentMonth
+  // Dynamische lagen updaten op basis van currentMonth & zoom-schaal
   // ------------------------------------------------------------------------
   function updateRainLayer(monthFloat, summerT) {
     const g = layerGroups.rain;
     if (!g) return;
 
-    // 3 gelaagde neerslagbanden langs de ITCZ (kleurblindvriendelijk blauw/cyaan)
     const outer = buildItczRibbonPath(monthFloat, 10.5, (lon) => {
-      // Iets breder boven oceanen/tropen en Zuid-Azië in de zomer
       const asiaBoost = (lon > 65 && lon < 105) ? 4.0 * summerT : 0;
       const ausBoost = (lon > 110 && lon < 145) ? 3.5 * (1 - summerT) : 0;
       return 10.0 + asiaBoost + ausBoost;
@@ -347,9 +405,7 @@ window.ITCZ_MAP = (function () {
     });
     const core = buildItczRibbonPath(monthFloat, 3.0);
 
-    // Extra seizoensgebonden stuwings-/moessonneerslagkernen
     const cells = [];
-    // Zomer (noordelijk halfrond): India, Golf van Bengalen, ZO-Azië, West-Afrika/Sahel
     if (summerT > 0.15) {
       const op = summerT;
       cells.push(rainEllipseMarkup(73, 17, 6.5, 8.5, '#0369A1', 0.36 * op));   // West-Ghats / Mumbai
@@ -359,7 +415,6 @@ window.ITCZ_MAP = (function () {
       cells.push(rainEllipseMarkup(2, 13.5, 15, 5.5, '#38BDF8', 0.26 * op));   // Sahel
       cells.push(rainEllipseMarkup(37, 9, 8, 6.5, '#0EA5E9', 0.24 * op));      // Ethiopisch Hoogland
     }
-    // Winter (zuidelijk halfrond): Indonesië, Noord-Australië, ZO-Afrika, Amazone
     if (summerT < 0.85) {
       const op = 1 - summerT;
       cells.push(rainEllipseMarkup(130, -13, 13, 8, '#0284C7', 0.36 * op));    // Noord-Australië (Darwin)
@@ -367,7 +422,6 @@ window.ITCZ_MAP = (function () {
       cells.push(rainEllipseMarkup(42, -14, 12, 9, '#0EA5E9', 0.28 * op));     // Madagaskar / ZO-Afrika
       cells.push(rainEllipseMarkup(-60, -8, 17, 11, '#0284C7', 0.30 * op));    // Amazone
     }
-    // Singapore / Maritiem Continent (heel jaar vochtig)
     cells.push(rainEllipseMarkup(105, 1.5, 12, 7.5, '#0369A1', 0.24));
 
     g.innerHTML =
@@ -383,44 +437,46 @@ window.ITCZ_MAP = (function () {
     const badge = document.getElementById('itcz-active-badge');
     if (!halo || !line || !badge) return;
 
+    const ms = getMarkerScale();
     const d = buildItczLinePath((lon) => DATA.getItczLatForMonth(lon, monthFloat));
     halo.setAttribute('d', d);
+    halo.setAttribute('stroke-width', (4.0 * ms).toFixed(2));
     line.setAttribute('d', d);
+    line.setAttribute('stroke-width', (2.0 * ms).toFixed(2));
 
-    // Compact ITCZ-label boven de Indische Oceaan/India (~62° OL, goed zichtbaar in alle regio's)
     const labelLon = 62;
     const labelLat = DATA.getItczLatForMonth(labelLon, monthFloat);
     const [bx, by] = proj(labelLon, labelLat);
-    const ly = by - 9;
     badge.innerHTML =
-      '<g class="itcz-map-label">' +
-        '<rect x="' + (bx - 21).toFixed(1) + '" y="' + (ly - 5.5).toFixed(1) + '" width="42" height="10.5" rx="2.5" fill="#C93B2B" stroke="#FAF9F5" stroke-width="0.8" />' +
-        '<text x="' + bx.toFixed(1) + '" y="' + (ly + 2.2).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.1" font-weight="600" fill="#FAF9F5">ITCZ (L)</text>' +
+      '<g class="itcz-map-label" transform="translate(' + bx.toFixed(1) + ',' + (by - 10 * ms).toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+        '<rect x="-21" y="-5.5" width="42" height="10.8" rx="2.5" fill="#C93B2B" stroke="#FAF9F5" stroke-width="0.9" />' +
+        '<text x="0" y="2.1" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.1" font-weight="600" fill="#FAF9F5">ITCZ (L)</text>' +
       '</g>';
   }
 
   function updateSunLayer(monthFloat) {
     const g = layerGroups.sun;
     if (!g) return;
+    const ms = getMarkerScale();
     const sunLat = DATA.getSunLatForMonth(monthFloat);
     const [, sy] = proj(0, sunLat);
-    const [sx] = proj(40, sunLat); // zichtbaar in wereld en Afrika & Azië
-    const [sxIndia] = proj(85, sunLat);
-    const badgeX = currentRegion === 'south-asia' ? sxIndia : sx;
+    const [sxWorld] = proj(40, sunLat);
+    const [sxIndia] = proj(98, sunLat);
+    const badgeX = currentRegion === 'south-asia' ? sxIndia : sxWorld;
 
     g.innerHTML =
       '<line x1="0" y1="' + sy.toFixed(1) + '" x2="1000" y2="' + sy.toFixed(1) + '" ' +
-      'stroke="#D97706" stroke-width="1.35" stroke-dasharray="6 4" stroke-opacity="0.92" />' +
-      '<g transform="translate(' + badgeX.toFixed(1) + ',' + sy.toFixed(1) + ')">' +
+      'stroke="#D97706" stroke-width="' + (1.35 * ms).toFixed(2) + '" stroke-dasharray="6 4" stroke-opacity="0.92" />' +
+      '<g transform="translate(' + badgeX.toFixed(1) + ',' + sy.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
         '<circle r="4.6" fill="#FDE047" stroke="#B45309" stroke-width="1.1" />' +
         '<g class="itcz-map-label">' +
-          '<rect x="7" y="-5.6" width="60" height="11.2" rx="2.5" fill="#FEF3C7" stroke="#D97706" stroke-width="0.8" />' +
-          '<text x="37" y="2.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="5.6" font-weight="600" fill="#92400E">Zenit ' + formatLatNl(sunLat).replace(' (Evenaar)', '') + '</text>' +
+          '<rect x="7" y="-5.6" width="60" height="11.2" rx="2.5" fill="#FEF3C7" stroke="#D97706" stroke-width="0.85" />' +
+          '<text x="37" y="2.1" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="5.6" font-weight="600" fill="#92400E">Zenit ' + formatLatNl(sunLat).replace(' (Evenaar)', '') + '</text>' +
         '</g>' +
       '</g>';
   }
 
-  function pressureBadgeMarkup(lon, lat, type, scale, sublabel) {
+  function pressureBadgeMarkup(lon, lat, type, scale, sublabel, ms) {
     if (scale < 0.28) return '';
     const [px, py] = proj(lon, lat);
     const r = 6.2 + scale * 3.4;
@@ -429,12 +485,12 @@ window.ITCZ_MAP = (function () {
     const op = clamp(0.32 + scale * 0.66, 0.3, 0.98);
     const fontSize = 7.4 + scale * 3.0;
     const labelHtml = sublabel
-      ? '<text class="itcz-pressure-sub itcz-map-label" x="' + px.toFixed(1) + '" y="' + (py + r + 7.2).toFixed(1) + '" text-anchor="middle">' + sublabel + '</text>'
+      ? '<text class="itcz-pressure-sub itcz-map-label" x="0" y="' + (r + 7.2).toFixed(1) + '" text-anchor="middle">' + sublabel + '</text>'
       : '';
     return (
-      '<g opacity="' + op.toFixed(2) + '">' +
-        '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" stroke="#FAF9F5" stroke-width="1.1" />' +
-        '<text x="' + px.toFixed(1) + '" y="' + (py + fontSize * 0.35).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="' + fontSize.toFixed(1) + '" font-weight="700" fill="#FAF9F5">' + type + '</text>' +
+      '<g opacity="' + op.toFixed(2) + '" transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+        '<circle cx="0" cy="0" r="' + r.toFixed(1) + '" fill="' + fill + '" stroke="#FAF9F5" stroke-width="1.15" />' +
+        '<text x="0" y="' + (fontSize * 0.35).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="' + fontSize.toFixed(1) + '" font-weight="700" fill="#FAF9F5">' + type + '</text>' +
         labelHtml +
       '</g>'
     );
@@ -443,39 +499,40 @@ window.ITCZ_MAP = (function () {
   function updatePressureLayer(monthFloat, summerT) {
     const g = layerGroups.pressure;
     if (!g) return;
+    const ms = getMarkerScale();
     const parts = [];
-    const latShift = (summerT - 0.5) * 9; // Subtropische H-gordel schuift ~4,5° mee
+    const latShift = (summerT - 0.5) * 9;
 
-    // Permanente/halfpermanente subtropische H-gebieden
-    parts.push(pressureBadgeMarkup(-32, 32 + latShift, 'H', 0.72, 'Azoren-H'));
-    parts.push(pressureBadgeMarkup(-140, 32 + latShift, 'H', 0.65, ''));
-    parts.push(pressureBadgeMarkup(-18, -28 + latShift * 0.6, 'H', 0.62, ''));
-    parts.push(pressureBadgeMarkup(66, -27 + latShift * 0.6, 'H', 0.52 + summerT * 0.38, summerT > 0.55 ? 'Ind. Oceaan H' : ''));
-    parts.push(pressureBadgeMarkup(-105, -28 + latShift * 0.6, 'H', 0.58, ''));
+    // Subtropische H-gebieden
+    parts.push(pressureBadgeMarkup(-32, 32 + latShift, 'H', 0.72, 'Azoren-H', ms));
+    parts.push(pressureBadgeMarkup(-140, 32 + latShift, 'H', 0.65, '', ms));
+    parts.push(pressureBadgeMarkup(-18, -28 + latShift * 0.6, 'H', 0.62, '', ms));
+    parts.push(pressureBadgeMarkup(66, -27 + latShift * 0.6, 'H', 0.52 + summerT * 0.38, summerT > 0.55 ? 'Ind. Oceaan H' : '', ms));
+    parts.push(pressureBadgeMarkup(-105, -28 + latShift * 0.6, 'H', 0.58, '', ms));
 
-    // Sahara/Arabië subtropisch hoog in de winter, zwakker in zomer
-    parts.push(pressureBadgeMarkup(14, 28, 'H', (1 - summerT) * 0.78, (1 - summerT) > 0.5 ? 'Sahara-H' : ''));
+    // Sahara/Arabië subtropisch hoog
+    parts.push(pressureBadgeMarkup(14, 28, 'H', (1 - summerT) * 0.78, (1 - summerT) > 0.5 ? 'Sahara-H' : '', ms));
 
-    // Australië: H in juli (zuidelijke winter), L in januari (zuidelijke zomer)
+    // Australië: H in juli, L in januari
     if (summerT > 0.45) {
-      parts.push(pressureBadgeMarkup(132, -26, 'H', (summerT - 0.35) * 1.1, 'Australië-H'));
+      parts.push(pressureBadgeMarkup(132, -26, 'H', (summerT - 0.35) * 1.1, 'Australië-H', ms));
     } else {
-      parts.push(pressureBadgeMarkup(131, -16, 'L', (0.65 - summerT) * 1.15, 'Moessonlaag'));
+      parts.push(pressureBadgeMarkup(131, -16, 'L', (0.65 - summerT) * 1.15, 'Moessonlaag', ms));
     }
 
-    // Azië / India: krachtig Thermisch L in zomer, Siberisch/Aziatisch H in winter
+    // Azië / Pakistan-Thar: Thermisch laag (vrij van New Delhi 77.2°OL, 28.6°NB!) & Aziatisch hoog in winter
     if (summerT >= 0.42) {
       const s = clamp((summerT - 0.35) / 0.65, 0, 1);
-      parts.push(pressureBadgeMarkup(73, 28, 'L', 0.35 + s * 0.72, 'Thermisch laag'));
+      parts.push(pressureBadgeMarkup(67.5, 29.0, 'L', 0.35 + s * 0.72, 'Thermisch laag', ms));
     }
     if (summerT <= 0.58) {
       const s = clamp((0.65 - summerT) / 0.65, 0, 1);
-      parts.push(pressureBadgeMarkup(92, 42, 'H', 0.35 + s * 0.78, 'Aziatisch hoog'));
+      parts.push(pressureBadgeMarkup(92, 42, 'H', 0.35 + s * 0.78, 'Aziatisch hoog', ms));
     }
 
-    // Equatoriale L-centra langs ITCZ (Afrika & Zuid-Amerika)
-    parts.push(pressureBadgeMarkup(18, DATA.getItczLatForMonth(18, monthFloat), 'L', 0.56, ''));
-    parts.push(pressureBadgeMarkup(-60, DATA.getItczLatForMonth(-60, monthFloat), 'L', 0.52, ''));
+    // Equatoriale L-centra langs ITCZ
+    parts.push(pressureBadgeMarkup(18, DATA.getItczLatForMonth(18, monthFloat), 'L', 0.56, '', ms));
+    parts.push(pressureBadgeMarkup(-60, DATA.getItczLatForMonth(-60, monthFloat), 'L', 0.52, '', ms));
 
     g.innerHTML = parts.join('');
   }
@@ -483,49 +540,62 @@ window.ITCZ_MAP = (function () {
   function updateWindLayer(monthFloat, summerT) {
     const g = layerGroups.wind;
     if (!g) return;
-    dynamicWindPaths = [];
 
+    const ms = getMarkerScale();
     const parts = [];
     const flowMarkup = [];
+    const flowIds = [];
 
-    function addArrow(points, kind) {
+    function addArrow(points, kind, alphaMul) {
+      const a = alphaMul === undefined ? 1 : clamp(alphaMul, 0, 1);
+      if (a < 0.08) return;
       const d = buildCurvePath(points);
       let stroke = '#1E5372';
-      let sw = 1.35;
+      let sw = 1.35 * ms;
       let marker = 'url(#arrow-trade)';
-      let op = 0.84;
+      let op = 0.84 * a;
 
       if (kind === 'monsoon-wet') {
         stroke = '#C2590A';
-        sw = 2.05;
+        sw = 2.05 * ms;
         marker = 'url(#arrow-monsoon)';
-        op = 0.94;
-        parts.push('<path d="' + d + '" fill="none" stroke="#FAF9F5" stroke-width="3.4" stroke-opacity="0.58" stroke-linecap="round" />');
+        op = 0.94 * a;
+        parts.push('<path d="' + d + '" fill="none" stroke="#FAF9F5" stroke-width="' + (3.4 * ms).toFixed(2) + '" stroke-opacity="' + (0.58 * a).toFixed(2) + '" stroke-linecap="round" />');
       } else if (kind === 'monsoon-dry') {
         stroke = '#0E7490';
-        sw = 1.8;
+        sw = 1.8 * ms;
         marker = 'url(#arrow-monsoon-dry)';
-        op = 0.90;
-        parts.push('<path d="' + d + '" fill="none" stroke="#FAF9F5" stroke-width="3.0" stroke-opacity="0.50" stroke-linecap="round" />');
+        op = 0.90 * a;
+        parts.push('<path d="' + d + '" fill="none" stroke="#FAF9F5" stroke-width="' + (3.0 * ms).toFixed(2) + '" stroke-opacity="' + (0.50 * a).toFixed(2) + '" stroke-linecap="round" />');
       }
 
       parts.push(
-        '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw +
-        '" stroke-opacity="' + op + '" stroke-linecap="round" marker-end="' + marker + '" />'
+        '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw.toFixed(2) +
+        '" stroke-opacity="' + op.toFixed(2) + '" stroke-linecap="round" marker-end="' + marker + '" />'
       );
 
-      // Geanimeerde streeppuls erbovenop
       const pulseColor = kind === 'monsoon-wet' ? '#FEF08A' : kind === 'monsoon-dry' ? '#CFFAFE' : '#BAE6FD';
-      const id = 'itcz-wf-' + flowMarkup.length;
+      const id = 'itcz-wf-' + flowIds.length;
       flowMarkup.push(
         '<path id="' + id + '" d="' + d + '" fill="none" stroke="' + pulseColor + '" ' +
-        'stroke-width="' + (sw * 0.62).toFixed(2) + '" stroke-dasharray="3.5 9.5" stroke-linecap="round" stroke-opacity="0.72" />'
+        'stroke-width="' + (sw * 0.62).toFixed(2) + '" stroke-dasharray="3.5 9.5" stroke-linecap="round" stroke-opacity="' + (0.72 * a).toFixed(2) + '" />'
       );
-      dynamicWindPaths.push({ id, dir: 1 });
+      flowIds.push(id);
     }
 
-    // 1. Mondiale NO-passaten (waaien vanaf ~29° NB naar de ITCZ, buigen naar rechts -> richting ZW)
-    const neLons = [-150, -125, -45, -20, 18, 150, 170];
+    function windLabel(lon, lat, text, bg, border, fg, a) {
+      if (a < 0.25) return '';
+      const [wx, wy] = proj(lon, lat);
+      return (
+        '<g class="itcz-map-label" opacity="' + a.toFixed(2) + '" transform="translate(' + wx.toFixed(1) + ',' + wy.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+          '<rect x="-31" y="-5.2" width="62" height="10.4" rx="2.5" fill="' + bg + '" stroke="' + border + '" stroke-width="0.8" />' +
+          '<text x="0" y="2.1" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="5.6" font-weight="600" fill="' + fg + '">' + text + '</text>' +
+        '</g>'
+      );
+    }
+
+    // 1. Mondiale NO-passaten (zonder overlappende pijl bij 18° OL in West-Afrika)
+    const neLons = [-155, -130, -108, -50, -25, 32, 150, 170];
     neLons.forEach((lon) => {
       const itczLat = DATA.getItczLatForMonth(lon - 8, monthFloat);
       const startLat = 30 + (summerT - 0.5) * 6;
@@ -538,16 +608,18 @@ window.ITCZ_MAP = (function () {
         const dLon = -Math.pow(u, 1.15) * 14;
         pts.push([clamp(lon + dLon, -178, 178), lat]);
       }
-      addArrow(pts, 'trade');
+      addArrow(pts, 'trade', 1);
     });
 
-    // 2. Mondiale ZO-passaten (waaien vanaf ~28° ZB naar de ITCZ, buigen naar links -> richting NW)
-    const seLons = [-145, -118, -32, -8, 152, 172];
+    // 2. Mondiale ZO-passaten (met extra pijl in zuidelijke Indische Oceaan)
+    const seLons = [-150, -124, -36, -12, 48, 86, 152, 172];
     seLons.forEach((lon) => {
       const itczLat = DATA.getItczLatForMonth(lon - 8, monthFloat);
       const startLat = -28 + (summerT - 0.5) * 5;
       const endLat = Math.min(itczLat - 2.5, -2);
       if (endLat - startLat < 8) return;
+      // Vermijd overlap met zomermoesson in Indische Oceaan
+      if (summerT > 0.55 && (lon === 48 || lon === 86)) return;
       const pts = [];
       for (let i = 0; i <= 8; i++) {
         const u = i / 8;
@@ -555,12 +627,25 @@ window.ITCZ_MAP = (function () {
         const dLon = -Math.pow(u, 1.15) * 13;
         pts.push([clamp(lon + dLon, -178, 178), lat]);
       }
-      addArrow(pts, 'trade');
+      addArrow(pts, 'trade', 1);
     });
 
-    // 3. Dynamische moesson- & Coriolis-oversteek bij Indische Oceaan, India, West-Afrika en Australië
-    if (summerT >= 0.45) {
-      // ZOMER: ZO-passaat steekt de evenaar over en buigt door Coriolis scherp naar rechts -> ZW-moesson!
+    // 3. Vloeiende moessonsterktes (geen abrupte sprong bij april/oktober)
+    const summerStrength = clamp((summerT - 0.44) / 0.30, 0, 1);
+    const winterStrength = clamp((0.56 - summerT) / 0.30, 0, 1);
+
+    // Kentering (mrt/apr en okt): zachte convergerende passaten rond de Indische Oceaan
+    if (summerT >= 0.36 && summerT <= 0.64) {
+      const kAlpha = 1 - Math.abs(summerT - 0.5) / 0.16;
+      [60, 74, 88].forEach((sLon) => {
+        const eqLat = DATA.getItczLatForMonth(sLon, monthFloat);
+        addArrow([[sLon + 6, eqLat + 14], [sLon, eqLat + 7], [sLon - 4, eqLat + 1.5]], 'trade', 0.68 * kAlpha);
+        addArrow([[sLon + 5, eqLat - 14], [sLon, eqLat - 7], [sLon - 4, eqLat - 1.5]], 'trade', 0.68 * kAlpha);
+      });
+    }
+
+    // Zomer-moesson (mei-sep)
+    if (summerStrength > 0.08) {
       [56, 68, 80, 92].forEach((sLon) => {
         const targetLat = clamp(DATA.getItczLatForMonth(sLon + 6, monthFloat) - 2.5, 10, 26);
         const pts = [];
@@ -577,10 +662,10 @@ window.ITCZ_MAP = (function () {
           }
           pts.push([sLon + lonOffset, lat]);
         }
-        addArrow(pts, 'monsoon-wet');
+        addArrow(pts, 'monsoon-wet', summerStrength);
       });
 
-      // West-Afrikaanse ZW-moesson (steekt over de Golf van Guinee naar Sahel)
+      // West-Afrikaanse ZW-moesson
       [-4, 5].forEach((sLon) => {
         const targetLat = clamp(DATA.getItczLatForMonth(sLon, monthFloat) - 2, 8, 17);
         const pts = [];
@@ -595,29 +680,19 @@ window.ITCZ_MAP = (function () {
           }
           pts.push([sLon + lonOffset, lat]);
         }
-        addArrow(pts, 'monsoon-wet');
+        addArrow(pts, 'monsoon-wet', summerStrength);
       });
 
       // Droge ZO-passaat boven Noord-Australië in juli
       [126, 138].forEach((sLon) => {
-        const pts = [
-          [sLon + 6, -24],
-          [sLon + 1, -17],
-          [sLon - 6, -10]
-        ];
-        addArrow(pts, 'trade');
+        addArrow([[sLon + 6, -24], [sLon + 1, -17], [sLon - 6, -10]], 'trade', summerStrength);
       });
 
-      // Windlabels
-      const [wx, wy] = proj(64, 10);
-      parts.push(
-        '<g class="itcz-map-label">' +
-          '<rect x="' + (wx - 31).toFixed(1) + '" y="' + (wy - 5.2).toFixed(1) + '" width="62" height="10.4" rx="2.5" fill="rgba(255,247,237,0.94)" stroke="#C2590A" stroke-width="0.7" />' +
-          '<text x="' + wx.toFixed(1) + '" y="' + (wy + 2.2).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="5.6" font-weight="600" fill="#9A3412">ZW-moesson</text>' +
-        '</g>'
-      );
-    } else {
-      // WINTER: Droge aflandige NO-moesson over India + oversteek naar NW-moesson in Noord-Australië!
+      parts.push(windLabel(64, 9.5, 'ZW-moesson', 'rgba(255,247,237,0.95)', '#C2590A', '#9A3412', summerStrength));
+    }
+
+    // Winter-moesson (nov-mrt)
+    if (winterStrength > 0.08) {
       [69, 80, 91].forEach((sLon) => {
         const targetLat = DATA.getItczLatForMonth(sLon - 12, monthFloat) + 2;
         const pts = [];
@@ -627,7 +702,7 @@ window.ITCZ_MAP = (function () {
           const lon = sLon - Math.pow(u, 1.15) * 14;
           pts.push([lon, lat]);
         }
-        addArrow(pts, 'monsoon-dry');
+        addArrow(pts, 'monsoon-dry', winterStrength);
       });
 
       // Overstekende NO-passaat -> NW-moesson richting Noord-Australië (Darwin)
@@ -645,49 +720,44 @@ window.ITCZ_MAP = (function () {
           }
           pts.push([sLon + lonOffset, lat]);
         }
-        addArrow(pts, 'monsoon-wet');
+        addArrow(pts, 'monsoon-wet', winterStrength);
       });
 
       // Droge NO-passaat / Harmattan over West-Afrika
       [4, 14].forEach((sLon) => {
-        const pts = [
-          [sLon + 6, 25],
-          [sLon + 1, 16],
-          [sLon - 6, 7]
-        ];
-        addArrow(pts, 'trade');
+        addArrow([[sLon + 6, 25], [sLon + 1, 16], [sLon - 6, 7]], 'trade', winterStrength);
       });
 
-      const [wx, wy] = proj(73, 13);
-      parts.push(
-        '<g class="itcz-map-label">' +
-          '<rect x="' + (wx - 31).toFixed(1) + '" y="' + (wy - 5.2).toFixed(1) + '" width="62" height="10.4" rx="2.5" fill="rgba(236,254,255,0.94)" stroke="#0E7490" stroke-width="0.7" />' +
-          '<text x="' + wx.toFixed(1) + '" y="' + (wy + 2.2).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="5.6" font-weight="600" fill="#155E75">NO-moesson</text>' +
-        '</g>'
-      );
-      const [ax, ay] = proj(124, -6);
-      parts.push(
-        '<g class="itcz-map-label">' +
-          '<rect x="' + (ax - 32).toFixed(1) + '" y="' + (ay - 5.2).toFixed(1) + '" width="64" height="10.4" rx="2.5" fill="rgba(255,247,237,0.94)" stroke="#C2590A" stroke-width="0.7" />' +
-          '<text x="' + ax.toFixed(1) + '" y="' + (ay + 2.2).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="5.6" font-weight="600" fill="#9A3412">NW-moesson</text>' +
-        '</g>'
-      );
+      parts.push(windLabel(73, 13, 'NO-moesson', 'rgba(236,254,255,0.95)', '#0E7490', '#155E75', winterStrength));
+      parts.push(windLabel(124, -6, 'NW-moesson', 'rgba(255,247,237,0.95)', '#C2590A', '#9A3412', winterStrength));
     }
 
     // Korte passaatlabels op de Atlantische Oceaan
     const [txN, tyN] = proj(-36, 17);
     const [txS, tyS] = proj(-26, -15);
     parts.push(
-      '<text class="itcz-wind-tag itcz-map-label" x="' + txN.toFixed(1) + '" y="' + tyN.toFixed(1) + '" text-anchor="middle">NO-passaat</text>' +
-      '<text class="itcz-wind-tag itcz-map-label" x="' + txS.toFixed(1) + '" y="' + tyS.toFixed(1) + '" text-anchor="middle">ZO-passaat</text>'
+      '<g class="itcz-map-label" transform="translate(' + txN.toFixed(1) + ',' + tyN.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+        '<text class="itcz-wind-tag" text-anchor="middle">NO-passaat</text>' +
+      '</g>' +
+      '<g class="itcz-map-label" transform="translate(' + txS.toFixed(1) + ',' + tyS.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
+        '<text class="itcz-wind-tag" text-anchor="middle">ZO-passaat</text>' +
+      '</g>'
     );
 
     g.innerHTML = parts.join('') + flowMarkup.join('');
+
+    // Cache DOM-referenties zodat tick() geen getElementById per frame doet
+    windFlowEls = [];
+    for (let i = 0; i < flowIds.length; i++) {
+      const el = document.getElementById(flowIds[i]);
+      if (el) windFlowEls.push(el);
+    }
   }
 
   function updateStationsLayer() {
     const g = layerGroups.stations;
     if (!g) return;
+    const ms = getMarkerScale();
     const list = DATA.MAP_STATIONS || [];
     const mIdx = Math.round(currentMonth) % 12;
 
@@ -698,15 +768,17 @@ window.ITCZ_MAP = (function () {
       const dotColor = isSel ? '#D97706' : '#214037';
       const ringColor = isSel ? '#FEF08A' : '#FAF9F5';
       const labelDx = st.id === 'mumbai' ? -8 : st.id === 'niamey' ? 0 : 7;
-      const labelDy = st.id === 'niamey' ? -7 : st.id === 'delhi' ? -6 : 2.2;
+      const labelDy = st.id === 'niamey' ? -7.5 : st.id === 'delhi' ? -6.5 : 2.3;
       const anchor = st.id === 'mumbai' ? 'end' : st.id === 'niamey' ? 'middle' : 'start';
 
       return (
-        '<g class="itcz-station-marker' + (isSel ? ' is-selected' : '') + '" data-station-id="' + st.id + '" role="button" tabindex="0" aria-label="Meetlocatie ' + st.name + ', ' + rain + ' mm regen">' +
-          '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="9" fill="transparent" />' +
-          (isSel ? '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="6.6" fill="#D97706" fill-opacity="0.28" />' : '') +
-          '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="4.0" fill="' + dotColor + '" stroke="' + ringColor + '" stroke-width="1.35" />' +
-          '<text class="itcz-station-label" x="' + (sx + labelDx).toFixed(1) + '" y="' + (sy + labelDy).toFixed(1) + '" text-anchor="' + anchor + '">' + st.name + '</text>' +
+        '<g class="itcz-station-marker' + (isSel ? ' is-selected' : '') + '" data-station-id="' + st.id + '" ' +
+          'transform="translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') scale(' + ms.toFixed(3) + ')" ' +
+          'role="button" tabindex="0" aria-label="Meetlocatie ' + st.name + ', ' + rain + ' mm regen">' +
+          '<circle cx="0" cy="0" r="10" fill="transparent" />' +
+          (isSel ? '<circle cx="0" cy="0" r="7.0" fill="#D97706" fill-opacity="0.28" />' : '') +
+          '<circle class="itcz-st-dot" cx="0" cy="0" r="4.2" fill="' + dotColor + '" stroke="' + ringColor + '" stroke-width="1.35" />' +
+          '<text class="itcz-station-label" x="' + labelDx + '" y="' + labelDy + '" text-anchor="' + anchor + '">' + st.name + '</text>' +
         '</g>'
       );
     }).join('');
@@ -749,24 +821,24 @@ window.ITCZ_MAP = (function () {
     if (diff > 4) itczPosText = 'ITCZ ten noorden (' + Math.round(diff) + '°)';
     else if (diff < -4) itczPosText = 'ITCZ ten zuiden (' + Math.round(Math.abs(diff)) + '°)';
 
-    const isSummer = mIdx >= 4 && mIdx <= 8;
-    const isWinter = mIdx === 10 || mIdx === 11 || mIdx <= 2;
+    // Verfijnde seizoensindeling: Jun-Sep = moessonzomer, Dec-Mrt = winter, Apr-Mei & Okt-Nov = kentering
+    const isSummer = mIdx >= 5 && mIdx <= 8;
+    const isWinter = mIdx === 11 || mIdx <= 2;
     const windText = isSummer ? st.summerWind : isWinter ? st.winterWind : st.transitionWind;
     const explainText = isSummer ? st.explainSummer : isWinter ? st.explainWinter : st.explainTransition;
 
-    // Mini SVG neerslaggrafiek (12 klikbare maandbalken)
     const maxRain = Math.max(200, ...st.rainMm);
     const bars = st.rainMm.map((val, i) => {
-      const h = Math.max(2, (val / maxRain) * 52);
+      const h = Math.max(2, (val / maxRain) * 44);
       const x = 6 + i * 21;
-      const y = 58 - h;
+      const y = 50 - h;
       const isCur = i === mIdx;
       const fill = isCur ? '#D97706' : '#0284C7';
       return (
         '<g class="itcz-mini-bar" data-bar-month="' + i + '" role="button" tabindex="0" aria-label="' + DATA.MONTHS_NL[i].name + ': ' + val + ' mm">' +
-          '<rect x="' + x + '" y="4" width="17" height="58" fill="transparent" />' +
+          '<rect x="' + x + '" y="3" width="17" height="50" fill="transparent" />' +
           '<rect x="' + (x + 1.5) + '" y="' + y.toFixed(1) + '" width="14" height="' + h.toFixed(1) + '" rx="1.5" fill="' + fill + '" fill-opacity="' + (isCur ? '1' : '0.78') + '" />' +
-          '<text x="' + (x + 8.5) + '" y="70" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.8" font-weight="' + (isCur ? '600' : '400') + '" fill="' + (isCur ? '#122634' : '#5F666C') + '">' + DATA.MONTHS_NL[i].short.slice(0, 1) + '</text>' +
+          '<text x="' + (x + 8.5) + '" y="61" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.8" font-weight="' + (isCur ? '600' : '400') + '" fill="' + (isCur ? '#122634' : '#5F666C') + '">' + DATA.MONTHS_NL[i].short.slice(0, 1) + '</text>' +
         '</g>'
       );
     }).join('');
@@ -788,8 +860,8 @@ window.ITCZ_MAP = (function () {
       '</div>' +
       '<div class="itcz-sc-chart">' +
         '<div class="itcz-sc-chart-label">NEERSLAG PER MAAND (KLIK OP EEN BALK)</div>' +
-        '<svg viewBox="0 0 264 76" width="100%" height="76" role="img" aria-label="Maandelijkse neerslaggrafiek van ' + st.name + '">' +
-          '<line x1="4" y1="58" x2="260" y2="58" stroke="rgba(18,38,52,0.22)" stroke-width="1" />' +
+        '<svg viewBox="0 0 264 66" width="100%" height="64" role="img" aria-label="Maandelijkse neerslaggrafiek van ' + st.name + '">' +
+          '<line x1="4" y1="50" x2="260" y2="50" stroke="rgba(18,38,52,0.22)" stroke-width="1" />' +
           bars +
         '</svg>' +
       '</div>' +
@@ -801,6 +873,7 @@ window.ITCZ_MAP = (function () {
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         selectedStationId = null;
+        lastRenderedStationId = null;
         renderStationCard();
         updateStationsLayer();
       });
@@ -826,17 +899,14 @@ window.ITCZ_MAP = (function () {
   }
 
   // ------------------------------------------------------------------------
-  // Schaalbalk & Kaarttitel bijwerken
+  // Schaalbalk, kaarttitel & legenda-synchronisatie
   // ------------------------------------------------------------------------
   function updateScaleBar() {
-    if (!svgEl || !scaleBarEl || !scaleLabelEl) return;
-    const rect = svgEl.getBoundingClientRect();
-    if (rect.width < 40) return;
+    const m = getSvgMetrics();
+    if (!m || !scaleBarEl || !scaleLabelEl) return;
 
-    // 1000 SVG-eenheden over volle breedte = 360° = 40.075 km langs de evenaar
     const kmPerSvgUnit = 40075 / SVG_W;
-    const visibleKm = vb.w * kmPerSvgUnit;
-    const pxPerKm = rect.width / visibleKm;
+    const pxPerKm = m.scale / kmPerSvgUnit;
 
     const niceSteps = [250, 500, 1000, 2000, 4000, 5000, 8000];
     let chosen = 2000;
@@ -874,23 +944,44 @@ window.ITCZ_MAP = (function () {
     if (svgEl) {
       svgEl.classList.toggle('labels-hidden', !labelsVisible);
     }
+    // Synchroniseer legenda-items met actieve lagen
+    const leg = document.getElementById('itcz-map-legend');
+    if (leg) {
+      leg.querySelectorAll('[data-leg-layer]').forEach((el) => {
+        const key = el.getAttribute('data-leg-layer');
+        if (key in layers) {
+          el.classList.toggle('is-off', !layers[key]);
+        }
+      });
+    }
   }
 
-  function renderDynamic() {
+  function renderDynamic(forceStations) {
     const summerT = 0.5 - 0.5 * Math.cos((currentMonth / 12) * Math.PI * 2);
+    const mIdx = Math.round(currentMonth) % 12;
+    lastMarkerScale = getMarkerScale();
+
+    updateTopoLabels();
     updateRainLayer(currentMonth, summerT);
     updateItczLayer(currentMonth);
     updateSunLayer(currentMonth);
     updatePressureLayer(currentMonth, summerT);
     updateWindLayer(currentMonth, summerT);
-    updateStationsLayer();
     updateHeaderText();
-    renderStationCard();
+
+    // Herbouw meetlocaties en detailkaart alleen als de afgeronde maand, selectie of zoom-schaal echt verandert
+    if (forceStations || mIdx !== lastRenderedMonthIdx || selectedStationId !== lastRenderedStationId) {
+      lastRenderedMonthIdx = mIdx;
+      lastRenderedStationId = selectedStationId;
+      updateStationsLayer();
+      renderStationCard();
+    }
+
     applyLayerVisibility();
   }
 
   // ------------------------------------------------------------------------
-  // Zoom / Pan interactie binnen de SVG
+  // Zoom / Pan / Hover interactie binnen de SVG
   // ------------------------------------------------------------------------
   function clampViewBox(box) {
     box.w = clamp(box.w, 160, SVG_W);
@@ -911,47 +1002,66 @@ window.ITCZ_MAP = (function () {
     clampViewBox(targetVb);
   }
 
+  function resetCursorReadout() {
+    if (cursorReadoutEl) {
+      cursorReadoutEl.textContent = 'Beweeg over de kaart voor breedtegraad & ITCZ-positie';
+    }
+  }
+
   function bindMapInteractions() {
     if (!svgEl) return;
 
     svgEl.addEventListener('wheel', (e) => {
       if (!isActive) return;
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 1.16 : 0.85;
-      zoomBy(factor);
+      zoomBy(e.deltaY > 0 ? 1.16 : 0.85);
     }, { passive: false });
 
     svgEl.addEventListener('pointerdown', (e) => {
       if (!isActive) return;
       if (e.target && e.target.closest && e.target.closest('.itcz-station-marker')) return;
       isPanning = true;
-      panMoved = false;
       panStartClient = { x: e.clientX, y: e.clientY };
       panStartVb = { x: targetVb.x, y: targetVb.y };
       try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
     });
 
     svgEl.addEventListener('pointermove', (e) => {
-      if (!isPanning || !svgEl) return;
-      const rect = svgEl.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) return;
-      const dx = e.clientX - panStartClient.x;
-      const dy = e.clientY - panStartClient.y;
-      if (Math.hypot(dx, dy) > 3) panMoved = true;
+      if (!isActive) return;
+      const m = getSvgMetrics();
+      if (!m) return;
 
-      targetVb.x = panStartVb.x - (dx / rect.width) * targetVb.w;
-      targetVb.y = panStartVb.y - (dy / rect.height) * targetVb.h;
-      clampViewBox(targetVb);
+      if (isPanning) {
+        const dx = e.clientX - panStartClient.x;
+        const dy = e.clientY - panStartClient.y;
+        targetVb.x = panStartVb.x - dx / m.scale;
+        targetVb.y = panStartVb.y - dy / m.scale;
+        clampViewBox(targetVb);
+        return;
+      }
+
+      if (cursorReadoutEl) {
+        const svgX = vb.x + (e.clientX - m.rect.left - m.offsetX) / m.scale;
+        const svgY = vb.y + (e.clientY - m.rect.top - m.offsetY) / m.scale;
+        if (svgX < 0 || svgX > SVG_W || svgY < 0 || svgY > SVG_H) {
+          resetCursorReadout();
+          return;
+        }
+        const lon = (svgX / SVG_W) * 360 - 180;
+        const lat = 90 - (svgY / SVG_H) * 180;
+        const itczHere = DATA.getItczLatForMonth(lon, currentMonth);
+        cursorReadoutEl.textContent =
+          formatCoordShortNl(lon, lat) + '  ·  ITCZ hier: ' + formatLatNl(itczHere).replace(' (Evenaar)', '');
+      }
     });
+
+    svgEl.addEventListener('pointerleave', resetCursorReadout);
 
     const endPan = (e) => {
       if (!isPanning) return;
       isPanning = false;
       if (e && e.pointerId !== undefined) {
         try { svgEl.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-      if (!panMoved && selectedStationId) {
-        // Klik op lege kaart sluit popover niet te agressief als niet gewenst — laat open tot ×
       }
     };
 
@@ -972,6 +1082,7 @@ window.ITCZ_MAP = (function () {
     subtitleTextEl = document.getElementById('itcz-map-subtitle-text');
     scaleBarEl = document.getElementById('itcz-scale-bar');
     scaleLabelEl = document.getElementById('itcz-scale-label');
+    cursorReadoutEl = document.getElementById('itcz-cursor-readout');
     stationCardEl = document.getElementById('itcz-station-card');
 
     if (!svgWrap) return;
@@ -988,13 +1099,13 @@ window.ITCZ_MAP = (function () {
       if (isActive) updateScaleBar();
     });
 
-    renderDynamic();
+    renderDynamic(true);
   }
 
   function setActive(active) {
     isActive = Boolean(active);
     if (isActive) {
-      renderDynamic();
+      renderDynamic(true);
       setTimeout(updateScaleBar, 40);
     }
   }
@@ -1002,7 +1113,7 @@ window.ITCZ_MAP = (function () {
   function setMonth(monthFloat) {
     currentMonth = ((monthFloat % 12) + 12) % 12;
     if (initialized) {
-      renderDynamic();
+      renderDynamic(false);
     }
   }
 
@@ -1043,6 +1154,7 @@ window.ITCZ_MAP = (function () {
     targetVb.h = reg.h;
     updateSunLayer(currentMonth);
     updateHeaderText();
+    if (typeof callbacks.onRegionChange === 'function') callbacks.onRegionChange(currentRegion);
     if (typeof callbacks.onStateChange === 'function') callbacks.onStateChange();
   }
 
@@ -1053,6 +1165,7 @@ window.ITCZ_MAP = (function () {
 
   function selectStation(stationId) {
     selectedStationId = stationId || null;
+    lastRenderedStationId = selectedStationId;
     updateStationsLayer();
     renderStationCard();
   }
@@ -1064,7 +1177,6 @@ window.ITCZ_MAP = (function () {
   function tick(dt) {
     if (!isActive || !svgEl) return;
 
-    // Vloeiende interpolatie van viewBox
     const k = Math.min(1, dt * 8.0);
     const changed =
       Math.abs(vb.x - targetVb.x) > 0.08 ||
@@ -1082,15 +1194,20 @@ window.ITCZ_MAP = (function () {
         vb.x.toFixed(2) + ' ' + vb.y.toFixed(2) + ' ' + vb.w.toFixed(2) + ' ' + vb.h.toFixed(2)
       );
       updateScaleBar();
+
+      // Schaal iconen, badges en lijndiktes mee zodra zoom-factor merkbaar verandert
+      const newMs = getMarkerScale();
+      if (Math.abs(newMs - lastMarkerScale) > 0.04) {
+        renderDynamic(true);
+      }
     }
 
-    // Lichte wind-stroomanimatie via dashoffset
-    if (layers.wind && dynamicWindPaths.length > 0) {
+    // Vloeiende wind-stroomanimatie via gecachete elementen
+    if (layers.wind && windFlowEls.length > 0) {
       flowPhase = (flowPhase + dt * 11.0) % 13;
       const offsetStr = (-flowPhase).toFixed(2);
-      for (let i = 0; i < dynamicWindPaths.length; i++) {
-        const p = document.getElementById(dynamicWindPaths[i].id);
-        if (p) p.setAttribute('stroke-dashoffset', offsetStr);
+      for (let i = 0; i < windFlowEls.length; i++) {
+        windFlowEls[i].setAttribute('stroke-dashoffset', offsetStr);
       }
     }
   }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261227a" />
+  <link rel="stylesheet" href="css/style.css?v=20261227b" />
 </head>
 <body>
   <div id="viewport-container">
@@ -288,20 +288,24 @@
             <button type="button" id="itcz-btn-zoom-reset" class="mini-btn itcz-reset-icon" aria-label="Hele wereld tonen" title="Reset weergave (R)">&#8634;</button>
           </div>
 
-          <!-- Linksonder: Legenda & Dynamische schaalbalk -->
+          <!-- Linksonder: Legenda, live cursor-aflezing & dynamische schaalbalk -->
           <div class="itcz-map-overlay-bl">
             <div id="itcz-map-legend" class="itcz-map-legend">
-              <span class="itcz-leg-item"><span class="itcz-leg-line leg-itcz"></span>ITCZ</span>
-              <span class="itcz-leg-item"><span class="itcz-leg-line leg-sun"></span>Zenit</span>
-              <span class="itcz-leg-item"><span class="itcz-leg-swatch leg-rain"></span>Neerslag</span>
-              <span class="itcz-leg-item"><span class="itcz-leg-line leg-trade"></span>Passaat</span>
-              <span class="itcz-leg-item"><span class="itcz-leg-line leg-monsoon"></span>Moesson</span>
-              <span class="itcz-leg-item"><span class="itcz-leg-badge badge-h">H</span>/<span class="itcz-leg-badge badge-l">L</span></span>
-              <span class="itcz-leg-item"><span class="itcz-leg-dot"></span>Meetpunt</span>
+              <span class="itcz-leg-item" data-leg-layer="itcz"><span class="itcz-leg-line leg-itcz"></span>ITCZ</span>
+              <span class="itcz-leg-item" data-leg-layer="itcz"><span class="itcz-leg-line leg-itcz-ref"></span>Jan/Jul</span>
+              <span class="itcz-leg-item" data-leg-layer="sun"><span class="itcz-leg-line leg-sun"></span>Zenit</span>
+              <span class="itcz-leg-item" data-leg-layer="rain"><span class="itcz-leg-swatch leg-rain"></span>Neerslag</span>
+              <span class="itcz-leg-item" data-leg-layer="wind"><span class="itcz-leg-line leg-trade"></span>Passaat</span>
+              <span class="itcz-leg-item" data-leg-layer="wind"><span class="itcz-leg-line leg-monsoon"></span>Moesson</span>
+              <span class="itcz-leg-item" data-leg-layer="pressure"><span class="itcz-leg-badge badge-h">H</span>/<span class="itcz-leg-badge badge-l">L</span></span>
+              <span class="itcz-leg-item" data-leg-layer="stations"><span class="itcz-leg-dot"></span>Meetpunt</span>
             </div>
-            <div class="itcz-scale-wrap">
-              <div id="itcz-scale-bar" class="itcz-scale-bar"></div>
-              <span id="itcz-scale-label" class="itcz-scale-label">2.000 km (op evenaar)</span>
+            <div class="itcz-bl-row">
+              <div class="itcz-scale-wrap">
+                <div id="itcz-scale-bar" class="itcz-scale-bar"></div>
+                <span id="itcz-scale-label" class="itcz-scale-label">2.000 km (op evenaar)</span>
+              </div>
+              <div id="itcz-cursor-readout" class="itcz-cursor-pill">Beweeg over de kaart voor breedtegraad &amp; ITCZ-positie</div>
             </div>
           </div>
 
@@ -459,10 +463,10 @@
   </script>
 
   <script src="../wereldkaart/js/world-geo.js"></script>
-  <script src="js/data.js?v=20261227a"></script>
-  <script src="js/textures.js?v=20261227a"></script>
-  <script src="js/scenes.js?v=20261227a"></script>
-  <script src="js/itcz-map.js?v=20261227a"></script>
-  <script src="js/app.js?v=20261227a"></script>
+  <script src="js/data.js?v=20261227b"></script>
+  <script src="js/textures.js?v=20261227b"></script>
+  <script src="js/scenes.js?v=20261227b"></script>
+  <script src="js/itcz-map.js?v=20261227b"></script>
+  <script src="js/app.js?v=20261227b"></script>
 </body>
 </html>
