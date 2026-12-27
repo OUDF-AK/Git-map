@@ -1,16 +1,19 @@
 /**
- * Client voor de open World Bank Open Data API v2 (World Development Indicators).
+ * Client voor de lokaal gebundelde World Bank Open Data v2 dataset (World Development Indicators).
  * Licentie van de brongegevens: CC BY 4.0 (https://data.worldbank.org).
  *
- * - Geen API-sleutel nodig, ondersteunt CORS rechtstreeks vanuit de browser.
- * - Bevat paginering, 12s timeout, in-memory cache per (iso3, indicator)
- *   en een automatische offline fallback naar window.LANDEN_NL.FALLBACK_DATA.
+ * - Laadt ~217 landen + Wereld (totaal) rechtstreeks uit ./data/*.json (same-origin, geen CORS-fouten).
+ * - Bevat in-memory cache per bundel, per (iso3, indicator) en per bevolkingsdiagram.
+ * - Valt alleen bij ontbrekende lokale bundel (bijv. via file://) terug op window.LANDEN_NL.FALLBACK_DATA.
  */
 (function () {
   'use strict';
 
-  const BASE_URL = 'https://api.worldbank.org/v2';
-  const REQUEST_TIMEOUT_MS = 18000;
+  const DATA_URLS = {
+    snapshot: './data/wb-snapshot.json?v=2',
+    series: './data/wb-series.json?v=2',
+    pyramids: './data/wb-pyramids.json?v=2'
+  };
 
   const INDICATORS = {
     pop: {
@@ -67,6 +70,10 @@
   const seriesCache = new Map();
   const pyramidCache = new Map();
 
+  let snapshotBundlePromise = null;
+  let seriesBundlePromise = null;
+  let pyramidsBundlePromise = null;
+
   // 17 vijfjaars-leeftijdsgroepen (UN World Population Prospects via World Bank WDI)
   const AGE_GROUPS = [
     { key: '0004', label: '0–4' },
@@ -88,102 +95,46 @@
     { key: '80UP', label: '80+' }
   ];
 
-  const FEMALE_SHARE_CODE = 'SP.POP.TOTL.FE.ZS';
-
   function getHelper() {
     return window.LANDEN_NL;
   }
 
-  async function fetchJsonWithTimeout(url) {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = controller
-      ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-      : null;
-    try {
-      const response = await fetch(url, controller ? { signal: controller.signal } : undefined);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} bij ${url}`);
-      }
-      return await response.json();
-    } finally {
-      if (timer) clearTimeout(timer);
+  async function fetchLocalJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} bij ${url}`);
     }
+    return response.json();
   }
 
-  function delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  async function fetchJsonWithRetry(url, retries = 1) {
-    let lastErr;
-    for (let attempt = 0; attempt <= retries; attempt += 1) {
-      try {
-        return await fetchJsonWithTimeout(url);
-      } catch (err) {
-        lastErr = err;
-        if (attempt < retries) {
-          await delay(450 * (attempt + 1));
-        }
-      }
-    }
-    throw lastErr;
-  }
-
-  async function fetchAllPages(pathWithQuery) {
-    const sep = pathWithQuery.includes('?') ? '&' : '?';
-    const first = await fetchJsonWithRetry(`${BASE_URL}${pathWithQuery}${sep}page=1`, 1);
-    if (!Array.isArray(first) || first.length < 2 || !Array.isArray(first[1])) {
-      throw new Error('Onverwacht World Bank responsformaat');
-    }
-    const meta = first[0] || {};
-    const rows = first[1].slice();
-    const totalPages = Math.min(Number(meta.pages) || 1, 10);
-
-    if (totalPages > 1) {
-      const rest = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, i) =>
-          fetchJsonWithRetry(`${BASE_URL}${pathWithQuery}${sep}page=${i + 2}`, 1)
-        )
-      );
-      rest.forEach((payload) => {
-        if (Array.isArray(payload) && Array.isArray(payload[1])) {
-          rows.push(...payload[1]);
-        }
+  function loadSnapshotBundle() {
+    if (!snapshotBundlePromise) {
+      snapshotBundlePromise = fetchLocalJson(DATA_URLS.snapshot).catch((err) => {
+        snapshotBundlePromise = null;
+        throw err;
       });
     }
-
-    return rows;
+    return snapshotBundlePromise;
   }
 
-  function buildFallbackSnapshot() {
-    const helper = getHelper();
-    const fallback = helper.FALLBACK_DATA;
-    const byIso = new Map();
-
-    Object.keys(fallback).forEach((iso3) => {
-      const item = fallback[iso3];
-      const metrics = {};
-      INDICATOR_KEYS.forEach((key) => {
-        metrics[key] = item.metrics[key]
-          ? { value: item.metrics[key].value, year: item.metrics[key].year }
-          : null;
+  function loadSeriesBundle() {
+    if (!seriesBundlePromise) {
+      seriesBundlePromise = fetchLocalJson(DATA_URLS.series).catch((err) => {
+        seriesBundlePromise = null;
+        throw err;
       });
+    }
+    return seriesBundlePromise;
+  }
 
-      const entry = {
-        iso3,
-        iso2: item.iso2 || '',
-        nameNl: helper.resolveCountryNameNl(iso3, item.iso2, item.nameEn),
-        nameEn: item.nameEn || iso3,
-        regionId: item.regionId || 'NA',
-        regionNl: helper.resolveRegionNl(item.regionId, ''),
-        incomeId: '',
-        metrics
-      };
-      byIso.set(iso3, entry);
-    });
-
-    const countries = sortCountries(Array.from(byIso.values()));
-    return { live: false, syncedAt: null, countries, byIso };
+  function loadPyramidsBundle() {
+    if (!pyramidsBundlePromise) {
+      pyramidsBundlePromise = fetchLocalJson(DATA_URLS.pyramids).catch((err) => {
+        pyramidsBundlePromise = null;
+        throw err;
+      });
+    }
+    return pyramidsBundlePromise;
   }
 
   function sortCountries(list) {
@@ -202,93 +153,86 @@
     return metrics;
   }
 
+  function buildFallbackSnapshot() {
+    const helper = getHelper();
+    const fallback = helper.FALLBACK_DATA;
+    const byIso = new Map();
+
+    Object.keys(fallback).forEach((iso3) => {
+      const item = fallback[iso3];
+      const metrics = makeEmptyMetrics();
+      INDICATOR_KEYS.forEach((key) => {
+        if (item.metrics[key]) {
+          metrics[key] = { value: item.metrics[key].value, year: item.metrics[key].year };
+        }
+      });
+
+      byIso.set(iso3, {
+        iso3,
+        iso2: item.iso2 || '',
+        nameNl: helper.resolveCountryNameNl(iso3, item.iso2, item.nameEn),
+        nameEn: item.nameEn || iso3,
+        regionId: item.regionId || 'NA',
+        regionNl: helper.resolveRegionNl(item.regionId, ''),
+        incomeId: '',
+        metrics
+      });
+    });
+
+    const countries = sortCountries(Array.from(byIso.values()));
+    return {
+      live: false,
+      staticBundle: false,
+      syncedAt: null,
+      datasetYear: null,
+      generatedAt: null,
+      countries,
+      byIso
+    };
+  }
+
   /**
-   * Laadt de volledige lijst van ~217 landen + Wereld (totaal)
-   * en voor elk land de meest recente waarde (mrnev=1) van alle 8 indicatoren.
+   * Laadt de volledige gebundelde lijst van ~217 landen + Wereld (totaal)
+   * en voor elk land de meest recente waarde van alle 8 indicatoren.
    */
   async function loadWorldSnapshot() {
     const helper = getHelper();
     try {
-      const countryRows = await fetchAllPages('/country?format=json&per_page=400');
-
-      // Haal indicatoren in kleine batches van 3 op om throttling/502 zonder CORS-header te voorkomen
-      const indicatorResults = [];
-      let succeededIndicators = 0;
-      const BATCH_SIZE = 3;
-      for (let i = 0; i < INDICATOR_KEYS.length; i += BATCH_SIZE) {
-        const batchKeys = INDICATOR_KEYS.slice(i, i + BATCH_SIZE);
-        const batchRes = await Promise.allSettled(
-          batchKeys.map((key) =>
-            fetchAllPages(`/country/all/indicator/${INDICATORS[key].code}?format=json&mrnev=1&per_page=400`)
-          )
-        );
-        batchRes.forEach((res, bi) => {
-          if (res.status === 'fulfilled' && Array.isArray(res.value)) {
-            indicatorResults.push(res.value);
-            succeededIndicators += 1;
-          } else {
-            console.warn(`[WB_API] Indicator ${batchKeys[bi]} mislukt:`, res.reason);
-            indicatorResults.push([]);
-          }
-        });
-      }
-
-      const popIdx = INDICATOR_KEYS.indexOf('pop');
-      const popSucceeded = popIdx >= 0 && indicatorResults[popIdx].length > 0;
-      if (!popSucceeded && succeededIndicators < 4) {
-        throw new Error('Te weinig World Bank-indicatoren beschikbaar');
+      const payload = await loadSnapshotBundle();
+      if (!payload || !Array.isArray(payload.countries) || payload.countries.length === 0) {
+        throw new Error('Ongeldige lokale snapshot-bundel');
       }
 
       const byIso = new Map();
 
-      // Altijd "Wereld (totaal)" als vergelijkingsreferentie toevoegen
-      byIso.set('WLD', {
-        iso3: 'WLD',
-        iso2: '1W',
-        nameNl: helper.resolveCountryNameNl('WLD', '1W', 'World'),
-        nameEn: 'World',
-        regionId: 'WLD',
-        regionNl: helper.resolveRegionNl('WLD', 'Wereldwijd totaal'),
-        incomeId: '',
-        metrics: makeEmptyMetrics()
-      });
+      payload.countries.forEach((c) => {
+        if (!c || !c.iso3) return;
+        const iso3 = String(c.iso3).toUpperCase();
+        const iso2 = String(c.iso2 || '').toUpperCase();
+        const regionId = c.regionId || (iso3 === 'WLD' ? 'WLD' : 'NA');
+        const metrics = makeEmptyMetrics();
+        const rawM = c.m || {};
 
-      countryRows.forEach((c) => {
-        if (!c || !c.id || !c.region || !c.region.id || c.region.id === 'NA') {
-          return;
-        }
-        const iso3 = String(c.id).toUpperCase();
-        const iso2 = String(c.iso2Code || '').toUpperCase();
+        INDICATOR_KEYS.forEach((key) => {
+          const pair = rawM[key];
+          if (Array.isArray(pair) && pair.length >= 2) {
+            const val = Number(pair[0]);
+            const yr = Number(pair[1]);
+            if (Number.isFinite(val) && Number.isFinite(yr)) {
+              metrics[key] = { value: val, year: yr };
+            }
+          }
+        });
+
         byIso.set(iso3, {
           iso3,
           iso2,
-          nameNl: helper.resolveCountryNameNl(iso3, iso2, c.name),
-          nameEn: c.name || iso3,
-          regionId: c.region.id,
-          regionNl: helper.resolveRegionNl(c.region.id, c.region.value),
-          incomeId: c.incomeLevel ? c.incomeLevel.id : '',
-          metrics: makeEmptyMetrics()
-        });
-      });
-
-      let populatedCount = 0;
-
-      INDICATOR_KEYS.forEach((key, idx) => {
-        const rows = indicatorResults[idx];
-        rows.forEach((row) => {
-          if (!row || row.value === null || row.value === undefined) return;
-          const iso3 = String(row.countryiso3code || (row.country && row.country.id) || '').toUpperCase();
-          const entry = byIso.get(iso3);
-          if (!entry) return;
-          const numericValue = Number(row.value);
-          const year = Number(row.date);
-          if (!Number.isFinite(numericValue) || !Number.isFinite(year)) return;
-
-          const existing = entry.metrics[key];
-          if (!existing || year > existing.year) {
-            entry.metrics[key] = { value: numericValue, year };
-            populatedCount += 1;
-          }
+          nameNl: helper.resolveCountryNameNl(iso3, iso2, c.nameEn),
+          nameEn: c.nameEn || iso3,
+          regionId,
+          regionNl: helper.resolveRegionNl(regionId, iso3 === 'WLD' ? 'Wereldwijd totaal' : ''),
+          incomeId: c.incomeId || '',
+          metrics
         });
       });
 
@@ -305,14 +249,19 @@
         });
       });
 
-      if (populatedCount === 0) {
-        throw new Error('Geen indicatorwaarden ontvangen van de World Bank API');
-      }
-
       const countries = sortCountries(Array.from(byIso.values()));
-      return { live: true, syncedAt: new Date(), countries, byIso };
+      const genDate = payload.generatedAt ? new Date(`${payload.generatedAt}T12:00:00Z`) : null;
+      return {
+        live: true,
+        staticBundle: true,
+        syncedAt: genDate,
+        datasetYear: payload.latestYear || 2024,
+        generatedAt: payload.generatedAt || null,
+        countries,
+        byIso
+      };
     } catch (err) {
-      console.warn('[WB_API] Live ophalen mislukt, schakel over naar offline fallback:', err);
+      console.warn('[WB_API] Lokale snapshot-bundel niet beschikbaar, schakel over naar offline fallback:', err);
       return buildFallbackSnapshot();
     }
   }
@@ -331,7 +280,7 @@
   }
 
   /**
-   * Laadt historische tijdreeksen (1960–2026) voor één of meer landen en indicatoren.
+   * Laadt jaarlijkse tijdreeksen (1960–heden) uit de lokale bundel ./data/wb-series.json.
    * Retourneert: { data: { [iso3]: { [indicatorCode]: Array<{year, value}> } }, live: boolean }
    */
   async function loadTimeSeries(isoCodes, indicatorCodes) {
@@ -339,46 +288,50 @@
     const uniqueCodes = Array.from(new Set(indicatorCodes.filter(Boolean)));
     let usedFallback = false;
 
-    const tasks = uniqueCodes.map(async (code) => {
-      const missingIsos = uniqueIsos.filter((iso) => !seriesCache.has(cacheKey(iso, code)));
-      if (missingIsos.length === 0) return;
+    const needsBundle = uniqueIsos.some((iso) =>
+      uniqueCodes.some((code) => !seriesCache.has(cacheKey(iso, code)))
+    );
 
-      const joined = missingIsos.join(';');
+    if (needsBundle) {
       try {
-        const rows = await fetchAllPages(
-          `/country/${joined}/indicator/${code}?format=json&date=1960:2026&per_page=500`
-        );
+        const bundle = await loadSeriesBundle();
+        const minYear = Number(bundle && bundle.minYear) || 1960;
+        const allData = (bundle && bundle.data) || {};
 
-        const bucket = new Map();
-        missingIsos.forEach((iso) => bucket.set(iso, []));
-
-        rows.forEach((row) => {
-          if (!row || row.value === null || row.value === undefined) return;
-          const iso3 = String(row.countryiso3code || (row.country && row.country.id) || '').toUpperCase();
-          if (!bucket.has(iso3)) return;
-          const year = Number(row.date);
-          const value = Number(row.value);
-          if (!Number.isFinite(year) || !Number.isFinite(value)) return;
-          bucket.get(iso3).push({ year, value });
-        });
-
-        missingIsos.forEach((iso) => {
-          const sorted = (bucket.get(iso) || []).sort((a, b) => a.year - b.year);
-          seriesCache.set(cacheKey(iso, code), sorted);
+        uniqueIsos.forEach((iso) => {
+          const isoObj = allData[iso] || {};
+          uniqueCodes.forEach((code) => {
+            const key = cacheKey(iso, code);
+            if (seriesCache.has(key)) return;
+            const rawArr = isoObj[code];
+            const pts = [];
+            if (Array.isArray(rawArr)) {
+              for (let i = 0; i < rawArr.length; i += 1) {
+                const v = rawArr[i];
+                if (v === null || v === undefined) continue;
+                const num = Number(v);
+                if (!Number.isFinite(num)) continue;
+                pts.push({ year: minYear + i, value: num });
+              }
+            }
+            if (pts.length > 0) {
+              seriesCache.set(key, pts);
+            } else {
+              const fb = getFallbackSeries(iso, code);
+              if (fb.length > 0) {
+                seriesCache.set(key, fb);
+                usedFallback = true;
+              } else {
+                seriesCache.set(key, []);
+              }
+            }
+          });
         });
       } catch (err) {
-        console.warn(`[WB_API] Tijdreeks ${code} (${joined}) niet live beschikbaar:`, err);
+        console.warn('[WB_API] Lokale tijdreeksbundel niet beschikbaar:', err);
         usedFallback = true;
-        missingIsos.forEach((iso) => {
-          const fb = getFallbackSeries(iso, code);
-          if (fb.length > 0) {
-            seriesCache.set(cacheKey(iso, code), fb);
-          }
-        });
       }
-    });
-
-    await Promise.all(tasks);
+    }
 
     const data = {};
     uniqueIsos.forEach((iso) => {
@@ -412,10 +365,67 @@
     return { iso3, years, byYear, live: false };
   }
 
+  function buildInterpolatedPyramid(iso3, rawCountry) {
+    const benchYears = Object.keys(rawCountry)
+      .map(Number)
+      .filter(Number.isFinite)
+      .sort((a, b) => a - b);
+
+    if (benchYears.length === 0) return null;
+
+    const firstYr = benchYears[0];
+    const lastYr = benchYears[benchYears.length - 1];
+    const years = [];
+    const byYear = {};
+
+    let bIdx = 0;
+    for (let yr = firstYr; yr <= lastYr; yr += 1) {
+      while (bIdx < benchYears.length - 2 && benchYears[bIdx + 1] < yr) {
+        bIdx += 1;
+      }
+      const y0 = benchYears[bIdx];
+      const y1 = benchYears[Math.min(benchYears.length - 1, bIdx + 1)];
+      const exact = rawCountry[String(yr)];
+
+      let groups;
+      if (exact && Array.isArray(exact) && exact.length === 2) {
+        const mArr = exact[0];
+        const fArr = exact[1];
+        groups = AGE_GROUPS.map((g, i) => ({
+          key: g.key,
+          label: g.label,
+          male: Number(mArr[i]) || 0,
+          female: Number(fArr[i]) || 0
+        }));
+      } else {
+        const t0 = rawCountry[String(y0)];
+        const t1 = rawCountry[String(y1)];
+        const span = y1 - y0;
+        const frac = span > 0 ? Math.max(0, Math.min(1, (yr - y0) / span)) : 0;
+        groups = AGE_GROUPS.map((g, i) => {
+          const m0 = Number(t0 && t0[0] && t0[0][i]) || 0;
+          const m1 = Number(t1 && t1[0] && t1[0][i]) || m0;
+          const f0 = Number(t0 && t0[1] && t0[1][i]) || 0;
+          const f1 = Number(t1 && t1[1] && t1[1][i]) || f0;
+          return {
+            key: g.key,
+            label: g.label,
+            male: Math.round((m0 + (m1 - m0) * frac) * 100) / 100,
+            female: Math.round((f0 + (f1 - f0) * frac) * 100) / 100
+          };
+        });
+      }
+
+      years.push(yr);
+      byYear[yr] = groups;
+    }
+
+    return { iso3, years, byYear, live: true };
+  }
+
   /**
-   * Haalt alle 17 vijfjaars-leeftijdsgroepen (mannen en vrouwen) op van 1960 t/m heden
-   * in 2 parallelle batch-requests. Rekende waarden om naar % van de totale bevolking
-   * op basis van SP.POP.TOTL.FE.ZS (fallback: 50% / 50%).
+   * Laadt de leeftijdsopbouw (17 vijfjaarsgroepen, mannen en vrouwen) uit ./data/wb-pyramids.json
+   * en interpoleert vloeiend tussen de 5-jaars ijkpunten (1960 t/m laatste beschikbare jaar).
    */
   async function loadPyramidData(iso3) {
     const code = String(iso3 || '').toUpperCase();
@@ -424,103 +434,20 @@
       return pyramidCache.get(code);
     }
 
-    const maCodes = AGE_GROUPS.map((g) => `SP.POP.${g.key}.MA.5Y`);
-    const feCodes = AGE_GROUPS.map((g) => `SP.POP.${g.key}.FE.5Y`);
-    const batch1 = [...maCodes, FEMALE_SHARE_CODE].join(';');
-    const batch2 = feCodes.join(';');
-
     try {
-      const fetchWithRetry = async (path) => {
-        try {
-          return await fetchAllPages(path);
-        } catch (_) {
-          await new Promise((res) => setTimeout(res, 450));
-          return await fetchAllPages(path);
-        }
-      };
-
-      const rows1 = await fetchWithRetry(
-        `/country/${code}/indicator/${batch1}?source=2&format=json&date=1960:2026&per_page=2000`
-      );
-      const rows2 = await fetchWithRetry(
-        `/country/${code}/indicator/${batch2}?source=2&format=json&date=1960:2026&per_page=2000`
-      );
-
-      const rawByYear = new Map();
-
-      function ingest(rows) {
-        rows.forEach((row) => {
-          if (!row || row.value === null || row.value === undefined) return;
-          const yr = Number(row.date);
-          const val = Number(row.value);
-          const ind = row.indicator && row.indicator.id;
-          if (!Number.isFinite(yr) || !Number.isFinite(val) || !ind) return;
-          if (!rawByYear.has(yr)) {
-            rawByYear.set(yr, { feShare: null, ma: {}, fe: {} });
-          }
-          const rec = rawByYear.get(yr);
-          if (ind === FEMALE_SHARE_CODE) {
-            rec.feShare = val / 100;
-          } else if (ind.endsWith('.MA.5Y')) {
-            const key = ind.slice(7, -6);
-            rec.ma[key] = val;
-          } else if (ind.endsWith('.FE.5Y')) {
-            const key = ind.slice(7, -6);
-            rec.fe[key] = val;
-          }
-        });
+      const bundle = await loadPyramidsBundle();
+      const rawCountry = bundle && bundle.data && bundle.data[code];
+      if (!rawCountry) {
+        throw new Error(`Geen gebundelde leeftijdsopbouw beschikbaar voor ${code}`);
       }
-
-      ingest(rows1);
-      ingest(rows2);
-
-      const byYear = {};
-      const years = [];
-
-      Array.from(rawByYear.keys())
-        .sort((a, b) => a - b)
-        .forEach((yr) => {
-          const rec = rawByYear.get(yr);
-          const feShare =
-            rec.feShare !== null && rec.feShare > 0.1 && rec.feShare < 0.9 ? rec.feShare : 0.5;
-          const maShare = 1 - feShare;
-
-          let filledCount = 0;
-          const groups = AGE_GROUPS.map((g) => {
-            const mRaw = rec.ma[g.key];
-            const fRaw = rec.fe[g.key];
-            if (typeof mRaw === 'number' && typeof fRaw === 'number') {
-              filledCount += 1;
-              return {
-                key: g.key,
-                label: g.label,
-                male: mRaw * maShare,
-                female: fRaw * feShare
-              };
-            }
-            return {
-              key: g.key,
-              label: g.label,
-              male: 0,
-              female: 0
-            };
-          });
-
-          if (filledCount >= 15) {
-            years.push(yr);
-            byYear[yr] = groups;
-          }
-        });
-
-      if (years.length === 0) {
-        throw new Error(`Geen leeftijdsgroepen beschikbaar voor ${code}`);
+      const result = buildInterpolatedPyramid(code, rawCountry);
+      if (!result) {
+        throw new Error(`Lege leeftijdsopbouw voor ${code}`);
       }
-
-      const result = { iso3: code, years, byYear, live: true };
       pyramidCache.set(code, result);
       return result;
     } catch (err) {
-      console.warn(`[WB_API] Bevolkingsdiagram ${code} niet live beschikbaar:`, err);
+      console.warn(`[WB_API] Gebundeld bevolkingsdiagram ${code} niet beschikbaar:`, err);
       const fb = getFallbackPyramid(code);
       if (fb) return fb;
       return { iso3: code, years: [], byYear: {}, live: false };
