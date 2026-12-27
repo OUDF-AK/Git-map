@@ -114,12 +114,12 @@
     if (!link) return;
     const params = new URLSearchParams(window.location.search);
     const from = params.get('from');
-    if (from === 'kaarten' || (document.referrer && document.referrer.indexOf('klas=kaarten') !== -1)) {
-      link.href = '../index.html?klas=kaarten';
-      link.setAttribute('aria-label', 'Terug naar startpagina Kaarten');
-    } else {
+    if (from === '1' || (document.referrer && document.referrer.indexOf('klas=1') !== -1)) {
       link.href = '../index.html?klas=1';
       link.setAttribute('aria-label', 'Terug naar startpagina Klas 1');
+    } else {
+      link.href = '../index.html?klas=algemeen';
+      link.setAttribute('aria-label', 'Terug naar startpagina Algemeen');
     }
   }
 

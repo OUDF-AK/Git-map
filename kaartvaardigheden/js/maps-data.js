@@ -483,7 +483,7 @@
     { name: 'Helsinki', lon: 24.94, lat: 60.17, dx: 5, dy: -3, anchor: 'start' },
     { name: 'Boedapest', lon: 19.04, lat: 47.50, dx: 5, dy: 6, anchor: 'start' },
     { name: 'Boekarest', lon: 26.10, lat: 44.43, dx: 5, dy: 3, anchor: 'start' },
-    { name: 'Athene', lon: 23.72, lat: 37.98, dx: 5, dy: 3, anchor: 'start' }
+    { name: 'Athene', lon: 23.72, lat: 37.98, dx: -5, dy: 2, anchor: 'end' }
   ];
 
   function buildEuropaGraticule() {
