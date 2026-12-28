@@ -149,6 +149,8 @@
   // App-status
   const state = {
     live: false,
+    staticBundle: false,
+    datasetYear: null,
     syncedAt: null,
     countries: [],
     byIso: new Map(),
@@ -260,7 +262,15 @@
   }
 
   function updateSyncBadge() {
-    if (state.live) {
+    const countryOnlyCount = state.countries.filter((c) => c.iso3 !== 'WLD').length;
+    if (state.staticBundle) {
+      const yr = state.datasetYear || 2024;
+      els.syncBadge.className = 'sync-badge is-live';
+      els.syncText.textContent = `Wereldbank · ${yr}`;
+      els.syncBadge.title = `Lokale open-databundel · World Bank WDI / UN WPP (CC BY 4.0) · ${countryOnlyCount} landen + wereld`;
+      els.fallbackNotice.hidden = true;
+      els.footerSyncInfo.textContent = `${countryOnlyCount} landen + wereld · Open data: World Bank WDI (CC BY 4.0)`;
+    } else if (state.live) {
       els.syncBadge.className = 'sync-badge is-live';
       els.syncText.textContent = `Live (${formatTime(state.syncedAt)})`;
       els.syncBadge.title = `Live Wereldbank-data gesynchroniseerd om ${formatTime(state.syncedAt)}`;
@@ -768,6 +778,9 @@
   }
 
   function scrollToCompare() {
+    els.sectionPills.forEach((p) => {
+      p.classList.toggle('is-active', p.getAttribute('href') === '#vergelijken');
+    });
     const el = document.getElementById('vergelijken');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1149,6 +1162,8 @@
 
     const snapshot = await API.loadWorldSnapshot();
     state.live = snapshot.live;
+    state.staticBundle = Boolean(snapshot.staticBundle);
+    state.datasetYear = snapshot.datasetYear || null;
     state.syncedAt = snapshot.syncedAt;
     state.countries = snapshot.countries;
     state.byIso = snapshot.byIso;

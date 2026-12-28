@@ -225,7 +225,17 @@
     }
   };
 
+  const OVERVIEW_IDS = new Set(['waterscheiding', 'brongebied', 'bodensee', 'meander', 'delta', 'kanalisatie-geul']);
+
   HotspotManager.prototype.update = function (viewportW, viewportH) {
+    // Bepaal linkerveilige rand vrij van het inklapbare zijpaneel (#info-panel)
+    const infoPanel = document.getElementById('info-panel');
+    let leftSafe = 16;
+    if (infoPanel && viewportW > 960 && !infoPanel.classList.contains('collapsed')) {
+      const pr = infoPanel.getBoundingClientRect();
+      if (pr.width > 0 && pr.right > 0) leftSafe = Math.round(pr.right) + 12;
+    }
+
     // 1. Projecteer de 3D-hotspots met anti-overlap spreiding
     if (this.enabled) {
       const visibleItems = [];
@@ -237,6 +247,21 @@
           (item.def.mode === 'natural' && this.channelized) ||
           (item.def.mode === 'channelized' && !this.channelized)
         ) {
+          if (item.lastVisible) {
+            item.el.style.display = 'none';
+            item.lastVisible = false;
+          }
+          continue;
+        }
+
+        // Rustig overzicht: toon alleen kernpunten in 'all', en per rivierloop alleen eigen labels
+        const isSelected = item.def.id === this.selectedId;
+        const zoneHidden = !isSelected && (
+          this.activeZone === 'all'
+            ? !OVERVIEW_IDS.has(item.def.id)
+            : (item.def.zone !== this.activeZone)
+        );
+        if (zoneHidden) {
           if (item.lastVisible) {
             item.el.style.display = 'none';
             item.lastVisible = false;
@@ -316,7 +341,9 @@
 
       for (let i = 0; i < visibleItems.length; i++) {
         const item = visibleItems[i];
-        const fx = Math.round(Math.max(minX, Math.min(maxX, item.sx)) * 2) * 0.5;
+        const minItemX = leftSafe + item.w * 0.5;
+        const maxItemX = viewportW - item.w * 0.5 - 14;
+        const fx = Math.round(Math.max(minItemX, Math.min(maxItemX, item.sx)) * 2) * 0.5;
         const fy = Math.round(Math.max(minY, Math.min(maxY, item.sy)) * 2) * 0.5;
         if (fx !== item.lastX || fy !== item.lastY) {
           item.el.style.transform =
@@ -357,7 +384,9 @@
           zb.lastVisible = true;
         }
 
-        const fx = Math.round(sx * 2) * 0.5;
+        const zbHalf = (zb.el.offsetWidth || 168) * 0.5;
+        const clampedSx = Math.max(leftSafe + zbHalf, sx);
+        const fx = Math.round(Math.min(viewportW - zbHalf - 10, clampedSx) * 2) * 0.5;
         const fy = Math.round(sy * 2) * 0.5;
         if (fx !== zb.lastX || fy !== zb.lastY) {
           zb.el.style.transform = 'translate3d(' + fx + 'px, ' + fy + 'px, 0) translate(-50%, -50%)';

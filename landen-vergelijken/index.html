@@ -132,7 +132,7 @@
           <div class="chart-stage">
             <div class="chart-loading" id="chartLoading" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <span>Gegevens ophalen bij Wereldbank…</span>
+              <span>Gegevens laden…</span>
             </div>
             <svg
               id="popChartSvg"
@@ -305,7 +305,7 @@
             </thead>
             <tbody id="countriesTableBody">
               <tr>
-                <td colspan="10" class="table-empty-cell">Landencijfers ophalen bij de Wereldbank…</td>
+                <td colspan="10" class="table-empty-cell">Landencijfers laden…</td>
               </tr>
             </tbody>
           </table>
@@ -340,9 +340,10 @@
           <div class="source-box">
             <strong>Bronvermelding &amp; toelichting</strong>
             <p>
-              Alle cijfers worden waar mogelijk live opgehaald uit de open database van de
+              Alle cijfers komen uit de open database van de
               <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noopener noreferrer">World Bank Open Data (World Development Indicators, CC BY 4.0)</a>,
-              inclusief leeftijdsopbouw uit <em>UN World Population Prospects</em> (VN-bevolkingsdivisie).
+              inclusief leeftijdsopbouw uit <em>UN World Population Prospects</em> (VN-bevolkingsdivisie),
+              en zijn lokaal gebundeld voor directe, betrouwbare weergave zonder verbindingsfouten.
               Sommige indicatoren lopen een jaar achter op het totale bevolkingscijfer omdat landen cijfers niet op exact hetzelfde moment aanleveren.
             </p>
             <p class="source-note" id="fallbackNotice" hidden>
@@ -362,9 +363,9 @@
   </footer>
 
   <script src="js/countries-nl.js?v=2"></script>
-  <script src="js/wb-api.js?v=3"></script>
+  <script src="js/wb-api.js?v=5"></script>
   <script src="js/chart.js?v=2"></script>
   <script src="js/pyramid.js?v=3"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
