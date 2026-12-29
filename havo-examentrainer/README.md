@@ -1,6 +1,6 @@
 # HAVO Aardrijkskunde Eindexamentrainer
 
-Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript) waarmee 4/5-havo-leerlingen in 4 vaste stappen oefenen met het correct, volledig en examengericht formuleren van eindantwoorden voor het Centraal Examen Aardrijkskunde.
+Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript) waarmee 4/5-havo-leerlingen in 2 snelle stappen (`Antwoorden & verbeteren` → `Nakijken`) oefenen met het correct, volledig en examengericht formuleren van eindantwoorden voor het Centraal Examen Aardrijkskunde.
 
 - **Geen build-stap, geen backend, geen API-sleutels in de frontend**
 - **Werkt direct lokaal** (dubbelklik op `index.html`) én op **GitHub Pages**
@@ -12,9 +12,9 @@ Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript)
 
 ```text
 havo-examentrainer/
-├── index.html         # Hoofdpagina met filters, 4-staps trainer, voortgang & spiekkaart
+├── index.html         # Hoofdpagina met filters, 2-staps trainer, voortgang & spiekkaart
 ├── style.css          # Rustig, responsive licht thema in ak-oudf.nl huisstijl
-├── app.js             # Formuleerchecks, 4-staps logica, AI-koppeling & voortgang
+├── app.js             # Formuleerchecks, 2-staps logica, AI-koppeling & voortgang
 ├── data/
 │   └── examens.js     # Databestand met examenvragen (geladen via <script>-tag)
 └── README.md          # Deze handleiding

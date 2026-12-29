@@ -136,12 +136,12 @@
 
     const isAnnotated = !!opts.annotated;
     const W = isAnnotated ? 768 : (opts.compact ? 470 : 540);
-    const H = isAnnotated ? 410 : (opts.compact ? 305 : 350);
+    const H = isAnnotated ? 446 : (opts.compact ? 305 : 350);
 
     const padLeft = isAnnotated ? 168 : (opts.compact ? 54 : 62);
     const padRight = isAnnotated ? 216 : (opts.compact ? 50 : 58);
-    const padTop = isAnnotated ? 76 : (opts.compact ? 52 : 62);
-    const padBottom = isAnnotated ? 78 : (opts.compact ? 44 : 50);
+    const padTop = isAnnotated ? 86 : (opts.compact ? 52 : 62);
+    const padBottom = isAnnotated ? 104 : (opts.compact ? 44 : 50);
 
     const plotW = W - padLeft - padRight;
     const plotH = H - padTop - padBottom;
@@ -345,7 +345,7 @@
     `;
 
     // Title centered above plot
-    const titleY = isAnnotated ? 40 : (opts.compact ? 24 : 28);
+    const titleY = isAnnotated ? 42 : (opts.compact ? 24 : 28);
     const titleSvg = `<text x="${padLeft + plotW / 2}" y="${titleY}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="${opts.compact ? 17 : 21}" font-weight="700" fill="${opts.hideTitle ? '#485c56' : '#162521'}">${escapeHtml(displayTitle)}</text>`;
 
     // Annotated explainer arrows (De Bilt style)
@@ -366,43 +366,43 @@
 
         <!-- 1. Neerslag in mm -->
         <g class="kc-ann" data-ann="mm" role="button" tabindex="0" aria-label="Neerslag in millimeters">
-          <rect x="10" y="14" width="144" height="44" rx="10" fill="${activeBg('mm')}" stroke="${activeStroke('mm')}" stroke-width="${activeAnn === 'mm' ? 2 : 1}" />
-          <text x="82" y="33" text-anchor="middle" font-size="12" font-weight="${activeWeight('mm')}" fill="${activeCol('mm')}">neerslag in</text>
-          <text x="82" y="49" text-anchor="middle" font-size="12" font-weight="${activeWeight('mm')}" fill="${activeCol('mm')}">millimeters (mm)</text>
-          <line x1="128" y1="58" x2="${padLeft - 14}" y2="${padTop - 22}" stroke="${activeAnn === 'mm' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'mm' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="8" y="8" width="144" height="44" rx="10" fill="${activeBg('mm')}" stroke="${activeStroke('mm')}" stroke-width="${activeAnn === 'mm' ? 2 : 1}" />
+          <text x="80" y="27" text-anchor="middle" font-size="12" font-weight="${activeWeight('mm')}" fill="${activeCol('mm')}">neerslag in</text>
+          <text x="80" y="43" text-anchor="middle" font-size="12" font-weight="${activeWeight('mm')}" fill="${activeCol('mm')}">millimeters (mm)</text>
+          <line x1="128" y1="52" x2="${padLeft - 18}" y2="${padTop - 22}" stroke="${activeAnn === 'mm' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'mm' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
 
         <!-- 2. Temperatuur in °C -->
         <g class="kc-ann" data-ann="c" role="button" tabindex="0" aria-label="Temperatuur in graden Celsius">
-          <rect x="${padLeft + plotW + 46}" y="14" width="156" height="44" rx="10" fill="${activeBg('c')}" stroke="${activeStroke('c')}" stroke-width="${activeAnn === 'c' ? 2 : 1}" />
-          <text x="${padLeft + plotW + 124}" y="33" text-anchor="middle" font-size="12" font-weight="${activeWeight('c')}" fill="${activeCol('c')}">temperatuur in</text>
-          <text x="${padLeft + plotW + 124}" y="49" text-anchor="middle" font-size="12" font-weight="${activeWeight('c')}" fill="${activeCol('c')}">graden Celsius (°C)</text>
-          <line x1="${padLeft + plotW + 46}" y1="42" x2="${padLeft + plotW + 18}" y2="${padTop - 16}" stroke="${activeAnn === 'c' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'c' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="${padLeft + plotW + 46}" y="8" width="156" height="44" rx="10" fill="${activeBg('c')}" stroke="${activeStroke('c')}" stroke-width="${activeAnn === 'c' ? 2 : 1}" />
+          <text x="${padLeft + plotW + 124}" y="27" text-anchor="middle" font-size="12" font-weight="${activeWeight('c')}" fill="${activeCol('c')}">temperatuur in</text>
+          <text x="${padLeft + plotW + 124}" y="43" text-anchor="middle" font-size="12" font-weight="${activeWeight('c')}" fill="${activeCol('c')}">graden Celsius (°C)</text>
+          <line x1="${padLeft + plotW + 58}" y1="52" x2="${padLeft + plotW + 20}" y2="${padTop - 20}" stroke="${activeAnn === 'c' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'c' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
 
         <!-- 3. Rode lijn -->
         <g class="kc-ann" data-ann="line" role="button" tabindex="0" aria-label="Rode lijn: temperatuur per maand">
-          <rect x="${padLeft + plotW + 46}" y="${padTop + 98}" width="156" height="58" rx="10" fill="${activeBg('line')}" stroke="${activeStroke('line')}" stroke-width="${activeAnn === 'line' ? 2 : 1}" />
-          <text x="${padLeft + plotW + 124}" y="${padTop + 117}" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">rode lijn:</text>
-          <text x="${padLeft + plotW + 124}" y="${padTop + 133}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('line')}" fill="${activeCol('line')}">temperatuur</text>
-          <text x="${padLeft + plotW + 124}" y="${padTop + 148}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('line')}" fill="${activeCol('line')}">per maand</text>
-          <line x1="${padLeft + plotW + 46}" y1="${padTop + 126}" x2="${(tPoints[9].x + 8).toFixed(1)}" y2="${(tPoints[9].y + 4).toFixed(1)}" stroke="${activeAnn === 'line' ? '#b91c1c' : '#4a5f58'}" stroke-width="${activeAnn === 'line' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="${padLeft + plotW + 46}" y="${padTop + 96}" width="156" height="58" rx="10" fill="${activeBg('line')}" stroke="${activeStroke('line')}" stroke-width="${activeAnn === 'line' ? 2 : 1}" />
+          <text x="${padLeft + plotW + 124}" y="${padTop + 115}" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">rode lijn:</text>
+          <text x="${padLeft + plotW + 124}" y="${padTop + 131}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('line')}" fill="${activeCol('line')}">temperatuur</text>
+          <text x="${padLeft + plotW + 124}" y="${padTop + 146}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('line')}" fill="${activeCol('line')}">per maand</text>
+          <line x1="${padLeft + plotW + 46}" y1="${padTop + 125}" x2="${(tPoints[10].x + 6).toFixed(1)}" y2="${(tPoints[10].y + 1).toFixed(1)}" stroke="${activeAnn === 'line' ? '#b91c1c' : '#4a5f58'}" stroke-width="${activeAnn === 'line' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
 
         <!-- 4. Blauwe staafjes -->
         <g class="kc-ann" data-ann="bars" role="button" tabindex="0" aria-label="Blauwe staafjes: neerslag per maand">
-          <rect x="8" y="${padTop + 156}" width="128" height="52" rx="10" fill="${activeBg('bars')}" stroke="${activeStroke('bars')}" stroke-width="${activeAnn === 'bars' ? 2 : 1}" />
-          <text x="72" y="${padTop + 176}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186082">blauwe staafjes:</text>
-          <text x="72" y="${padTop + 193}" text-anchor="middle" font-size="11" font-weight="${activeWeight('bars')}" fill="${activeCol('bars')}">neerslag per maand</text>
-          <line x1="136" y1="${padTop + 188}" x2="${(padLeft + 0.22 * colW).toFixed(1)}" y2="${padTop + 188}" stroke="${activeAnn === 'bars' ? '#186082' : '#4a5f58'}" stroke-width="${activeAnn === 'bars' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="12" y="${H - 54}" width="186" height="46" rx="10" fill="${activeBg('bars')}" stroke="${activeStroke('bars')}" stroke-width="${activeAnn === 'bars' ? 2 : 1}" />
+          <text x="105" y="${H - 34}" text-anchor="middle" font-size="12" font-weight="700" fill="#186082">blauwe staafjes:</text>
+          <text x="105" y="${H - 18}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('bars')}" fill="${activeCol('bars')}">neerslag per maand</text>
+          <line x1="186" y1="${H - 54}" x2="${(padLeft + 1.5 * colW).toFixed(1)}" y2="${(yForP(station.precip[1]) + 34).toFixed(1)}" stroke="${activeAnn === 'bars' ? '#186082' : '#4a5f58'}" stroke-width="${activeAnn === 'bars' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
 
         <!-- 5. Letters van de maanden -->
         <g class="kc-ann" data-ann="months" role="button" tabindex="0" aria-label="Letters: afkortingen van de twaalf maanden">
-          <rect x="${W - 266}" y="${H - 58}" width="254" height="46" rx="10" fill="${activeBg('months')}" stroke="${activeStroke('months')}" stroke-width="${activeAnn === 'months' ? 2 : 1}" />
-          <text x="${W - 139}" y="${H - 38}" text-anchor="middle" font-size="12" font-weight="700" fill="${activeCol('months')}">letters:</text>
-          <text x="${W - 139}" y="${H - 22}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('months')}" fill="${activeCol('months')}">afkortingen van de twaalf maanden</text>
-          <line x1="${W - 190}" y1="${H - 58}" x2="${(padLeft + 8.5 * colW).toFixed(1)}" y2="${padTop + plotH + 25}" stroke="${activeAnn === 'months' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'months' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
+          <rect x="${W - 308}" y="${H - 54}" width="266" height="46" rx="10" fill="${activeBg('months')}" stroke="${activeStroke('months')}" stroke-width="${activeAnn === 'months' ? 2 : 1}" />
+          <text x="${W - 175}" y="${H - 34}" text-anchor="middle" font-size="12" font-weight="700" fill="${activeCol('months')}">letters:</text>
+          <text x="${W - 175}" y="${H - 18}" text-anchor="middle" font-size="11.5" font-weight="${activeWeight('months')}" fill="${activeCol('months')}">afkortingen van de twaalf maanden</text>
+          <line x1="${W - 274}" y1="${H - 54}" x2="${(padLeft + 8.5 * colW + 4).toFixed(1)}" y2="${padTop + plotH + 25}" stroke="${activeAnn === 'months' ? '#1f4539' : '#4a5f58'}" stroke-width="${activeAnn === 'months' ? 2.2 : 1.5}" marker-end="url(#${markerId})" />
         </g>
       `;
     }

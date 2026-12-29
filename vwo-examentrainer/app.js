@@ -330,7 +330,9 @@
     currentStep: 1,
     draft: {
       firstAnswer: "",
-      revisedAnswer: "",
+      finalAnswer: "",
+      checkedOnce: false,
+      checkedForAnswer: "",
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
@@ -915,20 +917,20 @@
     stepPanels: {
       1: document.getElementById("step-1"),
       2: document.getElementById("step-2"),
-      3: document.getElementById("step-3"),
-      4: document.getElementById("step-4"),
       summary: document.getElementById("step-summary")
     },
 
-    // Stap 1
+    // Stap 1 (Antwoorden & direct verbeteren)
     firstAnswerInput: document.getElementById("firstAnswerInput"),
     firstWordCount: document.getElementById("firstWordCount"),
     firstLengthTarget: document.getElementById("firstLengthTarget"),
-    firstAnswerRequirement: document.getElementById("firstAnswerRequirement"),
-    toStep2Btn: document.getElementById("toStep2Btn"),
+    giveUpBtn: document.getElementById("giveUpBtn"),
+    checkAnswerBtn: document.getElementById("checkAnswerBtn"),
+    toGradeBtn: document.getElementById("toGradeBtn"),
 
-    // Stap 2
-    step2FirstAnswerPreview: document.getElementById("step2FirstAnswerPreview"),
+    // Inline coach-lade (binnen Stap 1)
+    coachDrawer: document.getElementById("coachDrawer"),
+    coachDirtyNote: document.getElementById("coachDirtyNote"),
     feedbackList: document.getElementById("feedbackList"),
     aiCoachBox: document.getElementById("aiCoachBox"),
     aiCoachModeBadge: document.getElementById("aiCoachModeBadge"),
@@ -942,26 +944,11 @@
     hintContent: document.getElementById("hintContent"),
     hintText: document.getElementById("hintText"),
     selfCheckList: document.getElementById("selfCheckList"),
-    backToStep1Btn: document.getElementById("backToStep1Btn"),
-    toStep3Btn: document.getElementById("toStep3Btn"),
 
-    // Stap 3
-    step3FirstAnswerPreview: document.getElementById("step3FirstAnswerPreview"),
-    step3FeedbackSummary: document.getElementById("step3FeedbackSummary"),
-    step3AiQuestions: document.getElementById("step3AiQuestions"),
-    toggleHintStep3Btn: document.getElementById("toggleHintStep3Btn"),
-    hintContentStep3: document.getElementById("hintContentStep3"),
-    hintTextStep3: document.getElementById("hintTextStep3"),
-    revisedAnswerInput: document.getElementById("revisedAnswerInput"),
-    revisedWordCount: document.getElementById("revisedWordCount"),
-    revisedLengthTarget: document.getElementById("revisedLengthTarget"),
-    giveUpBtn: document.getElementById("giveUpBtn"),
-    backToStep2Btn: document.getElementById("backToStep2Btn"),
-    toStep4Btn: document.getElementById("toStep4Btn"),
-
-    // Stap 4
+    // Stap 2 (Nakijken met correctievoorschrift)
     liveScorePill: document.getElementById("liveScorePill"),
     step4IntroDesc: document.getElementById("step4IntroDesc"),
+    compareFirstToggleWrap: document.getElementById("compareFirstToggleWrap"),
     compareFirstToggle: document.getElementById("compareFirstToggle"),
     step4FinalAnswer: document.getElementById("step4FinalAnswer"),
     step4FirstCompareBox: document.getElementById("step4FirstCompareBox"),
@@ -979,7 +966,7 @@
     rubricAanvulling: document.getElementById("rubricAanvulling"),
     rubricList: document.getElementById("rubricList"),
     step4ModelAnswer: document.getElementById("step4ModelAnswer"),
-    backToStep3Btn: document.getElementById("backToStep3Btn"),
+    backToStep1Btn: document.getElementById("backToStep1Btn"),
     nextQuestionBtn: document.getElementById("nextQuestionBtn"),
 
     // Samenvatting
@@ -1609,7 +1596,9 @@
     state.currentStep = 1;
     state.draft = {
       firstAnswer: "",
-      revisedAnswer: "",
+      finalAnswer: "",
+      checkedOnce: false,
+      checkedForAnswer: "",
       analysis: null,
       checkedIndices: [],
       gaveUp: false,
@@ -1649,24 +1638,26 @@
     renderPromptWithVerbHighlight(q, false);
     renderSources(q);
 
-    // Formuliervelden & hints resetten
+    // Formuliervelden, coach-lade & hints resetten
     dom.firstAnswerInput.value = "";
-    dom.revisedAnswerInput.value = "";
     dom.firstLengthTarget.textContent = getLengthTargetText(q);
-    dom.revisedLengthTarget.textContent = getLengthTargetText(q);
+    dom.coachDrawer.hidden = true;
+    dom.coachDirtyNote.hidden = true;
+    dom.checkAnswerBtn.textContent = "Check & verbeter";
+    dom.aiCoachStatus.textContent = "";
+    dom.aiGradeStatus.textContent = "";
+    clearNode(dom.feedbackList);
+    clearNode(dom.selfCheckList);
+    clearNode(dom.aiCoachResult);
+    dom.aiCoachResult.hidden = true;
     updateFirstAnswerControls();
-    updateRevisedWordCount();
 
     dom.hintContent.hidden = true;
     dom.toggleHintBtn.setAttribute("aria-expanded", "false");
     dom.toggleHintBtn.textContent = "Toon formuleerhint";
     dom.hintText.textContent = q.formuleerhint || "Geen extra hint beschikbaar.";
 
-    dom.hintContentStep3.hidden = true;
-    dom.toggleHintStep3Btn.setAttribute("aria-expanded", "false");
-    dom.toggleHintStep3Btn.textContent = "Toon formuleerhint";
-    dom.hintTextStep3.textContent = q.formuleerhint || "Geen extra hint beschikbaar.";
-
+    dom.compareFirstToggleWrap.hidden = true;
     dom.compareFirstToggle.checked = false;
     dom.step4FirstCompareBox.hidden = true;
 
@@ -2344,19 +2335,26 @@
   }
 
   // --------------------------------------------------------------------------
-  // 4-staps navigatie
+  // 2-staps navigatie
   // --------------------------------------------------------------------------
   function updateStepper(activeStep) {
+    const canEnterGrade = !dom.toGradeBtn || !dom.toGradeBtn.disabled;
     const items = dom.stepper.querySelectorAll(".stepper-item");
     items.forEach(function (item) {
       const stepNum = Number(item.getAttribute("data-step"));
-      item.classList.remove("active", "done");
+      item.classList.remove("active", "done", "is-clickable");
       if (activeStep === "summary") {
         item.classList.add("done");
       } else if (stepNum < activeStep) {
         item.classList.add("done");
       } else if (stepNum === activeStep) {
         item.classList.add("active");
+      }
+
+      if (activeStep === 2 && stepNum === 1) {
+        item.classList.add("is-clickable");
+      } else if (activeStep === 1 && stepNum === 2 && canEnterGrade) {
+        item.classList.add("is-clickable");
       }
     });
   }
@@ -2379,7 +2377,7 @@
       dom.questionCard.hidden = false;
       const curQ = getCurrentQuestion();
       if (curQ) {
-        renderPromptWithVerbHighlight(curQ, stepKey !== 1);
+        renderPromptWithVerbHighlight(curQ, stepKey === 2 || Boolean(state.draft.checkedOnce));
       }
       const hasSrc = Boolean(curQ && Array.isArray(curQ.bronnen) && curQ.bronnen.length > 0);
       dom.sourcesBox.hidden = !hasSrc;
@@ -2396,16 +2394,23 @@
     const text = dom.firstAnswerInput.value;
     const words = countWords(text);
     dom.firstWordCount.textContent = words + (words === 1 ? " woord" : " woorden");
-    const valid = text.trim().length >= 3;
-    dom.toStep2Btn.disabled = !valid;
-    dom.firstAnswerRequirement.textContent = valid
-      ? "Klaar voor de automatische formuleercheck."
-      : "Vul eerst een antwoord in om door te gaan.";
-  }
+    const trimmed = text.trim();
+    const valid = trimmed.length >= 3;
+    dom.checkAnswerBtn.disabled = !valid;
+    dom.toGradeBtn.disabled = !valid;
 
-  function updateRevisedWordCount() {
-    const words = countWords(dom.revisedAnswerInput.value);
-    dom.revisedWordCount.textContent = words + (words === 1 ? " woord" : " woorden");
+    if (state.draft.checkedOnce) {
+      const changed = trimmed !== state.draft.checkedForAnswer;
+      dom.coachDirtyNote.hidden = !changed;
+      dom.checkAnswerBtn.textContent = changed ? "Opnieuw checken" : "Check bijwerken";
+    } else {
+      dom.coachDirtyNote.hidden = true;
+      dom.checkAnswerBtn.textContent = "Check & verbeter";
+    }
+
+    if (state.currentStep === 1) {
+      updateStepper(1);
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -2678,7 +2683,8 @@
     dom.aiCoachBtn.disabled = Boolean(state.draft.aiBusy);
     clearNode(dom.aiCoachResult);
 
-    if (state.draft.aiCoach && state.draft.aiCoachForAnswer === state.draft.firstAnswer) {
+    const currentAnswer = dom.firstAnswerInput.value.trim();
+    if (state.draft.aiCoach && state.draft.aiCoachForAnswer === currentAnswer) {
       const data = state.draft.aiCoach;
       dom.aiCoachResult.hidden = false;
       dom.aiCoachResult.classList.remove("ai-result-error");
@@ -2714,23 +2720,6 @@
     }
   }
 
-  function renderStep3AiQuestions() {
-    if (!dom.step3AiQuestions) return;
-    clearNode(dom.step3AiQuestions);
-    const data = state.draft.aiCoach;
-    if (!data || !Array.isArray(data.hulpvragen) || data.hulpvragen.length === 0) {
-      dom.step3AiQuestions.hidden = true;
-      return;
-    }
-    dom.step3AiQuestions.hidden = false;
-    dom.step3AiQuestions.appendChild(el("strong", "ai-reminder-title", "AI-hulpvragen bij het herschrijven"));
-    const ol = el("ol", "ai-questions-list");
-    data.hulpvragen.forEach(function (hq) {
-      ol.appendChild(el("li", "", hq));
-    });
-    dom.step3AiQuestions.appendChild(ol);
-  }
-
   function updateAiGradeUI(q) {
     if (!dom.aiGradeBox) return;
     const aiMode = getAiMode();
@@ -2750,10 +2739,19 @@
     dom.aiGradeCodeRow.hidden = !showCode;
     if (showCode) dom.aiGradeCodeInput.value = loadClassCode();
 
-    dom.aiGradeBtn.disabled = Boolean(state.draft.aiBusy);
+    const hasAnswer = Boolean(state.draft.finalAnswer);
+    dom.aiGradeBtn.disabled = Boolean(state.draft.aiBusy) || !hasAnswer;
     clearNode(dom.aiGradeSummary);
 
-    if (state.draft.aiGrade && state.draft.aiGradeForAnswer === state.draft.revisedAnswer) {
+    if (!hasAnswer) {
+      dom.aiGradeSummary.hidden = true;
+      dom.applyAiScoreBtn.hidden = true;
+      dom.aiGradeBtn.textContent = "Laat AI mijn antwoord nakijken";
+      dom.aiGradeStatus.textContent = "Geen eigen antwoord ingevuld om na te kijken.";
+      return;
+    }
+
+    if (state.draft.aiGrade && state.draft.aiGradeForAnswer === state.draft.finalAnswer) {
       const g = state.draft.aiGrade;
       dom.aiGradeSummary.hidden = false;
       dom.aiGradeSummary.classList.remove("ai-result-error");
@@ -2772,8 +2770,11 @@
 
   async function handleAiCoachClick() {
     const q = getCurrentQuestion();
-    const answer = state.draft.firstAnswer || dom.firstAnswerInput.value.trim();
+    const answer = dom.firstAnswerInput.value.trim();
     if (!q || answer.length < 3 || state.draft.aiBusy) return;
+    if (!state.draft.firstAnswer) {
+      state.draft.firstAnswer = answer;
+    }
 
     state.draft.aiBusy = true;
     dom.aiCoachBtn.disabled = true;
@@ -2806,7 +2807,7 @@
 
   async function handleAiGradeClick() {
     const q = getCurrentQuestion();
-    const answer = state.draft.revisedAnswer || dom.revisedAnswerInput.value.trim() || state.draft.firstAnswer;
+    const answer = state.draft.finalAnswer;
     if (!q || !answer || state.draft.aiBusy) return;
 
     state.draft.aiBusy = true;
@@ -2853,23 +2854,24 @@
     dom.aiGradeStatus.textContent = "AI-vinkjes overgenomen — pas gerust aan als je het ergens anders over denkt.";
   }
 
-  function enterStep2() {
+  function runInlineCheck() {
     const q = getCurrentQuestion();
-    const first = dom.firstAnswerInput.value.trim();
-    if (!q || first.length < 3) return;
+    const current = dom.firstAnswerInput.value.trim();
+    if (!q || current.length < 3) return;
 
-    if (first !== state.draft.aiCoachForAnswer) {
+    if (!state.draft.firstAnswer) {
+      state.draft.firstAnswer = current;
+    }
+    if (current !== state.draft.aiCoachForAnswer) {
       state.draft.aiCoach = null;
       state.draft.aiCoachForAnswer = "";
     }
-    state.draft.firstAnswer = first;
-    state.draft.analysis = analyzeAnswer(q, first);
-    if (!state.draft.revisedAnswer) {
-      state.draft.revisedAnswer = first;
-    }
+    state.draft.checkedOnce = true;
+    state.draft.checkedForAnswer = current;
+    state.draft.analysis = analyzeAnswer(q, current);
 
-    dom.step2FirstAnswerPreview.textContent = first;
     dom.aiCoachStatus.textContent = "";
+    renderPromptWithVerbHighlight(q, true);
 
     // Feedbackkaarten
     clearNode(dom.feedbackList);
@@ -2902,44 +2904,47 @@
       dom.selfCheckList.appendChild(label);
     });
 
-    showStep(2);
+    dom.coachDrawer.hidden = false;
+    dom.coachDirtyNote.hidden = true;
+    dom.checkAnswerBtn.textContent = "Check bijwerken";
+    dom.coachDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function enterStep3() {
-    dom.step3FirstAnswerPreview.textContent = state.draft.firstAnswer;
-    dom.revisedAnswerInput.value = state.draft.revisedAnswer || state.draft.firstAnswer;
-    updateRevisedWordCount();
-
-    clearNode(dom.step3FeedbackSummary);
-    if (state.draft.analysis && state.draft.analysis.items) {
-      state.draft.analysis.items.forEach(function (item) {
-        const chip = el("div", "mini-feedback-item " + item.status, item.title);
-        dom.step3FeedbackSummary.appendChild(chip);
-      });
-    }
-
-    renderStep3AiQuestions();
-    showStep(3);
-  }
-
-  function enterStep4(gaveUp) {
+  function enterGradeStep(gaveUp) {
     const q = getCurrentQuestion();
     if (!q) return;
 
+    const current = dom.firstAnswerInput.value.trim();
+    if (!gaveUp && current.length < 3) return;
+
     state.draft.gaveUp = Boolean(gaveUp);
-    const revised = dom.revisedAnswerInput.value.trim();
-    const finalAnswer = revised || state.draft.firstAnswer;
-    if (finalAnswer !== state.draft.aiGradeForAnswer) {
+    state.draft.finalAnswer = current;
+    if (current !== state.draft.aiGradeForAnswer) {
       state.draft.aiGrade = null;
       state.draft.aiGradeForAnswer = "";
     }
-    state.draft.revisedAnswer = finalAnswer;
     dom.aiGradeStatus.textContent = "";
 
-    dom.step4FinalAnswer.textContent = state.draft.gaveUp
-      ? state.draft.revisedAnswer + "\n\n(Gekozen om het nakijkmodel direct te bekijken.)"
-      : state.draft.revisedAnswer;
-    dom.step4FirstAnswer.textContent = state.draft.firstAnswer;
+    if (current) {
+      dom.step4FinalAnswer.textContent = state.draft.gaveUp
+        ? current + "\n\n(Gekozen om het nakijkmodel direct te bekijken.)"
+        : current;
+    } else {
+      dom.step4FinalAnswer.textContent =
+        "(Nog geen eigen antwoord ingevuld — gekozen om het nakijkmodel direct te bekijken.)";
+    }
+
+    const showCompare = Boolean(
+      state.draft.firstAnswer && current && state.draft.firstAnswer !== current
+    );
+    dom.compareFirstToggleWrap.hidden = !showCompare;
+    if (showCompare) {
+      dom.step4FirstAnswer.textContent = state.draft.firstAnswer;
+    } else {
+      dom.compareFirstToggle.checked = false;
+      dom.step4FirstCompareBox.hidden = true;
+      dom.step4FirstAnswer.textContent = "";
+    }
 
     dom.step4IntroDesc.textContent = state.draft.gaveUp
       ? "Bekijk rustig de scorepunten en het voorbeeldantwoord. Vink alleen punten aan die echt al in jouw antwoord stonden — je score wordt pas opgeslagen zodra je een punt aanvinkt of op bevestigen klikt."
@@ -2962,7 +2967,7 @@
     renderModelAnswer(dom.step4ModelAnswer, q.modelantwoord);
     dom.step4ExamTip.textContent = q.examentip || "";
     updateNextQuestionBtnLabel();
-    showStep(4);
+    showStep(2);
   }
 
   function updateNextQuestionBtnLabel() {
@@ -2990,7 +2995,7 @@
     }
     const aiAssessments =
       state.draft.aiGrade &&
-      state.draft.aiGradeForAnswer === state.draft.revisedAnswer &&
+      state.draft.aiGradeForAnswer === state.draft.finalAnswer &&
       Array.isArray(state.draft.aiGrade.beoordeling)
         ? state.draft.aiGrade.beoordeling
         : null;
@@ -3101,7 +3106,7 @@
 
   function goToNextQuestion() {
     const q = getCurrentQuestion();
-    if (q && state.currentStep === 4 && !state.draft.scoreSaved) {
+    if (q && state.currentStep === 2 && !state.draft.scoreSaved) {
       persistCurrentQuestionScore(q);
     }
     if (state.sessionIndex < state.sessionQueue.length - 1) {
@@ -3531,12 +3536,31 @@
 
     dom.firstAnswerInput.addEventListener("input", updateFirstAnswerControls);
     dom.firstAnswerInput.addEventListener("keydown", function (ev) {
-      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !dom.toStep2Btn.disabled) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !dom.toGradeBtn.disabled) {
         ev.preventDefault();
-        enterStep2();
+        enterGradeStep(false);
       }
     });
-    dom.toStep2Btn.addEventListener("click", enterStep2);
+    dom.checkAnswerBtn.addEventListener("click", runInlineCheck);
+    dom.toGradeBtn.addEventListener("click", function () {
+      enterGradeStep(false);
+    });
+    dom.giveUpBtn.addEventListener("click", function () {
+      enterGradeStep(true);
+    });
+
+    if (dom.stepper) {
+      dom.stepper.querySelectorAll(".stepper-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          const stepNum = Number(item.getAttribute("data-step"));
+          if (stepNum === 1 && state.currentStep === 2) {
+            showStep(1);
+          } else if (stepNum === 2 && state.currentStep === 1 && !dom.toGradeBtn.disabled) {
+            enterGradeStep(false);
+          }
+        });
+      });
+    }
 
     if (dom.aiCoachBtn) {
       dom.aiCoachBtn.addEventListener("click", handleAiCoachClick);
@@ -3567,39 +3591,9 @@
     dom.backToStep1Btn.addEventListener("click", function () {
       showStep(1);
     });
-    dom.toStep3Btn.addEventListener("click", enterStep3);
-
-    dom.revisedAnswerInput.addEventListener("input", function () {
-      state.draft.revisedAnswer = dom.revisedAnswerInput.value;
-      updateRevisedWordCount();
-    });
-    dom.revisedAnswerInput.addEventListener("keydown", function (ev) {
-      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
-        ev.preventDefault();
-        enterStep4(false);
-      }
-    });
-    dom.toggleHintStep3Btn.addEventListener("click", function () {
-      const open = dom.hintContentStep3.hidden;
-      dom.hintContentStep3.hidden = !open;
-      dom.toggleHintStep3Btn.setAttribute("aria-expanded", String(open));
-      dom.toggleHintStep3Btn.textContent = open ? "Verberg formuleerhint" : "Toon formuleerhint";
-    });
-    dom.backToStep2Btn.addEventListener("click", function () {
-      showStep(2);
-    });
-    dom.toStep4Btn.addEventListener("click", function () {
-      enterStep4(false);
-    });
-    dom.giveUpBtn.addEventListener("click", function () {
-      enterStep4(true);
-    });
 
     dom.compareFirstToggle.addEventListener("change", function () {
       dom.step4FirstCompareBox.hidden = !dom.compareFirstToggle.checked;
-    });
-    dom.backToStep3Btn.addEventListener("click", function () {
-      showStep(3);
     });
     dom.nextQuestionBtn.addEventListener("click", goToNextQuestion);
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HAVO Aardrijkskunde · Eindexamentrainer</title>
-  <meta name="description" content="Interactieve 4-staps eindexamentrainer voor 4/5-havo Aardrijkskunde: oefen met het correct, volledig en examengericht formuleren van eindantwoorden." />
+  <meta name="description" content="Interactieve 2-staps eindexamentrainer voor 4/5-havo Aardrijkskunde: oefen met het correct, volledig en examengericht formuleren van eindantwoorden." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -70,14 +70,14 @@
             <p class="eyebrow">4/5 HAVO · Centraal Examen Aardrijkskunde</p>
             <h1 id="startHeading">Train op examengericht formuleren</h1>
             <p class="hero-lead">
-              Leer eindantwoorden precies, volledig en zonder omwegen opschrijven in vier vaste stappen:
-              <strong>lezen &amp; typen</strong>, <strong>automatische formuleercheck</strong>,
-              <strong>herschrijven</strong> en <strong>zelf nakijken</strong> met het correctievoorschrift.
+              Oefen met officiële examenvragen in twee snelle stappen:
+              <strong>antwoorden &amp; verbeteren</strong> (met directe formuleercheck en AI-coach zonder spoiler)
+              en <strong>zelf nakijken</strong> met het correctievoorschrift.
             </p>
             <div class="hero-pills" aria-label="Belangrijkste functies">
-              <span class="hero-pill">4-staps formuleercheck</span>
-              <span class="hero-pill">AI-coach (anti-spoiler) in Stap 2</span>
-              <span class="hero-pill">AI-nakijkhulp in Stap 4</span>
+              <span class="hero-pill">2-staps oefenflow</span>
+              <span class="hero-pill">Formuleercheck &amp; AI-coach (anti-spoiler)</span>
+              <span class="hero-pill">AI-nakijkhulp bij het nakijken</span>
             </div>
           </div>
           <div class="hero-stats" aria-label="Snelle voortgang">
@@ -230,7 +230,7 @@
       </section>
 
       <!-- ===================================================================
-           WEERGAVE 2: OEFENSCHERM (VASTE 4-STAPS CYCLUS)
+           WEERGAVE 2: OEFENSCHERM (2-STAPS CYCLUS)
            =================================================================== -->
       <section id="view-practice" class="view" hidden aria-label="Oefenmodus">
         <div class="practice-topbar">
@@ -294,25 +294,17 @@
             </section>
           </div>
 
-          <!-- RECHTER KOLOM: 4-staps werkzone -->
+          <!-- RECHTER KOLOM: 2-staps werkzone -->
           <div class="practice-col-right" id="practiceColRight">
-            <!-- 4-staps voortgangsbalk -->
+            <!-- 2-staps voortgangsbalk -->
             <ol class="stepper" id="stepper" aria-label="Stappen in de oefencyclus">
               <li class="stepper-item active" data-step="1">
                 <span class="stepper-num">1</span>
-                <span class="stepper-label">Lezen &amp; schrijven</span>
+                <span class="stepper-label">Antwoorden &amp; verbeteren</span>
               </li>
               <li class="stepper-item" data-step="2">
                 <span class="stepper-num">2</span>
-                <span class="stepper-label">Formuleercheck</span>
-              </li>
-              <li class="stepper-item" data-step="3">
-                <span class="stepper-num">3</span>
-                <span class="stepper-label">Herschrijven</span>
-              </li>
-              <li class="stepper-item" data-step="4">
-                <span class="stepper-num">4</span>
-                <span class="stepper-label">Zelf nakijken</span>
+                <span class="stepper-label">Nakijken</span>
               </li>
             </ol>
 
@@ -322,154 +314,28 @@
               </button>
             </div>
 
-        <!-- STAP 1: Eerste antwoord typen -->
+        <!-- STAP 1: Antwoorden & direct verbeteren (inline coach-lade) -->
         <div class="card step-panel" id="step-1">
           <div class="step-head">
-            <span class="step-tag">Stap 1 van 4</span>
-            <h2>Typ je eerste eindantwoord</h2>
+            <span class="step-tag">Stap 1 van 2</span>
+            <h2>Typ en verbeter je eindantwoord</h2>
           </div>
           <p class="step-desc">
             Formuleer je antwoord zo volledig en bondig mogelijk alsof je op het Centraal Examen zit.
-            Het correctievoorschrift zie je pas nadat je zelf hebt nagekeken.
+            Wil je eerst feedback zonder spoiler? Klik op <strong>Check &amp; verbeter</strong>; je blijft gewoon in hetzelfde typveld.
           </p>
 
           <div class="field">
-            <label for="firstAnswerInput" class="sr-only">Jouw eerste eindantwoord</label>
+            <label for="firstAnswerInput" class="sr-only">Jouw eindantwoord</label>
             <textarea
               id="firstAnswerInput"
-              rows="5"
-              placeholder="Typ hier je eerste antwoord..."
+              rows="6"
+              placeholder="Typ hier je antwoord..."
             ></textarea>
             <div class="textarea-meta">
               <span id="firstWordCount">0 woorden</span>
               <span class="hint-muted" id="firstLengthTarget"></span>
-              <span class="kbd-hint">Ctrl+Enter = verder</span>
-            </div>
-          </div>
-
-          <div class="step-actions">
-            <span class="inline-note" id="firstAnswerRequirement">Vul eerst een antwoord in om door te gaan.</span>
-            <button type="button" class="btn btn-primary" id="toStep2Btn" disabled>
-              Controleer mijn formulering
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- STAP 2: Automatische lokale formuleercheck + hint -->
-        <div class="card step-panel" id="step-2" hidden>
-          <div class="step-head">
-            <span class="step-tag">Stap 2 van 4</span>
-            <h2>Automatische formuleercheck &amp; zelfcheck</h2>
-          </div>
-          <p class="step-desc">
-            Hieronder krijg je gerichte feedback op de vorm en opbouw van je antwoord — nog <strong>zonder</strong> het modelantwoord of ontbrekende begrippen te verklappen.
-          </p>
-
-          <div class="readonly-answer">
-            <span class="readonly-label">Jouw eerste antwoord</span>
-            <p id="step2FirstAnswerPreview"></p>
-          </div>
-
-          <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
-
-          <!-- AI-coach: socratische hulpvragen op maat (anti-spoiler) -->
-          <div class="ai-box" id="aiCoachBox" hidden>
-            <div class="ai-box-head">
-              <div class="ai-box-title-group">
-                <span class="ai-pill">AI-coach</span>
-                <h3>Hulpvragen op jouw 1e poging</h3>
-              </div>
-              <span class="ai-sub-badge" id="aiCoachModeBadge">Anti-spoiler</span>
-            </div>
-            <p class="ai-box-desc" id="aiCoachDesc">
-              Wil je gerichte denkvragen op basis van jouw eerste antwoord? De AI-coach verklapt het antwoord niet, maar helpt je ontbrekende stappen zelf te vinden.
-            </p>
-            <div class="ai-code-row" id="aiCoachCodeRow" hidden>
-              <label for="aiCoachCodeInput">Klascode</label>
-              <input type="text" id="aiCoachCodeInput" class="ai-code-input" placeholder="Code van je docent" autocomplete="off" />
-            </div>
-            <div class="ai-action-row">
-              <button type="button" class="btn btn-primary btn-sm" id="aiCoachBtn">
-                Vraag AI-hulpvragen
-              </button>
-              <span class="inline-note" id="aiCoachStatus" aria-live="polite"></span>
-            </div>
-            <div id="aiCoachResult" class="ai-result" aria-live="polite" hidden></div>
-          </div>
-
-          <!-- Opstap-hint (verborgen tot de leerling klikt) -->
-          <div class="hint-box">
-            <button type="button" class="btn btn-outline btn-sm" id="toggleHintBtn" aria-expanded="false" aria-controls="hintContent">
-              Toon formuleerhint
-            </button>
-            <div id="hintContent" class="hint-content" hidden>
-              <strong>Formuleerhint:</strong>
-              <span id="hintText"></span>
-            </div>
-          </div>
-
-          <!-- Zelfcheck-vinkjes passend bij het vraagtype -->
-          <div class="selfcheck-box">
-            <h3>Snelle zelfcheck voordat je herschrijft</h3>
-            <div id="selfCheckList" class="selfcheck-list"></div>
-          </div>
-
-          <div class="step-actions">
-            <button type="button" class="btn btn-ghost" id="backToStep1Btn">
-              <span aria-hidden="true">←</span>
-              Aanpassen
-            </button>
-            <button type="button" class="btn btn-primary" id="toStep3Btn">
-              Door naar herschrijfronde
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- STAP 3: Herschrijfronde -->
-        <div class="card step-panel" id="step-3" hidden>
-          <div class="step-head">
-            <span class="step-tag">Stap 3 van 4</span>
-            <h2>Scherp je antwoord aan</h2>
-          </div>
-          <p class="step-desc">
-            Verbeter je eerste antwoord met behulp van de formuleerfeedback. Zorg dat elke stap in je redenering expliciet staat en schrap overbodige zinnen.
-          </p>
-
-          <div class="rewrite-grid">
-            <div class="rewrite-ref">
-              <div class="readonly-answer">
-                <span class="readonly-label">Jouw eerste versie</span>
-                <p id="step3FirstAnswerPreview"></p>
-              </div>
-              <div class="mini-feedback" id="step3FeedbackSummary"></div>
-              <div class="ai-step3-reminder" id="step3AiQuestions" hidden></div>
-              <div class="hint-box hint-box-compact">
-                <button type="button" class="btn btn-outline btn-sm" id="toggleHintStep3Btn" aria-expanded="false" aria-controls="hintContentStep3">
-                  Toon formuleerhint
-                </button>
-                <div id="hintContentStep3" class="hint-content" hidden>
-                  <strong>Formuleerhint:</strong>
-                  <span id="hintTextStep3"></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="rewrite-editor">
-              <div class="field">
-                <label for="revisedAnswerInput">Jouw definitieve eindantwoord</label>
-                <textarea
-                  id="revisedAnswerInput"
-                  rows="7"
-                  placeholder="Scherp hier je antwoord aan..."
-                ></textarea>
-                <div class="textarea-meta">
-                  <span id="revisedWordCount">0 woorden</span>
-                  <span class="hint-muted" id="revisedLengthTarget"></span>
-                  <span class="kbd-hint">Ctrl+Enter = nakijken</span>
-                </div>
-              </div>
+              <span class="kbd-hint">Ctrl+Enter = nakijken</span>
             </div>
           </div>
 
@@ -478,30 +344,83 @@
               Ik kom er niet uit, toon nakijkmodel
             </button>
             <div class="step-actions-group">
-              <button type="button" class="btn btn-ghost" id="backToStep2Btn">
-                <span aria-hidden="true">←</span>
-                Feedback bekijken
+              <button type="button" class="btn btn-outline" id="checkAnswerBtn" disabled>
+                Check &amp; verbeter
               </button>
-              <button type="button" class="btn btn-primary" id="toStep4Btn">
-                Klaar, ga naar nakijken
+              <button type="button" class="btn btn-primary" id="toGradeBtn" disabled>
+                Nakijken
                 <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
+
+          <!-- Inline coach-lade (klapt open onder het typveld, zonder spoiler) -->
+          <div class="coach-drawer" id="coachDrawer" hidden>
+            <div class="coach-drawer-head">
+              <h3>Formuleercheck <span class="coach-drawer-sub">(zonder spoiler)</span></h3>
+              <span class="coach-dirty-note" id="coachDirtyNote" hidden>
+                Antwoord aangepast — klik op 'Opnieuw checken' om feedback bij te werken
+              </span>
+            </div>
+
+            <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
+
+            <!-- AI-coach: socratische hulpvragen op maat (anti-spoiler) -->
+            <div class="ai-box" id="aiCoachBox" hidden>
+              <div class="ai-box-head">
+                <div class="ai-box-title-group">
+                  <span class="ai-pill">AI-coach</span>
+                  <h3>Hulpvragen op jouw antwoord</h3>
+                </div>
+                <span class="ai-sub-badge" id="aiCoachModeBadge">Anti-spoiler</span>
+              </div>
+              <p class="ai-box-desc" id="aiCoachDesc">
+                Wil je gerichte denkvragen op basis van jouw antwoord? De AI-coach verklapt het antwoord niet, maar helpt je ontbrekende stappen zelf te vinden.
+              </p>
+              <div class="ai-code-row" id="aiCoachCodeRow" hidden>
+                <label for="aiCoachCodeInput">Klascode</label>
+                <input type="text" id="aiCoachCodeInput" class="ai-code-input" placeholder="Code van je docent" autocomplete="off" />
+              </div>
+              <div class="ai-action-row">
+                <button type="button" class="btn btn-primary btn-sm" id="aiCoachBtn">
+                  Vraag AI-hulpvragen
+                </button>
+                <span class="inline-note" id="aiCoachStatus" aria-live="polite"></span>
+              </div>
+              <div id="aiCoachResult" class="ai-result" aria-live="polite" hidden></div>
+            </div>
+
+            <!-- Opstap-hint (verborgen tot de leerling klikt) -->
+            <div class="hint-box">
+              <button type="button" class="btn btn-outline btn-sm" id="toggleHintBtn" aria-expanded="false" aria-controls="hintContent">
+                Toon formuleerhint
+              </button>
+              <div id="hintContent" class="hint-content" hidden>
+                <strong>Formuleerhint:</strong>
+                <span id="hintText"></span>
+              </div>
+            </div>
+
+            <!-- Zelfcheck-vinkjes passend bij het vraagtype -->
+            <div class="selfcheck-box">
+              <h3>Snelle zelfcheck voordat je nakijkt</h3>
+              <div id="selfCheckList" class="selfcheck-list"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- STAP 4: Zelf nakijken met correctievoorschrift -->
-        <div class="card step-panel" id="step-4" hidden>
+        <!-- STAP 2: Zelf nakijken met correctievoorschrift -->
+        <div class="card step-panel" id="step-2" hidden>
           <div class="step-head step-head-score">
             <div>
-              <span class="step-tag">Stap 4 van 4</span>
+              <span class="step-tag">Stap 2 van 2</span>
               <h2>Zelf nakijken met het correctievoorschrift</h2>
             </div>
             <div class="live-score-pill" id="liveScorePill" aria-live="polite">0 / 2 punten</div>
           </div>
 
           <p class="step-desc" id="step4IntroDesc">
-            Vink eerlijk per deelpunt aan wat <strong>echt</strong> in jouw definitieve antwoord staat (of een antwoord van gelijke strekking). Je voortgang wordt direct opgeslagen.
+            Vink eerlijk per deelpunt aan wat <strong>echt</strong> in jouw definitieve antwoord staat (of een antwoord van gelijke strekking). Je score wordt opgeslagen zodra je een punt aanvinkt of bevestigt.
           </p>
 
           <div class="grade-grid">
@@ -510,7 +429,7 @@
               <div class="subcard learner-answer-card">
                 <div class="subcard-head">
                   <h3>Jouw definitieve antwoord</h3>
-                  <label class="toggle-inline">
+                  <label class="toggle-inline" id="compareFirstToggleWrap" hidden>
                     <input type="checkbox" id="compareFirstToggle" />
                     <span>Toon 1e versie</span>
                   </label>
@@ -581,9 +500,9 @@
           </div>
 
           <div class="step-actions step-actions-split">
-            <button type="button" class="btn btn-ghost" id="backToStep3Btn">
+            <button type="button" class="btn btn-ghost" id="backToStep1Btn">
               <span aria-hidden="true">←</span>
-              Terug naar herschrijven
+              Terug naar antwoord
             </button>
             <button type="button" class="btn btn-primary btn-lg" id="nextQuestionBtn">
               Bevestig score &amp; volgende →

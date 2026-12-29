@@ -208,7 +208,7 @@
   function renderWorldMap(container, options) {
     if (!container) return;
     const opts = Object.assign({
-      layer: 'relief',     // 'relief' | 'climate'
+      layer: 'climate',    // 'climate' | 'relief'
       stations: D.STATIONS,
       activeId: null,
       highlightId: null,
@@ -989,7 +989,7 @@
       missed: [],
       groupStats: { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0], E: [0, 0] },
       showStats: mode.defaultStats,
-      mapLayer: 'relief'
+      mapLayer: 'climate'
     };
     document.getElementById('quizStartView').hidden = true;
     document.getElementById('quizSummaryView').hidden = true;
@@ -1276,7 +1276,7 @@
   // TAB 4: WERELDKAART & SPIEKKAART
   // =========================================================================
   let worldFilter = 'ALL';
-  let worldLayer = 'relief';
+  let worldLayer = 'climate';
   let worldActiveId = 'de-bilt';
 
   function renderWorldTab() {

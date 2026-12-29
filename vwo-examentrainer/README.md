@@ -1,6 +1,6 @@
 # VWO Aardrijkskunde Eindexamentrainer
 
-Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript) waarmee 5/6-vwo-leerlingen in 4 vaste stappen oefenen met het correct, volledig en examengericht formuleren van eindantwoorden voor het Centraal Examen Aardrijkskunde.
+Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript) waarmee 5/6-vwo-leerlingen in 2 snelle stappen (`Antwoorden & verbeteren` → `Nakijken`) oefenen met het correct, volledig en examengericht formuleren van eindantwoorden voor het Centraal Examen Aardrijkskunde.
 
 - **Geen build-stap, geen backend, geen API-sleutels**
 - **Werkt direct lokaal** (dubbelklik op `index.html`) én op **GitHub Pages**
@@ -11,9 +11,9 @@ Een 100% statische, schoolvriendelijke web-app (HTML, CSS en vanilla JavaScript)
 
 ```text
 vwo-examentrainer/
-├── index.html         # Hoofdpagina met filters, 4-staps trainer, voortgang & spiekkaart
+├── index.html         # Hoofdpagina met filters, 2-staps trainer, voortgang & spiekkaart
 ├── style.css          # Rustig, responsive licht thema met hoog contrast
-├── app.js             # Formuleerchecks, 4-staps logica, voortgang & modals
+├── app.js             # Formuleerchecks, 2-staps logica, voortgang & modals
 ├── data/
 │   └── examens.js     # Databestand met examenvragen (geladen via <script>-tag)
 ├── cloudflare-worker/ # Optionele AI-coach & AI-nakijkhulp (Cloudflare Worker + Gemini API)
@@ -46,7 +46,7 @@ Open `index.html` direct in een moderne browser (Chrome, Edge, Firefox of Safari
 ## Status: Fase 2 (CE 2025 TV1 & TV2 en CE 2026 TV1 & TV2 geladen)
 
 - **Fase 2 (huidige versie):** Bevat **134 officiële vragen (totaal 270 punten)** uit vier Centraal Examens Aardrijkskunde VWO:
-  - **CE 2026 Tijdvak 1 (`VW-0131-a-26-1`)**: 33 vragen, 68 punten (7 opgaven), inclusief de officiële **Aanvulling op het correctievoorschrift 2026-1** (`VW-0131-a-26-1-c-A1`) bij **vraag 21a** (zichtbaar in Stap 4) en letterlijke teksten uit het Bronnenboekje.
+  - **CE 2026 Tijdvak 1 (`VW-0131-a-26-1`)**: 33 vragen, 68 punten (7 opgaven), inclusief de officiële **Aanvulling op het correctievoorschrift 2026-1** (`VW-0131-a-26-1-c-A1`) bij **vraag 21a** (zichtbaar bij het nakijken in Stap 2) en letterlijke teksten uit het Bronnenboekje.
   - **CE 2026 Tijdvak 2 (`VW-0131-a-26-2`)**: 34 vragen, 66 punten (8 opgaven), met verwijzingen naar het officiële Bronnenboekje en Kaartenkatern 2026 tijdvak 2.
   - **CE 2025 Tijdvak 1 (`VW-0131-a-25-1`)**: 32 vragen, 67 punten (7 opgaven), inclusief letterlijke teksten en tabellen uit het Bronnenboekje 2025 tijdvak 1.
   - **CE 2025 Tijdvak 2 (`VW-0131-a-25-2`)**: 35 vragen, 69 punten (8 opgaven), inclusief het officiële **CvTE-erratumblad** (`VW-0131-a-25-2-b-E`) bij **bron 12 / vraag 18** en alle 16 bronnenboekje-pagina’s + 13 kaartenkatern-pagina’s in `./bronnen/2025-tv2/`.
