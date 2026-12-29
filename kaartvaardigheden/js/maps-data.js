@@ -1794,34 +1794,45 @@
     let themeContent = '';
     let isolinesSvg = '';
     if (kind === 'rain') {
-      // Realistic concentric Australian annual precipitation zones (mm/yr)
-      const arid250 = [[113.2, -23.0], [119.5, -21.5], [128.0, -21.8], [137.0, -23.8], [142.2, -26.2], [141.6, -30.5], [138.2, -31.8], [131.5, -31.6], [123.5, -30.8], [116.8, -28.0], [113.2, -25.4]];
-      const semi500N = [[121.0, -17.0], [132.5, -16.8], [141.8, -17.8], [146.2, -20.5], [148.6, -24.8], [147.6, -31.0], [144.2, -34.2], [139.6, -34.4], [135.8, -34.2], [125.0, -33.2], [116.2, -31.4], [114.6, -27.5], [118.0, -19.8]];
-      const humidN = [[123.5, -17.2], [130.5, -16.2], [136.8, -15.6], [142.6, -15.2], [146.6, -16.2], [145.6, -10.0], [127.0, -10.0]];
-      const humidE = [[144.8, -15.2], [149.4, -20.8], [151.6, -25.5], [151.2, -31.2], [149.4, -34.8], [147.0, -37.2], [142.2, -38.8], [156.0, -40.0], [156.0, -13.0]];
-      const humidSW = [[113.8, -31.4], [117.4, -33.6], [120.2, -34.8], [113.8, -36.2]];
-      const wetTop = [[129.0, -13.6], [133.2, -13.6], [136.6, -12.6], [136.2, -10.4], [129.0, -10.4]];
-      const wetFNQ = [[144.8, -18.2], [146.8, -18.5], [146.2, -10.2], [143.6, -10.2]];
-      const wetEC = [[151.6, -24.8], [152.2, -28.6], [150.6, -33.4], [148.9, -37.6], [155.5, -38.5], [155.5, -23.5]];
-      const wetTas = [[143.8, -40.4], [146.6, -40.6], [146.6, -44.2], [143.8, -44.2]];
+      // Strictly outside-in BOM annual precipitation layering (so dry interior is NEVER overwritten by green!):
+      // Base: 500 - 1.000 mm (#9bc79d) covering humid/sub-humid coastal rims (north, east, SW WA, Tasmania)
+      const wetTop = [[129.0, -14.2], [137.2, -14.0], [137.2, -10.2], [129.0, -10.2]];
+      const wetFNQ = [[142.0, -10.0], [147.2, -10.2], [146.8, -19.0], [144.6, -18.8], [143.6, -15.4], [141.8, -13.0]];
+      const wetEC = [[151.8, -24.2], [156.0, -24.2], [156.0, -39.2], [148.2, -39.2], [148.5, -37.8], [149.8, -35.6], [150.2, -33.4], [151.4, -29.6], [151.2, -26.4]];
+      const wetSW = [[113.8, -33.2], [116.8, -33.6], [116.8, -35.6], [113.8, -35.6]];
+      const wetTas = [[143.8, -40.4], [146.4, -40.6], [146.4, -44.2], [143.8, -44.2]];
+
+      // 250 - 500 mm (#edd89a): vast semi-arid interior & dry west/Bight coast
+      const semi500 = [
+        [111.0, -18.6], [122.0, -17.8], [133.0, -17.4], [142.0, -18.2],
+        [146.5, -21.5], [148.2, -28.0], [147.0, -34.0], [143.5, -35.6],
+        [139.2, -34.2], [138.4, -34.2], [136.0, -34.0], [131.5, -32.8],
+        [123.5, -33.6], [120.5, -33.8], [117.2, -31.5], [115.2, -28.8],
+        [111.0, -28.8]
+      ];
+
+      // < 250 mm (#dfb368): arid desert core (Tropic of Capricorn, Alice Springs, Lake Eyre, Nullarbor, dry WA coast)
+      const arid250 = [
+        [111.8, -22.0], [122.0, -20.5], [131.5, -21.4], [138.5, -23.2],
+        [143.0, -26.5], [142.2, -31.5], [138.2, -32.2], [132.0, -31.8],
+        [124.0, -31.5], [118.0, -28.6], [112.8, -26.5]
+      ];
 
       themeContent =
-        '<rect width="' + W + '" height="' + H + '" fill="#edd89a"/>' +
+        '<rect width="' + W + '" height="' + H + '" fill="#9bc79d"/>' +
         '<g filter="url(#' + blurId + ')">' +
-        '<path d="' + smoothRing(arid250, auProject) + '" fill="#dfb368"/>' +
-        '<path d="' + smoothRing(semi500N, auProject) + '" fill="#9bc79d"/>' +
-        '<path d="' + smoothRing(humidN, auProject) + '" fill="#9bc79d"/>' +
-        '<path d="' + smoothRing(humidE, auProject) + '" fill="#9bc79d"/>' +
-        '<path d="' + smoothRing(humidSW, auProject) + '" fill="#9bc79d"/>' +
         '<path d="' + smoothRing(wetTop, auProject) + '" fill="#5e9c8d"/>' +
         '<path d="' + smoothRing(wetFNQ, auProject) + '" fill="#5e9c8d"/>' +
         '<path d="' + smoothRing(wetEC, auProject) + '" fill="#5e9c8d"/>' +
+        '<path d="' + smoothRing(wetSW, auProject) + '" fill="#5e9c8d"/>' +
         '<path d="' + smoothRing(wetTas, auProject) + '" fill="#5e9c8d"/>' +
+        '<path d="' + smoothRing(semi500, auProject) + '" fill="#edd89a"/>' +
+        '<path d="' + smoothRing(arid250, auProject) + '" fill="#dfb368"/>' +
         '</g>';
 
       isolinesSvg =
-        '<path d="' + smoothRing(arid250, auProject) + '" fill="none" stroke="rgba(138,78,20,0.34)" stroke-width="0.85"/>' +
-        '<path d="' + smoothLine([[123.5, -17.2], [130.5, -16.2], [136.8, -15.6], [142.6, -15.2], [146.4, -18.0], [149.2, -23.0], [148.6, -30.5], [145.6, -36.5]], auProject) + '" fill="none" stroke="rgba(31,69,57,0.36)" stroke-width="0.85"/>';
+        '<path d="' + smoothRing(semi500, auProject) + '" fill="none" stroke="rgba(31,69,57,0.34)" stroke-width="0.85"/>' +
+        '<path d="' + smoothRing(arid250, auProject) + '" fill="none" stroke="rgba(138,78,20,0.40)" stroke-width="0.9"/>';
     } else {
       const popBands = [
         // Southeast boomerang (Brisbane -> Sydney -> Canberra -> Melbourne -> Adelaide)
@@ -1875,7 +1886,7 @@
       );
     }).join('');
 
-    const pTropicLbl = auProject(110.2, -23.5);
+    const pTropicLbl = auProject(104.2, -23.5);
     const pInd = auProject(108.5, -28.5);
     const pCoral = auProject(155.5, -18.5);
     const pTas = auProject(156.5, -36.5);
