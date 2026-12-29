@@ -75,7 +75,14 @@ window.CURRICULUM_DATA = [
         id: 'k1-h4',
         title: 'H4 Natuurrampen in Japan',
         description: '',
-        links: []
+        links: [
+          {
+            title: 'Subductiezone & Natuurrampen in Japan (3D)',
+            url: 'subductie-japan-3d/index.html',
+            type: '3D-model',
+            note: 'Interactieve 3D-maquette van de Pacifische plaat onder Japan in 6 fasen: Japantrog, subductie, grote asthenosfeer, smeltende oceanische plaat & magma, doorgesneden stratovulkaan, aardbeving (hypo-/epicentrum), tsunami-simulatie, begrippen & 6 oefenvragen'
+          }
+        ]
       },
       {
         id: 'k1-h5',
@@ -271,7 +278,7 @@ window.CURRICULUM_DATA = [
             title: 'Verken de wereldkaart',
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
-            note: 'Interactieve natuurkundige wereldkaart met reliëf (OSM/DEM), tektonische plaatgrenzen, Köppen-Geiger klimaatzones, hoogteprofiel (A → B) en continent-info'
+            note: 'Volle-breedte interactieve wereldatlas met reliëf (OSM/DEM), Köppen-Geiger klimaatzones, bevolking & welvaart (dichtheid, aantal, verstedelijking, levensverwachting, groei, kindertal), zeestromen, vulkanen & aardbevingen, plaatgrenzen, topografie en tijdzones'
           },
           {
             title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',

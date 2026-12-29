@@ -1,19 +1,21 @@
 /* ==========================================================================
    VERKEN DE WERELDKAART — Meneer vd Oudenaller (Aardrijkskunde HAVO/VWO)
-   Rustig, redactioneel digitale-atlas ontwerp in lijn met de hoofdwebsite:
-   - Paginakleur: #f3efe6 · Kaartpanelen: #fcfaf5 / #ffffff · Subtiel: #eae4d6
-   - Bosgroen accent: #1f4539 (hover #16332a · zacht #e5f0eb · rand #bdd4ce)
-   - Typografie: Playfair Display · Open Sans · IBM Plex Mono
+   Volle-breedte digitale-atlas layout in de huisstijl van ak-oudf.nl:
+   - Paginakleur: #f3efe6 · Panelen: #fcfaf5 / #ffffff · Subtiel: #eae4d6
+   - Bosgroen accent: #1f4539 (hover #16332a · zacht #e5f0eb · rand #bdd4c9)
+   - Warm amber accent: #d97706 / #b45309
+   - Typografie: Playfair Display · Atkinson Hyperlegible · IBM Plex Mono
    ========================================================================== */
 
 :root {
   --bg-page: #f3efe6;
+  --bg-panel: #fcfaf5;
   --bg-surface: #ffffff;
   --bg-subtle: #eae4d6;
 
   --ink-primary: #162521;
-  --ink-secondary: #485c56;
-  --ink-muted: #63756f;
+  --ink-secondary: #435751;
+  --ink-muted: #5f726c;
 
   --accent: #1f4539;
   --accent-hover: #16332a;
@@ -21,6 +23,7 @@
   --accent-border: #bdd4c9;
 
   --amber: #d97706;
+  --amber-dark: #b45309;
   --amber-soft: #fef3e2;
 
   --profile-red: #b42318;
@@ -35,10 +38,10 @@
   --radius-md: 12px;
 
   --shadow-card: 0 2px 12px rgba(31, 69, 57, 0.06);
-  --shadow-hover: 0 4px 16px rgba(31, 69, 57, 0.10);
+  --shadow-popover: 0 14px 36px rgba(22, 37, 33, 0.18), 0 2px 8px rgba(22, 37, 33, 0.08);
 
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --transition: 0.16s ease;
@@ -72,14 +75,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.digibord {
-  font-size: 16.5px;
-}
-
-body.digibord .card {
-  border-color: var(--border-medium);
-}
-
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -102,14 +97,14 @@ button {
 
 .mono-note {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   letter-spacing: 0.01em;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   1. BOVENBALK (AANSLUITEND OP DE HOOFDWEBSITE & AUSTRALIË-KAART)
+   1. BOVENBALK
    ========================================================================== */
 
 .site-header {
@@ -139,28 +134,6 @@ button {
   min-width: 0;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-medium);
-  background: var(--bg-surface);
-  color: var(--ink-primary);
-  text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-}
-
-.back-link:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
 .brand-wrap {
   display: flex;
   align-items: center;
@@ -182,7 +155,7 @@ button {
   font-family: var(--font-serif);
   font-size: 1.18rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.18;
   color: var(--ink-primary);
 }
 
@@ -199,70 +172,424 @@ button {
   flex-shrink: 0;
 }
 
-.hdr-btn {
+.back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 6px 12px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-medium);
   background: var(--bg-surface);
   color: var(--ink-primary);
   text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 700;
   white-space: nowrap;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.hdr-btn:hover {
+.back-link:hover {
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent);
 }
 
-.hdr-btn[aria-pressed="true"] {
+/* ==========================================================================
+   2. VOLLE-BREEDTE WERELDKAART WORKSPACE & SUBHEADER
+   ========================================================================== */
+
+.workspace-main {
+  flex: 1;
+  padding: 14px 0 32px;
+}
+
+.wm-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+/* Subheader row (Wereldkaart + status links, chips + Kaartlagen rechts) */
+.wm-header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.wm-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.wm-page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.wm-view-status {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.wm-info-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.wm-info-jump:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.wm-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wm-active-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.wm-chip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.wm-chip.is-profile {
+  border-color: var(--profile-border);
+  background: var(--profile-soft);
+  color: var(--profile-red);
+}
+
+.wm-chip.is-profile:hover {
+  background: var(--profile-red);
+  border-color: var(--profile-red);
+  color: #ffffff;
+}
+
+.wm-chip-x {
+  font-size: 0.92rem;
+  line-height: 1;
+  opacity: 0.72;
+}
+
+/* Kaartlagen menu knop */
+.wm-layers-menu-wrap {
+  position: relative;
+}
+
+.wm-layers-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(31, 69, 57, 0.18);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.wm-layers-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.wm-layers-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.wm-layers-chevron {
+  transition: transform var(--transition);
+}
+
+.wm-layers-btn[aria-expanded="true"] .wm-layers-chevron {
+  transform: rotate(180deg);
+}
+
+/* Floating Layers Popover (3 kolommen) */
+.wm-layers-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: min(820px, calc(100vw - 24px));
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+
+.wm-popover-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.wm-popover-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wm-popover-col {
+  padding: 12px 14px;
+}
+
+.wm-popover-col + .wm-popover-col {
+  border-left: 1px solid var(--border-light);
+}
+
+.wm-popover-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.wm-popover-sub {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.wm-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wm-option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.wm-option-btn:hover {
+  background: var(--bg-page);
+  border-color: var(--border-light);
+}
+
+.wm-option-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.wm-option-btn.wm-option-profile.is-active {
+  background: var(--profile-soft);
+  border-color: var(--profile-border);
+}
+
+.wm-opt-indicator {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  border: 1.8px solid var(--ink-muted);
+  background: var(--bg-surface);
+  position: relative;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.wm-opt-radio {
+  border-radius: 50%;
+}
+
+.wm-opt-check {
+  border-radius: 4px;
+}
+
+.wm-option-btn.is-active .wm-opt-radio {
+  border-color: var(--accent);
+}
+
+.wm-option-btn.is-active .wm-opt-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.wm-option-btn.is-active .wm-opt-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.wm-option-btn.is-active .wm-opt-check::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.wm-option-btn.wm-option-profile.is-active .wm-opt-check {
+  background: var(--profile-red);
+  border-color: var(--profile-red);
+}
+
+.wm-opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wm-opt-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.wm-opt-desc {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+/* Snelkeuze-presets onderaan popover */
+.wm-popover-presets {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--bg-page);
+  border-top: 1px solid var(--border-light);
+}
+
+.wm-presets-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.wm-presets-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wm-preset-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.77rem;
+  font-weight: 700;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.wm-preset-pill:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
 }
 
 /* ==========================================================================
-   2. HOOFDLAYOUT (KAART LINKS, CONTINENT-INFO RECHTS)
+   3. KAARTKADER, WERKBALK, CONTINENT-TABS & FULLSCREEN
    ========================================================================== */
 
-.workspace-main {
-  flex: 1;
-  padding: 18px 0 32px;
-}
-
-.workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 368px;
-  gap: 18px;
-  align-items: start;
-}
-
-@media (min-width: 1121px) {
-  .side-column {
-    position: sticky;
-    top: 74px;
-  }
-}
-
-.card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-
-/* ==========================================================================
-   3. KAARTPANEEL, LAGENBALK & CONTINENT-TABS
-   ========================================================================== */
-
-.map-card {
+.map-frame {
   overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.map-frame:fullscreen {
+  background: var(--bg-page);
+  padding: 12px 16px;
+  overflow-y: auto;
+  border-radius: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-frame:fullscreen .map-canvas-wrap {
+  max-height: calc(100vh - 210px);
 }
 
 .map-toolbar {
@@ -270,101 +597,25 @@ button {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  padding: 11px 16px;
+  gap: 10px 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border-light);
-  background: var(--bg-surface);
-}
-
-.toolbar-group,
-.toolbar-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-
-.toolbar-label {
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-muted);
-  margin-right: 3px;
-}
-
-.layer-chip,
-.level-chip {
-  padding: 6px 12px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  background: var(--bg-page);
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-xs);
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
-}
-
-.layer-chip:hover,
-.level-chip:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.layer-chip.is-active,
-.level-chip.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-.layer-chip-profile.is-active {
-  background: var(--profile-red);
-  border-color: var(--profile-red);
-  color: #ffffff;
-}
-
-.map-reset-btn {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--bg-surface);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-xs);
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.map-reset-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.continent-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--border-light);
-  background: var(--bg-page);
+  background: var(--bg-panel);
 }
 
 .continent-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .continent-tab {
-  padding: 5px 11px;
-  font-size: 0.81rem;
-  font-weight: 600;
+  padding: 6px 12px;
+  font-size: 0.83rem;
+  font-weight: 700;
   color: var(--ink-secondary);
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   border: 1px solid transparent;
   background: transparent;
   transition: background-color var(--transition), color var(--transition), border-color var(--transition);
@@ -381,18 +632,76 @@ button {
   color: #ffffff;
 }
 
-.continent-hint {
-  font-size: 0.77rem;
-  color: var(--ink-muted);
+.map-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 
-.continent-hint.is-picking {
-  color: var(--profile-red);
+.zoom-btn-group {
+  display: inline-flex;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.map-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
   font-weight: 600;
+  color: var(--ink-primary);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.map-icon-btn + .map-icon-btn {
+  border-left: 1px solid var(--border-light);
+}
+
+.map-icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.map-ctrl-btn {
+  padding: 6px 11px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.map-ctrl-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.mode-hint-banner {
+  padding: 7px 14px;
+  background: var(--profile-soft);
+  border-bottom: 1px solid var(--profile-border);
+  color: var(--profile-red);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 /* ==========================================================================
-   4. WERELDKAART SVG & KAARTLAGEN
+   4. WERELDKAART SVG, NOORDPIJL, SCHAALBALK & LAGEN
    ========================================================================== */
 
 .map-canvas-wrap {
@@ -403,13 +712,93 @@ button {
   overflow: hidden;
 }
 
+.map-canvas-inner {
+  width: 100%;
+  height: 100%;
+}
+
 .world-svg {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: pan-y;
 }
 
-/* Basis-landmassa (zichtbaar wanneer een laag uit staat of een enkele klasse is geïsoleerd) */
+.world-svg.is-pannable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.world-svg.is-dragging {
+  cursor: grabbing;
+}
+
+.world-svg.is-profile-picking,
+.world-svg.is-profile-picking .map-continent,
+.world-svg.is-profile-picking .density-country,
+.world-svg.is-profile-picking .pop-country,
+.world-svg.is-profile-picking .pop-bubble {
+  cursor: crosshair;
+}
+
+/* Noordpijl overlay */
+.map-north-arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(252, 250, 245, 0.86);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 2px 6px rgba(22, 37, 33, 0.10);
+  pointer-events: none;
+  user-select: none;
+}
+
+.north-letter {
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* Schaalbalk overlay */
+.map-scale-bar {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 9px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(252, 250, 245, 0.88);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 2px 6px rgba(22, 37, 33, 0.10);
+  pointer-events: none;
+  user-select: none;
+}
+
+.scale-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.scale-line {
+  width: 96px;
+  height: 5px;
+  border: 1.5px solid var(--ink-primary);
+  border-top: none;
+  background: linear-gradient(90deg, var(--accent) 0 50%, transparent 50% 100%);
+}
+
+/* Basis-landmassa */
 .map-continent {
   fill: #e7e4d7;
   stroke: #5a6b5c;
@@ -432,6 +821,317 @@ button {
   opacity: 0.52;
 }
 
+/* Bevolkingsdichtheid choropleet */
+.density-country {
+  stroke: rgba(38, 49, 44, 0.58);
+  stroke-width: 0.42;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: opacity 180ms ease, filter 140ms ease;
+}
+
+.density-country:hover {
+  stroke: #162521;
+  stroke-width: 1.2;
+  filter: brightness(0.95);
+}
+
+.world-svg.has-density-focus .density-country {
+  opacity: 0.16;
+}
+
+.world-svg.has-density-focus .density-country.is-density-match {
+  opacity: 1;
+  stroke: #162521;
+  stroke-width: 0.9;
+}
+
+.world-svg.is-profile-picking .density-country {
+  pointer-events: none;
+}
+
+/* Totale bevolking (proportionele cirkels / symboolkaart) */
+.pop-country {
+  fill: #ece7d8;
+  stroke: rgba(48, 62, 56, 0.52);
+  stroke-width: 0.42;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 150ms ease, opacity 180ms ease;
+}
+
+.pop-country:hover {
+  fill: #e2dbc7;
+}
+
+.pop-bubble {
+  fill-opacity: 0.8;
+  stroke: #fcfaf5;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: opacity 180ms ease, stroke 140ms ease, stroke-width 140ms ease, fill-opacity 140ms ease;
+}
+
+.pop-bubble:hover,
+.pop-bubble.is-hovered {
+  fill-opacity: 0.96;
+  stroke: var(--amber);
+  stroke-width: 2.2;
+}
+
+.world-svg.has-pop-focus .pop-bubble {
+  opacity: 0.14;
+}
+
+.world-svg.has-pop-focus .pop-country {
+  opacity: 0.55;
+}
+
+.world-svg.has-pop-focus .pop-bubble.is-pop-match {
+  opacity: 1;
+  stroke: #162521;
+  stroke-width: 1.4;
+}
+
+.world-svg.has-pop-focus .pop-country.is-pop-match {
+  fill: #e3eee9;
+  opacity: 1;
+}
+
+.world-svg.is-profile-picking .pop-country,
+.world-svg.is-profile-picking .pop-bubble,
+.world-svg.is-profile-picking .hazard-marker,
+.world-svg.is-profile-picking .capital-dot,
+.world-svg.is-profile-picking .current-hit {
+  pointer-events: none;
+}
+
+/* Tijdzones overlay (24 UTC-banden) */
+.tz-band-alt {
+  fill: rgba(31, 69, 57, 0.055);
+}
+
+.tz-band-utc0 {
+  fill: rgba(217, 119, 6, 0.09);
+}
+
+.tz-divider {
+  stroke: rgba(31, 69, 57, 0.28);
+  stroke-width: 0.45;
+  stroke-dasharray: 2.5 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tz-label {
+  font-family: var(--font-mono);
+  font-size: 5.2px;
+  font-weight: 600;
+  fill: #1f4539;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.85);
+  stroke-width: 1.5px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-svg.is-zoomed .tz-label {
+  font-size: 3.4px;
+  stroke-width: 0.9px;
+}
+
+/* Zeestromen & gyres overlay */
+.current-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.current-halo {
+  fill: none;
+  stroke: rgba(252, 250, 245, 0.52);
+  stroke-width: 3.0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.current-warm {
+  stroke: #d14928;
+  stroke-width: 1.55;
+}
+
+.current-cold {
+  stroke: #1d649c;
+  stroke-width: 1.55;
+  stroke-dasharray: 4.5 2.4;
+}
+
+.current-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 9;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.gyre-group {
+  pointer-events: none;
+  user-select: none;
+}
+
+.gyre-symbol {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  fill: rgba(22, 37, 33, 0.56);
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.72);
+  stroke-width: 2px;
+}
+
+.gyre-label {
+  font-family: var(--font-sans);
+  font-size: 4.8px;
+  font-weight: 700;
+  fill: #243e4d;
+  letter-spacing: 0.03em;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.85);
+  stroke-width: 1.6px;
+}
+
+.world-svg.is-zoomed .gyre-symbol { font-size: 9px; stroke-width: 1.2px; }
+.world-svg.is-zoomed .gyre-label { font-size: 3.4px; stroke-width: 0.9px; }
+
+/* Vulkanen & aardbevingen overlay */
+.hazard-marker {
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.hazard-marker:hover {
+  opacity: 0.85;
+}
+
+.hazard-volcano-shape {
+  fill: #d94814;
+  stroke: #fcfaf5;
+  stroke-width: 0.6;
+}
+
+.hazard-quake-outer {
+  fill: rgba(217, 119, 6, 0.24);
+  stroke: #b42318;
+  stroke-width: 0.85;
+}
+
+.hazard-quake-inner {
+  fill: #b42318;
+  stroke: #fcfaf5;
+  stroke-width: 0.45;
+}
+
+.world-svg.is-zoomed .hazard-volcano-shape { stroke-width: 0.4; }
+.world-svg.is-zoomed .hazard-quake-outer { stroke-width: 0.55; }
+
+/* Gebergten & riviernamen overlay */
+.phys-range-label {
+  font-family: var(--font-serif);
+  font-size: 5.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: #4c3322;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.86);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.phys-river-label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 5.2px;
+  font-weight: 600;
+  fill: #1f5e84;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.88);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-svg.is-zoomed .phys-range-label { font-size: 3.6px; stroke-width: 1px; }
+.world-svg.is-zoomed .phys-river-label { font-size: 3.4px; stroke-width: 0.9px; }
+
+/* Landennamen & hoofdsteden (zoom-afhankelijke Tier 1 / Tier 2) */
+.atlas-country-label {
+  font-family: var(--font-sans);
+  font-size: 5.4px;
+  font-weight: 700;
+  fill: #1f2e29;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.9);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-svg.is-zoomed .atlas-country-label {
+  font-size: 3.2px;
+  stroke-width: 0.9px;
+}
+
+.capital-dot {
+  fill: #fcfaf5;
+  stroke: #1f4539;
+  stroke-width: 0.95;
+  cursor: pointer;
+}
+
+.capital-dot-center {
+  fill: #b42318;
+  pointer-events: none;
+}
+
+.atlas-capital-label {
+  font-family: var(--font-sans);
+  font-size: 4.8px;
+  font-weight: 700;
+  fill: #162521;
+  paint-order: stroke;
+  stroke: rgba(252, 250, 245, 0.92);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-svg.is-zoomed .atlas-capital-label { font-size: 2.9px; stroke-width: 0.8px; }
+.world-svg.is-zoomed .capital-dot { stroke-width: 0.6; }
+
+/* Tier 2 pas tonen bij inzoomen */
+.tier-2 {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.world-svg.is-zoomed-detail .tier-2 {
+  opacity: 1;
+}
+
+.world-svg.is-zoomed-detail .capital-dot.tier-2 {
+  pointer-events: auto;
+}
+
+/* Labels */
 .atlas-ocean-label {
   font-family: var(--font-serif);
   font-style: italic;
@@ -450,54 +1150,35 @@ button {
 
 .atlas-plate-label {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 700;
   fill: #24211f;
   paint-order: stroke;
-  stroke: rgba(250, 250, 248, 0.9);
+  stroke: rgba(250, 250, 248, 0.92);
   stroke-width: 2.2px;
   stroke-linejoin: round;
   pointer-events: none;
 }
 
-.atlas-plate-label.size-lg {
-  font-size: 8.6px;
-}
+.atlas-plate-label.size-lg { font-size: 8.6px; }
+.atlas-plate-label.size-md { font-size: 7.4px; }
+.atlas-plate-label.size-sm { font-size: 6.2px; }
 
-.atlas-plate-label.size-md {
-  font-size: 7.4px;
-}
-
-.atlas-plate-label.size-sm {
-  font-size: 6.2px;
-}
-
-.world-svg.is-zoomed .atlas-plate-label.size-lg {
-  font-size: 4.8px;
-  stroke-width: 1.1px;
-}
-
-.world-svg.is-zoomed .atlas-plate-label.size-md {
-  font-size: 4.2px;
-  stroke-width: 1.0px;
-}
-
-.world-svg.is-zoomed .atlas-plate-label.size-sm {
-  font-size: 3.6px;
-  stroke-width: 0.9px;
-}
+.world-svg.is-zoomed .atlas-plate-label.size-lg { font-size: 4.8px; stroke-width: 1.1px; }
+.world-svg.is-zoomed .atlas-plate-label.size-md { font-size: 4.2px; stroke-width: 1.0px; }
+.world-svg.is-zoomed .atlas-plate-label.size-sm { font-size: 3.6px; stroke-width: 0.9px; }
 
 .atlas-degree-label {
   font-family: var(--font-mono);
   font-size: 6.5px;
   fill: #2f6587;
-  opacity: 0.78;
+  opacity: 0.8;
   pointer-events: none;
 }
 
 .atlas-peak-label {
   font-family: var(--font-sans);
   font-size: 5.5px;
-  font-weight: 600;
+  font-weight: 700;
   fill: #3a2012;
   paint-order: stroke;
   stroke: rgba(250, 250, 248, 0.88);
@@ -505,17 +1186,12 @@ button {
   pointer-events: none;
 }
 
-.world-svg.is-zoomed .atlas-ocean-label {
-  font-size: 5px;
-}
+.world-svg.is-zoomed .atlas-ocean-label { font-size: 5px; }
+.world-svg.is-zoomed .atlas-peak-label { font-size: 3.4px; stroke-width: 0.9px; }
 
-.world-svg.is-zoomed .atlas-peak-label {
-  font-size: 3.4px;
-  stroke-width: 0.9px;
-}
-
+/* Layer toggles */
 .map-layer-group {
-  transition: opacity 300ms ease;
+  transition: opacity 280ms ease;
 }
 
 .map-layer-group.is-layer-hidden {
@@ -523,45 +1199,31 @@ button {
   pointer-events: none;
 }
 
+.map-layer-group.is-layer-hidden .density-country,
+.map-layer-group.is-layer-hidden .pop-country,
+.map-layer-group.is-layer-hidden .pop-bubble,
+.map-layer-group.is-layer-hidden .hazard-marker,
+.map-layer-group.is-layer-hidden .capital-dot,
+.map-layer-group.is-layer-hidden .current-hit {
+  pointer-events: none;
+}
+
 .climate-raster-full,
 .climate-raster-isolated,
 .relief-raster-full,
-.relief-raster-isolated,
-.relief-detail-accents {
+.relief-raster-isolated {
   transition: opacity 220ms ease;
 }
 
-.world-svg.has-climate-focus .climate-raster-full {
-  opacity: 0;
-}
+.world-svg.has-climate-focus .climate-raster-full { opacity: 0; }
+.climate-raster-isolated { opacity: 0; }
+.world-svg.has-climate-focus .climate-raster-isolated { opacity: 1; }
 
-.climate-raster-isolated {
-  opacity: 0;
-}
+.world-svg.has-relief-focus .relief-raster-full { opacity: 0; }
+.relief-raster-isolated { opacity: 0; }
+.world-svg.has-relief-focus .relief-raster-isolated { opacity: 1; }
 
-.world-svg.has-climate-focus .climate-raster-isolated {
-  opacity: 1;
-}
-
-.world-svg.has-relief-focus .relief-raster-full,
-.world-svg.has-relief-focus .relief-detail-accents {
-  opacity: 0;
-}
-
-.relief-raster-isolated {
-  opacity: 0;
-}
-
-.world-svg.has-relief-focus .relief-raster-isolated {
-  opacity: 1;
-}
-
-.world-svg.is-profile-picking,
-.world-svg.is-profile-picking .map-continent {
-  cursor: crosshair;
-}
-
-/* Subtiele focus-dim op niet-geselecteerde continenten bij inzoomen */
+/* Focus-dim op niet-geselecteerde continenten bij inzoomen */
 .continent-focus-dim {
   fill: #1f4539;
   opacity: 0;
@@ -570,11 +1232,240 @@ button {
 }
 
 .continent-focus-dim.is-dimmed {
-  opacity: 0.22;
+  opacity: 0.2;
 }
 
 /* ==========================================================================
-   5. ONDERBALK (LIVE AFLEZING & COMPACTE LEGENDA)
+   5. LEGENDA-PANELEN & HOOGTEPROFIEL
+   ========================================================================== */
+
+.legend-panel {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-panel);
+}
+
+.legend-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.legend-panel-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.legend-reset-btn {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 4px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.legend-reset-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.legend-grid.relief-legend-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.legend-grid.density-legend-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.legend-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  text-align: left;
+  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.legend-item-btn:hover,
+.legend-item-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.legend-item-btn.is-active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.legend-swatch-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(20, 34, 32, 0.24);
+}
+
+.legend-dot-wrap {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.legend-dot-swatch {
+  display: block;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 34, 32, 0.28);
+}
+
+.legend-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.22;
+}
+
+.legend-item-name {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.legend-item-code {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+}
+
+.legend-detail-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+}
+
+.legend-detail-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--accent);
+  border: 1px solid rgba(20, 34, 32, 0.2);
+}
+
+.legend-detail-info {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.44;
+  color: var(--ink-secondary);
+}
+
+/* Interactief Hoogteprofiel */
+.elevation-profile-panel {
+  background: var(--bg-surface);
+}
+
+.profile-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.profile-sub-hint {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.74rem;
+}
+
+.profile-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.level-chip {
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--bg-page);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.level-chip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.level-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.profile-chart-wrap {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px 4px;
+}
+
+.profile-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+}
+
+.profile-readout-strip {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+#profile-hover-info {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   6. ONDERBALK VAN DE KAART
    ========================================================================== */
 
 .map-footer-bar {
@@ -622,22 +1513,9 @@ button {
   gap: 6px;
 }
 
-.legend-swatch {
-  display: inline-block;
-}
-
-.swatch-plate {
-  width: 16px;
-  height: 2px;
-  background: #4a3c35;
-}
-
-.swatch-river {
-  width: 16px;
-  height: 2px;
-  background: #3a83ae;
-}
-
+.legend-swatch { display: inline-block; }
+.swatch-plate { width: 16px; height: 2px; background: #4a3c35; }
+.swatch-river { width: 16px; height: 2px; background: #3a83ae; }
 .swatch-peak {
   width: 0;
   height: 0;
@@ -645,198 +1523,42 @@ button {
   border-right: 4.5px solid transparent;
   border-bottom: 8px solid #3a2012;
 }
-
-/* ==========================================================================
-   6. HOOGTEPROFIEL & DYNAMISCHE LEGENDA-PANELEN
-   ========================================================================== */
-
-.legend-panel {
-  padding: 15px 16px;
-  border-top: 1px solid var(--border-light);
-  background: var(--bg-surface);
+.swatch-warm-current { width: 16px; height: 2.5px; background: #d14928; }
+.swatch-cold-current { width: 16px; height: 0; border-top: 2.5px dashed #1d649c; }
+.swatch-volcano {
+  width: 0;
+  height: 0;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-bottom: 8px solid #d94814;
 }
-
-.legend-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 26px;
-  margin-bottom: 10px;
+.swatch-quake {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(217, 119, 6, 0.3);
+  border: 1.8px solid #b42318;
 }
-
-.legend-panel-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  font-weight: 600;
-  color: var(--ink-primary);
+.swatch-capital {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b42318;
+  border: 1.8px solid #fcfaf5;
+  box-shadow: 0 0 0 1px #1f4539;
 }
-
-.legend-reset-btn {
-  font-size: 0.77rem;
-  font-weight: 600;
-  color: var(--accent);
-  padding: 4px 10px;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-xs);
-  background: var(--accent-soft);
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.legend-reset-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-.legend-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.legend-grid.relief-legend-grid {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-.legend-item-btn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 8px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xs);
-  background: var(--bg-page);
-  text-align: left;
-  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
-}
-
-.legend-item-btn:hover,
-.legend-item-btn.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.legend-item-btn.is-active {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.legend-swatch-box {
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  flex-shrink: 0;
-  border: 1px solid rgba(20, 34, 32, 0.22);
-}
-
-.legend-item-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-}
-
-.legend-item-name {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.legend-item-code {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--ink-muted);
-}
-
-.legend-detail-box {
-  margin-top: 10px;
-  padding: 9px 12px;
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-page);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xs);
-}
-
-.legend-detail-swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
-  flex-shrink: 0;
-  background: var(--accent);
-  border: 1px solid rgba(20, 34, 32, 0.2);
-}
-
-.legend-detail-info {
-  margin: 0;
-  font-size: 0.81rem;
-  line-height: 1.44;
-  color: var(--ink-secondary);
-}
-
-/* Interactief Hoogteprofiel */
-.elevation-profile-panel {
-  background: var(--bg-surface);
-}
-
-.profile-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.profile-sub-hint {
-  display: block;
-  margin-top: 3px;
-  font-size: 0.74rem;
-}
-
-.profile-presets {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.profile-chart-wrap {
-  background: var(--bg-page);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xs);
-  padding: 8px 10px 4px;
-}
-
-.profile-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  cursor: crosshair;
-}
-
-.profile-readout-strip {
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  flex-wrap: wrap;
-}
-
-#profile-hover-info {
-  color: var(--accent);
-  font-weight: 600;
+.swatch-tz {
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(90deg, rgba(31, 69, 57, 0.14) 0 50%, rgba(217, 119, 6, 0.24) 50% 100%);
+  border: 1px solid rgba(31, 69, 57, 0.35);
 }
 
 /* ==========================================================================
-   7. RECHTERKOLOM: CONTINENT-INFORMATIEPANEEL
+   7. VOLLE-BREEDTE CONTINENT-INFORMATIE ONDER DE KAART
    ========================================================================== */
 
-.side-card {
+.continent-info-section {
   padding: 20px;
 }
 
@@ -846,15 +1568,19 @@ button {
   gap: 16px;
 }
 
-.drawer-header {
+.drawer-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px 24px;
+  align-items: start;
   border-bottom: 1px solid var(--border-light);
-  padding-bottom: 14px;
+  padding-bottom: 16px;
 }
 
 .drawer-kicker {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -866,9 +1592,9 @@ button {
 }
 
 .drawer-title {
-  margin: 8px 0 4px;
+  margin: 8px 0 3px;
   font-family: var(--font-serif);
-  font-size: 1.48rem;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.18;
   color: var(--ink-primary);
@@ -876,19 +1602,24 @@ button {
 
 .drawer-subtitle {
   margin: 0;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--accent);
 }
 
 .drawer-desc {
-  margin: 9px 0 0;
-  font-size: 0.87rem;
+  margin: 8px 0 0;
+  font-size: 0.88rem;
   line-height: 1.54;
   color: var(--ink-secondary);
 }
 
-/* Kerngegevens (2x2 grid) */
+.drawer-top-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -896,7 +1627,7 @@ button {
 }
 
 .stat-tile {
-  padding: 9px 10px;
+  padding: 9px 11px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-light);
   background: var(--bg-page);
@@ -905,7 +1636,7 @@ button {
 .stat-label {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-muted);
@@ -914,117 +1645,16 @@ button {
 
 .stat-value {
   display: block;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--ink-primary);
   line-height: 1.28;
 }
 
-/* Thema-kaartjes gekoppeld aan de kaartlagen */
-.theme-facts {
+.drawer-actions-row {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.theme-fact-card {
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-light);
-  background: var(--bg-page);
-}
-
-.theme-fact-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
-}
-
-.theme-fact-title {
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.theme-layer-btn {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--accent-border);
-  background: var(--bg-surface);
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 600;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
-}
-
-.theme-layer-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-.theme-fact-body {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.48;
-  color: var(--ink-secondary);
-}
-
-/* Snelle continentkeuze (op Wereld-weergave) */
-.quick-continents-title {
-  margin: 0 0 8px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-muted);
-}
-
-.quick-continents-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.quick-continent-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-light);
-  background: var(--bg-surface);
-  color: var(--ink-primary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-align: left;
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-}
-
-.quick-continent-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.quick-continent-arrow {
-  color: var(--ink-muted);
-  font-size: 0.85rem;
-}
-
-.quick-continent-btn:hover .quick-continent-arrow {
-  color: var(--accent);
-}
-
-/* Actieknoppen onderaan het continentpaneel */
-.drawer-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
+  flex-wrap: wrap;
 }
 
 .drawer-btn-primary {
@@ -1032,14 +1662,14 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  width: 100%;
+  flex: 1 1 200px;
   padding: 9px 14px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--accent);
   background: var(--accent);
   color: #ffffff;
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
   transition: background-color var(--transition), border-color var(--transition);
 }
 
@@ -1053,14 +1683,14 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100%;
+  flex: 0 1 auto;
   padding: 8px 14px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-medium);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-size: 0.83rem;
-  font-weight: 600;
+  font-weight: 700;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
@@ -1070,15 +1700,130 @@ button {
   color: var(--accent);
 }
 
+/* 4-koloms themakaarten */
+.theme-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.theme-fact-card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: var(--bg-page);
+}
+
+.theme-fact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.theme-fact-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.theme-fact-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.theme-layer-btn {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--bg-surface);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.theme-layer-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.theme-fact-body {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* Snelle continentkeuze (op Wereld-weergave) */
+.quick-continents-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.quick-continents-title {
+  margin: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.quick-continents-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-continent-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.81rem;
+  font-weight: 700;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.quick-continent-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.quick-continent-arrow {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.quick-continent-btn:hover .quick-continent-arrow {
+  color: var(--accent);
+}
+
 /* ==========================================================================
    8. FOOTER & RESPONSIVE
    ========================================================================== */
 
 .site-footer {
   border-top: 1px solid var(--border-light);
-  background: var(--bg-surface);
+  background: var(--bg-panel);
   padding: 14px 0;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: var(--ink-muted);
 }
 
@@ -1089,19 +1834,35 @@ button {
   gap: 8px 16px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1120px) {
   .legend-grid.relief-legend-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .theme-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-@media (max-width: 1120px) {
-  .workspace-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1000px) {
+  .legend-grid.density-legend-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .side-column {
-    position: static;
+  .drawer-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .wm-popover-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wm-popover-cols-3 .wm-popover-col:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: none;
+    border-top: 1px solid var(--border-light);
   }
 }
 
@@ -1109,9 +1870,21 @@ button {
   .legend-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .continent-hint {
+@media (max-width: 720px) {
+  .wm-active-chips {
     display: none;
+  }
+
+  .wm-popover-cols,
+  .wm-popover-cols-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-popover-col + .wm-popover-col {
+    border-left: none;
+    border-top: 1px solid var(--border-light);
   }
 }
 
@@ -1129,18 +1902,39 @@ button {
     font-size: 1.04rem;
   }
 
+  .brand-sub {
+    display: none;
+  }
+
+  .wm-page-title {
+    font-size: 1.28rem;
+  }
+
   .legend-grid,
-  .legend-grid.relief-legend-grid {
+  .legend-grid.relief-legend-grid,
+  .legend-grid.density-legend-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stats-grid,
-  .quick-continents-grid {
+  .theme-facts,
+  .stats-grid {
     grid-template-columns: 1fr;
   }
 
-  .side-card {
+  .continent-info-section {
     padding: 16px;
+  }
+
+  .map-north-arrow {
+    top: 8px;
+    right: 8px;
+    padding: 3px 5px;
+  }
+
+  .map-scale-bar {
+    left: 8px;
+    bottom: 8px;
+    padding: 3px 7px 4px;
   }
 }
 
