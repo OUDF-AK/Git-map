@@ -120,12 +120,16 @@
               <label for="filterVraagtype">Vraagtype / examenwerkwoord</label>
               <select id="filterVraagtype">
                 <option value="alles">Alle vraagtypen</option>
-                <option value="Verklaar / Leg uit">Verklaar / Leg uit</option>
-                <option value="Beredeneer">Beredeneer</option>
-                <option value="Vergelijk">Vergelijk</option>
-                <option value="Beschrijf">Beschrijf</option>
-                <option value="Toon aan">Toon aan</option>
-                <option value="Noem">Noem</option>
+                <optgroup label="Kennis &amp; bron lezen">
+                  <option value="Noem">Noem / Noteer (kort feit of begrip)</option>
+                  <option value="Beschrijf">Beschrijf (patroon of verandering)</option>
+                  <option value="Toon aan">Toon aan (bewijs uit de bron)</option>
+                </optgroup>
+                <optgroup label="Verbanden &amp; redeneren">
+                  <option value="Vergelijk">Vergelijk (verschil of overeenkomst)</option>
+                  <option value="Verklaar / Leg uit">Verklaar / Leg uit (oorzaak → gevolg)</option>
+                  <option value="Beredeneer">Beredeneer (logische redeneerketen)</option>
+                </optgroup>
               </select>
             </div>
 
@@ -143,16 +147,6 @@
                 <option value="unseen">Nog niet geoefend</option>
                 <option value="refresh">Opfrissen (&lt;100%)</option>
                 <option value="mastered">Volledig gehaald</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="filterPunten">Aantal punten</label>
-              <select id="filterPunten">
-                <option value="alles">Alle punten</option>
-                <option value="1">1 punt</option>
-                <option value="2">2 punten</option>
-                <option value="3plus">3+ punten</option>
               </select>
             </div>
           </div>

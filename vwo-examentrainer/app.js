@@ -23,12 +23,12 @@
   };
   const DOMEINEN = ["Wereld", "Aarde", "Gebieden", "Leefomgeving"];
   const VRAAGTYPEN = [
-    "Verklaar / Leg uit",
-    "Beredeneer",
-    "Vergelijk",
+    "Noem",
     "Beschrijf",
     "Toon aan",
-    "Noem"
+    "Vergelijk",
+    "Verklaar / Leg uit",
+    "Beredeneer"
   ];
 
   const CAUSE_EFFECT_SIGNALS = [
@@ -313,7 +313,6 @@
       vraagtype: "alles",
       jaarTijdvak: "alles",
       status: "alles",
-      punten: "alles",
       search: "",
       opgaveKey: "",
       mode: "random"
@@ -737,12 +736,6 @@
       if (state.filters.status !== "alles" && getQuestionStatus(q) !== state.filters.status) {
         return false;
       }
-      if (state.filters.punten !== "alles") {
-        const pts = Number(q.punten) || 0;
-        if (state.filters.punten === "1" && pts !== 1) return false;
-        if (state.filters.punten === "2" && pts !== 2) return false;
-        if (state.filters.punten === "3plus" && pts < 3) return false;
-      }
       if (qNorm) {
         const hay = normalizeText(
           [q.opgaveTitel, q.context, q.vraagtekst, q.domein, q.subdomein, q.jaar, q.tijdvak, "vraag " + q.vraagnummer].join(" ")
@@ -877,7 +870,6 @@
     filterVraagtype: document.getElementById("filterVraagtype"),
     filterJaarTijdvak: document.getElementById("filterJaarTijdvak"),
     filterStatus: document.getElementById("filterStatus"),
-    filterPunten: document.getElementById("filterPunten"),
     opgavePickerRow: document.getElementById("opgavePickerRow"),
     filterOpgave: document.getElementById("filterOpgave"),
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
@@ -1492,7 +1484,6 @@
     state.filters.vraagtype = "alles";
     state.filters.jaarTijdvak = "alles";
     state.filters.status = "alles";
-    state.filters.punten = "alles";
     state.filters.search = "";
     state.filters.opgaveKey = "";
     state.filters.mode = "random";
@@ -1501,7 +1492,6 @@
     dom.filterVraagtype.value = "alles";
     dom.filterJaarTijdvak.value = "alles";
     if (dom.filterStatus) dom.filterStatus.value = "alles";
-    if (dom.filterPunten) dom.filterPunten.value = "alles";
     const radio = document.querySelector('input[name="practiceMode"][value="random"]');
     if (radio) radio.checked = true;
     renderStartView();
@@ -3467,12 +3457,6 @@
     if (dom.filterStatus) {
       dom.filterStatus.addEventListener("change", function () {
         state.filters.status = dom.filterStatus.value;
-        renderStartView();
-      });
-    }
-    if (dom.filterPunten) {
-      dom.filterPunten.addEventListener("change", function () {
-        state.filters.punten = dom.filterPunten.value;
         renderStartView();
       });
     }
