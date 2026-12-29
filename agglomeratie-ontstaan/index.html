@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontstaan van een agglomeratie · Klas 3 havo/vwo · ak-oudf.nl</title>
+  <meta name="description" content="Interactieve aardrijkskundemodule voor Klas 3 havo/vwo (H1 De Verenigde Staten in beeld): ontdek in 4 fasen hoe een agglomeratie en stadsgewest ontstaan, vergelijk echte Amerikaanse en Nederlandse steden op kaart en satellietbeeld, en oefen met Zoek & Klik, Oorzaak → Gevolg en een quiz." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231f4539'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e5f0eb' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23e5f0eb' opacity='0.28'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%23d97706'/%3E%3Ccircle cx='18' cy='22' r='3' fill='%23fcfaf5'/%3E%3Ccircle cx='47' cy='41' r='3' fill='%23fcfaf5'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Open-data kaartbibliotheek (Leaflet 1.9.4 via jsDelivr met offline fallback) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================
+         COMPACTE BOVENBALK (ak-oudf.nl huisstijl — geen Digibord-modus)
+         ================================================================= -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
+            <circle cx="18" cy="18" r="14" stroke="#e5f0eb" stroke-width="1.8" stroke-dasharray="3.2 2.6" />
+            <circle cx="18" cy="18" r="8.8" fill="#e5f0eb" fill-opacity="0.28" stroke="#fcfaf5" stroke-width="1.2" />
+            <circle cx="18" cy="18" r="4.2" fill="#d97706" />
+            <circle cx="9.2" cy="11.5" r="1.9" fill="#fcfaf5" />
+            <circle cx="27.2" cy="23.5" r="1.9" fill="#fcfaf5" />
+            <line x1="10.8" y1="12.6" x2="14.6" y2="15.4" stroke="#f59e0b" stroke-width="1.2" />
+            <line x1="25.5" y1="22.4" x2="21.6" y2="20" stroke="#f59e0b" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Ontstaan van een agglomeratie</h1>
+          <span class="brand-sub">Klas 3 &middot; H1 De Verenigde Staten in beeld</span>
+        </div>
+      </div>
+
+      <div class="mode-pills" role="group" aria-label="Kies modus">
+        <button type="button" class="mode-pill" id="modeDiscoverBtn" data-mode="discover" aria-pressed="true">
+          Ontdekken
+        </button>
+        <button type="button" class="mode-pill" id="modePracticeBtn" data-mode="practice" aria-pressed="false">
+          Oefenen
+        </button>
+      </div>
+
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="labelsToggleBtn" aria-pressed="true" title="Toon of verberg buitenrand-labels op de animatiekaart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          <span>Labels</span>
+        </button>
+        <a href="../index.html?klas=3" class="tool-btn back-link" aria-label="Terug naar startpagina Klas 3">
+          <span aria-hidden="true">&larr;</span>
+          <span>Startpagina</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         SPLIT-SCREEN WERKRUIMTE (~63% podium links | ~37% paneel rechts)
+         ================================================================= -->
+    <main class="workspace">
+      <!-- LINKERPodium -->
+      <section class="stage-col" aria-label="Interactieve kaartweergave">
+        <div class="stage-viewport">
+          <!-- Zwevende weergave-schakelaar linksboven -->
+          <div class="view-switcher" role="group" aria-label="Kies kaartweergave">
+            <button type="button" class="view-btn" id="viewAnimBtn" data-view="anim" aria-pressed="true">
+              Groei-animatie
+            </button>
+            <button type="button" class="view-btn" id="viewRealBtn" data-view="real" aria-pressed="false">
+              Echte kaart (VS)
+            </button>
+          </div>
+
+          <!-- A. Groei-animatie (HTML5 Canvas + SVG overlay) -->
+          <div id="animStageWrap" class="stage-pane">
+            <canvas id="aggloCanvas" aria-label="Kaartanimatie van de fictieve Amerikaanse regio Riverton in 4 fasen"></canvas>
+            <svg id="aggloOverlay" class="stage-svg-overlay" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactieve kaartlabels en klikzones"></svg>
+
+            <!-- Vaste kaartelementen: Titel, Noordpijl, Legenda, Schaalbalk -->
+            <div class="map-cartouche map-title-box" id="animTitleBox">
+              <span class="map-title-main">Riverton &mdash; Ontstaan van een agglomeratie</span>
+              <span class="map-title-year mono" id="animTitleYear">ca. 1880</span>
+            </div>
+
+            <div class="map-cartouche map-north" aria-label="Noordpijl: noorden is boven">
+              <svg viewBox="0 0 28 36" width="22" height="28" aria-hidden="true">
+                <text x="14" y="10" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#162521">N</text>
+                <polygon points="14,13 8.5,31 14,27" fill="#1f4539" />
+                <polygon points="14,13 19.5,31 14,27" fill="#cfc6b4" stroke="#1f4539" stroke-width="0.9" />
+              </svg>
+            </div>
+
+            <div class="map-cartouche map-legend" id="animLegend" aria-label="Legenda van de groei-animatie">
+              <div class="legend-heading">Legenda</div>
+              <div class="legend-grid">
+                <div class="legend-item"><span class="sw sw-cbd"></span>CBD / Downtown</div>
+                <div class="legend-item"><span class="sw sw-old"></span>Oude stadswijken</div>
+                <div class="legend-item"><span class="sw sw-suburb"></span>Suburbs / sprawl</div>
+                <div class="legend-item"><span class="sw sw-edge"></span>Edge city</div>
+                <div class="legend-item"><span class="sw sw-mun"></span>Gemeentegrens</div>
+                <div class="legend-item"><span class="sw sw-agglo"></span>Agglomeratie</div>
+                <div class="legend-item"><span class="sw sw-metro"></span>Stadsgewest</div>
+                <div class="legend-item"><span class="sw sw-arrow"></span>Pendelstroom</div>
+              </div>
+            </div>
+
+            <div class="map-cartouche map-scale" aria-label="Schaalbalk: 0 tot 10 kilometer">
+              <div class="scale-labels mono">
+                <span>0</span><span>5</span><span>10 km</span>
+              </div>
+              <div class="scale-bar-graphic" aria-hidden="true">
+                <span class="sb-dark"></span><span class="sb-light"></span>
+              </div>
+            </div>
+
+            <!-- Compacte statuspil tijdens Zoek & Klik -->
+            <div class="search-banner" id="searchBanner" hidden>
+              <span class="search-dot" aria-hidden="true"></span>
+              <span id="searchBannerText">Zoek &amp; Klik actief &mdash; labels zijn verborgen.</span>
+            </div>
+          </div>
+
+          <!-- B. Echte kaart (VS) met Leaflet -->
+          <div id="realStageWrap" class="stage-pane" hidden>
+            <div id="leafletMap" class="leaflet-host" aria-label="Interactieve kaart van echte agglomeraties en corridors"></div>
+
+            <!-- Fallback-melding bij offline of niet-ladende kaarttegels -->
+            <div class="map-fallback" id="mapFallback" hidden role="status">
+              <div class="fallback-card">
+                <p class="fallback-kicker">Geen live kaarttegels beschikbaar</p>
+                <h2 id="fallbackTitle">Kaartbeeld kon niet worden geladen</h2>
+                <p id="fallbackDesc">Controleer je internetverbinding. De semi-transparante grenzen van de geselecteerde regio blijven op het rooster hieronder zichtbaar, en de Groei-animatie werkt volledig offline.</p>
+                <svg id="fallbackSvg" class="fallback-svg" viewBox="0 0 600 320" aria-hidden="true"></svg>
+                <div class="fallback-actions">
+                  <button type="button" class="btn-primary btn-sm" id="retryMapBtn">Probeer opnieuw</button>
+                  <button type="button" class="btn-ghost btn-sm" id="fallbackToAnimBtn">Terug naar Groei-animatie</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 vaste kaartelementen op Echte kaart -->
+            <div class="map-cartouche map-title-box map-title-real" id="realTitleBox">
+              <span class="map-title-main" id="realTitleMain">Chicago &mdash; Centrale stad &amp; suburbs</span>
+              <span class="map-title-year mono" id="realScaleBadge">Regionaal</span>
+            </div>
+
+            <div class="map-cartouche map-north" aria-label="Noordpijl: noorden is boven">
+              <svg viewBox="0 0 28 36" width="22" height="28" aria-hidden="true">
+                <text x="14" y="10" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#162521">N</text>
+                <polygon points="14,13 8.5,31 14,27" fill="#1f4539" />
+                <polygon points="14,13 19.5,31 14,27" fill="#cfc6b4" stroke="#1f4539" stroke-width="0.9" />
+              </svg>
+            </div>
+
+            <div class="map-cartouche map-legend map-legend-real" id="realLegend" aria-label="Legenda van de echte kaart">
+              <div class="legend-heading">Legenda</div>
+              <div class="legend-stack" id="realLegendItems"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONDERSTE COMPACTE BEDIENINGSBALK (DOCK) -->
+        <div class="stage-dock">
+          <!-- Dock voor Groei-animatie -->
+          <div id="animDock" class="dock-content">
+            <div class="dock-top-row">
+              <!-- Live kengetallen-strookje -->
+              <div class="kpi-strip" aria-live="polite" aria-label="Live kengetallen">
+                <div class="kpi-chip">
+                  <span class="kpi-label">Inwoners in suburbs</span>
+                  <strong class="kpi-val mono" id="kpiSuburb">6%</strong>
+                </div>
+                <div class="kpi-chip">
+                  <span class="kpi-label">Bebouwd oppervlak</span>
+                  <strong class="kpi-val mono" id="kpiSurface">100</strong>
+                </div>
+                <div class="kpi-chip">
+                  <span class="kpi-label">Gem. woon-werk</span>
+                  <strong class="kpi-val mono" id="kpiCommute">2,4 km</strong>
+                </div>
+              </div>
+
+              <!-- 4 kaartlaag-chips -->
+              <div class="layer-chips" role="group" aria-label="Kaartlagen aan of uit">
+                <button type="button" class="layer-chip" data-layer="built" aria-pressed="true">
+                  <span class="chip-dot dot-built" aria-hidden="true"></span>Bebouwing
+                </button>
+                <button type="button" class="layer-chip" data-layer="municipal" aria-pressed="true">
+                  <span class="chip-dot dot-mun" aria-hidden="true"></span>Gemeentegrenzen
+                </button>
+                <button type="button" class="layer-chip" data-layer="boundaries" aria-pressed="true">
+                  <span class="chip-dot dot-agglo" aria-hidden="true"></span>Aggl. / Stadsgewest
+                </button>
+                <button type="button" class="layer-chip" data-layer="commute" aria-pressed="true">
+                  <span class="chip-dot dot-commute" aria-hidden="true"></span>Pendelstromen
+                </button>
+              </div>
+            </div>
+
+            <!-- Tijdlijn-balk -->
+            <div class="timeline-row">
+              <div class="transport-btns">
+                <button type="button" class="icon-btn icon-btn-play" id="playPauseBtn" aria-pressed="false" title="Speel tijdlijn af of pauzeer">
+                  <svg id="playIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <polygon points="7,4 20,12 7,20"></polygon>
+                  </svg>
+                  <svg id="pauseIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" hidden>
+                    <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+                    <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
+                  </svg>
+                  <span id="playPauseLabel">Speel af</span>
+                </button>
+                <button type="button" class="icon-btn" id="resetTimelineBtn" title="Zet tijdlijn terug naar 1880" aria-label="Reset tijdlijn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                    <polyline points="3 3 3 8 8 8"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="slider-wrap">
+                <div class="slider-meta">
+                  <span class="slider-edge mono">1880</span>
+                  <span class="slider-now mono" id="timelineYearLabel">1880 &middot; Fase 1</span>
+                  <span class="slider-edge mono">Heden</span>
+                </div>
+                <input type="range" id="timelineSlider" min="0" max="3" step="0.01" value="0" aria-label="Tijdlijn van 1880 tot heden" />
+              </div>
+
+              <div class="phase-btns" role="group" aria-label="Ga direct naar fase">
+                <button type="button" class="phase-btn" data-phase="0" aria-pressed="true">1</button>
+                <button type="button" class="phase-btn" data-phase="1" aria-pressed="false">2</button>
+                <button type="button" class="phase-btn" data-phase="2" aria-pressed="false">3</button>
+                <button type="button" class="phase-btn" data-phase="3" aria-pressed="false">4</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dock voor Echte kaart (VS) -->
+          <div id="realDock" class="dock-content" hidden>
+            <div class="real-dock-row">
+              <div class="preset-group" role="group" aria-label="Kies voorbeeldregio">
+                <button type="button" class="preset-btn" data-preset="chicago" aria-pressed="true">Chicago</button>
+                <button type="button" class="preset-btn" data-preset="los-angeles" aria-pressed="false">Los Angeles</button>
+                <button type="button" class="preset-btn" data-preset="boswash" aria-pressed="false">BosWash-corridor</button>
+                <button type="button" class="preset-btn" data-preset="randstad" aria-pressed="false">Amsterdam / Randstad</button>
+              </div>
+
+              <div class="real-dock-toggles">
+                <div class="basemap-toggle" role="group" aria-label="Achtergrondkaart">
+                  <button type="button" class="bm-btn" id="bmMapBtn" data-basemap="map" aria-pressed="true">Kaartbeeld</button>
+                  <button type="button" class="bm-btn" id="bmSatBtn" data-basemap="satellite" aria-pressed="false">Satellietbeeld</button>
+                </div>
+                <button type="button" class="layer-chip" id="realOverlayToggle" aria-pressed="true">
+                  <span class="chip-dot dot-agglo" aria-hidden="true"></span>Grenzen-overlay
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECHTER ZIJPANEEL (~37%) -->
+      <aside class="side-panel" aria-label="Uitleg en opdrachten">
+        <!-- INSTAPVRAAG (inductief-vragend, inklapbaar) -->
+        <details class="entry-question" id="entryQuestionBox" open>
+          <summary class="entry-summary">
+            <span class="entry-badge">Instapvraag</span>
+            <span class="entry-title-text">Waar houdt een grote stad op?</span>
+            <svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="entry-body">
+            <p class="entry-prompt">
+              &ldquo;Waar houdt een grote Amerikaanse stad eigenlijk op: bij het gemeentebord, waar de laatste woonwijk stopt, of waar mensen nog elke dag naartoe forenzen?&rdquo;
+            </p>
+            <button type="button" class="btn-amber-soft btn-sm" id="toggleEntryAnswerBtn" aria-expanded="false" aria-controls="entryAnswer">
+              Bekijk het antwoord
+            </button>
+            <div class="entry-answer" id="entryAnswer" hidden>
+              <strong>Dat hangt af van wat je bedoelt!</strong> Een <em>gemeentebord</em> is slechts een bestuurlijke grens. Kijk je waar de huizen fysiek ophouden, dan zie je de <strong>agglomeratie</strong>. Kijk je hoe ver mensen dagelijks pendelen, dan zie je het veel ruimere <strong>stadsgewest</strong>.
+            </div>
+          </div>
+        </details>
+
+        <!-- MODUS: ONTDEKKEN -->
+        <div id="discoverPanel" class="side-section">
+          <!-- Context: Groei-animatie -->
+          <div id="discoverAnimContent">
+            <div class="phase-card" id="phaseCard">
+              <div class="phase-meta">
+                <span class="phase-pill" id="phaseBadge">Fase 1 van 4</span>
+                <span class="phase-years mono" id="phaseYears">ca. 1880&ndash;1920</span>
+              </div>
+              <h2 class="phase-title" id="phaseTitle">Compacte centrale stad &amp; losse dorpen</h2>
+              <p class="phase-lead" id="phaseSummary"></p>
+              <ul class="phase-bullets" id="phaseBullets"></ul>
+              <div class="misconception-box" id="phaseMisconception"></div>
+            </div>
+
+            <div class="concepts-section">
+              <div class="section-head">
+                <h3>Kernbegrippen</h3>
+                <span class="hint-text">Klik op een label op de kaart of kies hieronder</span>
+              </div>
+              <div class="concept-chips" id="conceptChips" role="list"></div>
+              <div class="concept-detail" id="conceptDetail" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Context: Echte kaart (VS) -->
+          <div id="discoverRealContent" hidden>
+            <div class="phase-card real-info-card">
+              <div class="phase-meta">
+                <span class="phase-pill" id="realPresetScalePill">Regionaal schaalniveau</span>
+                <span class="phase-years mono" id="realPresetMeta">VS</span>
+              </div>
+              <h2 class="phase-title" id="realPresetTitle">Chicago</h2>
+              <p class="phase-lead" id="realPresetIntro"></p>
+              <div class="obs-block">
+                <h3>Waar let je op?</h3>
+                <ul class="phase-bullets" id="realPresetBullets"></ul>
+              </div>
+              <div class="tip-box" id="realPresetTip"></div>
+            </div>
+
+            <div class="compare-note">
+              <strong>Kaarttip:</strong> Schakel linksonder eens van <em>Kaartbeeld</em> naar <em>Satellietbeeld</em>. Op het satellietbeeld zie je direct het grijze, aaneengesloten bebouwde tapijt zonder dat gemeentegrenzen daar een muur omheen zetten.
+            </div>
+          </div>
+        </div>
+
+        <!-- MODUS: OEFENEN -->
+        <div id="practicePanel" class="side-section" hidden>
+          <div class="practice-subtabs" role="tablist" aria-label="Kies oefenvorm">
+            <button type="button" class="subtab-btn" role="tab" id="subtabFind" data-subtab="find" aria-selected="true" aria-controls="practiceFindPane">
+              Zoek &amp; Klik <span class="subtab-score mono" id="scoreFind">0/5</span>
+            </button>
+            <button type="button" class="subtab-btn" role="tab" id="subtabOrder" data-subtab="order" aria-selected="false" aria-controls="practiceOrderPane">
+              Oorzaak &rarr; Gevolg
+            </button>
+            <button type="button" class="subtab-btn" role="tab" id="subtabQuiz" data-subtab="quiz" aria-selected="false" aria-controls="practiceQuizPane">
+              Quiz <span class="subtab-score mono" id="scoreQuiz">0/6</span>
+            </button>
+          </div>
+
+          <div id="practiceFindPane" class="practice-pane" role="tabpanel" aria-labelledby="subtabFind"></div>
+          <div id="practiceOrderPane" class="practice-pane" role="tabpanel" aria-labelledby="subtabOrder" hidden></div>
+          <div id="practiceQuizPane" class="practice-pane" role="tabpanel" aria-labelledby="subtabQuiz" hidden></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Scripts (klassieke scripts, werkt direct via file:// én GitHub Pages) -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <script src="js/data.js"></script>
+  <script src="js/canvas-anim.js"></script>
+  <script src="js/real-map.js"></script>
+  <script src="js/practice.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -280,22 +280,37 @@
         </div>
 
         <!-- 2:1 Interactieve SVG-wereldkaart met noordpijl en dynamische schaalbalk -->
-        <div class="map-canvas-wrap" id="world-map-wrap">
-          <div class="map-canvas-inner" id="world-map-container"></div>
+        <div class="map-stage">
+          <div class="map-canvas-wrap" id="world-map-wrap">
+            <div class="map-canvas-inner" id="world-map-container"></div>
 
-          <!-- Cartografische noordpijl (rechtsboven) -->
-          <div class="map-north-arrow" aria-hidden="true" title="Noorden">
-            <span class="north-letter">N</span>
-            <svg width="16" height="22" viewBox="0 0 16 22">
-              <polygon points="8,1 14,19 8,15" fill="#1f4539" />
-              <polygon points="8,1 2,19 8,15" fill="#fcfaf5" stroke="#1f4539" stroke-width="1" />
-            </svg>
+            <!-- Cartografische noordpijl (rechtsboven) -->
+            <div class="map-north-arrow" aria-hidden="true" title="Noorden">
+              <span class="north-letter">N</span>
+              <svg width="16" height="22" viewBox="0 0 16 22">
+                <polygon points="8,1 14,19 8,15" fill="#1f4539" />
+                <polygon points="8,1 2,19 8,15" fill="#fcfaf5" stroke="#1f4539" stroke-width="1" />
+              </svg>
+            </div>
+
+            <!-- Dynamische schaalbalk (linksonder, bij benadering op de evenaar) -->
+            <div class="map-scale-bar" id="map-scale-bar" aria-label="Kaartschaal bij de evenaar">
+              <div class="scale-label" id="scale-bar-label">5.000 km</div>
+              <div class="scale-line" id="scale-bar-line"></div>
+            </div>
           </div>
+        </div>
 
-          <!-- Dynamische schaalbalk (linksonder, bij benadering op de evenaar) -->
-          <div class="map-scale-bar" id="map-scale-bar" aria-label="Kaartschaal bij de evenaar">
-            <div class="scale-label" id="scale-bar-label">5.000 km</div>
-            <div class="scale-line" id="scale-bar-line"></div>
+        <!-- Infobalk direct onder de kaart: live aflezing & compacte symboollegenda -->
+        <div class="map-footer-bar">
+          <div class="coord-readout">
+            <span class="coord-dot" aria-hidden="true"></span>
+            <span class="mono-note" id="map-projection-note">Hoogtedata: © OpenStreetMap-bijdragers / Terrarium DEM · Beweeg over de kaart voor hoogte in meters</span>
+          </div>
+          <div class="map-legend" id="map-overlay-legend">
+            <span class="legend-entry"><span class="legend-swatch swatch-plate"></span>Plaatgrens</span>
+            <span class="legend-entry"><span class="legend-swatch swatch-river"></span>Rivier / meer</span>
+            <span class="legend-entry"><span class="legend-swatch swatch-peak" aria-hidden="true"></span>Bergtop</span>
           </div>
         </div>
 
@@ -369,19 +384,6 @@
           <div class="legend-detail-box" id="population-legend-detail">
             <span class="legend-detail-swatch" id="population-detail-swatch"></span>
             <p class="legend-detail-info" id="population-legend-info">Klik op een klasse om landen van die grootte uit te lichten. Voor absolute aantallen gebruiken we cirkels in plaats van vlakkleuren, zodat grote maar lege landen (zoals Canada of Australië) niet onterecht drukker lijken dan kleine, drukbevolkte landen (zoals Bangladesh of Nederland).</p>
-          </div>
-        </div>
-
-        <!-- Onderbalk: Live aflezing & compacte symboollegenda -->
-        <div class="map-footer-bar">
-          <div class="coord-readout">
-            <span class="coord-dot" aria-hidden="true"></span>
-            <span class="mono-note" id="map-projection-note">Hoogtedata: © OpenStreetMap-bijdragers / Terrarium DEM · Beweeg over de kaart voor hoogte in meters</span>
-          </div>
-          <div class="map-legend" id="map-overlay-legend">
-            <span class="legend-entry"><span class="legend-swatch swatch-plate"></span>Plaatgrens</span>
-            <span class="legend-entry"><span class="legend-swatch swatch-river"></span>Rivier / meer</span>
-            <span class="legend-entry"><span class="legend-swatch swatch-peak" aria-hidden="true"></span>Bergtop</span>
           </div>
         </div>
       </section>

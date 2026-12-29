@@ -205,6 +205,12 @@ window.CURRICULUM_DATA = [
             note: 'Verken Downtown, de centrale stad en de suburbs rond Lake Michigan'
           },
           {
+            title: 'Ontstaan van een agglomeratie',
+            url: 'agglomeratie-ontstaan/index.html',
+            type: 'Animatie & kaart',
+            note: '4-fasen groei-animatie (CBD, suburbanisatie, agglomeratie, edge city & stadsgewest), echte kaarten/satellietbeelden (Chicago, LA, BosWash & Randstad), Zoek & Klik, Oorzaak → Gevolg en quiz (6 vragen)'
+          },
+          {
             title: 'Temperatuurverschillen & Factoren (VS)',
             url: 'vs-temperatuurfactoren/index.html',
             type: 'Interactieve kaart',

@@ -122,9 +122,9 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 58px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  min-height: 50px;
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .header-left {
@@ -200,13 +200,13 @@ button {
 
 .workspace-main {
   flex: 1;
-  padding: 14px 0 32px;
+  padding: 10px 0 28px;
 }
 
 .wm-workspace {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .card {
@@ -237,7 +237,7 @@ button {
 .wm-page-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 1.36rem;
   font-weight: 600;
   line-height: 1.15;
   color: var(--ink-primary);
@@ -589,7 +589,9 @@ button {
 }
 
 .map-frame:fullscreen .map-canvas-wrap {
-  max-height: calc(100vh - 210px);
+  width: min(100%, calc(max(320px, 100vh - 205px) * 2));
+  width: min(100%, calc(max(320px, 100dvh - 205px) * 2));
+  max-height: none;
 }
 
 .map-toolbar {
@@ -597,8 +599,8 @@ button {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 10px 14px;
+  gap: 8px 14px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--border-light);
   background: var(--bg-panel);
 }
@@ -704,12 +706,21 @@ button {
    4. WERELDKAART SVG, NOORDPIJL, SCHAALBALK & LAGEN
    ========================================================================== */
 
+.map-stage {
+  background: linear-gradient(180deg, #e8f0f4 0%, #dfeaf0 100%);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
 .map-canvas-wrap {
   position: relative;
   background-color: #b0d7ec;
   aspect-ratio: 2 / 1;
-  width: 100%;
+  width: min(100%, calc(max(260px, 100vh - 305px) * 2));
+  width: min(100%, calc(max(260px, 100dvh - 305px) * 2));
   overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(22, 39, 34, 0.10);
 }
 
 .map-canvas-inner {
@@ -1240,7 +1251,7 @@ button {
    ========================================================================== */
 
 .legend-panel {
-  padding: 14px 16px;
+  padding: 10px 14px;
   border-top: 1px solid var(--border-light);
   background: var(--bg-panel);
 }
@@ -1250,15 +1261,15 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 26px;
-  margin-bottom: 10px;
+  min-height: 22px;
+  margin-bottom: 7px;
   flex-wrap: wrap;
 }
 
 .legend-panel-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--ink-primary);
 }
@@ -1298,7 +1309,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 5px 8px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-xs);
   background: var(--bg-surface);
@@ -1359,9 +1370,9 @@ button {
 }
 
 .legend-detail-box {
-  margin-top: 10px;
-  padding: 9px 12px;
-  min-height: 42px;
+  margin-top: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1381,8 +1392,8 @@ button {
 
 .legend-detail-info {
   margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.44;
+  font-size: 0.79rem;
+  line-height: 1.38;
   color: var(--ink-secondary);
 }
 
@@ -1472,8 +1483,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 10px 16px;
+  gap: 8px 16px;
+  padding: 7px 14px;
   border-top: 1px solid var(--border-light);
   background: var(--bg-page);
   flex-wrap: wrap;
@@ -1869,6 +1880,13 @@ button {
 @media (max-width: 900px) {
   .legend-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .map-canvas-wrap {
+    width: 100%;
+    box-shadow: none;
   }
 }
 
