@@ -56,7 +56,7 @@
         'Groot verhang (> 5 m per km) vormt een smal V-dal (rivier), in tegenstelling tot een breed U-dal (gletsjer).',
         'Bij het verlaten van het gebergte blijft het grofste puin achter in een puinwaaier (en in het Bodenmeer).'
       ],
-      terms: ['Bovenloop', 'Verwering', 'Brongebied', 'Diepte-erosie & V-dal', 'Verhang', 'Puinwaaier']
+      terms: ['Bovenloop', 'Verwering', 'Brongebied', 'Diepte-erosie & V-dal', 'Waterval & terugschrijdende erosie', 'Verhang', 'Puinwaaier']
     },
     {
       index: 2,
@@ -159,7 +159,7 @@
       explanation: 'De waterscheiding is de hoogste lijn tussen twee stroomgebieden: regenwater dat links valt stroomt naar de Rijn, rechts naar een andere rivier.',
       detail: 'In het 3D-model zie je deze grens als de warm-amber lijn over de noordelijke, zuidelijke en Alpiene kammen. Alles binnen die lijn hoort bij het stroomgebied van de Rijn.',
       termKey: 'Waterscheiding',
-      camera: { azimuth: 0.25, elevation: 0.72, distance: 185, target: { x: -38, y: 14, z: -58 } }
+      camera: { azimuth: 0.25, elevation: 0.72, distance: 215, target: { x: -46, y: 14, z: -64 } }
     },
     {
       id: 'brongebied',
@@ -170,7 +170,7 @@
       explanation: 'Hoog in het Gotthardmassief ontspringt de Rijn uit smeltende gletsjers, sneeuwvelden en bergmeren.',
       detail: 'De Voorrijn (Tomasee) en Achterrijn vormen samen de Alpenrijn. In dit brongebied begint het water zijn 1.233 kilometer lange reis richting de Noordzee.',
       termKey: 'Brongebied',
-      camera: { azimuth: 1.50, elevation: 0.34, distance: 92, target: { x: -130, y: 27, z: 4 } }
+      camera: { azimuth: 1.50, elevation: 0.34, distance: 102, target: { x: -176, y: 29, z: 4 } }
     },
     {
       id: 'vdal',
@@ -181,7 +181,7 @@
       explanation: 'Door het grote verhang schuurt het snelstromende bergwater een smal, steil V-vormig dal uit.',
       detail: 'Stenen en grof grind rollen over de rivierbodem en schuren deze verticaal uit (diepte-erosie). Tegelijk verweren de hellingen, waardoor de karakteristieke V-vorm ontstaat.',
       termKey: 'Diepte-erosie & V-dal',
-      camera: { azimuth: 1.50, elevation: 0.36, distance: 108, target: { x: -112, y: 22, z: 4 } }
+      camera: { azimuth: 1.50, elevation: 0.36, distance: 112, target: { x: -156, y: 23, z: 4 } }
     },
     {
       id: 'puinwaaier',
@@ -192,7 +192,7 @@
       explanation: 'Aan de voet van het gebergte neemt het verhang abrupt af, waardoor grof grind en keien waaiervormig bezinken.',
       detail: 'Zodra de snelstromende bergrivier een breder, vlakker dal bereikt, verliest het water transportkracht. Het zwaarste gesteente blijft als eerste liggen.',
       termKey: 'Puinwaaier',
-      camera: { azimuth: -0.22, elevation: 0.38, distance: 86, target: { x: -86, y: 12, z: -2 } }
+      camera: { azimuth: -0.22, elevation: 0.38, distance: 92, target: { x: -132, y: 14, z: -2 } }
     },
     {
       id: 'bodensee',
@@ -201,9 +201,20 @@
       sectionIdx: 1,
       locationLabel: 'Grens CH / D / A · Natuurlijke sedimentval',
       explanation: 'In dit grote Alpenmeer valt de stroomsnelheid van de jonge Rijn tijdelijk sterk terug, waardoor grof grind en zand direct bezinken.',
-      detail: 'Het Bodenmeer werkt als een filter: het water stroomt er helder weer uit en vervolgt zijn weg via de Rijnknie bij Bazel richting het Duitse heuvelland.',
+      detail: 'Het Bodenmeer werkt als een filter: het water stroomt er helder weer uit richting de waterval bij Schaffhausen en de Rijnknie bij Bazel.',
       termKey: 'Sedimentatie (afzetting)',
-      camera: { azimuth: 0.18, elevation: 0.48, distance: 78, target: { x: -82, y: 12, z: -4 } }
+      camera: { azimuth: 0.18, elevation: 0.48, distance: 84, target: { x: -116, y: 14, z: -4 } }
+    },
+    {
+      id: 'waterval',
+      title: 'Waterval (Schaffhausen)',
+      zone: 'bovenloop',
+      sectionIdx: 1,
+      locationLabel: 'Rheinfall · Harde kalklaag boven zachter gesteente',
+      explanation: 'Waar de rivier van een harde gesteentelaag over een zachtere laag stroomt, slijt het zachte gesteente sneller uit en ontstaat een steile waterval.',
+      detail: 'Het vallende water graaft een diep kolkgat en holt het zachte gesteente onder de rand uit (ondermijning). De overhangende harde rots breekt af, waardoor de waterval langzaam stroomopwaarts terugtrekt.',
+      termKey: 'Waterval & terugschrijdende erosie',
+      camera: { azimuth: 0.46, elevation: 0.32, distance: 48, target: { x: -94, y: 14, z: 0 } }
     },
     {
       id: 'zijrivier-moezel',
@@ -214,7 +225,7 @@
       explanation: 'Grote zijrivieren zoals de Moezel en Main voeren regenwater uit naburige heuvelgebieden aan naar de Rijn.',
       detail: 'Bij elke samenvloeiing neemt het debiet (de waterafvoer in m³/s) van de hoofdrivier toe en wordt de riviergeul breder en dieper.',
       termKey: 'Zijrivier',
-      camera: { azimuth: 0.44, elevation: 0.46, distance: 96, target: { x: -46, y: 9, z: -36 } }
+      camera: { azimuth: 0.44, elevation: 0.46, distance: 102, target: { x: -50, y: 9, z: -40 } }
     },
     {
       id: 'zijrivier-main',
@@ -225,7 +236,7 @@
       explanation: 'Vanuit het Duitse middelgebergte stroomt de Main naar de Rijn en maakt onderdeel uit van het stroomstelsel.',
       detail: 'Omdat zijrivieren in Duitsland en Frankrijk vooral door regenwater worden gevoed, krijgt de Rijn vanaf de middenloop zijn gemengde karakter.',
       termKey: 'Stroomstelsel',
-      camera: { azimuth: -0.48, elevation: 0.46, distance: 96, target: { x: -54, y: 9, z: 36 } }
+      camera: { azimuth: -0.48, elevation: 0.46, distance: 102, target: { x: -60, y: 9, z: 40 } }
     },
     {
       id: 'meander',
@@ -236,18 +247,18 @@
       explanation: 'In de buitenbocht schuurt snel water de oever weg (stootoever); in de luwe binnenbocht bezinkt zand (glij-oever).',
       detail: 'Door dit verschil tussen zijdelingse erosie en sedimentatie worden rivierbochten steeds ruimer en kronkeliger — dit noemen we meanderen.',
       termKey: 'Stootoever & glij-oever',
-      camera: { azimuth: 0.14, elevation: 0.50, distance: 92, target: { x: -20, y: 6, z: 14 } }
+      camera: { azimuth: 0.14, elevation: 0.50, distance: 96, target: { x: -16, y: 6, z: 16 } }
     },
     {
       id: 'hoefijzermeer',
-      title: 'Hoefijzermeer',
+      title: 'Hoefijzermeer (3D)',
       zone: 'middenloop',
       sectionIdx: 2,
       locationLabel: 'Middenloop · Afgesneden rivierlus',
       explanation: 'Wanneer de rivier bij hoogwater een smalle meanderhals doorbreekt, blijft de oude bocht achter als stilstaand meer.',
-      detail: 'De ingangen van de oude rivierbocht slibben dicht met zand en klei. Zo ontstaat een kenmerkend boogvormig hoefijzermeer (oude Rijnarm) in het rivierdal.',
+      detail: 'Gebruik de knop hieronder om de 3 fasen (Meander → Doorbraak → Hoefijzermeer) direct in het 3D-landschap af te spelen!',
       termKey: 'Hoefijzermeer',
-      camera: { azimuth: 0.48, elevation: 0.50, distance: 78, target: { x: 14, y: 4.5, z: -44 } }
+      camera: { azimuth: 0.18, elevation: 0.62, distance: 98, target: { x: 26, y: 4.5, z: -26 } }
     },
     {
       id: 'splitsing',
@@ -259,7 +270,7 @@
       explanation: 'In het vlakke Nederlandse laagland vertraagt de Rijn sterk en splitst zich in meerdere grote rivierarmen.',
       detail: 'Het verhang is hier kleiner dan 10 cm per kilometer. De rivier vervoert vrijwel alleen nog fijn zand, klei en slib en zet dit geleidelijk af.',
       termKey: 'Benedenloop',
-      camera: { azimuth: 0.25, elevation: 0.46, distance: 102, target: { x: 86, y: 3, z: 2 } }
+      camera: { azimuth: 0.25, elevation: 0.46, distance: 110, target: { x: 124, y: 3, z: 2 } }
     },
     {
       id: 'uiterwaard',
@@ -271,7 +282,7 @@
       explanation: 'Tussen de rivier en de winterdijk ligt de uiterwaard. Bij hoogwater mag dit gebied onderlopen om het achterland te beschermen.',
       detail: 'Vroeger zette de rivier bij overstromingen grover zand direct langs de oevers af (oeverwallen) en fijnere klei verder weg in de lagere komgronden.',
       termKey: 'Uiterwaard & winterdijk',
-      camera: { azimuth: -0.26, elevation: 0.36, distance: 82, target: { x: 108, y: 2.5, z: 18 } }
+      camera: { azimuth: -0.26, elevation: 0.36, distance: 90, target: { x: 152, y: 2.5, z: 18 } }
     },
     {
       id: 'delta',
@@ -283,7 +294,7 @@
       explanation: 'Waar de rivier in de rustige zee uitmondt valt de stroming stil en vormt bezinkend slib een waaier van eilanden en geulen.',
       detail: 'Gedurende duizenden jaren hebben de Rijn en Maas miljarden tonnen zand en klei aangevoerd, waardoor een groot deel van West-Nederland is opgebouwd.',
       termKey: 'Delta (riviermonding)',
-      camera: { azimuth: 0.48, elevation: 0.46, distance: 102, target: { x: 146, y: 2, z: 2 } }
+      camera: { azimuth: 0.48, elevation: 0.46, distance: 112, target: { x: 196, y: 2, z: 2 } }
     },
     {
       id: 'sedimentpluim',
@@ -295,7 +306,7 @@
       explanation: 'Het allerfijnste slib zweeft het verst mee en bezinkt pas op de ondiepe bodem van de Noordzee.',
       detail: 'Zo zie je langs de hele rivier een perfecte sortering van groot naar klein: keien in de Alpen -> grind/zand in Duitsland -> klei en slib bij de Noordzee.',
       termKey: 'Sedimentatie (afzetting)',
-      camera: { azimuth: 0.78, elevation: 0.40, distance: 104, target: { x: 168, y: 1.5, z: 0 } }
+      camera: { azimuth: 0.78, elevation: 0.40, distance: 112, target: { x: 222, y: 1.5, z: 0 } }
     },
     // Gekanaliseerde benedenloop hotspots (alleen zichtbaar in Gekanaliseerd-modus)
     {
@@ -308,7 +319,7 @@
       explanation: 'De rivier is rechtgetrokken, versmald en vastgelegd met betonnen kades, kribben en een stuw voor snelle, betrouwbare binnenvaart.',
       detail: 'Omdat bochten zijn afgesneden is de rivier korter en steiler geworden. Het water stroomt veel sneller en schuurt de eigen rivierbodem dieper uit (bodemerosie).',
       termKey: 'Kanalisatie (rechttrekken)',
-      camera: { azimuth: 0.36, elevation: 0.46, distance: 112, target: { x: 104, y: 2.5, z: 2 } }
+      camera: { azimuth: 0.36, elevation: 0.46, distance: 120, target: { x: 148, y: 2.5, z: 2 } }
     },
     {
       id: 'kanalisatie-dijk',
@@ -320,7 +331,7 @@
       explanation: 'Door hoge dijken strak naast de rivier te bouwen is er geen bergingsruimte meer: bij veel regen of smeltwater stijgt het water razendsnel.',
       detail: 'Bij een piekafvoer (probeer februari op de seizoensschuif!) komt het water gevaarlijk hoog tegen de kruin van de dijk te staan, wat de kans op dijkdoorbraken vergroot.',
       termKey: 'Piekafvoer & overstromingsrisico',
-      camera: { azimuth: -0.25, elevation: 0.36, distance: 86, target: { x: 124, y: 2.8, z: 8 } }
+      camera: { azimuth: -0.25, elevation: 0.36, distance: 92, target: { x: 170, y: 2.8, z: 8 } }
     },
     {
       id: 'kanalisatie-bodem',
@@ -332,7 +343,7 @@
       explanation: 'De afgedamde zijtakken zijn drooggelegd voor rechte landbouwpercelen en bebouwing. Door ontwatering klinkt de bodem in en zakt het land onder rivierniveau.',
       detail: 'De gekanaliseerde rivier ligt nu letterlijk hoger dan het achterland. Bovendien verdwijnen natte natuurgebieden en krijgt het land geen vruchtbare laag rivierklei meer.',
       termKey: 'Bodemdaling (inklinking)',
-      camera: { azimuth: 0.42, elevation: 0.42, distance: 98, target: { x: 106, y: 2.0, z: -26 } }
+      camera: { azimuth: 0.42, elevation: 0.42, distance: 104, target: { x: 152, y: 2.0, z: -26 } }
     },
     {
       id: 'kanalisatie-monding',
@@ -344,7 +355,7 @@
       explanation: 'Door de hoge stroomsnelheid in het rechte kanaal bezinkt slib nauwelijks nog in de delta, maar wordt het rechtstreeks ver de Noordzee in gespoeld.',
       detail: 'Hierdoor groeit de natuurlijke kustdelta niet meer mee met de zeespiegelstijging en moet de havenmonding voortdurend worden gebaggerd.',
       termKey: 'Ruimte voor de Rivier',
-      camera: { azimuth: 0.68, elevation: 0.42, distance: 104, target: { x: 158, y: 2.0, z: 2 } }
+      camera: { azimuth: 0.68, elevation: 0.42, distance: 110, target: { x: 212, y: 2.0, z: 2 } }
     }
   ];
 
@@ -353,50 +364,50 @@
     overzicht: {
       label: 'Overzicht',
       hint: 'Volledig 3D-stroomgebied van Alpen tot Noordzee (1)',
-      azimuth: 0.18,
-      elevation: 0.54,
-      distance: 428,
-      target: { x: -46, y: 10, z: 4 }
+      azimuth: 0.16,
+      elevation: 0.56,
+      distance: 495,
+      target: { x: -16, y: 8, z: 4 }
     },
     bovenloop: {
       label: 'Bovenloop',
-      hint: 'Zicht dalopwaarts de Zwitserse Alpen en het V-dal in (2)',
-      azimuth: 1.50,
+      hint: 'Zicht op de Zwitserse Alpen, V-dal, Bodensee en waterval bij Schaffhausen (2)',
+      azimuth: 1.48,
       elevation: 0.36,
-      distance: 108,
-      target: { x: -112, y: 22, z: 4 }
+      distance: 118,
+      target: { x: -128, y: 20, z: 2 }
     },
     middenloop: {
       label: 'Middenloop',
-      hint: 'Brede vallei met 4 uitgesproken meanders, zijrivieren en hoefijzermeer (3)',
+      hint: 'Ruime vallei met meanders, zijrivieren en dynamische Ω-meander (3)',
       azimuth: 0.14,
       elevation: 0.56,
-      distance: 158,
-      target: { x: -8, y: 5, z: -2 }
+      distance: 175,
+      target: { x: 12, y: 5, z: -6 }
     },
     benedenloop: {
       label: 'Benedenloop',
       hint: 'Ruim Nederlands laagland, meanderende Waal, delta of gekanaliseerd (4)',
       azimuth: 0.36,
       elevation: 0.50,
-      distance: 156,
-      target: { x: 116, y: 2.5, z: 2 }
+      distance: 168,
+      target: { x: 158, y: 2.5, z: 2 }
     },
     waterscheiding: {
       label: 'Stroomgebied',
       hint: 'Hoog overzicht van het hele stroomgebied en alle zijrivieren (5)',
       azimuth: -0.04,
       elevation: 0.94,
-      distance: 365,
-      target: { x: 0, y: 8, z: 0 }
+      distance: 445,
+      target: { x: 18, y: 8, z: 0 }
     },
     lengteprofiel: {
       label: 'Lengteprofiel',
       hint: 'Zijaanzicht van het hoogteverloop van Alpen (links) tot zee (rechts) (6)',
       azimuth: 0.02,
       elevation: 0.20,
-      distance: 385,
-      target: { x: 2, y: 10, z: 4 }
+      distance: 465,
+      target: { x: 18, y: 10, z: 4 }
     }
   };
 
@@ -481,6 +492,13 @@
       hotspotId: 'vdal',
       def: 'Het verticaal uitschuren van de rivierbodem door snelstromend water en stenen, waardoor een scherp V-vormig dal ontstaat.',
       extra: 'In tegenstelling tot een breed U-dal van een gletsjer snijdt een bergrivier zich smal en diep in het gesteente in.'
+    },
+    'Waterval & terugschrijdende erosie': {
+      section: 1,
+      level: 'onderbouw',
+      hotspotId: 'waterval',
+      def: 'Een steile sprong in de rivier waar hard gesteente boven zacht gesteente ligt; doordat het zachte gesteente sneller wegslijt, schuift de waterval langzaam stroomopwaarts op.',
+      extra: 'Bij de waterval van Schaffhausen (Rheinfall) holt vallend water in het kolkgat het zachte gesteente uit (ondermijning), waarna de overhangende kalklaag afbreekt.'
     },
     'Verhang': {
       section: 4,

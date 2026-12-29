@@ -147,7 +147,7 @@ window.CURRICULUM_DATA = [
             title: 'Loop van de rivier 3D (Stroomgebied van de Rijn)',
             url: 'rivier-stroomgebied-3d/index.html',
             type: '3D-model',
-            note: 'Van Alpen tot Noordzee: waterscheiding, Bodensee, meanders & hoefijzermeer, natuurlijke delta vs. gekanaliseerd, verval & verhang berekenen, Meander- & Rivierbalans-lab en oefenvragen'
+            note: 'Verlengde Rijn (Alpen → Noordzee): waterscheiding, Bodensee, waterval bij Schaffhausen (+ doorsnede-lab), interactieve 3D meander → hoefijzermeer animatie, delta vs. gekanaliseerd, verval & verhang en 9 oefenvragen'
           },
           {
             title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',

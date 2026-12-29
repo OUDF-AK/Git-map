@@ -138,9 +138,25 @@ main{max-width:1540px;margin:0 auto;padding:12px 16px 32px}
   background:var(--accent-soft);border-left:3px solid var(--accent);
   padding:7px 10px;border-radius:0 8px 8px 0;font-size:.87rem;line-height:1.42;color:#17322a;
 }
-.sb-desc .extra{
+.vuistregel-wrap{display:flex;flex-direction:column;gap:6px}
+.vuistregel-box{
   background:#fff7e0;border-left:3px solid #d97706;
-  padding:7px 10px;border-radius:0 8px 8px 0;font-size:.85rem;line-height:1.4;color:#4a3306;
+  padding:6px 10px;border-radius:0 8px 8px 0;font-size:.84rem;line-height:1.38;color:#4a3306;
+}
+.vuistregel-lijst{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.vuistregel-lijst li{display:flex;align-items:baseline;gap:6px}
+.vuistregel-lijst .vr-pijl{font-weight:800;color:#b45309;flex:none}
+.extra-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 10px;border-radius:8px;border:1px solid #e6b86a;
+  background:#fff8ea;color:#744b07;font:700 .83rem/1.25 var(--font-display);
+  text-align:left;transition:background .14s ease,border-color .14s ease;
+}
+.extra-btn:hover{background:#fef0d1;border-color:#d97706}
+.extra-btn[aria-expanded="true"]{background:#fdf2e6;border-color:#d97706}
+.extra-btn .extra-ico{
+  flex:none;width:18px;height:18px;border-radius:999px;
+  background:#d97706;color:#fff;font:800 .82rem/18px var(--font-display);text-align:center;
 }
 .sb-foot{
   padding:9px 14px;border-top:1px solid var(--line);background:var(--surface-solid);
@@ -529,6 +545,19 @@ footer{
       <div class="sb-body">
         <div class="sb-desc" id="stapTekst"></div>
 
+        <div class="vuistregel-wrap">
+          <button type="button" class="extra-btn" id="btnVuistregel" aria-expanded="false" aria-controls="vuistregelBox">
+            <span id="lblVuistregel">Vuistregel neerslag</span>
+            <span class="extra-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="vuistregel-box" id="vuistregelBox" hidden>
+            <ul class="vuistregel-lijst">
+              <li><span class="vr-pijl" aria-hidden="true">→</span><span><b>stijgende lucht</b> koelt af, dus komt er <b>neerslag</b></span></li>
+              <li><span class="vr-pijl" aria-hidden="true">→</span><span><b>dalende lucht</b> warmt op, dus is er <b>droogte</b></span></li>
+            </ul>
+          </div>
+        </div>
+
         <div class="kpi-grid" aria-label="Neerslagverdeling (schema)">
           <div class="kpi">
             <span class="kpi-lbl">Loefzijde (neerslag)</span>
@@ -586,7 +615,7 @@ footer{
             </div>
             <div class="check-stack">
               <label class="check-row" for="extra">
-                <span>Extra verdieping tonen (condensatie)</span>
+                <span>Vuistregel neerslag tonen</span>
                 <input type="checkbox" id="extra">
               </label>
               <label class="check-row" for="pauze">
@@ -735,7 +764,7 @@ footer{
 
 /* ---------- Instellingen voor de docent ---------- */
 const INSTELLINGEN = {
-  // Zet op true om de extra verdieping (condensatie/wolkvorming) standaard aan te hebben.
+  // Zet op true om de vuistregel neerslag standaard open te tonen.
   extraUitlegStandaardAan: false,
   // Landschapsfoto's (CC0 1.0 via Wikimedia Commons), lokaal opgeslagen in img/.
   fotoAtacama: 'img/atacama.jpg',
@@ -759,7 +788,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 /* ---------- Begrippen ---------- */
 // bron: 'boek'   = kernbegrip
 //       'uitleg' = toelichting
-//       'extra'  = verdieping (alleen zichtbaar met "Extra verdieping tonen")
 const BEGRIPPEN = {
   loefzijde: { naam: 'loefzijde', bron: 'boek',
     def: 'De windkant van een gebergte.',
@@ -777,12 +805,9 @@ const BEGRIPPEN = {
     def: 'Wind die van zee naar het land waait.', plus: '' },
   westenwinden: { naam: 'westenwinden', bron: 'uitleg',
     def: 'Winden die uit het westen waaien.',
-    plus: 'Ten zuiden van 40° Z.B. overheersen westenwinden.' },
-  condensatie: { naam: 'condensatie', bron: 'extra',
-    def: 'Waterdamp (onzichtbaar water in de lucht) wordt vloeibaar water.',
-    plus: 'Zo ontstaan wolken. Dit is extra verdieping naast de basisuitleg.' }
+    plus: 'Ten zuiden van 40° Z.B. overheersen westenwinden.' }
 };
-const BRONLABEL = { boek: 'kernbegrip', uitleg: 'toelichting', extra: 'extra verdieping' };
+const BRONLABEL = { boek: 'kernbegrip', uitleg: 'toelichting' };
 
 /* ---------- Toestand van de pagina ---------- */
 const state = {
@@ -1476,8 +1501,7 @@ const STAPPEN = [
                  <p>Kijk naar de kleur van de pijl: van rood (warmer) naar blauw (kouder).</p>` },
   { kort: 'Neerslag', titel: 'Stuwingsneerslag aan de loefzijde',
     tekst: r => `<p>De afgekoelde lucht brengt neerslag. Neerslag die ontstaat door stijgende lucht tegen een gebergte, noem je [[stuwingsregen]] (ook wel <b>stuwingsneerslag</b> genoemd).</p>
-                 <p>Aan de loefzijde (de ${r.kant}) is het dus nat.</p>
-                 ${state.extra ? '<p class="extra"><b>Extra verdieping:</b> de koude lucht kan minder waterdamp vasthouden. De waterdamp wordt vloeibaar water: [[condensatie]]. Zo ontstaan de wolken.</p>' : ''}` },
+                 <p>Aan de loefzijde (de ${r.kant}) is het dus nat.</p>` },
   { kort: 'Dalen', titel: 'Aan de lijzijde daalt de lucht',
     tekst: r => `<p>Aan de andere kant van het gebergte ligt de [[lijzijde]]. Dat is de kant die uit de wind ligt. Hier is dat de ${r.anders}.</p>
                  <p>De lucht <b>daalt</b> daar en wordt <b>warmer</b>. Kijk naar de pijl: van blauw naar rood.</p>` },
@@ -1496,6 +1520,8 @@ function renderStap() {
   $('#stapNr').textContent = `Stap ${state.step} van ${STAPPEN.length}`;
   $('#stapTitel').textContent = st.titel;
   $('#stapTekst').innerHTML = fmt(st.tekst(r));
+  const vr = $('.vuistregel-wrap');
+  if (vr) vr.hidden = state.step < 3;
   $$('#tijdlijn button').forEach((b, i) => {
     if (i + 1 === state.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     b.classList.toggle('gedaan', i + 1 < state.step);
@@ -1562,7 +1588,20 @@ $('#pauze').addEventListener('change', e => setPaused(e.target.checked));
 $('#bPauze').addEventListener('click', () => setPaused(!state.paused));
 $('#bBegrippen').addEventListener('click', () => $('#begrippenblok').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
 $('#bVragen').addEventListener('click', () => $('#vragenblok').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
-$('#extra').addEventListener('change', e => { state.extra = e.target.checked; renderStap(); bouwBegrippen(); });
+function setVuistregel(aan) {
+  state.extra = !!aan;
+  const btn = $('#btnVuistregel'), box = $('#vuistregelBox'), lbl = $('#lblVuistregel'), chk = $('#extra');
+  if (btn) {
+    btn.setAttribute('aria-expanded', state.extra ? 'true' : 'false');
+    const ico = btn.querySelector('.extra-ico');
+    if (ico) ico.textContent = state.extra ? '−' : '+';
+  }
+  if (lbl) lbl.textContent = state.extra ? 'Verberg vuistregel neerslag' : 'Vuistregel neerslag';
+  if (box) box.hidden = !state.extra;
+  if (chk) chk.checked = state.extra;
+}
+$('#btnVuistregel').addEventListener('click', () => setVuistregel(!state.extra));
+$('#extra').addEventListener('change', e => setVuistregel(e.target.checked));
 
 function wisUitkomst() {
   const u = $('#uitkomst'); u.classList.remove('vol');
@@ -1765,7 +1804,6 @@ function bouwBegrippen() {
   const open = new Set($$('.begrip > button[aria-expanded="true"]', box).map(b => b.dataset.k));
   box.textContent = '';
   Object.entries(BEGRIPPEN).forEach(([k, b]) => {
-    if (b.bron === 'extra' && !state.extra) return;
     const wrap = document.createElement('div'); wrap.className = 'begrip';
     const id = 'bg-' + k.replace(/\W/g, '');
     wrap.innerHTML = `<button type="button" data-k="${k}" aria-expanded="${open.has(k)}" aria-controls="${id}">${b.naam}</button>
@@ -3120,7 +3158,7 @@ function start() {
   if (hash.get('stijl') === 'realistisch') { state.style = 'realistisch'; $('input[name="stijl"][value="realistisch"]').checked = true; }
   if (hash.get('hoogte')) { state.h = clamp((+hash.get('hoogte') || 80) / 100, 0.35, 1); $('#hoogte').value = Math.round(state.h * 100); }
   if (hash.get('stap')) state.step = clamp(+hash.get('stap') || 1, 1, 6);
-  if (state.extra) $('#extra').checked = true;
+  setVuistregel(state.extra);
   if (state.paused) setPaused(true);
   $('#hoogteTekst').textContent = hoogteTekst(state.h);
   $('#hoogte').setAttribute('aria-valuetext', hoogteTekst(state.h));

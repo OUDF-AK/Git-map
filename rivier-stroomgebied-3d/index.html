@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261227a" />
+  <link rel="stylesheet" href="css/style.css?v=20261229a" />
   <link rel="stylesheet" href="css/draw3d.css?v=20261224a" />
 </head>
 <body>
@@ -145,6 +145,21 @@
           </div>
         </div>
 
+        <!-- Dynamische 3D-animatie: Meander -> Hoefijzermeer -->
+        <div class="control-box meander-3d-box" id="meander-3d-box">
+          <div class="control-row">
+            <span class="control-label">Meander &rarr; Hoefijzermeer (3D)</span>
+            <span class="control-val" id="meander-stage-badge">1. Meander</span>
+          </div>
+          <div class="mode-switch-group meander-stage-group" role="group" aria-label="Kies fase van het hoefijzermeer in 3D">
+            <button type="button" id="btn-meander-s0" class="seg-btn active" aria-pressed="true">1. Meander</button>
+            <button type="button" id="btn-meander-s1" class="seg-btn" aria-pressed="false">2. Doorbraak</button>
+            <button type="button" id="btn-meander-s2" class="seg-btn" aria-pressed="false">3. Meer</button>
+          </div>
+          <button type="button" id="btn-meander-play-3d" class="meander-play-3d-btn">&#9654; Animeer in 3D</button>
+          <p id="meander-3d-note" class="meander-3d-note">Het water stroomt door de grote &Omega;-lus. Erosie in de buitenbochten maakt de meanderhals steeds smaller.</p>
+        </div>
+
         <!-- Interactieve rivierschuif + miniatuur lengteprofiel -->
         <div class="control-box">
           <div class="control-row">
@@ -202,7 +217,7 @@
             <span aria-hidden="true">&rarr;</span>
           </button>
           <button type="button" id="btn-open-river-lab" class="profile-calc-cta lab-cta">
-            <span>Lab: Meander-groei &amp; Rivierbalans</span>
+            <span>Lab: Meander, Waterval &amp; Balans</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
@@ -272,6 +287,7 @@
       <p id="popup-text" class="popup-text"></p>
       <div id="popup-details" class="popup-details"></div>
       <div class="popup-footer">
+        <button type="button" id="popup-action-btn" class="popup-action-btn hidden"></button>
         <button type="button" id="popup-term-btn" class="glossary-jump-btn">Bekijk in begrippenlijst &rarr;</button>
       </div>
     </section>
@@ -359,9 +375,9 @@
           <button type="button" id="quiz-close" class="mini-btn" aria-label="Sluiten">&times;</button>
         </div>
         <div class="quiz-tabs-bar" role="tablist" aria-label="Kies type oefening">
-          <button type="button" class="quiz-tab-btn is-active" data-quiz-tab="concept" role="tab" aria-selected="true">Begripsvragen (8)</button>
+          <button type="button" class="quiz-tab-btn is-active" data-quiz-tab="concept" role="tab" aria-selected="true">Begripsvragen (9)</button>
           <button type="button" class="quiz-tab-btn" data-quiz-tab="profile" role="tab" aria-selected="false">Rekenen: Verval &amp; Verhang (5)</button>
-          <button type="button" class="quiz-tab-btn" data-quiz-tab="lab" role="tab" aria-selected="false">Lab: Meander &amp; Rivierbalans</button>
+          <button type="button" class="quiz-tab-btn" data-quiz-tab="lab" role="tab" aria-selected="false">Lab: Meander, Waterval &amp; Balans</button>
         </div>
         <div class="quiz-progress-track" aria-hidden="true">
           <div id="quiz-progress-bar" class="quiz-progress-bar" style="width: 16.6%;"></div>
@@ -447,16 +463,16 @@
 
   <!-- Modulaire 3D-simulatiebestanden -->
   <script src="js/noise.js?v=20261224b"></script>
-  <script src="js/data.js?v=20261227b"></script>
+  <script src="js/data.js?v=20261229a"></script>
   <script src="js/textures.js?v=20261221c"></script>
-  <script src="js/terrain.js?v=20261224c"></script>
-  <script src="js/river.js?v=20261224c"></script>
-  <script src="js/landscape.js?v=20261224c"></script>
-  <script src="js/processes.js?v=20261226a"></script>
-  <script src="js/camera.js?v=20261224b"></script>
-  <script src="js/hotspots.js?v=20261227c"></script>
+  <script src="js/terrain.js?v=20261229a"></script>
+  <script src="js/river.js?v=20261229a"></script>
+  <script src="js/landscape.js?v=20261229a"></script>
+  <script src="js/processes.js?v=20261229a"></script>
+  <script src="js/camera.js?v=20261229a"></script>
+  <script src="js/hotspots.js?v=20261229a"></script>
   <script src="js/draw3d.js?v=20261224a"></script>
-  <script src="js/app.js?v=20261224b"></script>
-  <script src="js/quiz.js?v=20261227a"></script>
+  <script src="js/app.js?v=20261229a"></script>
+  <script src="js/quiz.js?v=20261229b"></script>
 </body>
 </html>

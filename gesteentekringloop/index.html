@@ -1917,6 +1917,12 @@
               <stop offset="58%" stop-color="#ea580c" />
               <stop offset="100%" stop-color="#c2410c" />
             </linearGradient>
+            <linearGradient id="c_lavaFlowGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="28%" stop-color="#f97316" />
+              <stop offset="68%" stop-color="#c2410c" />
+              <stop offset="100%" stop-color="#3c4147" />
+            </linearGradient>
             <clipPath id="c_sceneClip">
               <rect x="0" y="0" width="960" height="560" rx="10" />
             </clipPath>
@@ -1981,10 +1987,18 @@
               <path d="M242 524 Q330 510 418 530 T576 520 T690 534" stroke="#8f4c2f" stroke-width="12" opacity="0.58" />
             </g>
 
-            <!-- Magmakamer -->
+            <!-- Magmakamer & kraterpijp -->
             <path d="M158 170 L176 170 L182 426 L152 426 Z" fill="url(#c_lavaPipeGrad)" opacity="0.92" />
             <path d="M0 442 Q44 416 118 418 Q198 420 250 456 Q272 484 260 526 Q244 552 214 560 L0 560 Z" fill="url(#c_magmaGrad)" />
             <path d="M236 456 Q262 476 254 516 Q244 538 228 552" fill="none" stroke="#fdba74" stroke-width="4" opacity="0.45" />
+
+            <!-- Uitstromende lava uit de krater (koelt af langs de flank) -->
+            <g id="lavaFlowLayer">
+              <path d="M156 164 Q167 171 178 164 Q173 158 167 159 Q161 158 156 164 Z" fill="#fde047" opacity="0.95" />
+              <path d="M174 164 Q192 178 212 196 Q226 208 238 219 L226 223 Q212 209 194 192 Q180 179 169 168 Z" fill="url(#c_lavaFlowGrad)" />
+              <path d="M158 164 Q150 173 142 183 L149 185 Q155 176 163 168 Z" fill="url(#c_lavaFlowGrad)" opacity="0.92" />
+              <text x="120" y="160" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">Lava</text>
+            </g>
 
             <!-- Proces-animaties -->
             <g id="animStollen" class="anim-group"></g>
@@ -2067,7 +2081,7 @@
             <span class="type-badge is-rock" id="itemBadge">Uitgangsmateriaal</span>
             <span class="step-counter" id="itemCounter">Stap 1 / 10</span>
           </div>
-          <h2 class="panel-title" id="itemTitle">Magma / lava</h2>
+          <h2 class="panel-title" id="itemTitle">Magma</h2>
         </div>
 
         <div class="panel-body">
@@ -2165,7 +2179,7 @@
           <div class="panel-body">
             <div class="predict-current-card" id="predictCurrentCard">
               <span class="info-label" id="predictCurrentTag">Nu zichtbaar</span>
-              <h3 class="predict-current-title" id="predictCurrentTitle">Magma / lava</h3>
+              <h3 class="predict-current-title" id="predictCurrentTitle">Magma</h3>
               <p class="info-text" id="predictCurrentDesc" style="font-size:0.84rem;color:var(--muted);"></p>
             </div>
 
@@ -2472,15 +2486,15 @@
           kind: 'node',
           number: 1,
           badge: 'Uitgangsmateriaal',
-          label: 'Magma / lava',
+          label: 'Magma',
           shortLabel: 'Magma',
           howLabel: 'Wat is magma?',
-          how: 'Magma is heet, vloeibaar gesteente diep in de aarde. Zodra het uit een vulkaan stroomt, noemen we het lava.',
-          where: 'Diep onder de aardkorst (en bij vulkaanuitbarstingen aan het aardoppervlak als lava).',
+          how: 'Magma is heet, vloeibaar gesteente diep in de aarde. Komt het tijdens een vulkaanuitbarsting uit de vulkaan naar buiten, dan noemen we het lava.',
+          where: 'Diep onder de aardkorst in een magmakamer (zodra het uit een vulkaan stroomt, heet het lava).',
           photoKeys: [],
           showTransform: false,
-          shortExample: 'magma / lava',
-          x: 130, y: 470, w: 148, h: 42
+          shortExample: 'magma → lava',
+          x: 130, y: 470, w: 130, h: 42
         },
         {
           id: 'stollen',
@@ -2490,14 +2504,14 @@
           label: 'Stollen',
           shortLabel: 'Stollen',
           howLabel: 'Wat gebeurt er?',
-          how: 'Wanneer vloeibaar magma of lava afkoelt en hard wordt, heet dat stollen. Er ontstaat vast stollingsgesteente.',
+          how: 'Magma stijgt omhoog door de vulkaan en stroomt als gloeiende lava naar buiten. Aan het aardoppervlak koelt de lava af en wordt hard: dit heet stollen. (Soms stolt magma ook langzaam diep onder de grond.)',
           whereLabel: 'Vergelijking: een kaars',
           where: 'Denk aan een brandende kaars: door de warmte van het vuur is het kaarsvet vloeibaar. Gaat het vuur uit, dan koelt het af en wordt het weer hard kaarsvet. Bij magma en lava gebeurt precies hetzelfde.',
           examplesLabel: 'Voorbeeldfoto’s: kaarsvet (klik voor groot & bron)',
           photoKeys: ['kaars_vloeibaar', 'kaars_gestold'],
           showTransform: false,
-          d: 'M 122 444 Q 82 334 176 226',
-          pillX: 98, pillY: 334, pillW: 86, pillH: 28,
+          d: 'M 167 446 L 167 166 C 167 128, 224 120, 256 184',
+          pillX: 228, pillY: 116, pillW: 86, pillH: 28,
           animKey: 'stollen',
           schemaD: 'M 284 106 Q 214 132 162 194',
           schemaLabel: 'afkoelen / stollen',
@@ -2517,7 +2531,7 @@
           photoKeys: ['graniet', 'basalt'],
           showTransform: false,
           shortExample: 'graniet, basalt',
-          x: 258, y: 198, w: 170, h: 42
+          x: 276, y: 214, w: 170, h: 42
         },
         {
           id: 'verwering',
@@ -2531,7 +2545,7 @@
           where: '',
           photoKeys: [],
           showTransform: false,
-          d: 'M 350 176 Q 524 106 704 226',
+          d: 'M 366 196 Q 528 112 704 226',
           pillX: 528, pillY: 132, pillW: 146, pillH: 28,
           animKey: 'verwering',
           schemaD: 'M 118 346 Q 124 396 150 434',
@@ -2958,6 +2972,7 @@
         quizNextBtn: document.getElementById('quizNextBtn'),
         quizFoot: document.getElementById('quizFoot'),
 
+        lavaFlowLayer: document.getElementById('lavaFlowLayer'),
         animStollen: document.getElementById('animStollen'),
         animVerwering: document.getElementById('animVerwering'),
         animVerweringParticles: document.getElementById('animVerweringParticles'),
@@ -3217,6 +3232,15 @@
         return { x: 408 + u * 234, y: 160 + u * 108 - Math.sin(u * Math.PI) * 14 };
       }
 
+      function lavaFlowPoint(p) {
+        if (p < 0.55) {
+          const u = p / 0.55;
+          return { x: 167, y: 420 - u * 256, stage: 'magma' };
+        }
+        const u = (p - 0.55) / 0.45;
+        return { x: 167 + u * 69, y: 164 + u * 50, stage: u < 0.55 ? 'lava' : 'cool' };
+      }
+
       function tickAnimations(now) {
         const sec = now * 0.001;
         let activeAnim = null;
@@ -3248,11 +3272,14 @@
             b.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.72).toFixed(2));
           });
           animParticles.lava.forEach(l => {
-            const p = (sec * 0.38 + l.phase) % 1;
-            l.el.setAttribute('cy', (415 - p * 246).toFixed(1));
-            l.el.setAttribute('fill', p < 0.72 ? '#fb923c' : (p < 0.88 ? '#c2410c' : '#4b5563'));
-            l.el.setAttribute('r', (5.5 + (1 - p) * 2.5).toFixed(1));
-            l.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.92).toFixed(2));
+            const p = (sec * 0.34 + l.phase) % 1;
+            const pt = lavaFlowPoint(p);
+            l.el.setAttribute('cx', pt.x.toFixed(1));
+            l.el.setAttribute('cy', pt.y.toFixed(1));
+            const color = pt.stage === 'magma' ? '#fb923c' : (pt.stage === 'lava' ? '#f97316' : '#3f464e');
+            l.el.setAttribute('fill', color);
+            l.el.setAttribute('r', (pt.stage === 'magma' ? 6.5 : (pt.stage === 'lava' ? 5.6 : 4.5)).toFixed(1));
+            l.el.setAttribute('opacity', (Math.sin(p * Math.PI) * 0.94).toFixed(2));
           });
           animParticles.verwering.forEach(v => {
             if (v.isRain) {
@@ -3353,6 +3380,11 @@
         const showEx = state.mode === 'explore' && state.showMapExamples;
         el.cycleSvg.classList.toggle('show-examples', showEx);
         el.cycleSvg.classList.toggle('svg-dimmed', state.mode === 'explore' || isPredict);
+
+        if (el.lavaFlowLayer) {
+          const lavaVisible = isStepVisibleInDiagram(1);
+          el.lavaFlowLayer.classList.toggle('is-locked', !lavaVisible);
+        }
 
         const isFill = state.mode === 'practice' && state.practiceTab === 'fill';
         const isQuiz = state.mode === 'practice' && state.practiceTab === 'quiz';

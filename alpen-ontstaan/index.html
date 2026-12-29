@@ -927,61 +927,60 @@
       line-height: 1.4;
     }
 
-    .analogy-photo-btn {
-      position: relative;
-      display: block;
-      width: 100%;
-      padding: 0;
-      margin: 2px 0 0 0;
+    .analogy-demo-box {
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      background: #e9e2d2;
-      cursor: zoom-in;
-      text-align: left;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      background: #f5efe2;
+      padding: 0;
     }
 
-    .analogy-photo-btn:hover,
-    .analogy-photo-btn:focus-visible {
-      border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(31, 69, 57, 0.14);
-      outline: none;
-    }
-
-    .analogy-photo-btn img {
+    .analogy-demo-box canvas {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      transition: opacity 0.2s ease;
+      height: auto;
+      aspect-ratio: 360 / 150;
     }
 
-    .analogy-photo-fallback {
+    .analogy-demo-ctrl {
       display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 10px 8px 10px;
+      background: #fcfaf5;
+      border-top: 1px solid var(--border);
+    }
+
+    .analogy-demo-ctrl-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(180deg, #f7f3ea 0%, #eae2d0 100%);
+      font-size: 0.74rem;
+      color: var(--fg);
+      gap: 8px;
     }
 
-    .analogy-photo-fallback[hidden] {
-      display: none;
-    }
-
-    .analogy-photo-zoom {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      background: rgba(22, 37, 33, 0.78);
-      color: #fcfaf5;
-      font-family: var(--font-body);
-      font-size: 0.71rem;
+    .analogy-demo-ctrl-top strong {
       font-weight: 700;
-      padding: 3px 8px;
+      color: var(--accent);
+    }
+
+    .analogy-demo-state {
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #92400e;
+      background: #fef3e2;
+      border: 1px solid rgba(217, 119, 6, 0.35);
       border-radius: 999px;
-      letter-spacing: 0.01em;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .analogy-demo-slider {
+      width: 100%;
+      margin: 0;
+      accent-color: #1f4539;
+      cursor: pointer;
     }
 
     .analogy-photo-caption {
@@ -989,18 +988,6 @@
       color: var(--muted, #485c56);
       line-height: 1.35;
       margin: 0;
-    }
-
-    .analogy-photo-credit {
-      font-size: 0.7rem;
-      color: var(--muted, #485c56);
-      line-height: 1.3;
-      margin: -2px 0 2px 0;
-    }
-
-    .analogy-photo-credit a {
-      color: var(--accent);
-      text-decoration: underline;
     }
 
     /* Endogene / Exogene comparison */
@@ -2095,23 +2082,17 @@
           <section class="analogy-card">
             <h3>Vergelijking: het tafelkleed</h3>
             <p>Schuif je een tafelkleed of een vel papier met twee handen naar elkaar toe, dan ontstaan er <strong>rimpels en plooien</strong> die omhoog komen. Zo ongeveer werkt het opplooien van gesteentelagen bij een continentale botsing.</p>
-            <button type="button" class="analogy-photo-btn" id="analogyPhotoBtn" aria-label="Vergroot foto van plooien in een samengeschoven tafelkleed">
-              <img id="analogyPhotoImg" src="" alt="Close-up van meerdere opstaande plooiruggen in een groen tafelkleed als vergelijking voor het opplooien van aardlagen." loading="lazy" />
-              <div class="analogy-photo-fallback" id="analogyPhotoFallback" hidden>
-                <svg viewBox="0 0 320 140" width="100%" height="100%" role="img" aria-label="Schematische weergave van een tafelkleed dat van twee kanten wordt samengedrukt en omhoog plooit">
-                  <rect x="0" y="102" width="320" height="38" fill="#d8c3a0" />
-                  <line x1="0" y1="102" x2="320" y2="102" stroke="#9e7f54" stroke-width="2" />
-                  <path d="M24,100 L92,100 Q108,100 116,66 Q124,36 134,66 Q142,96 152,60 Q162,24 172,62 Q182,96 192,68 Q202,42 212,72 Q220,100 236,100 L296,100" fill="none" stroke="#1f4539" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M24,100 L92,100 Q108,100 116,66 Q124,36 134,66 Q142,96 152,60 Q162,24 172,62 Q182,96 192,68 Q202,42 212,72 Q220,100 236,100 L296,100" fill="none" stroke="#7aa892" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M36,78 L78,78 M70,71 L79,78 L70,85" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M284,78 L242,78 M250,71 L241,78 L250,85" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                  <text x="160" y="124" text-anchor="middle" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#4d371c">Duw van twee kanten → het kleed plooit omhoog</text>
-                </svg>
+            <div class="analogy-demo-box">
+              <canvas id="tableclothMiniCanvas" width="360" height="150" role="img" aria-label="Interactieve demonstratie van twee handen die een licht linnen tafelkleed naar elkaar toe duwen zodat het in het midden opkreukelt en omhoog plooit"></canvas>
+              <div class="analogy-demo-ctrl">
+                <div class="analogy-demo-ctrl-top">
+                  <label for="tableclothSlider"><strong>Schuif de handen naar elkaar toe</strong></label>
+                  <span class="analogy-demo-state" id="tableclothState">Opgeplooid</span>
+                </div>
+                <input type="range" class="analogy-demo-slider" id="tableclothSlider" min="0" max="100" value="68" aria-label="Duw de twee handen aan het tafelkleed naar elkaar toe" />
               </div>
-              <span class="analogy-photo-zoom">Vergroot foto</span>
-            </button>
-            <p class="analogy-photo-caption"><em>Voorbeeld uit het echt:</em> een samengeschoven tafelkleed vormt meerdere opstaande plooiruggen — net als gesteentelagen bij zijwaartse druk.</p>
-            <div class="analogy-photo-credit" id="analogyPhotoCredit"></div>
+            </div>
+            <p class="analogy-photo-caption"><em>Probeer het zelf:</em> sleep de schuifbalk heen en weer en zie hoe het vlakke kleed opkreukelt tot plooiruggen.</p>
             <div class="analogy-limit">
               <strong>Waar deze vergelijking niet meer klopt:</strong>
               Bij de Alpen zinkt <em>eerst</em> een zware, donkere oceaanbodem weg de aardmantel in (<strong>subductie</strong>). En zodra bergen omhoogkomen, slijten <strong>vorst, gletsjers en bergrivieren</strong> de toppen meteen weer af — dat doet een tafelkleed op tafel niet.
@@ -2396,7 +2377,7 @@
         },
         plooien: {
           title: "Plooien & dekbladen",
-          text: "Door de noordwaartse druk van Adrië schuiven opgestapelde sedimentlagen als scheve, noordwaarts overhellende dekbladen over het Europese voorland heen."
+          text: "Door de enorme zijwaartse druk plooien de zeebodemlagen sterk om en schuiven hele dekbladen langs schuine breuken over elkaar heen. Daardoor kunnen oude, diepe lagen (roodbruin en donkergrijs) zelfs bovenop jongere, lichtere lagen terechtkomen!"
         },
         alpen: {
           title: "Alpen (plooiingsgebergte)",
@@ -2649,24 +2630,6 @@
           wikiSearch: "Lauterbrunnen valley Swiss Alps",
           credit: "Wikimedia Commons (open licentie)",
           sourceUrl: "https://commons.wikimedia.org/wiki/File:Lauterbrunnen_valley.jpg"
-        },
-        tafelkleed: {
-          key: "tafelkleed",
-          tab: "Tafelkleed",
-          badge: "Vergelijking · Plooiing",
-          title: "Plooien in een samengeschoven tafelkleed",
-          alt: "Close-up van meerdere opstaande plooiruggen in een groen tafelkleed als alledaagse vergelijking voor het opplooien van aardlagen.",
-          desc: "Wat zie je hier? Schuif je een tafelkleed van twee kanten naar elkaar toe, dan kan de stof nergens heen en ontstaan er meerdere opstaande plooien naast elkaar. Zo worden ook zachte zeebodemlagen opgeplooid bij een continentale botsing — al laat een tafelkleed géén subductie en géén verwering/erosie zien.",
-          localImg: null,
-          directFallback: "https://commons.wikimedia.org/wiki/Special:FilePath/2022-10-28_multiple_folds_of_green_table_cloth_(focus_stack_-_HiRes).jpg?width=900",
-          wikiFile: "File:2022-10-28 multiple folds of green table cloth (focus stack - HiRes).jpg",
-          wikiFallbacks: [
-            "File:First Analogue Modelling of Folding by Sir James Hall in 1815 (update).gif",
-            "File:Geological bodies modelling.jpg"
-          ],
-          wikiSearch: "folded tablecloth folds fabric",
-          credit: "Wikimedia Commons (open licentie)",
-          sourceUrl: "https://commons.wikimedia.org/wiki/File:2022-10-28_multiple_folds_of_green_table_cloth_(focus_stack_-_HiRes).jpg"
         }
       };
 
@@ -2769,10 +2732,9 @@
         afPlateClipPath: document.getElementById("afPlateClipPath"),
         photoTabsRow: document.getElementById("photoTabsRow"),
         photoOpenBtn: document.getElementById("photoOpenBtn"),
-        analogyPhotoBtn: document.getElementById("analogyPhotoBtn"),
-        analogyPhotoImg: document.getElementById("analogyPhotoImg"),
-        analogyPhotoFallback: document.getElementById("analogyPhotoFallback"),
-        analogyPhotoCredit: document.getElementById("analogyPhotoCredit"),
+        tableclothCanvas: document.getElementById("tableclothMiniCanvas"),
+        tableclothSlider: document.getElementById("tableclothSlider"),
+        tableclothState: document.getElementById("tableclothState"),
         photoCardImg: document.getElementById("photoCardImg"),
         photoCardFallback: document.getElementById("photoCardFallback"),
         photoFallbackTitle: document.getElementById("photoFallbackTitle"),
@@ -3306,7 +3268,7 @@
         const fw = foldWave(u);
         const spanScale = clamp((g.baseRight - g.baseLeft) / 260, 0.32, 1.0);
         const nappeShift = -24 * g.pCollide * env * (0.15 + 0.85 * f) * ss(0.92, 0.14, u);
-        const skewX = fw * localStrain * 6.4 * spanScale * (-1) * (0.20 + 0.80 * f) * foldEnv;
+        const skewX = fw * localStrain * 11.2 * spanScale * (-1) * (0.20 + 0.80 * f) * foldEnv;
         const x = xBase + nappeShift + skewX;
 
         // Basal décollement contact (f = 0):
@@ -3332,9 +3294,9 @@
         const totalTopLift = naturalThick + wedgeBump + earlyArch + mainDome * 0.58;
         const topBaseY = botBaseY - totalTopLift;
 
-        // Prominent coherent crumple folds rising continuously across Phases 2-4 (zero at outer edges!)
-        const foldAmp = localStrain * 20 + g.pCollide * 8;
-        const depthWeight = lerp(0.22, 0.44, g.pCollide) + lerp(0.78, 0.56, g.pCollide) * f;
+        // Prominent coherent crumple folds rising continuously across Phases 2-4 (deep beds buckle high into cores!)
+        const foldAmp = localStrain * 24 + g.pCollide * 12;
+        const depthWeight = lerp(0.30, 0.58, g.pCollide) + lerp(0.70, 0.42, g.pCollide) * f;
         const foldY = fw * foldAmp * foldEnv * depthWeight;
         let y = lerp(botBaseY, topBaseY, f) + foldY;
 
@@ -4678,14 +4640,16 @@
           ctx.restore();
         }
 
-        /* 6. BROAD, GROUNDED FOLDED & THRUST MARINE SEDIMENTS (6 rich lithologies + crisp crumpling!) */
+        /* 6. BROAD, GROUNDED FOLDED & OVERTHRUST MARINE SEDIMENTS
+              High-contrast palette so deep old seabed layers (terracotta & slate) stand out unmistakably
+              when thrust nappes push them UP ON TOP OF younger olive/cream layers! */
         const sedColors = [
-          "#dfd5c1", // cream pelagic limestone
-          "#7e817a", // cool grey marl
-          "#cfa968", // warm ochre sandstone
-          "#595d57", // dark slate shale
-          "#a5a388", // olive siltstone
-          "#ece4d2"  // bright pale top limestone
+          "#b55b39", // l=0: oldest deep terracotta-red sandstone (Verrucano marker bed!)
+          "#4f585e", // l=1: deep dark slate-grey marine shale
+          "#d4a657", // l=2: warm ochre sandstone
+          "#9ea39b", // l=3: cool light-grey marl
+          "#b6b38f", // l=4: olive siltstone
+          "#f2ebda"  // l=5: youngest bright cream top limestone
         ];
 
         const segs = 128;
@@ -4718,7 +4682,7 @@
         ctx.stroke();
         ctx.restore();
 
-        // Draw the 6 coherently deforming sediment bands
+        // Draw the 6 coherently deforming base sediment bands
         for (let l = 0; l < layers; l++) {
           const f0 = l / layers;
           const f1 = (l + 1) / layers;
@@ -4755,6 +4719,115 @@
           ctx.stroke();
         }
 
+        // Listric thrust ramp helper & 4 stacked overthrust nappes (each eastern nappe rides OVER the one to its left!)
+        const evalFaultPt = (fu, ff) => {
+          const uOnRamp = clamp(fu + 0.08 - 0.18 * Math.pow(ff, 0.85), 0.04, 0.96);
+          return evalSedPointRaw(uOnRamp, ff, g);
+        };
+
+        const northFaults = [
+          { u: 0.25, uNext: 0.42, t0: 0.46, t1: 0.72, lift: 0.46 },
+          { u: 0.42, uNext: 0.59, t0: 0.38, t1: 0.66, lift: 0.66 },
+          { u: 0.59, uNext: 0.76, t0: 0.30, t1: 0.58, lift: 0.74 },
+          { u: 0.76, uNext: 0.95, t0: 0.24, t1: 0.50, lift: 0.52 }
+        ];
+
+        // 6B. Stacked hanging-wall thrust nappes with overturned fold limbs (deep terracotta & slate thrust ON TOP of young cream!)
+        if (g.t > 0.24) {
+          const nSegs = 44;
+          const rampSteps = 12;
+          for (const nf of northFaults) {
+            const slide = ss(nf.t0, nf.t1, g.t);
+            if (slide <= 0.02) continue;
+
+            ctx.save();
+            traceSedimentOutline();
+            ctx.clip();
+
+            // Clip strictly to the hanging-wall block bounded by its left & right thrust ramps
+            ctx.beginPath();
+            const lBot = evalFaultPt(nf.u, 0);
+            ctx.moveTo(lBot.x, lBot.y + 18);
+            for (let k = 0; k <= rampSteps; k++) {
+              const p = evalFaultPt(nf.u, k / rampSteps);
+              ctx.lineTo(p.x, p.y);
+            }
+            const lTop = evalFaultPt(nf.u, 1);
+            ctx.lineTo(lTop.x, lTop.y - 24);
+            const rTop = nf.uNext < 0.92 ? evalFaultPt(nf.uNext, 1) : evalSedPointRaw(0.98, 1, g);
+            ctx.lineTo(rTop.x + 28, rTop.y - 24);
+            for (let k = rampSteps; k >= 0; k--) {
+              const p = nf.uNext < 0.92 ? evalFaultPt(nf.uNext, k / rampSteps) : evalSedPointRaw(0.98, k / rampSteps, g);
+              ctx.lineTo(p.x + 28, p.y);
+            }
+            const rBot = nf.uNext < 0.92 ? evalFaultPt(nf.uNext, 0) : evalSedPointRaw(0.98, 0, g);
+            ctx.lineTo(rBot.x + 28, rBot.y + 18);
+            ctx.closePath();
+            ctx.clip();
+
+            const uMin = Math.max(0.02, nf.u - 0.14);
+            const uMax = Math.min(0.98, nf.uNext + 0.14);
+            const evalUpShift = (uVal) => nf.lift * slide * (0.36 + 0.64 * ss(nf.uNext + 0.05, nf.u - 0.06, uVal));
+
+            // (A) Overturned lower fold limb filling [0 .. upShift(u)] -> inverted order (ochre -> slate -> deep terracotta)!
+            const invColors = [sedColors[2], sedColors[1], sedColors[0]];
+            for (let j = 0; j < invColors.length; j++) {
+              const a0 = j / invColors.length;
+              const a1 = (j + 1) / invColors.length;
+              ctx.beginPath();
+              for (let i = 0; i <= nSegs; i++) {
+                const u = lerp(uMin, uMax, i / nSegs);
+                const sh = evalUpShift(u);
+                const p = evalSedPointRaw(u, clamp(a0 * sh, 0, 1.05), g);
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+              }
+              for (let i = nSegs; i >= 0; i--) {
+                const u = lerp(uMin, uMax, i / nSegs);
+                const sh = evalUpShift(u);
+                const p = evalSedPointRaw(u, clamp(a1 * sh, 0, 1.05), g);
+                ctx.lineTo(p.x, p.y);
+              }
+              ctx.closePath();
+              ctx.fillStyle = invColors[j];
+              ctx.fill();
+              clipDrawTex(texCanvases.sedimentGrain, 220, 0.56);
+              ctx.strokeStyle = "rgba(34, 26, 18, 0.44)";
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+
+            // (B) Uplifted normal nappe stack riding ON TOP of the thrust ramp (old terracotta & slate now sit near top!)
+            for (let l = 0; l < layers; l++) {
+              const lf0 = l / layers;
+              const lf1 = (l + 1) / layers;
+              ctx.beginPath();
+              for (let i = 0; i <= nSegs; i++) {
+                const u = lerp(uMin, uMax, i / nSegs);
+                const fEff = clamp(lf0 + evalUpShift(u), 0, 1.08);
+                const p = evalSedPointRaw(u, fEff, g);
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+              }
+              for (let i = nSegs; i >= 0; i--) {
+                const u = lerp(uMin, uMax, i / nSegs);
+                const fEff = clamp(lf1 + evalUpShift(u), 0, 1.08);
+                const p = evalSedPointRaw(u, fEff, g);
+                ctx.lineTo(p.x, p.y);
+              }
+              ctx.closePath();
+              ctx.fillStyle = sedColors[l];
+              ctx.fill();
+              clipDrawTex(texCanvases.sedimentGrain, 220, 0.56);
+              ctx.strokeStyle = "rgba(34, 26, 18, 0.48)";
+              ctx.lineWidth = 1.0;
+              ctx.stroke();
+            }
+
+            ctx.restore();
+          }
+        }
+
         // Soft upper crest rock-shadow blend so peaks grow seamlessly out of the folded dome
         if (pCollide > 0.18) {
           ctx.save();
@@ -4769,7 +4842,7 @@
           ctx.restore();
         }
 
-        /* 7. THRUST FAULTS / DEKBLADEN (soft footwall shadow for 3D stepped depth!) */
+        /* 7. THRUST FAULTS / DEKBLADEN (exact match to hanging-wall ramps with soft footwall shadow!) */
         if (g.t > 0.22 || pCollide > 0.04) {
           ctx.save();
           traceSedimentOutline();
@@ -4784,7 +4857,7 @@
             const ux = tx / tl, uy = ty / tl;
             const nx = -uy * (dir < 0 ? 1 : -1), ny = ux * (dir < 0 ? 1 : -1);
             ctx.strokeStyle = color;
-            ctx.lineWidth = 1.45;
+            ctx.lineWidth = 1.55;
             ctx.beginPath();
             ctx.moveTo(mx - ux * 6 + nx * 3.5, my - uy * 6 + ny * 3.5);
             ctx.lineTo(mx + ux * 6 + nx * 3.5, my + uy * 6 + ny * 3.5);
@@ -4792,36 +4865,32 @@
             ctx.stroke();
           };
 
-          // 4 North-vergent Alpine overthrusts propagating in-sequence from Adrië toward Europa
-          const northFaults = [
-            { u: 0.76, t0: 0.24, t1: 0.44 },
-            { u: 0.59, t0: 0.32, t1: 0.52 },
-            { u: 0.42, t0: 0.40, t1: 0.60 },
-            { u: 0.25, t0: 0.48, t1: 0.68 }
-          ];
+          // 4 North-vergent Alpine thrust ramps matching exact nappe displacement boundaries
           for (const nf of northFaults) {
-            const fa = ss(nf.t0, nf.t1, g.t) * 0.90;
+            const fa = ss(nf.t0, nf.t1, g.t) * 0.94;
             if (fa <= 0.02) continue;
-            const fu = nf.u;
-            const pBot = evalSedPointRaw(Math.min(0.95, fu + 0.05), 0.04, g);
-            const pMid = evalSedPointRaw(fu, 0.52, g);
-            const pTop = evalSedPointRaw(Math.max(0.05, fu - 0.05), 0.97, g);
+            const rSteps = 12;
+            const rPts = [];
+            for (let k = 0; k <= rSteps; k++) {
+              rPts.push(evalFaultPt(nf.u, k / rSteps));
+            }
+            const pBot = rPts[0];
+            const pMid = rPts[Math.floor(rSteps * 0.5)];
+            const pTop = rPts[rSteps];
 
             // Soft shadow on footwall (left) side for realistic stepped nappe overlap
-            ctx.globalAlpha = fa * 0.45;
-            ctx.strokeStyle = "#2b1d12";
-            ctx.lineWidth = 5.4;
+            ctx.globalAlpha = fa * 0.50;
+            ctx.strokeStyle = "#26160c";
+            ctx.lineWidth = 5.6;
             ctx.beginPath();
-            ctx.moveTo(pBot.x - 1.8, pBot.y + 1.2);
-            ctx.quadraticCurveTo(pMid.x - 6.8, pMid.y + 1.2, pTop.x - 1.8, pTop.y + 1.2);
+            rPts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x - 1.8, p.y + 1.4); else ctx.lineTo(p.x - 1.8, p.y + 1.4); });
             ctx.stroke();
 
             ctx.globalAlpha = fa;
-            ctx.strokeStyle = "#2b2118";
-            ctx.lineWidth = 1.85;
+            ctx.strokeStyle = "#261c13";
+            ctx.lineWidth = 2.15;
             ctx.beginPath();
-            ctx.moveTo(pBot.x, pBot.y);
-            ctx.quadraticCurveTo(pMid.x - 5, pMid.y, pTop.x, pTop.y);
+            rPts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
             ctx.stroke();
             drawThrustArrow(pBot, pMid, pTop, -1, "#162521");
           }
@@ -6815,8 +6884,228 @@
       el.btnViewMap.addEventListener("click", () => setStageView("map"));
 
       el.photoOpenBtn.addEventListener("click", () => openLightbox(state.activePhotoKey));
-      if (el.analogyPhotoBtn) {
-        el.analogyPhotoBtn.addEventListener("click", () => openLightbox("tafelkleed"));
+
+      /* Interactive mini tablecloth-pushing demonstration */
+      function drawTableclothDemo(push) {
+        const cv = el.tableclothCanvas;
+        if (!cv) return;
+        const c = cv.getContext("2d");
+        const W = 360, H = 150;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+        }
+        c.save();
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Soft warm classroom backdrop
+        const bgG = c.createLinearGradient(0, 0, 0, H);
+        bgG.addColorStop(0, "#f9f6ee");
+        bgG.addColorStop(0.55, "#efe7d6");
+        bgG.addColorStop(1, "#e2d4b8");
+        c.fillStyle = bgG;
+        c.fillRect(0, 0, W, H);
+
+        // Subtle wooden oak tabletop (perspective plane + front bevel)
+        const tableTopY = 76;
+        const tableFrontY = 122;
+        const topG = c.createLinearGradient(0, tableTopY, 0, tableFrontY);
+        topG.addColorStop(0, "#c8a374");
+        topG.addColorStop(1, "#b18756");
+        c.fillStyle = topG;
+        c.fillRect(0, tableTopY, W, tableFrontY - tableTopY);
+
+        // Soft oak wood-grain streaks
+        c.strokeStyle = "rgba(92, 58, 28, 0.14)";
+        c.lineWidth = 1;
+        for (let gy = tableTopY + 6; gy < tableFrontY; gy += 8) {
+          c.beginPath();
+          c.moveTo(0, gy);
+          c.bezierCurveTo(110, gy + ((gy % 16 === 0) ? 2 : -1.5), 240, gy - 1.5, W, gy + 1);
+          c.stroke();
+        }
+        // Tabletop front bevel edge
+        const edgeG = c.createLinearGradient(0, tableFrontY, 0, H);
+        edgeG.addColorStop(0, "#8f673c");
+        edgeG.addColorStop(1, "#6f4d29");
+        c.fillStyle = edgeG;
+        c.fillRect(0, tableFrontY, W, H - tableFrontY);
+        c.fillStyle = "rgba(255, 244, 224, 0.25)";
+        c.fillRect(0, tableFrontY, W, 1.5);
+
+        // Cloth geometry: hands slide symmetrically inward as push goes 0 -> 1
+        const p = clamp(push, 0, 1);
+        const leftX = lerp(34, 102, p);
+        const rightX = lerp(326, 258, p);
+        const frontBaseY = 112;
+        const depthDx = 12;   // subtle 2.5D slant toward back edge
+        const depthDy = -28;
+
+        const evalFoldH = (u) => {
+          const env = Math.sin(u * Math.PI);
+          const envSharp = Math.pow(Math.max(0, env), 0.72);
+          // 4 natural undulating crumple ridges rising strictly upward off the table!
+          const w1 = Math.sin(u * Math.PI * 5.0 - 0.15) * 0.5 + 0.5;
+          const w2 = Math.sin(u * Math.PI * 9.0 + 0.65) * 0.5 + 0.5;
+          const bump = (0.72 * w1 + 0.28 * w2);
+          const lift = p * (5 + 36 * bump) * envSharp;
+          return lift;
+        };
+
+        const segs = 76;
+        const fPts = [];
+        const bPts = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const x = lerp(leftX, rightX, u);
+          const h = evalFoldH(u);
+          const buckleBack = h * 0.16;
+          fPts.push({ x, y: frontBaseY - h, h, u });
+          bPts.push({ x: x + depthDx * (1 - 0.25 * u) - buckleBack * (u - 0.5) * 0.3, y: frontBaseY + depthDy - h * 0.92, h, u });
+        }
+
+        // Cast shadows on the wooden tabletop under raised arches
+        c.save();
+        for (let i = 0; i < segs; i++) {
+          const hMid = (fPts[i].h + fPts[i + 1].h) * 0.5;
+          if (hMid < 2.2) continue;
+          const a = clamp(hMid / 40, 0, 1) * 0.34;
+          c.fillStyle = `rgba(52, 30, 12, ${a.toFixed(3)})`;
+          c.beginPath();
+          c.moveTo(fPts[i].x, frontBaseY + 1);
+          c.lineTo(fPts[i + 1].x, frontBaseY + 1);
+          c.lineTo(fPts[i + 1].x + 3, frontBaseY + 5);
+          c.lineTo(fPts[i].x + 3, frontBaseY + 5);
+          c.closePath();
+          c.fill();
+        }
+        c.restore();
+
+        // Top woven cloth surface (strip-shaded for crisp 3D fold depth!)
+        for (let i = 0; i < segs; i++) {
+          const aF = fPts[i], bF = fPts[i + 1];
+          const aB = bPts[i], bB = bPts[i + 1];
+          const slope = (bF.y - aF.y) / (Math.max(0.5, bF.x - aF.x)); // negative = sunlit left slope
+          const shade = clamp(-slope * 0.38, -0.34, 0.22);
+          const baseR = 247, baseG = 241, baseB = 226;
+          const r = clamp(Math.round(baseR + shade * 60), 175, 255);
+          const gr = clamp(Math.round(baseG + shade * 58), 168, 252);
+          const bl = clamp(Math.round(baseB + shade * 52), 152, 240);
+          c.fillStyle = `rgb(${r},${gr},${bl})`;
+          c.beginPath();
+          c.moveTo(aF.x, aF.y);
+          c.lineTo(bF.x + 0.6, bF.y);
+          c.lineTo(bB.x + 0.6, bB.y);
+          c.lineTo(aB.x, aB.y);
+          c.closePath();
+          c.fill();
+
+          // Two subtle sage-green woven stripes running along the cloth
+          for (const st of [0.28, 0.72]) {
+            const sa1x = lerp(aF.x, aB.x, st), sa1y = lerp(aF.y, aB.y, st);
+            const sb1x = lerp(bF.x, bB.x, st), sb1y = lerp(bF.y, bB.y, st);
+            c.strokeStyle = `rgba(48, 98, 80, ${(0.52 - Math.max(0, -shade * 0.4)).toFixed(2)})`;
+            c.lineWidth = 2.6;
+            c.beginPath();
+            c.moveTo(sa1x, sa1y);
+            c.lineTo(sb1x, sb1y);
+            c.stroke();
+          }
+        }
+
+        // Front cloth thickness rim & soft dark shadow line so lifted ridges pop clearly
+        c.strokeStyle = "#8a7e67";
+        c.lineWidth = 2.0;
+        c.lineJoin = "round";
+        c.beginPath();
+        fPts.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
+        c.stroke();
+
+        c.strokeStyle = "#fcfaf2";
+        c.lineWidth = 1.1;
+        c.beginPath();
+        fPts.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y - 1.1); else c.lineTo(pt.x, pt.y - 1.1); });
+        c.stroke();
+
+        // Back hem outline
+        c.strokeStyle = "rgba(110, 96, 72, 0.55)";
+        c.lineWidth = 1.1;
+        c.beginPath();
+        bPts.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
+        c.stroke();
+
+        // Two illustrated hands pushing inward from left & right
+        const drawHand = (edgeX, dir) => {
+          // dir: +1 = left hand pushing right, -1 = right hand pushing left
+          const hx = edgeX;
+          const hy = 97;
+          c.save();
+          // Shadow under hand
+          c.fillStyle = "rgba(48, 28, 12, 0.24)";
+          c.beginPath();
+          c.ellipse(hx - dir * 10, hy + 10, 22, 6, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Sleeve cuff
+          c.fillStyle = "#1f4539";
+          c.beginPath();
+          c.roundRect(hx - dir * (dir > 0 ? 52 : 24), hy - 14, 28, 24, 5);
+          c.fill();
+          c.fillStyle = "#e7f1ec";
+          c.fillRect(hx - dir * (dir > 0 ? 27 : 25), hy - 13, 3, 22);
+
+          // Palm + rounded fingers resting on the cloth edge
+          c.fillStyle = "#e8bc96";
+          c.strokeStyle = "#b07f57";
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.ellipse(hx - dir * 8, hy - 2, 18, 11, dir * 0.08, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+
+          // Fingers gently gripping the cloth rim
+          for (let fi = -1; fi <= 1; fi++) {
+            c.fillStyle = fi === 0 ? "#efc6a3" : "#e5b58d";
+            c.beginPath();
+            c.ellipse(hx + dir * 7, hy - 3 + fi * 5.2, 8.5, 3.2, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+          }
+
+          // Subtle amber push arrow above the wrist
+          const ax1 = hx - dir * 44;
+          const ax2 = hx - dir * 10;
+          const ay = 42;
+          c.strokeStyle = "#b45309";
+          c.lineWidth = 3.2;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(ax1, ay);
+          c.lineTo(ax2, ay);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(ax2 - dir * 8, ay - 6);
+          c.lineTo(ax2, ay);
+          c.lineTo(ax2 - dir * 8, ay + 6);
+          c.stroke();
+          c.restore();
+        };
+        drawHand(leftX, 1);
+        drawHand(rightX, -1);
+
+        c.restore();
+      }
+
+      if (el.tableclothSlider) {
+        const updateTablecloth = () => {
+          const val = Number(el.tableclothSlider.value) / 100;
+          drawTableclothDemo(val);
+          if (el.tableclothState) {
+            el.tableclothState.textContent = val < 0.12 ? "Vlak kleed" : val < 0.45 ? "Rimpels ontstaan" : val < 0.78 ? "Opgeplooid" : "Hoge plooiruggen!";
+          }
+        };
+        el.tableclothSlider.addEventListener("input", updateTablecloth);
       }
       el.lbClose.addEventListener("click", closeLightbox);
       el.photoLightbox.addEventListener("click", (ev) => {
@@ -7021,8 +7310,8 @@
        * 14. INIT
        * ===================================================================== */
       renderPhotoTabs();
-      if (el.analogyPhotoImg && REAL_PHOTOS.tafelkleed) {
-        loadPhotoInto(el.analogyPhotoImg, el.analogyPhotoFallback, null, el.analogyPhotoCredit, REAL_PHOTOS.tafelkleed);
+      if (el.tableclothCanvas && el.tableclothSlider) {
+        drawTableclothDemo(Number(el.tableclothSlider.value) / 100);
       }
       resizeCanvas();
       updateTimelineUI();

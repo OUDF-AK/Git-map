@@ -208,6 +208,32 @@
       progress: 0.82,
       channelized: true,
       month: null
+    },
+    {
+      level: 'inzicht',
+      levelLabel: 'Inzicht · Waterval & erosie',
+      topic: 'Terugschrijdende erosie (Schaffhausen)',
+      question:
+        'Waarom schuift een waterval zoals bij Schaffhausen (Rheinfall) in de loop van duizenden jaren langzaam stroomopwaarts op?',
+      options: [
+        'Het zachte gesteente onderaan slijt sneller weg (ondermijning), waardoor de overhangende harde rotslaag afbreekt en in het kolkgat stort.',
+        'De rivier legt steeds hogere lagen klei voor de waterval neer, waardoor het water omhoog wordt geduwd.',
+        'De harde bovenste rotslaag smelt sneller dan het zachte gesteente, waardoor de hele kloof vlak wordt.'
+      ],
+      correct: 0,
+      feedbackCorrect:
+        'Helemaal goed! Door ongelijke erosie wordt de zachte laag onder de rand uitgehold (ondermijning). Zonder steun breekt de harde bovenlaag af en valt in het kolkgat, waardoor de waterval steeds verder stroomopwaarts terugtrekt (terugschrijdende erosie).',
+      feedbackWrong: [
+        '',
+        'Klei bezinkt pas in de trage benedenloop; bij een krachtige waterval overheerst juist sterke erosie in het kolkgat.',
+        'Gesteente smelt hier niet. De harde kalklaag slijt juist trager dan het zachte gesteente eronder, zodat er een steile overhang ontstaat die uiteindelijk afbreekt.'
+      ],
+      viewLabel: 'Waterval (Schaffhausen)',
+      sectionIdx: 1,
+      progress: 0.25,
+      hotspotId: 'waterval',
+      channelized: null,
+      month: null
     }
   ];
 
@@ -377,11 +403,14 @@
     pFinished: false,
     showFormula: false,
     showHint: false,
-    // Tab 3: Interactief Lab (Meander-groei & Rivierbalans)
-    labSub: 'meander', // 'meander' | 'balance'
+    // Tab 3: Interactief Lab (Meander-groei, Waterval & Rivierbalans)
+    labSub: 'meander', // 'meander' | 'waterfall' | 'balance'
     meanderT: 38,      // 0..100 (%)
     meanderPlaying: false,
     meanderTimer: null,
+    waterfallT: 48,    // 0..100 (%)
+    waterfallPlaying: false,
+    waterfallTimer: null,
     bankVeg: true,
     balDischarge: 50,  // 10..100
     balSlope: 50,      // 10..100
@@ -435,6 +464,11 @@
       state.meanderTimer = null;
     }
     state.meanderPlaying = false;
+    if (state.waterfallTimer !== null) {
+      clearInterval(state.waterfallTimer);
+      state.waterfallTimer = null;
+    }
+    state.waterfallPlaying = false;
   }
 
   function openModal(tab) {
@@ -492,6 +526,11 @@
         riverSlider.value = cfg.progress.toFixed(3);
         riverSlider.dispatchEvent(new Event('input', { bubbles: true }));
       }
+    }
+
+    if (cfg.hotspotId) {
+      const hsBtn = document.querySelector('.hotspot-marker[data-hotspot-id="' + cfg.hotspotId + '"]');
+      if (hsBtn) hsBtn.click();
     }
   }
 
@@ -1414,17 +1453,256 @@
     );
   }
 
+  function buildWaterfallCrossSectionSvg(tPct) {
+    const t = Math.max(0, Math.min(1, tPct / 100));
+    const W = 640;
+    const H = 218;
+    const origX = 420;
+    // Terugtrekking van de watervalrand: 420 -> 342 -> 262
+    const lipX = origX - t * 158;
+    const topY = 58;
+    const hardBottomY = 102;
+    const softBottomY = 176;
+    const poolSurfaceY = 166;
+    const poolFloorY = 198;
+
+    // Cyclus van ondermijning (groeit diep uit vlak voor een nieuwe instorting!)
+    const cycle = (t * 2.5) % 1.0;
+    const undercutDepth = 12 + Math.sin(Math.min(1, cycle * 1.15) * Math.PI * 0.5) * 32;
+    const caveRightX = lipX;
+    const caveBackX = Math.max(110, lipX - undercutDepth);
+    const waterLandX = lipX + 44;
+
+    // Harde kalksteenlaag (bovenste band) met subtiele gelaagde lijnen
+    const hardRect =
+      '<rect x="64" y="' + topY + '" width="' + (lipX - 64).toFixed(1) + '" height="' + (hardBottomY - topY) + '" fill="#b9b1a3" stroke="#6f675a" stroke-width="1.3" />' +
+      '<line x1="64" y1="73" x2="' + lipX.toFixed(1) + '" y2="73" stroke="#8e8577" stroke-width="0.9" stroke-dasharray="14 6" />' +
+      '<line x1="64" y1="88" x2="' + lipX.toFixed(1) + '" y2="88" stroke="#8e8577" stroke-width="0.9" stroke-dasharray="18 8" />';
+
+    // Zachte zandsteenlaag (onderste band) met gekromde ondermijningsholte
+    const softPath =
+      'M 64,' + hardBottomY +
+      ' L ' + caveRightX.toFixed(1) + ',' + hardBottomY +
+      ' Q ' + (caveRightX - 4).toFixed(1) + ',118 ' + caveBackX.toFixed(1) + ',138' +
+      ' Q ' + (caveBackX - 6).toFixed(1) + ',160 ' + (lipX - 8).toFixed(1) + ',' + softBottomY +
+      ' L 64,' + softBottomY + ' Z';
+
+    // Donkere holteschaduw onder de overhang
+    const caveShadow =
+      'M ' + caveRightX.toFixed(1) + ',' + hardBottomY +
+      ' Q ' + (caveRightX - 4).toFixed(1) + ',118 ' + caveBackX.toFixed(1) + ',138' +
+      ' Q ' + (caveBackX - 6).toFixed(1) + ',160 ' + (lipX - 8).toFixed(1) + ',' + softBottomY +
+      ' L ' + (lipX + 12).toFixed(1) + ',' + softBottomY +
+      ' L ' + (lipX + 12).toFixed(1) + ',' + hardBottomY + ' Z';
+
+    // Rivierbedding stroomafwaarts & kolkgat (plunge pool)
+    const bedPath =
+      'M 64,' + softBottomY +
+      ' L ' + (lipX - 8).toFixed(1) + ',' + softBottomY +
+      ' Q ' + (waterLandX - 6).toFixed(1) + ',' + poolFloorY + ' ' + (waterLandX + 42).toFixed(1) + ',' + (poolFloorY - 8) +
+      ' Q ' + (waterLandX + 96).toFixed(1) + ',174 590,174 L 590,218 L 64,218 Z';
+
+    // Vallend water (gebogen watergordijn + schuimstrepen)
+    const waterTop =
+      '<path d="M 64,45 L ' + (lipX + 4).toFixed(1) + ',45 Q ' + (lipX + 38).toFixed(1) + ',49 ' + (waterLandX + 14).toFixed(1) + ',' + (poolSurfaceY + 2) +
+      ' L ' + (waterLandX - 18).toFixed(1) + ',' + (poolSurfaceY + 2) +
+      ' Q ' + (lipX + 10).toFixed(1) + ',76 ' + (lipX - 6).toFixed(1) + ',58 L 64,58 Z" fill="#4fa2cc" opacity="0.90" />';
+
+    const foamLines =
+      '<path d="M ' + (lipX + 2).toFixed(1) + ',52 Q ' + (lipX + 24).toFixed(1) + ',88 ' + (waterLandX - 4).toFixed(1) + ',162" fill="none" stroke="#eaf8ff" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.9" />' +
+      '<path d="M ' + (lipX + 8).toFixed(1) + ',54 Q ' + (lipX + 32).toFixed(1) + ',90 ' + (waterLandX + 5).toFixed(1) + ',162" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="8 8" opacity="0.82" />';
+
+    // Kolkgat-water + wervelende schuimring
+    const poolWater =
+      '<path d="M ' + (lipX - 6).toFixed(1) + ',' + poolSurfaceY +
+      ' L 590,' + poolSurfaceY + ' L 590,175 Q ' + (waterLandX + 90).toFixed(1) + ',175 ' + (waterLandX + 38).toFixed(1) + ',' + (poolFloorY - 8) +
+      ' Q ' + (waterLandX - 4).toFixed(1) + ',' + poolFloorY + ' ' + (lipX - 6).toFixed(1) + ',' + softBottomY + ' Z" fill="#3a8cb8" opacity="0.86" />' +
+      '<ellipse cx="' + waterLandX.toFixed(1) + '" cy="' + (poolSurfaceY + 1) + '" rx="26" ry="5.5" fill="#e8f8ff" opacity="0.85" />';
+
+    // Opspattende druppels
+    const spray =
+      '<circle cx="' + (waterLandX - 24).toFixed(1) + '" cy="154" r="2.2" fill="#e0f2fe" />' +
+      '<circle cx="' + (waterLandX - 18).toFixed(1) + '" cy="146" r="1.8" fill="#ffffff" />' +
+      '<circle cx="' + (waterLandX + 26).toFixed(1) + '" cy="152" r="2.2" fill="#e0f2fe" />' +
+      '<circle cx="' + (waterLandX + 19).toFixed(1) + '" cy="143" r="1.6" fill="#ffffff" />';
+
+    // Afgevallen rotsblokken in het kolkgat (hoe verder teruggetrokken, hoe meer blokken!)
+    let blocksHtml = '';
+    const blockCount = t < 0.25 ? 2 : (t < 0.65 ? 4 : 6);
+    for (let i = 0; i < blockCount; i++) {
+      const bx = lipX + 22 + i * 26;
+      const by = 176 + (i % 2) * 5;
+      if (bx > 530) continue;
+      blocksHtml += '<polygon points="' + bx.toFixed(1) + ',' + by + ' ' + (bx + 15).toFixed(1) + ',' + (by - 7) + ' ' + (bx + 22).toFixed(1) + ',' + (by + 4) + ' ' + (bx + 4).toFixed(1) + ',' + (by + 8) + '" fill="#a89f91" stroke="#5f574b" stroke-width="1" />';
+    }
+
+    // Oorspronkelijke positie-stippellijn (voor duidelijk terugtrekkingseffect)
+    const origLine =
+      t > 0.06
+        ? '<line x1="' + origX + '" y1="34" x2="' + origX + '" y2="162" stroke="#991b1b" stroke-width="1.5" stroke-dasharray="4 3" />' +
+          '<text x="' + (origX + 4) + '" y="42" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="500" fill="#991b1b">Oorspronkelijke plek</text>' +
+          '<line x1="' + (origX - 6) + '" y1="34" x2="' + (lipX + 6).toFixed(1) + '" y2="34" stroke="#991b1b" stroke-width="1.6" />' +
+          '<path d="M ' + (lipX + 12).toFixed(1) + ',30.5 L ' + (lipX + 4).toFixed(1) + ',34 L ' + (lipX + 12).toFixed(1) + ',37.5" fill="none" stroke="#991b1b" stroke-width="1.5" stroke-linecap="round" />' +
+          '<text x="' + ((origX + lipX) * 0.5).toFixed(1) + '" y="27" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="500" fill="#991b1b">&larr; trekt terug</text>'
+        : '';
+
+    // Stromingspijl op de bovenste rivier
+    const flowArrow =
+      '<line x1="120" y1="51" x2="188" y2="51" stroke="#155e75" stroke-width="1.8" />' +
+      '<path d="M 182,47.5 L 190,51 L 182,54.5" fill="none" stroke="#155e75" stroke-width="1.6" stroke-linecap="round" />';
+
+    return (
+      '<svg class="lab-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Dwarsdoorsnede van de vorming en terugtrekking van een waterval">' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#eef4f7" />' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="none" stroke="rgba(22,39,34,0.12)" />' +
+        // Subtiele grasrand bovenop
+        '<rect x="64" y="54" width="' + (lipX - 64).toFixed(1) + '" height="5" fill="#4f7d48" />' +
+        '<path d="' + caveShadow + '" fill="#3c3128" opacity="0.88" />' +
+        '<path d="' + softPath + '" fill="#d6b481" stroke="#8f6f42" stroke-width="1.2" />' +
+        hardRect +
+        '<path d="' + bedPath + '" fill="#7c6850" />' +
+        poolWater +
+        blocksHtml +
+        waterTop +
+        foamLines +
+        spray +
+        flowArrow +
+        origLine +
+        // Heldere, niet-overlappende Nederlandse labels
+        '<text x="76" y="83" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#2d2924">Harde laag (kalksteen)</text>' +
+        '<text x="76" y="142" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#5e4321">Zachte laag (zandsteen)</text>' +
+        '<text x="' + Math.max(138, caveBackX + 8).toFixed(1) + '" y="192" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="500" fill="#fcfaf5">Ondermijning</text>' +
+        '<text x="' + Math.min(542, waterLandX + 48).toFixed(1) + '" y="159" font-family="Atkinson Hyperlegible, sans-serif" font-size="10" font-weight="700" fill="#164e63">Kolkgat</text>' +
+        '<text x="14" y="18" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="#374a44">STROOMRICHTING &rarr; (Schaffhausen / Rheinfall)</text>' +
+        '<text x="582" y="209" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.2" fill="#fcfaf5">Afgebroken blokken in kolkgat</text>' +
+      '</svg>'
+    );
+  }
+
   function renderLab() {
-    dom.badge.textContent = 'Interactief Lab · Stroomgoot & Rivierbalans';
+    dom.badge.textContent = 'Interactief Lab · Stroomgoot, Waterval & Rivierbalans';
     dom.bar.style.width = '100%';
 
     const subBarHtml =
       '<div class="lab-subtabs" role="tablist" aria-label="Kies simulatie">' +
-        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'meander' ? ' is-active' : '') + '" data-lab-sub="meander">A. Hoe groeit een meander?</button>' +
-        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'balance' ? ' is-active' : '') + '" data-lab-sub="balance">B. De Rivierbalans</button>' +
+        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'meander' ? ' is-active' : '') + '" data-lab-sub="meander">A. Meander &amp; hoefijzermeer</button>' +
+        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'waterfall' ? ' is-active' : '') + '" data-lab-sub="waterfall">B. Waterval (Schaffhausen)</button>' +
+        '<button type="button" class="lab-subtab-btn' + (state.labSub === 'balance' ? ' is-active' : '') + '" data-lab-sub="balance">C. De Rivierbalans</button>' +
       '</div>';
 
-    if (state.labSub === 'meander') {
+    if (state.labSub === 'waterfall') {
+      dom.title.textContent = 'Lab: Waterval & terugtrekking';
+      const WF_STEPS = [
+        'Een rivier stroomt over een harde gesteentelaag (kalksteen) boven een zachtere laag (zandsteen).',
+        'Het zachte gesteente slijt veel sneller weg dan het harde gesteente erboven.',
+        'Ondermijning: vallend water en opspattend grind hollen de zachte laag onder de rand uit.',
+        'Zonder steun breekt het overhangende stuk hard gesteente af en stort in het diepe kolkgat.',
+        'De waterval trekt langzaam stroomopwaarts terug en laat een steile kloof achter.'
+      ];
+
+      function activeStepIndex(pct) {
+        if (pct < 18) return 0;
+        if (pct < 38) return 1;
+        if (pct < 60) return 2;
+        if (pct < 82) return 3;
+        return 4;
+      }
+
+      const curStep = activeStepIndex(state.waterfallT);
+      const stepsHtml = WF_STEPS.map(function (txt, idx) {
+        return (
+          '<li class="wf-step-item' + (idx === curStep ? ' is-active' : '') + '" data-wf-step="' + idx + '">' +
+            '<span class="wf-step-num">' + (idx + 1) + '</span>' +
+            '<span>' + escapeHtml(txt) + '</span>' +
+          '</li>'
+        );
+      }).join('');
+
+      dom.body.innerHTML =
+        subBarHtml +
+        '<div class="lab-stage-card" id="lab-wf-visual">' +
+          buildWaterfallCrossSectionSvg(state.waterfallT) +
+        '</div>' +
+        '<div class="lab-controls-bar">' +
+          '<button type="button" id="lab-wf-play" class="calc-check-btn">' + (state.waterfallPlaying ? 'Pauze' : 'Afspelen') + '</button>' +
+          '<input type="range" id="lab-wf-slider" class="sim-slider" min="0" max="100" step="1" value="' + state.waterfallT + '" aria-label="Terugtrekking van de waterval in de tijd" />' +
+        '</div>' +
+        '<div class="lab-stage-pills">' +
+          '<button type="button" class="lab-pill-btn' + (state.waterfallT < 30 ? ' is-active' : '') + '" data-wf-jump="8">Fase 1: Start</button>' +
+          '<button type="button" class="lab-pill-btn' + (state.waterfallT >= 30 && state.waterfallT < 70 ? ' is-active' : '') + '" data-wf-jump="50">Fase 2: Ondermijning</button>' +
+          '<button type="button" class="lab-pill-btn' + (state.waterfallT >= 70 ? ' is-active' : '') + '" data-wf-jump="92">Fase 3: Teruggetrokken</button>' +
+        '</div>' +
+        '<ol class="wf-steps-list" id="lab-wf-steps">' + stepsHtml + '</ol>' +
+        '<div class="wf-summary-box">&#9733; Watervallen ontstaan en trekken terug door ongelijke erosie van hard en zacht gesteente.</div>';
+
+      dom.footer.innerHTML =
+        '<button type="button" class="quiz-jump-btn" id="lab-jump-3d-wf">Bekijk Waterval in 3D &rarr;</button>' +
+        '<div class="quiz-footer-right">' +
+          '<button type="button" id="lab-close-btn" class="nav-step-btn nav-step-primary">Sluiten</button>' +
+        '</div>';
+
+      function updateWaterfallInPlace() {
+        const curT = state.waterfallT;
+        const visEl = document.getElementById('lab-wf-visual');
+        if (visEl) visEl.innerHTML = buildWaterfallCrossSectionSvg(curT);
+        const sIdx = activeStepIndex(curT);
+        dom.body.querySelectorAll('[data-wf-step]').forEach(function (li) {
+          li.classList.toggle('is-active', Number(li.getAttribute('data-wf-step')) === sIdx);
+        });
+        dom.body.querySelectorAll('[data-wf-jump]').forEach(function (b) {
+          const j = Number(b.getAttribute('data-wf-jump'));
+          const act = (j === 8 && curT < 30) || (j === 50 && curT >= 30 && curT < 70) || (j === 92 && curT >= 70);
+          b.classList.toggle('is-active', act);
+        });
+        const sl = document.getElementById('lab-wf-slider');
+        if (sl && Number(sl.value) !== Math.round(curT)) sl.value = String(Math.round(curT));
+      }
+
+      document.getElementById('lab-wf-play').addEventListener('click', function () {
+        if (state.waterfallPlaying) {
+          stopMeanderAnim();
+          const pb = document.getElementById('lab-wf-play');
+          if (pb) pb.textContent = 'Afspelen';
+          return;
+        }
+        if (state.waterfallT >= 98) state.waterfallT = 0;
+        state.waterfallPlaying = true;
+        document.getElementById('lab-wf-play').textContent = 'Pauze';
+        state.waterfallTimer = setInterval(function () {
+          if (!isOpen() || state.activeTab !== 'lab' || state.labSub !== 'waterfall') {
+            stopMeanderAnim();
+            return;
+          }
+          state.waterfallT = Math.min(100, state.waterfallT + 1.35);
+          if (state.waterfallT >= 100) {
+            stopMeanderAnim();
+            const pb = document.getElementById('lab-wf-play');
+            if (pb) pb.textContent = 'Afspelen';
+          }
+          updateWaterfallInPlace();
+        }, 70);
+      });
+
+      document.getElementById('lab-wf-slider').addEventListener('input', function (e) {
+        stopMeanderAnim();
+        const pb = document.getElementById('lab-wf-play');
+        if (pb) pb.textContent = 'Afspelen';
+        state.waterfallT = Number(e.target.value);
+        updateWaterfallInPlace();
+      });
+
+      dom.body.querySelectorAll('[data-wf-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopMeanderAnim();
+          state.waterfallT = Number(btn.getAttribute('data-wf-jump'));
+          updateWaterfallInPlace();
+        });
+      });
+
+      document.getElementById('lab-jump-3d-wf').addEventListener('click', function () {
+        jumpTo3D({ sectionIdx: 1, progress: 0.245, hotspotId: 'waterval', channelized: null });
+      });
+    } else if (state.labSub === 'meander') {
       dom.title.textContent = 'Lab: Meander-groei & hoefijzermeer';
       const t = state.meanderT;
       let phaseTitle = '1. Kleine verstoring';
@@ -1722,6 +2000,14 @@
       openModal('lab');
     });
   }
+
+  window.openRhineLabSub = function (sub) {
+    stopMeanderAnim();
+    if (sub === 'meander' || sub === 'waterfall' || sub === 'balance') {
+      state.labSub = sub;
+    }
+    openModal('lab');
+  };
 
   dom.tabs.forEach(function (btn) {
     btn.addEventListener('click', function () {

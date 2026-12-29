@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/hotspots.js — 3D-geprojecteerde interactieve hotspots & zone-banners
-   Identieke vormgeving en anti-overlap schermruimte-spreiding als
-   GletsjerSim 3D en Aanslibbingskust 3D.
+   Voor de 460-unit Rijn-maquette incl. waterval (Schaffhausen) en
+   dynamische Ω-meander / hoefijzermeer.
    ========================================================================== */
 
 (function (global) {
@@ -32,68 +32,71 @@
   HotspotManager.prototype._computeWorldPos = function (id, outVec) {
     const t = this.terrain;
     if (id === 'brongebied') {
-      const x = -148;
+      const x = -192;
       const z = t.getMainRiverZ(x, false) - 2;
       outVec.set(x, t.getElevationAt(x, z, false) + 5.5, z);
     } else if (id === 'vdal') {
-      const x = -114;
+      const x = -158;
       const z = t.getMainRiverZ(x, false);
       outVec.set(x, t.getRiverWaterY(x, false) + 6.0, z);
     } else if (id === 'puinwaaier') {
-      const x = -86;
+      const x = -132;
       const z = t.getMainRiverZ(x, false) + 6;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.8, z);
     } else if (id === 'bodensee') {
       const lk = t.bodensee;
-      outVec.set(lk.cx, lk.waterY + 4.2, lk.cz);
+      outVec.set(lk.cx, lk.waterY + 4.4, lk.cz);
+    } else if (id === 'waterval') {
+      const wf = t.waterfall;
+      outVec.set(wf.x, wf.topY + 5.2, wf.z);
     } else if (id === 'zijrivier-moezel') {
-      const x = -54;
-      const z = -54;
-      outVec.set(x, t.getElevationAt(x, z, false) + 4.0, z);
+      const x = -56;
+      const z = -58;
+      outVec.set(x, t.getElevationAt(x, z, false) + 4.2, z);
     } else if (id === 'zijrivier-main') {
-      const x = -58;
-      const z = 54;
-      outVec.set(x, t.getElevationAt(x, z, false) + 4.0, z);
+      const x = -64;
+      const z = 58;
+      outVec.set(x, t.getElevationAt(x, z, false) + 4.2, z);
     } else if (id === 'meander') {
-      const x = -22;
+      const x = -16;
       const z = t.getMainRiverZ(x, false);
-      outVec.set(x, t.getRiverWaterY(x, false) + 3.8, z);
+      outVec.set(x, t.getRiverWaterY(x, false) + 4.0, z);
     } else if (id === 'hoefijzermeer') {
-      const x = 14;
-      const z = -52;
-      outVec.set(x, t.getElevationAt(x, z, false) + 3.6, z);
+      const x = 26;
+      const z = -48;
+      outVec.set(x, t.getRiverWaterY(x, false) + 4.2, z);
     } else if (id === 'splitsing') {
-      const x = 84;
+      const x = 122;
       const z = t.getMainRiverZ(x, false) - 4;
-      outVec.set(x, t.getRiverWaterY(x, false) + 3.6, z);
+      outVec.set(x, t.getRiverWaterY(x, false) + 3.8, z);
     } else if (id === 'uiterwaard') {
-      const x = 108;
+      const x = 152;
       const z = t.getMainRiverZ(x, false) + 14;
-      outVec.set(x, t.getElevationAt(x, z, false) + 3.4, z);
-    } else if (id === 'delta') {
-      const x = 144;
-      const z = -6;
       outVec.set(x, t.getElevationAt(x, z, false) + 3.6, z);
+    } else if (id === 'delta') {
+      const x = 194;
+      const z = -6;
+      outVec.set(x, t.getElevationAt(x, z, false) + 3.8, z);
     } else if (id === 'sedimentpluim') {
-      const x = 172;
+      const x = 226;
       const z = 12;
       outVec.set(x, 2.2, z);
     } else if (id === 'kanalisatie-geul') {
-      const x = 104;
+      const x = 148;
       outVec.set(x, t.getRiverWaterY(x, true) + 4.8, 2.0);
     } else if (id === 'kanalisatie-dijk') {
-      const x = 124;
+      const x = 170;
       outVec.set(x, 5.4, 8.2);
     } else if (id === 'kanalisatie-bodem') {
-      const x = 106;
+      const x = 152;
       outVec.set(x, 3.6, -26);
     } else if (id === 'kanalisatie-monding') {
-      const x = 162;
+      const x = 214;
       outVec.set(x, 3.2, 2.0);
     } else if (id === 'waterscheiding') {
-      const x = -40;
+      const x = -50;
       const z = t.getWatershedZ(x, -1);
-      outVec.set(x, t.getElevationAt(x, z, false) + 5.0, z);
+      outVec.set(x, t.getElevationAt(x, z, false) + 5.2, z);
     }
   };
 
@@ -134,19 +137,15 @@
     }
   };
 
-  /**
-   * Drie duidelijke zone-labels langs de voorzijde van de maquette:
-   * BOVENLOOP (Alpen) | MIDDENLOOP (Duitsland) | BENEDENLOOP (Nederland)
-   */
   HotspotManager.prototype._createZoneBanners = function () {
     if (!this.zoneBannerLayer) return;
     this.zoneBannerLayer.innerHTML = '';
     const b = this.terrain.bounds;
 
     const defs = [
-      { key: 'bovenloop',   sectionIdx: 1, label: 'BOVENLOOP',   sub: 'Alpen · V-dal',        x: -122 },
-      { key: 'middenloop',  sectionIdx: 2, label: 'MIDDENLOOP',  sub: 'Duitsland · Meanders', x: -12  },
-      { key: 'benedenloop', sectionIdx: 3, label: 'BENEDENLOOP', sub: 'Nederland · Delta',    x: 122  }
+      { key: 'bovenloop',   sectionIdx: 1, label: 'BOVENLOOP',   sub: 'Alpen · V-dal & Waterval', x: -152 },
+      { key: 'middenloop',  sectionIdx: 2, label: 'MIDDENLOOP',  sub: 'Duitsland · Meanders',     x: 0    },
+      { key: 'benedenloop', sectionIdx: 3, label: 'BENEDENLOOP', sub: 'Nederland · Delta',        x: 166  }
     ];
 
     for (let i = 0; i < defs.length; i++) {
@@ -225,10 +224,17 @@
     }
   };
 
-  const OVERVIEW_IDS = new Set(['waterscheiding', 'brongebied', 'bodensee', 'meander', 'delta', 'kanalisatie-geul']);
+  const OVERVIEW_IDS = new Set([
+    'waterscheiding',
+    'brongebied',
+    'waterval',
+    'meander',
+    'hoefijzermeer',
+    'delta',
+    'kanalisatie-geul'
+  ]);
 
   HotspotManager.prototype.update = function (viewportW, viewportH) {
-    // Bepaal linkerveilige rand vrij van het inklapbare zijpaneel (#info-panel)
     const infoPanel = document.getElementById('info-panel');
     let leftSafe = 16;
     if (infoPanel && viewportW > 960 && !infoPanel.classList.contains('collapsed')) {
@@ -236,13 +242,11 @@
       if (pr.width > 0 && pr.right > 0) leftSafe = Math.round(pr.right) + 12;
     }
 
-    // 1. Projecteer de 3D-hotspots met anti-overlap spreiding
     if (this.enabled) {
       const visibleItems = [];
 
       for (let i = 0; i < this.items.length; i++) {
         const item = this.items[i];
-        // Filter natuurlijke vs. gekanaliseerde benedenloop-hotspots
         if (
           (item.def.mode === 'natural' && this.channelized) ||
           (item.def.mode === 'channelized' && !this.channelized)
@@ -254,7 +258,6 @@
           continue;
         }
 
-        // Rustig overzicht: toon alleen kernpunten in 'all', en per rivierloop alleen eigen labels
         const isSelected = item.def.id === this.selectedId;
         const zoneHidden = !isSelected && (
           this.activeZone === 'all'
@@ -309,8 +312,6 @@
       const padY = 7;
       const minY = 74;
       const maxY = viewportH - 86;
-      const minX = 64;
-      const maxX = viewportW - 64;
 
       for (let iter = 0; iter < 5; iter++) {
         for (let i = 0; i < visibleItems.length; i++) {
@@ -354,7 +355,6 @@
       }
     }
 
-    // 2. Projecteer de 3 Zone-banners (Bovenloop / Middenloop / Benedenloop)
     if (this.zonesEnabled && this.zoneBannerLayer) {
       for (let i = 0; i < this.zoneBanners.length; i++) {
         const zb = this.zoneBanners[i];

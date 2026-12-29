@@ -27,7 +27,7 @@
     this.minElevation = 0.08;
     this.maxElevation = 1.46;
     this.minDistance = 28;
-    this.maxDistance = 480;
+    this.maxDistance = 600;
 
     // Vrij-vliegen modus
     this.flyMode = false;
@@ -224,9 +224,9 @@
       this.camera.getWorldDirection(dir);
       const dist = 78;
       const focus = this.camera.position.clone().addScaledVector(dir, dist);
-      focus.x = N.clamp(focus.x, -175, 205);
-      focus.z = N.clamp(focus.z, -112, 112);
-      focus.y = N.clamp(focus.y, 2, 48);
+      focus.x = N.clamp(focus.x, -225, 265);
+      focus.z = N.clamp(focus.z, -128, 128);
+      focus.y = N.clamp(focus.y, 2, 52);
 
       const offset = this.camera.position.clone().sub(focus);
       const r = N.clamp(offset.length(), this.minDistance, this.maxDistance);
@@ -260,8 +260,8 @@
     const fwdX = -sinA;
     const fwdZ = -cosA;
 
-    this.goalTarget.x = N.clamp(this.goalTarget.x + (-dx * rightX + dy * fwdX) * panScale, -175, 205);
-    this.goalTarget.z = N.clamp(this.goalTarget.z + (-dx * rightZ + dy * fwdZ) * panScale, -112, 112);
+    this.goalTarget.x = N.clamp(this.goalTarget.x + (-dx * rightX + dy * fwdX) * panScale, -225, 265);
+    this.goalTarget.z = N.clamp(this.goalTarget.z + (-dx * rightZ + dy * fwdZ) * panScale, -128, 128);
   };
 
   RhineCamera.prototype._moveFlyBy = function (forward, right, up) {
@@ -276,9 +276,9 @@
     const rx = cosY;
     const rz = -sinY;
 
-    this.goalFlyPos.x = N.clamp(this.goalFlyPos.x + fx * forward + rx * right, -260, 280);
-    this.goalFlyPos.y = N.clamp(this.goalFlyPos.y + fy * forward + up, 4.0, 240);
-    this.goalFlyPos.z = N.clamp(this.goalFlyPos.z + fz * forward + rz * right, -210, 210);
+    this.goalFlyPos.x = N.clamp(this.goalFlyPos.x + fx * forward + rx * right, -310, 330);
+    this.goalFlyPos.y = N.clamp(this.goalFlyPos.y + fy * forward + up, 4.0, 260);
+    this.goalFlyPos.z = N.clamp(this.goalFlyPos.z + fz * forward + rz * right, -230, 230);
   };
 
   RhineCamera.prototype.zoomBy = function (factor) {
@@ -349,8 +349,8 @@
       } else {
         const sinA = Math.sin(this.azimuth);
         const cosA = Math.cos(this.azimuth);
-        this.goalTarget.x = N.clamp(this.goalTarget.x + (-sinA * fwd + cosA * str) * speed, -175, 205);
-        this.goalTarget.z = N.clamp(this.goalTarget.z + (-cosA * fwd - sinA * str) * speed, -112, 112);
+        this.goalTarget.x = N.clamp(this.goalTarget.x + (-sinA * fwd + cosA * str) * speed, -225, 265);
+        this.goalTarget.z = N.clamp(this.goalTarget.z + (-cosA * fwd - sinA * str) * speed, -128, 128);
         this.goalTarget.y = N.clamp(this.goalTarget.y + vert * speed * 0.55, 1.0, 56);
       }
     }

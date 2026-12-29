@@ -41,6 +41,9 @@
       riverProgress: 0.02,      // 0.0 (Alpen bron) .. 1.0 (Noordzee delta)
       monthFloat: 5.0,          // 0 (Jan) .. 11 (Dec), start in Juni
       channelized: false,       // false = natuurlijke delta, true = gekanaliseerde benedenloop
+      meanderStage: 0,          // 0 = Meander, 1 = Doorbraak, 2 = Hoefijzermeer
+      meanderPlaying3D: false,
+      meanderAnimElapsed: 0,
       isPlayingJourney: false,
       playSpeed: 1.0,
       hotspotsVisible: true,
@@ -92,6 +95,14 @@
       channelEffectsCard: document.getElementById('channel-effects-card'),
       btnBarChannelized: document.getElementById('btn-bar-channelized'),
 
+      meanderBox: document.getElementById('meander-3d-box'),
+      meanderStageBadge: document.getElementById('meander-stage-badge'),
+      btnMeanderS0: document.getElementById('btn-meander-s0'),
+      btnMeanderS1: document.getElementById('btn-meander-s1'),
+      btnMeanderS2: document.getElementById('btn-meander-s2'),
+      btnMeanderPlay3D: document.getElementById('btn-meander-play-3d'),
+      meander3DNote: document.getElementById('meander-3d-note'),
+
       riverSlider: document.getElementById('river-slider'),
       riverZoneReadout: document.getElementById('river-zone-readout'),
       profileCursorLine: document.getElementById('profile-cursor-line'),
@@ -114,6 +125,7 @@
       popupLocation: document.getElementById('popup-location'),
       popupText: document.getElementById('popup-text'),
       popupDetails: document.getElementById('popup-details'),
+      popupActionBtn: document.getElementById('popup-action-btn'),
       popupTermBtn: document.getElementById('popup-term-btn'),
       popupClose: document.getElementById('popup-close'),
 
@@ -159,23 +171,23 @@
     scene.background = new THREE.Color(0xebe7dc); // Warm gebroken-wit atlassfeer zoals riviersystemen-maquette
     scene.fog = new THREE.FogExp2(0xebe7dc, 0.00085);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 1600);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 2000);
 
     const hemiLight = new THREE.HemisphereLight(0xedf4fb, 0x736957, 0.72);
     scene.add(hemiLight);
 
     const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.48);
-    sunLight.position.set(-125, 185, 145);
+    sunLight.position.set(-145, 205, 165);
     sunLight.castShadow = true;
     const shadowRes = (window.devicePixelRatio || 1) > 1.5 ? 1024 : 2048;
     sunLight.shadow.mapSize.width = shadowRes;
     sunLight.shadow.mapSize.height = shadowRes;
     sunLight.shadow.camera.near = 40;
-    sunLight.shadow.camera.far = 620;
-    sunLight.shadow.camera.left = -225;
-    sunLight.shadow.camera.right = 225;
-    sunLight.shadow.camera.top = 180;
-    sunLight.shadow.camera.bottom = -180;
+    sunLight.shadow.camera.far = 760;
+    sunLight.shadow.camera.left = -285;
+    sunLight.shadow.camera.right = 285;
+    sunLight.shadow.camera.top = 210;
+    sunLight.shadow.camera.bottom = -210;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
@@ -374,6 +386,55 @@
       }
     }
 
+    const MEANDER_STAGE_LABELS = ['1. Meander', '2. Doorbraak', '3. Hoefijzermeer'];
+    const MEANDER_STAGE_NOTES = [
+      'Het water stroomt door de grote Ω-lus. Erosie in de buitenbochten maakt de meanderhals steeds smaller.',
+      'Doorbraak! Bij hoogwater kiest de rivier de kortere route door de hals; zanddrempels ontstaan bij de oude mondingen.',
+      'De oude bocht is volledig afgesneden en dichtgeslibd tot een stilstaand hoefijzermeer.'
+    ];
+
+    function focusDynamicMeander() {
+      setJourneyPlaying(false);
+      setActiveCamButton(null);
+      camCtrl.flyToConfig({ azimuth: 0.18, elevation: 0.62, distance: 98, target: { x: 26, y: 4.5, z: -24 } });
+    }
+
+    function updateMeander3DUI() {
+      const s = state.meanderStage;
+      if (dom.meanderStageBadge) dom.meanderStageBadge.textContent = MEANDER_STAGE_LABELS[s] || MEANDER_STAGE_LABELS[0];
+      if (dom.meander3DNote) dom.meander3DNote.textContent = MEANDER_STAGE_NOTES[s] || '';
+      [dom.btnMeanderS0, dom.btnMeanderS1, dom.btnMeanderS2].forEach(function (btn, idx) {
+        if (!btn) return;
+        const active = s === idx;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (dom.btnMeanderPlay3D) {
+        dom.btnMeanderPlay3D.textContent = state.meanderPlaying3D ? '■ Stop animatie' : '▶ Animeer in 3D';
+        dom.btnMeanderPlay3D.classList.toggle('is-playing', state.meanderPlaying3D);
+      }
+    }
+
+    function setMeanderStage3D(stage, focusCamera, keepPlaying) {
+      const clamped = N.clamp(Number(stage) || 0, 0, 2);
+      if (!keepPlaying) state.meanderPlaying3D = false;
+      state.meanderStage = clamped;
+      terrain.setMeanderStage(clamped);
+      updateMeander3DUI();
+      if (focusCamera) focusDynamicMeander();
+    }
+
+    function toggleMeanderAnim3D() {
+      if (state.meanderPlaying3D) {
+        state.meanderPlaying3D = false;
+        updateMeander3DUI();
+        return;
+      }
+      state.meanderPlaying3D = true;
+      state.meanderAnimElapsed = 0;
+      setMeanderStage3D(0, true, true);
+    }
+
     function selectSection(idx) {
       const clamped = N.clamp(idx, 0, DATA.SECTIONS.length - 1);
       setJourneyPlaying(false);
@@ -506,6 +567,22 @@
       dom.popupText.textContent = hs.explanation;
       dom.popupDetails.textContent = hs.detail || '';
       dom.popupTermBtn.dataset.termKey = hs.termKey || hs.title;
+
+      if (dom.popupActionBtn) {
+        if (hs.id === 'hoefijzermeer' || hs.id === 'meander') {
+          dom.popupActionBtn.textContent = '▶ Animeer ontstaan hoefijzermeer in 3D';
+          dom.popupActionBtn.dataset.action = 'animate-meander';
+          dom.popupActionBtn.classList.remove('hidden');
+        } else if (hs.id === 'waterval') {
+          dom.popupActionBtn.textContent = 'Bekijk doorsnede & terugtrekking →';
+          dom.popupActionBtn.dataset.action = 'open-waterfall-lab';
+          dom.popupActionBtn.classList.remove('hidden');
+        } else {
+          dom.popupActionBtn.dataset.action = '';
+          dom.popupActionBtn.classList.add('hidden');
+        }
+      }
+
       dom.hotspotPopup.classList.remove('hidden');
 
       if (flyCamera && hs.camera) {
@@ -698,6 +775,35 @@
       });
     }
 
+    if (dom.btnMeanderS0) {
+      dom.btnMeanderS0.addEventListener('click', function () { setMeanderStage3D(0, true, false); });
+    }
+    if (dom.btnMeanderS1) {
+      dom.btnMeanderS1.addEventListener('click', function () { setMeanderStage3D(1, true, false); });
+    }
+    if (dom.btnMeanderS2) {
+      dom.btnMeanderS2.addEventListener('click', function () { setMeanderStage3D(2, true, false); });
+    }
+    if (dom.btnMeanderPlay3D) {
+      dom.btnMeanderPlay3D.addEventListener('click', toggleMeanderAnim3D);
+    }
+
+    if (dom.popupActionBtn) {
+      dom.popupActionBtn.addEventListener('click', function () {
+        const act = dom.popupActionBtn.dataset.action;
+        if (act === 'animate-meander') {
+          toggleMeanderAnim3D();
+        } else if (act === 'open-waterfall-lab') {
+          if (typeof window.openRhineLabSub === 'function') {
+            window.openRhineLabSub('waterfall');
+          } else {
+            const btn = document.getElementById('btn-open-river-lab');
+            if (btn) btn.click();
+          }
+        }
+      });
+    }
+
     dom.btnZoomIn.addEventListener('click', function () { camCtrl.zoomBy(0.82); });
     dom.btnZoomOut.addEventListener('click', function () { camCtrl.zoomBy(1.22); });
 
@@ -867,6 +973,7 @@
     // Initiële UI-status
     selectSection(0);
     updateSeasonUI();
+    updateMeander3DUI();
 
     // =========================================================================
     // 9. Animatielus (60 FPS)
@@ -891,6 +998,20 @@
         camCtrl.followRiverPoint(m.x, m.y, m.z);
         if ((frameCount % 3) === 0) {
           updateRiverMetricsUI();
+        }
+      }
+
+      if (state.meanderPlaying3D) {
+        state.meanderAnimElapsed += dt;
+        const t = state.meanderAnimElapsed;
+        if (t < 2.2) {
+          if (state.meanderStage !== 0) setMeanderStage3D(0, false, true);
+        } else if (t < 4.5) {
+          if (state.meanderStage !== 1) setMeanderStage3D(1, false, true);
+        } else if (t < 5.0) {
+          if (state.meanderStage !== 2) setMeanderStage3D(2, false, true);
+        } else {
+          setMeanderStage3D(2, false, false);
         }
       }
 
