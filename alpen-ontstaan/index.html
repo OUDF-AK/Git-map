@@ -1848,6 +1848,9 @@
                 <clipPath id="euPlateClip">
                   <path id="euPlateClipPath" d="" />
                 </clipPath>
+                <clipPath id="afPlateClip">
+                  <path id="afPlateClipPath" d="" />
+                </clipPath>
                 <filter id="mapLabelShadow" x="-15%" y="-25%" width="130%" height="160%">
                   <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#162521" flood-opacity="0.18" />
                 </filter>
@@ -1874,7 +1877,7 @@
               <div class="map-legend-item"><span class="leg-swatch" style="background:linear-gradient(180deg,#216da3,#144f7e);"></span>Alpiene Tethysoceaan</div>
               <div class="map-legend-item"><span class="leg-swatch" style="background:#5aa8d2;"></span>Continentaal plat / ondiepe zee</div>
               <div class="map-legend-item"><span class="leg-swatch" style="background:#dfd1a8;"></span>Europese plaat (noord)</div>
-              <div class="map-legend-item"><span class="leg-swatch" style="background:#d6aa79;"></span>Adriatische plaat (zuid)</div>
+              <div class="map-legend-item"><span class="leg-swatch" style="background:#d6aa79;"></span>Afrikaanse &amp; Adriatische plaat</div>
               <div class="map-legend-item"><span class="leg-line" style="border-top:2.5px solid #9a3412;"></span>Subductie / Periadriat. lijn</div>
               <div class="map-legend-item"><span class="leg-swatch" style="background:#6b796c;"></span>Alpenboog (plooiingsgebergte)</div>
               <div class="map-legend-item"><span class="leg-line" style="border-top:2px solid #2b7bb9;"></span>Rivieren (Rijn, Rhône, Po)</div>
@@ -2652,6 +2655,7 @@
         mapLabelsLayer: document.getElementById("mapLabelsLayer"),
         mapChromeLayer: document.getElementById("mapChromeLayer"),
         euPlateClipPath: document.getElementById("euPlateClipPath"),
+        afPlateClipPath: document.getElementById("afPlateClipPath"),
         photoTabsRow: document.getElementById("photoTabsRow"),
         photoOpenBtn: document.getElementById("photoOpenBtn"),
         photoCardImg: document.getElementById("photoCardImg"),
@@ -2967,7 +2971,7 @@
         const pDep = ss(0.00, 0.24, t);
         const pClose = ss(0.14, 0.56, t);
         const pSubduct = ss(0.16, 0.56, t);
-        const pWedge = ss(0.20, 0.56, t);
+        const pWedge = ss(0.14, 0.56, t);
         const pCollide = ss(0.46, 0.86, t);
         const pDetach = ss(0.60, 0.86, t);
         const pUplift = ss(0.40, 0.94, t);
@@ -2995,7 +2999,8 @@
         const baseRight = adEdge + 48;
 
         // Approximate outer visual bounds of the sediment/nappe package (for rim line & reference)
-        const foldLeft = Math.min(baseLeft, baseLeft - 148 * pCollide);
+        const earlyThrust = Math.pow(pClose, 1.3) * 26;
+        const foldLeft = Math.min(baseLeft, baseLeft - earlyThrust - 134 * pCollide);
         const foldRight = Math.max(baseRight, baseRight + 86 * pDolomites);
 
         // Exact Alpine & Dolomites hero peak apex coordinates (shared with renderer & SVG overlay!)
@@ -3061,7 +3066,7 @@
         const pDep = ss(0.00, 0.24, t);
         const pClose = ss(0.14, 0.56, t);
         const pSubduct = ss(0.16, 0.56, t);
-        const pWedge = ss(0.20, 0.56, t);
+        const pWedge = ss(0.14, 0.56, t);
         const pCollide = ss(0.46, 0.86, t);
         const pUplift = ss(0.40, 0.94, t);
         const pDolomites = ss(0.68, 1.00, t);
@@ -3083,29 +3088,36 @@
         return 0.72 * Math.sin(u * Math.PI * 5.0 - 0.35) + 0.28 * Math.sin(u * Math.PI * 9.0 + 0.5);
       }
 
-      // Kinematic progressive deformation of marine sediments (propagating wedge + north-vergent nappes + backthrust)
+      // Kinematic progressive deformation of marine sediments (starts folding immediately as plates converge at t >= 0.14!)
       function evalSedPointRaw(u, f, g) {
         const env = Math.sin(u * Math.PI);
         const env2 = env * env;
-        const edgeTaper = Math.pow(clamp(env, 0, 1), 0.70);
+        const edgeTaper = Math.pow(clamp(env, 0, 1), 0.68);
+        const interiorMask = ss(0.0, 0.12, u) * ss(1.0, 0.88, u);
 
-        // Deformation wave starts at Adriatic bulldozing nose (u≈0.95) in P2 and sweeps leftwards across the basin!
-        const frontU = lerp(0.95, 0.05, ss(0.18, 0.78, g.t));
-        const wavePassed = ss(frontU - 0.16, frontU + 0.16, u);
+        // Immediate shortening factor coupled directly to plate convergence (0 for t <= 0.14, rises smoothly right away!)
+        const shorten = Math.pow(g.pClose, 0.72);
+
+        // Deformation wave starts at Adriatic bulldozing nose (u≈0.88) at t=0.14 and sweeps leftwards across the basin,
+        // while the whole compressed seabed already develops gentle buckle folds from the start of convergence!
+        const frontU = lerp(0.88, 0.02, ss(0.14, 0.68, g.t));
+        const wavePassed = ss(frontU - 0.30, frontU + 0.18, u);
+        const earlyFold = shorten * (0.36 + 0.34 * wavePassed);
         const localStrain = clamp(
-          g.pWedge * 0.44 * wavePassed + g.pCollide * 0.62 * ss(0.0, 0.16, u) * ss(1.0, 0.84, u),
-          0, 1.06
+          (earlyFold + g.pCollide * 0.44) * interiorMask,
+          0, 1.08
         );
 
-        // Base shortens monotonically with the plates; upper sheets progressively override both margins!
+        // Base shortens monotonically with the plates; upper sheets begin leaning & overriding early, then form full nappes!
         const xBase = lerp(g.baseLeft, g.baseRight, u);
-        const northThrust = -148 * g.pCollide * Math.pow(ss(0.84, 0.0, u), 0.78) * (0.28 + 0.72 * f);
+        const earlyThrust = Math.pow(g.pClose, 1.3) * 26;
+        const northThrust = -(earlyThrust + 134 * g.pCollide) * Math.pow(ss(0.86, 0.0, u), 0.78) * (0.26 + 0.74 * f);
         const southBackthrust = 86 * g.pDolomites * Math.pow(ss(0.68, 1.0, u), 0.86) * (0.24 + 0.76 * f);
 
         // True vergence: folds lean northward (left) in the main Alps, southward (right) in the Dolomites
         const fw = foldWave(u);
         const vergenceDir = u < 0.78 ? -1 : 0.72;
-        const skewX = fw * localStrain * 14 * vergenceDir * f * env;
+        const skewX = fw * localStrain * 15 * vergenceDir * f * env;
         const x = xBase + northThrust + southBackthrust + skewX;
 
         // Basal contact feathers gently up onto continental shelves in P1-2, sits on thickened trough in P3-4
@@ -3119,19 +3131,20 @@
           g.pCollide
         );
 
-        // Progressive thickness buildup (conservation of sediment area during horizontal shortening!)
+        // Progressive thickness buildup (conservation of sediment area right from the onset of horizontal shortening!)
         const baseH = lerp(34, 46, g.pDep);
-        const wedgeBump = g.pWedge * (1 - g.pCollide * 0.55) * 32 * Math.exp(-Math.pow((u - 0.78) / 0.16, 2)) * clamp(env * 2.2, 0, 1);
+        const wedgeBump = shorten * (1 - g.pCollide * 0.52) * 34 * Math.exp(-Math.pow((u - 0.74) / 0.22, 2)) * clamp(env * 2.2, 0, 1);
+        const earlyArch = shorten * (1 - g.pCollide * 0.45) * 14 * Math.pow(clamp(env, 0, 1), 1.15);
         const dome = g.pUplift * 72 * Math.pow(clamp(env, 0, 1), 1.22);
         const doloBump = g.pDolomites * 26 * Math.exp(-Math.pow((u - 0.88) / 0.09, 2)) * clamp(env * 2.4, 0, 1);
 
-        const naturalThick = baseH * (0.86 + localStrain * 1.12) * edgeTaper;
-        const totalTopLift = naturalThick + wedgeBump + dome * 0.44 + doloBump;
+        const naturalThick = baseH * (0.86 + localStrain * 1.08) * edgeTaper;
+        const totalTopLift = naturalThick + wedgeBump + earlyArch + dome * 0.44 + doloBump;
         const topBaseY = botBaseY - totalTopLift;
 
-        // Coherent fold amplitude grows continuously from 0 -> wedge -> collision!
-        const foldAmp = localStrain * 24 + g.pUplift * 8;
-        const foldY = fw * foldAmp * env * (0.16 + 0.84 * f);
+        // Coherent fold amplitude grows continuously from t=0.14 (gentle seabed ripples -> accretionary wedge -> full Alpine nappes!)
+        const foldAmp = localStrain * 25 + g.pUplift * 7;
+        const foldY = fw * foldAmp * env * (0.18 + 0.82 * f);
         let y = lerp(botBaseY, topBaseY, f) + foldY;
 
         // Subtle glacial/river erosion truncation of the highest fold crests in Phase 4
@@ -4100,12 +4113,10 @@
         }
 
         /* 7. THRUST FAULTS / DEKBLADEN (coupled to evalSedPointRaw & strictly clipped inside strata outline!) */
-        if (g.pWedge > 0.35 || pCollide > 0.06) {
-          const faultAlpha = clamp(ss(0.35, 0.72, g.pWedge) * 0.55 + pCollide * 0.65, 0, 0.92);
+        if (g.t > 0.22 || pCollide > 0.04) {
           ctx.save();
           traceSedimentOutline();
           ctx.clip();
-          ctx.globalAlpha = faultAlpha;
 
           const drawThrustArrow = (pBot, pMid, pTop, dir, color) => {
             const mx = (pBot.x + pMid.x * 2 + pTop.x) * 0.25;
@@ -4124,9 +4135,18 @@
             ctx.stroke();
           };
 
-          // 4 North-vergent Alpine nappes (tilted left over Europe)
-          const northFaultUs = [0.24, 0.40, 0.56, 0.70];
-          for (const fu of northFaultUs) {
+          // 4 North-vergent Alpine nappes propagating in-sequence from Adrië (right) toward Europa (left)!
+          const northFaults = [
+            { u: 0.70, t0: 0.24, t1: 0.44 },
+            { u: 0.56, t0: 0.32, t1: 0.52 },
+            { u: 0.40, t0: 0.40, t1: 0.60 },
+            { u: 0.24, t0: 0.48, t1: 0.68 }
+          ];
+          for (const nf of northFaults) {
+            const fa = ss(nf.t0, nf.t1, g.t) * 0.90;
+            if (fa <= 0.02) continue;
+            ctx.globalAlpha = fa;
+            const fu = nf.u;
             const pBot = evalSedPointRaw(Math.min(0.95, fu + 0.05), 0.04, g);
             const pMid = evalSedPointRaw(fu, 0.52, g);
             const pTop = evalSedPointRaw(Math.max(0.05, fu - 0.05), 0.97, g);
@@ -4281,8 +4301,8 @@
             { id: "mantel", label: "Aardmantel", d: "M0,410 L1000,410 L1000,600 L0,600 Z" },
             { id: "europa", label: "Europese plaat", d: `M0,220 L${g.euEdge - 14},220 L${g.euEdge - 14},408 L0,408 Z` },
             { id: "adrie", label: "Adriatische plaat", d: `M${g.adEdge + 14},220 L1000,220 L1000,408 L${g.adEdge + 14},408 Z` },
-            { id: "tethys", label: "Alpiene Tethysoceaan", d: `M${g.euEdge - 13},234 L${g.adEdge + 13},234 L${g.adEdge + 13},316 L${g.euEdge - 13},316 Z` },
-            { id: "sediment", label: "Zeebodem-sedimenten", d: `M${g.euEdge - 13},317 L${g.adEdge + 13},317 L${g.adEdge + 13},372 L${g.euEdge - 13},372 Z` },
+            { id: "tethys", label: "Alpiene Tethysoceaan", d: `M${g.euEdge - 13},234 L${g.adEdge + 13},234 L${g.adEdge + 13},304 L${g.euEdge - 13},304 Z` },
+            { id: "sediment", label: "Zeebodem-sedimenten", d: `M${g.euEdge - 13},305 L${g.adEdge + 13},305 L${g.adEdge + 13},372 L${g.euEdge - 13},372 Z` },
             { id: "subductie", label: "Wegzinkende oceanische korst (subductie)", d: `M${Math.max(420, g.adEdge - 72)},368 L${g.adEdge + 195},470 L${g.adEdge + 185},596 L${Math.max(420, g.adEdge - 72)},422 Z` }
           ];
         }
@@ -4434,10 +4454,11 @@
         } else if (phase === 1) {
           const ocPt = evalCubic(g.slabP0, g.slabP1, g.slabP2, g.slabP3, 0.26);
           const subPt = evalCubic(g.slabP0, g.slabP1, g.slabP2, g.slabP3, 0.62);
+          const wedgePt = evalSedPointRaw(0.74, 0.72, g);
           defs = [
             { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
             { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
-            { id: "sediment", text: "Aangroeiwig (plooiing start)", lx: 492, ly: 186, ax: g.adEdge - 36, ay: 332 },
+            { id: "sediment", text: "Aangroeiwig (plooiing start)", lx: 492, ly: 186, ax: wedgePt.x, ay: clamp(wedgePt.y, 286, 344) },
             { id: "subductie", text: "Subductie (zinkt weg)", lx: 758, ly: 516, ax: subPt.x, ay: subPt.y + g.ocThick * 0.45 },
             { id: "oceaan", text: "Oceanische korst", lx: 328, ly: 492, ax: ocPt.x, ay: ocPt.y + g.ocThick * 0.45 },
             { id: "mantel", text: "Aardmantel", lx: 170, ly: 542, ax: 170, ay: 542, noLine: true }
@@ -4752,18 +4773,18 @@
         [[8.22, 41.02], [9.35, 41.22], [9.82, 40.4], [9.62, 39.15], [8.82, 38.92], [8.32, 39.4], [8.15, 40.4]],
         // Sicily
         [[12.4, 38.05], [14.0, 38.18], [15.65, 38.25], [15.1, 36.7], [13.4, 37.35]],
-        // North Africa (Algeria / Tunisia coast)
-        [[-8.0, 35.2], [-2.0, 35.2], [3.0, 36.8], [8.6, 36.9], [10.9, 37.1], [11.1, 35.4], [10.2, 33.8], [-8.0, 33.8]]
+        // North Africa (Morocco -> Algeria -> Tunisia -> Libya)
+        [[-12.0, 35.6], [-5.8, 35.8], [-2.0, 35.2], [3.0, 36.8], [8.6, 36.9], [10.9, 37.1], [11.1, 35.4], [10.6, 33.8], [13.2, 32.9], [15.4, 32.2], [20.0, 32.6], [25.0, 31.8], [32.0, 31.2], [32.0, 24.0], [-12.0, 24.0]]
       ];
 
       function fallbackProject(lon, lat) {
-        const centerLon = 10.4;
-        const centerLat = 45.8;
-        const scale = 1620;
+        const centerLon = 10.2;
+        const centerLat = 43.8;
+        const scale = 1260;
         const rad = Math.PI / 180;
         const x = 500 + (lon - centerLon) * rad * scale;
         const merc = (lt) => Math.log(Math.tan(Math.PI / 4 + lt * rad / 2));
-        const y = 302 - (merc(lat) - merc(centerLat)) * scale;
+        const y = 304 - (merc(lat) - merc(centerLat)) * scale;
         return [x, y];
       }
 
@@ -4821,6 +4842,13 @@
         [11.2, 46.6], [13.6, 46.5], [15.8, 46.0], [18.2, 45.0],
         [19.2, 42.6], [19.8, 40.2], [18.6, 38.6], [16.2, 37.6],
         [14.2, 38.6], [12.4, 41.0], [10.4, 42.8], [8.5, 43.7]
+      ];
+
+      // Clip polygon isolating North Africa (excludes southern Spain, Sicily, Sardinia & Greece!)
+      const AF_CLIP_COORDS = [
+        [-16.0, 35.8], [-5.6, 35.9], [-2.0, 36.2], [2.5, 37.2],
+        [8.5, 37.4], [11.4, 37.4], [12.0, 36.2], [15.5, 35.2],
+        [22.0, 34.0], [34.0, 33.5], [34.0, 24.0], [-16.0, 24.0]
       ];
 
       // Subtle modern Italy silhouette drawn INSIDE adGroup in P1-2 (moves & rotates with Adria -> zero double Italy!)
@@ -4905,7 +4933,7 @@
         const scan = (arr) => {
           if (hit || !Array.isArray(arr)) return;
           if (typeof arr[0] === "number" && typeof arr[1] === "number") {
-            if (arr[0] >= -16 && arr[0] <= 34 && arr[1] >= 34 && arr[1] <= 62) hit = true;
+            if (arr[0] >= -16 && arr[0] <= 34 && arr[1] >= 26 && arr[1] <= 62) hit = true;
             return;
           }
           for (let i = 0; i < arr.length; i++) {
@@ -4936,7 +4964,7 @@
 
       function initMapProjection() {
         if (window.d3 && window.d3.geoMercator) {
-          const proj = window.d3.geoMercator().center([10.4, 45.8]).scale(1620).translate([500, 302]);
+          const proj = window.d3.geoMercator().center([10.2, 43.8]).scale(1260).translate([500, 304]);
           mapProjFn = (lon, lat) => proj([lon, lat]);
           mapPathGen = window.d3.geoPath().projection(proj);
         } else {
@@ -4986,23 +5014,27 @@
 
         // 1. Background sea + subtle graticule grid (oversized so letterbox margins show ZERO seam!)
         el.mapSeaBg.appendChild(svgEl("rect", { x: -420, y: -260, width: 1840, height: 1120, fill: "url(#mapSeaGrad)" }));
-        for (let lon = -8; lon <= 28; lon += 4) {
-          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[lon, 34], [lon, 58]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
+        for (let lon = -12; lon <= 32; lon += 4) {
+          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[lon, 28], [lon, 58]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
         }
-        for (let lat = 36; lat <= 54; lat += 2) {
-          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[-14, lat], [32, lat]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
+        for (let lat = 32; lat <= 54; lat += 2) {
+          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[-16, lat], [34, lat]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
         }
 
-        // Update European Plate clip path (exact pixel match with TETHYS_NORTH_COORDS -> 0.0 px ocean overlap!)
+        // Update European & African Plate clip paths (exact match with TETHYS_NORTH_COORDS -> 0.0 px ocean overlap!)
         if (el.euPlateClipPath) {
           el.euPlateClipPath.setAttribute("d", polyToPath(EU_CLIP_COORDS, 0, false));
         }
+        if (el.afPlateClipPath) {
+          el.afPlateClipPath.setAttribute("d", polyToPath(AF_CLIP_COORDS, 0, false));
+        }
 
-        // Convergence transform (Fixed Europe frame — Handy et al. 2010, Schmid et al. 2004, Greater Adria!)
-        const [pivX, pivY] = mapProjFn(13.2, 42.0);
-        const adShiftX = lerp(46, 0, g.pClose);
-        const adShiftY = lerp(136, 0, g.pClose);
-        const adRotDeg = lerp(22, 0, g.pClose);
+        // Coupled Africa + Adriatic convergence transform (Fixed Europe frame — Handy et al. 2010, Greater Adria!)
+        const [pivX, pivY] = mapProjFn(13.0, 39.5);
+        const adShiftX = lerp(38, 0, g.pClose);
+        const adShiftY = lerp(110, 0, g.pClose);
+        const adRotDeg = lerp(18, 0, g.pClose);
+        const afShiftY = lerp(52, 0, g.pClose);
         const adTransform = `translate(${adShiftX.toFixed(1)}, ${adShiftY.toFixed(1)}) rotate(${adRotDeg.toFixed(2)} ${pivX.toFixed(1)} ${pivY.toFixed(1)})`;
 
         const northPts = TETHYS_NORTH_COORDS.map((c) => mapProjFn(c[0], c[1]));
@@ -5100,7 +5132,46 @@
           }));
         }
 
-        // 4B. Rotating Adriatic Plate (Greater Adria promontory moving NNW & rotating counter-clockwise into Europe!)
+        // 4B. Continental promontory bridge connecting Adriatic root to North Africa (solid in P1-2, fades as Ionian Sea opens in P3-4!)
+        const bNW = xformAdriaPx(mapProjFn(12.4, 41.0), pivX, pivY, adShiftX, adShiftY, adRotDeg);
+        const bSW = xformAdriaPx(mapProjFn(14.2, 38.6), pivX, pivY, adShiftX, adShiftY, adRotDeg);
+        const bS  = xformAdriaPx(mapProjFn(16.2, 37.6), pivX, pivY, adShiftX, adShiftY, adRotDeg);
+        const bSE = xformAdriaPx(mapProjFn(18.6, 38.6), pivX, pivY, adShiftX, adShiftY, adRotDeg);
+        const afW = mapProjFn(9.6, 36.4); afW[1] += afShiftY;
+        const afM = mapProjFn(12.5, 34.4); afM[1] += afShiftY;
+        const afE = mapProjFn(18.8, 33.4); afE[1] += afShiftY;
+        el.mapPlatesLayer.appendChild(svgEl("path", {
+          d: ptsToSmoothClosed([bNW, bSW, bS, bSE, afE, afM, afW]),
+          fill: "url(#mapAdriaGrad)",
+          opacity: lerp(0.88, 0.16, g.pCollide).toFixed(2),
+          stroke: "#7c5228",
+          "stroke-width": 1.1,
+          "stroke-dasharray": "4 3",
+          "stroke-opacity": lerp(0.65, 0.25, g.pCollide).toFixed(2)
+        }));
+
+        // 4C. Moving North African Plate (clip path translates with North Africa!)
+        const afWrap = svgEl("g", { transform: `translate(0, ${afShiftY.toFixed(1)})` });
+        const afGroup = svgEl("g", { "clip-path": "url(#afPlateClip)" });
+        if (mapGeoReady && mapGeoFeatures) {
+          for (const feat of mapGeoFeatures) {
+            const d = getFeatD(feat);
+            if (!d) continue;
+            afGroup.appendChild(svgEl("path", {
+              d, fill: "url(#mapAdriaGrad)", opacity: lerp(0.95, 0.78, g.pCollide).toFixed(2), stroke: "#7c5228", "stroke-width": 1.0
+            }));
+          }
+        } else {
+          for (const poly of FALLBACK_REF_POLYGONS) {
+            afGroup.appendChild(svgEl("path", {
+              d: polyToPath(poly, 0, true), fill: "url(#mapAdriaGrad)", opacity: lerp(0.95, 0.78, g.pCollide).toFixed(2), stroke: "#7c5228", "stroke-width": 1.0
+            }));
+          }
+        }
+        afWrap.appendChild(afGroup);
+        el.mapPlatesLayer.appendChild(afWrap);
+
+        // 4D. Rotating Adriatic Plate (Greater Adria promontory moving NNW & rotating counter-clockwise into Europe!)
         const adGroup = svgEl("g", { transform: adTransform });
         adGroup.appendChild(svgEl("path", {
           d: polyToPath(AD_PLATE_COORDS, 0, true),
@@ -5203,7 +5274,7 @@
           el.mapCoastRefLayer.appendChild(lateGrp);
         }
 
-        // Convergent motion arrows (NNW on Adriatic plate + subtle opposing SSE arrow on Europe)
+        // Convergent motion arrows (NNW on Adriatic promontory + N push on Africa + subtle opposing SSE arrow on Europe)
         if (g.t >= 0.14) {
           const drawMapArrow = (x1, y1, x2, y2, marker) => {
             el.mapPlatesLayer.appendChild(svgEl("line", { x1, y1, x2, y2, stroke: "#fcfaf5", "stroke-width": 5.4, "stroke-linecap": "round" }));
@@ -5212,21 +5283,24 @@
           const aFrom = xformAdriaPx(mapProjFn(12.6, 43.0), pivX, pivY, adShiftX, adShiftY, adRotDeg);
           const aTo = xformAdriaPx(mapProjFn(11.8, 44.8), pivX, pivY, adShiftX, adShiftY, adRotDeg);
           drawMapArrow(aFrom[0], aFrom[1], aTo[0], aTo[1], "url(#mapArrowRed)");
+          const afFromRaw = mapProjFn(10.0, 34.4);
+          const afFromY = Math.min(586, afFromRaw[1] + afShiftY);
+          drawMapArrow(afFromRaw[0], afFromY, afFromRaw[0] - 4, afFromY - 32, "url(#mapArrowRed)");
           const [ex1, ey1] = mapProjFn(9.2, 48.8);
           const [ex2, ey2] = mapProjFn(9.6, 47.9);
           drawMapArrow(ex1, ey1, ex2, ey2, "url(#mapArrowRed)");
         }
 
-        // 6. True 3-Tier Cartographic Alpine Mountain Chain (tuned for scale = 1620)
+        // 6. True 3-Tier Cartographic Alpine Mountain Chain (tuned for scale = 1260)
         if (g.pUplift > 0.04) {
           const arcCoords = [[6.6, 43.95], [6.55, 44.8], [6.95, 45.75], [8.15, 46.45], [9.9, 46.78], [12.0, 47.02], [14.1, 47.25], [16.0, 47.42]];
           const wS = g.pUplift;
           el.mapAlpsArcLayer.appendChild(svgEl("path", {
-            d: buildTaperedRibbon(arcCoords, [3, 11, 16, 20, 23, 21, 17, 5].map((v) => v * wS)),
+            d: buildTaperedRibbon(arcCoords, [2.5, 9, 13, 16.5, 19, 17, 13.5, 4].map((v) => v * wS)),
             fill: "#8da080", opacity: clamp(wS * 0.72, 0, 0.72).toFixed(2)
           }));
           el.mapAlpsArcLayer.appendChild(svgEl("path", {
-            d: buildTaperedRibbon(arcCoords, [1.5, 6, 9.5, 12, 13.5, 12, 8.5, 2.5].map((v) => v * wS)),
+            d: buildTaperedRibbon(arcCoords, [1.5, 5, 8, 10, 11.5, 10, 7, 2].map((v) => v * wS)),
             fill: "url(#mapAlpsGrad)", opacity: clamp(wS * 0.94, 0, 0.92).toFixed(2)
           }));
           const peakSpots = [
@@ -5241,7 +5315,7 @@
             }));
             peakSpots.forEach(([lon, lat, sc]) => {
               const [px, py] = mapProjFn(lon, lat);
-              const s = sc * wS * 0.85;
+              const s = sc * wS * 0.74;
               el.mapAlpsArcLayer.appendChild(svgEl("path", {
                 d: `M${(px - 8.5 * s).toFixed(1)},${(py + 5.5 * s).toFixed(1)} L${px.toFixed(1)},${(py - 9.5 * s).toFixed(1)} L${(px + 8.5 * s).toFixed(1)},${(py + 5.5 * s).toFixed(1)} Z`,
                 fill: "#f7f5ef", stroke: "#47524a", "stroke-width": 0.9, opacity: pkA.toFixed(2)
@@ -5308,7 +5382,7 @@
 
         // Synchronized golden Fossiel-spoor marker (starts mid-Tethys between northPts[5] & southPts[5], climbs onto Alps!)
         if (state.showFossil) {
-          const south5Init = xformAdriaPx(mapProjFn(ADRIA_NORTH_COORDS[5][0], ADRIA_NORTH_COORDS[5][1]), pivX, pivY, 46, 136, 22);
+          const south5Init = xformAdriaPx(mapProjFn(ADRIA_NORTH_COORDS[5][0], ADRIA_NORTH_COORDS[5][1]), pivX, pivY, 38, 110, 18);
           const fStartX = lerp(northPts[5][0], south5Init[0], 0.5);
           const fStartY = lerp(northPts[5][1], south5Init[1], 0.5);
           const fEndX = lerp(pAx, pBx, 0.44);
@@ -5384,15 +5458,15 @@
           };
 
           // Subtle orientation labels (modern European geography)
-          const [nlx, nly] = mapProjFn(5.6, 51.9);
+          const [nlx, nly] = mapProjFn(5.6, 51.8);
           addGeoText("NEDERLAND", nlx, nly);
           const [frx, fry] = mapProjFn(2.2, 46.6);
           addGeoText("FRANKRIJK", frx, fry);
-          const [esx, esy] = mapProjFn(-3.4, 41.2);
+          const [esx, esy] = mapProjFn(-3.6, 40.8);
           addGeoText("SPANJE", esx, esy);
-          const [dex, dey] = mapProjFn(10.5, 51.2);
+          const [dex, dey] = mapProjFn(10.5, 51.0);
           addGeoText("DUITSLAND", dex, dey);
-          const [plx, ply] = mapProjFn(18.8, 51.4);
+          const [plx, ply] = mapProjFn(19.0, 51.4);
           addGeoText("POLEN", plx, ply);
           const [atx, aty] = mapProjFn(15.2, 48.2);
           addGeoText("OOSTENRIJK", atx, aty);
@@ -5401,10 +5475,10 @@
             addGeoText("ZWITSERLAND", chx, chy - 18);
           }
           if (g.oceanVis < 0.45) {
-            const [medx, medy] = mapProjFn(6.0, 40.6);
+            const [medx, medy] = mapProjFn(5.5, 39.8);
             addGeoText("MIDDELLANDSE ZEE", medx, medy, true);
           }
-          const [atlx, atly] = mapProjFn(-4.2, 46.6);
+          const [atlx, atly] = mapProjFn(-5.2, 46.4);
           addGeoText("ATLANTISCHE OCEAAN", atlx, atly, true);
 
           // Subtle italic river labels in Phase 4
@@ -5417,7 +5491,7 @@
             addRiverText("Po", pox, poy + 12);
           }
 
-          // Primary tectonic labels (crisp pills, strictly clear of legend & chrome!)
+          // Primary tectonic labels (crisp pills, strictly clear of legend, scale bar & each other!)
           const [eux, euy] = mapProjFn(10.2, 49.4);
           addMapPill("Europese plaat", eux, euy);
 
@@ -5429,29 +5503,36 @@
 
           const adLblPt = xformAdriaPx(mapProjFn(13.2, 42.5), pivX, pivY, adShiftX, adShiftY, adRotDeg);
           addMapPill(
-            "Adriatische plaat (Noord-Italië)",
-            clamp(adLblPt[0], 260, 635),
-            clamp(adLblPt[1], 320, 536)
+            "Adriatische plaat (uitloper)",
+            clamp(adLblPt[0], 330, 625),
+            clamp(adLblPt[1], 310, 492)
+          );
+
+          const afLblRaw = mapProjFn(10.0, 35.2);
+          addMapPill(
+            "Afrikaanse plaat",
+            clamp(afLblRaw[0], 395, 620),
+            clamp(afLblRaw[1] + afShiftY, 535, 566)
           );
 
           if (phase === 1) {
             const sLblPt = xformAdriaPx(mapProjFn(14.2, 46.4), pivX, pivY, adShiftX, adShiftY, adRotDeg);
-            addMapPill("Subductiezone", clamp(sLblPt[0] + 24, 200, 820), clamp(sLblPt[1] - 22, 82, 340));
+            addMapPill("Subductiezone", clamp(sLblPt[0] + 24, 200, 820), clamp(sLblPt[1] - 22, 82, 330));
           }
           if (g.pUplift > 0.35) {
             const [alx, aly] = mapProjFn(7.9, 46.5);
-            addMapPill("Alpenboog", alx - 38, aly - 32);
+            addMapPill("Alpenboog", alx - 36, aly - 28);
           }
           if (g.pDolomites > 0.35) {
             const [dx, dy] = mapProjFn(12.0, 46.5);
-            const dlx = dx + 96, dly = dy + 34;
+            const dlx = dx + 88, dly = dy + 32;
             el.mapLabelsLayer.appendChild(svgEl("line", { x1: dlx - 42, y1: dly, x2: dx + 10, y2: dy + 4, stroke: "rgba(255,255,255,0.85)", "stroke-width": 3.0 }));
             el.mapLabelsLayer.appendChild(svgEl("line", { x1: dlx - 42, y1: dly, x2: dx + 10, y2: dy + 4, stroke: "#162521", "stroke-width": 1.4 }));
             el.mapLabelsLayer.appendChild(svgEl("circle", { cx: dx + 10, cy: dy + 4, r: 3.4, fill: "#d97706", stroke: "#fcfaf5", "stroke-width": 1.2 }));
             addMapPill("Dolomieten", dlx, dly);
           }
           // Cutline badge neatly right of badge A
-          addMapPill("Snijlijn A–B", pAx + 64, pAy - 2);
+          addMapPill("Snijlijn A–B", pAx + 60, pAy - 2);
         }
 
         // 9. Four mandatory map elements (Handboek vakdidactiek H7): Title, North arrow, Scale bar (km), Legend (HTML overlay)
@@ -5486,10 +5567,10 @@
         nLbl.textContent = "N";
         el.mapChromeLayer.appendChild(nLbl);
 
-        // Scale bar in km at 46° NB (1° lon ≈ 77.3 km -> 300 km ≈ 3.881° lon)
+        // Scale bar in km at 46° NB (1° lon ≈ 77.3 km -> 400 km ≈ 5.175° lon)
         const [sb0] = mapProjFn(10.0, 46.0);
-        const [sb300] = mapProjFn(10.0 + 300 / 77.3, 46.0);
-        const barW = Math.round(sb300 - sb0);
+        const [sb400] = mapProjFn(10.0 + 400 / 77.3, 46.0);
+        const barW = Math.round(sb400 - sb0);
         const bx = 22, by = 548;
         el.mapChromeLayer.appendChild(svgEl("rect", {
           x: bx - 10, y: by - 22, width: Math.max(barW + 46, 286), height: 42, rx: 10,
@@ -5507,8 +5588,8 @@
           el.mapChromeLayer.appendChild(te);
         };
         addSbTxt("0", bx);
-        addSbTxt("150", bx + barW / 2);
-        addSbTxt("300 km", bx + barW + 10);
+        addSbTxt("200", bx + barW / 2);
+        addSbTxt("400 km", bx + barW + 10);
         const srcTxt = svgEl("text", {
           x: bx, y: by + 17,
           "font-family": "Atkinson Hyperlegible, Segoe UI, sans-serif",
