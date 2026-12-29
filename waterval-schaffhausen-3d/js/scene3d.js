@@ -400,7 +400,7 @@ window.RheinfallSim = window.RheinfallSim || {};
     modelRoot.add(foamGroup);
 
     // =========================================================================
-    // FASE 1: Gestippelde breuklijn op Laag A (zoals in het boekdiagram!)
+    // FASE 1: Gestippelde breuklijn op Laag A
     // =========================================================================
     const fractureLineGroup = new THREE.Group();
     const fractureLineMat = new THREE.LineDashedMaterial({
@@ -606,7 +606,7 @@ window.RheinfallSim = window.RheinfallSim || {};
       fullLandscapeGroup.add(tr);
     });
 
-    // Iconisch geel rondvaartbootje van de Rheinfall (zoals in Bron 12!)
+    // Iconisch geel rondvaartbootje van de Rheinfall
     const boatGroup = new THREE.Group();
     const hull = new THREE.Mesh(
       new THREE.BoxGeometry(2.3, 0.42, 0.85),

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * GEOJSON & THEMATISCHE DATA — Interactieve Kaart van Australië
- * 1 havo/vwo · Methode De Geo & De Bosatlas · Hoofdstuk 1: Australië
+ * 1 havo/vwo · Hoofdstuk 1: Australië
  * ============================================================================
  * Bevat echte WGS84 [lon, lat] GeoJSON-geometrie voor:
  *  - Australië (vasteland, Tasmanië, Kangaroo Island + noordelijke buureilanden)
@@ -9,9 +9,9 @@
  *  - 6 Thematische kaartlagen:
  *      1. Landschap & Reliëf (Outback met woestijnnamen, Scheidingsgebergte,
  *         Great Barrier Reef, natuurlandschap vs. ingericht landschap)
- *      2. Vegetatie & Natuurzones (7 Bosatlas-plantengroeizones)
- *      3. Neerslag (5 exacte De Geo-klassen in mm/jaar)
- *      4. Bevolkingsdichtheid & Steden (exacte De Geo-klassen & agglomeraties)
+ *      2. Vegetatie & Natuurzones (7 plantengroeizones)
+ *      3. Neerslag (5 klassen in mm/jaar)
+ *      4. Bevolkingsdichtheid & Steden (inw./km² & agglomeraties)
  *      5. Oorspronkelijke bevolking (beschermde gebieden van Aboriginals)
  *      6. Coördinatenraster (breedte-/lengtecirkels + Steenbokskeerkring 23,5° ZB)
  *  - 11 klikbare plekken & steden met eigen landschapsfoto
@@ -187,7 +187,7 @@ window.AUS_THEMATIC_DATA = (function () {
     { abbr: 'TAS', name: 'Tasmanië',         lon: 146.6, lat: -41.9 }
   ];
 
-  // Grote rivieren & zoutmeren (zoals op de Bosatlas- en De Geo-kaarten)
+  // Grote rivieren & zoutmeren
   const AUS_WATERWAYS = {
     rivers: [
       {
@@ -357,7 +357,7 @@ window.AUS_THEMATIC_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 4. LAAG 2 (NIEUW): VEGETATIE & NATUURZONES — Geïnspireerd op De Bosatlas
+  // 4. LAAG 2 (NIEUW): VEGETATIE & NATUURZONES
   //    7 herkenbare plantengroeizones met kleur én subtiele textuurpatronen
   // --------------------------------------------------------------------------
   const VEGETATION_CLASSES = [
@@ -407,7 +407,7 @@ window.AUS_THEMATIC_DATA = (function () {
         ]
       ]
     },
-    // Gematigd grasland & savanne (Westelijke Mulga, Darling- & Murray-bekken — paars-lila op Bosatlas)
+    // Gematigd grasland & savanne (Westelijke Mulga, Darling- & Murray-bekken — paars-lila)
     {
       id: 'gematigd-grasland',
       fill: '#B576AD',
@@ -475,7 +475,7 @@ window.AUS_THEMATIC_DATA = (function () {
     }
   ];
 
-  // Bosatlas-labels op de vegetatielaag
+  // Labels op de vegetatielaag
   const VEGETATION_LABELS = [
     { text: 'Grote Zandwoestijn',    lon: 123.6, lat: -20.8 },
     { text: 'Tanamiwoestijn',        lon: 130.6, lat: -19.8 },
@@ -491,7 +491,7 @@ window.AUS_THEMATIC_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 5. LAAG 3: NEERSLAG (mm per jaar — exacte De Geo klassen & kaartbeeld!)
+  // 5. LAAG 3: NEERSLAG (mm per jaar — 5 klassen)
   //    Let op: < 250 mm (warm geel) ligt in de droge kern zuidelijk van de
   //    Steenbokskeerkring (Grote Victoriawoestijn -> Eyremeer), omringd door
   //    250–500 mm (roomgeel) en 3 steeds diepere blauwtinten!
@@ -595,7 +595,7 @@ window.AUS_THEMATIC_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 6. LAAG 4: BEVOLKINGSDICHTHEID & STEDEN — Exacte De Geo klassen & patroon!
+  // 6. LAAG 4: BEVOLKINGSDICHTHEID & STEDEN
   //    Hoog-contrast kleurenblindveilig magenta-paars zodat hij loepzuiver over
   //    Neerslag (geel-blauw) én Vegetatie heen te leggen is!
   // --------------------------------------------------------------------------
@@ -693,7 +693,7 @@ window.AUS_THEMATIC_DATA = (function () {
 
   // --------------------------------------------------------------------------
   // 7. LAAG 5 (NIEUW): OORSPRONKELIJKE BEVOLKING (ABORIGINALS)
-  //    Beschermde gebieden & Native Title / Aboriginal Land Trusts (De Geo kaart 3)
+  //    Beschermde gebieden & Native Title / Aboriginal Land Trusts
   // --------------------------------------------------------------------------
   const ABORIGINAL_LANDS = [
     {
@@ -1145,7 +1145,7 @@ window.AUS_THEMATIC_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 10. SLIMME LAAG-COMBINATIES (presets geïnspireerd op De Geo & Bosatlas)
+  // 10. SLIMME LAAG-COMBINATIES (presets)
   // --------------------------------------------------------------------------
   const LAYER_PRESETS = [
     {

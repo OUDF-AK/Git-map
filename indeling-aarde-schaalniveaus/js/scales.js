@@ -57,8 +57,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 0,
       id: 'mondiaal',
-      bron11Idx: 0,
-      bron11: 'Mondiaal (wereld)',
+      scaleIdx: 0,
+      scaleLabel: 'Mondiaal (wereld)',
       shortName: 'Mondiaal',
       stopSub: 'Wereldbol',
       place: 'Wereldkaart (Reliëf)',
@@ -75,8 +75,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 1,
       id: 'continentaal',
-      bron11Idx: 1,
-      bron11: 'Continentaal (landen, werelddeel)',
+      scaleIdx: 1,
+      scaleLabel: 'Continentaal (landen, werelddeel)',
       shortName: 'Continentaal',
       stopSub: 'Oceanië',
       place: 'Oceanië',
@@ -93,8 +93,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 2,
       id: 'nationaal',
-      bron11Idx: 2,
-      bron11: 'Nationaal (land)',
+      scaleIdx: 2,
+      scaleLabel: 'Nationaal (land)',
       shortName: 'Nationaal',
       stopSub: 'Australië',
       place: 'Australië',
@@ -111,8 +111,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 3,
       id: 'regionaal',
-      bron11Idx: 3,
-      bron11: 'Regionaal (streek, provincie, landsdeel)',
+      scaleIdx: 3,
+      scaleLabel: 'Regionaal (streek, provincie, landsdeel)',
       shortName: 'Regionaal',
       stopSub: 'De Outback',
       place: 'De Outback (Centraal-Australië)',
@@ -129,8 +129,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 4,
       id: 'lokaal',
-      bron11Idx: 4,
-      bron11: 'Lokaal (plaats)',
+      scaleIdx: 4,
+      scaleLabel: 'Lokaal (plaats)',
       shortName: 'Lokaal',
       stopSub: 'Sydney Centrum',
       place: 'Sydney Centrum (CBD)',
@@ -150,8 +150,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 0,
       id: 'mondiaal',
-      bron11Idx: 0,
-      bron11: 'Mondiaal (wereld)',
+      scaleIdx: 0,
+      scaleLabel: 'Mondiaal (wereld)',
       shortName: 'Mondiaal',
       stopSub: 'Wereldbol',
       place: 'Wereldkaart (Reliëf)',
@@ -168,8 +168,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 1,
       id: 'continentaal',
-      bron11Idx: 1,
-      bron11: 'Continentaal (landen, werelddeel)',
+      scaleIdx: 1,
+      scaleLabel: 'Continentaal (landen, werelddeel)',
       shortName: 'Continentaal',
       stopSub: 'Europa',
       place: 'Europa',
@@ -186,8 +186,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 2,
       id: 'nationaal',
-      bron11Idx: 2,
-      bron11: 'Nationaal (land)',
+      scaleIdx: 2,
+      scaleLabel: 'Nationaal (land)',
       shortName: 'Nationaal',
       stopSub: 'Nederland · 1:3M',
       place: 'Nederland',
@@ -204,8 +204,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 3,
       id: 'regionaal',
-      bron11Idx: 3,
-      bron11: 'Regionaal (provincie)',
+      scaleIdx: 3,
+      scaleLabel: 'Regionaal (provincie)',
       shortName: 'Regionaal',
       stopSub: 'Prov. Utrecht · 1:500k',
       place: 'Provincie Utrecht',
@@ -222,8 +222,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 4,
       id: 'lokaal-stad',
-      bron11Idx: 4,
-      bron11: 'Lokaal / Stedelijk (stad)',
+      scaleIdx: 4,
+      scaleLabel: 'Lokaal / Stedelijk (stad)',
       shortName: 'Lokaal (stad)',
       stopSub: 'Utrecht · 1:100k',
       place: 'Utrecht (Overzicht)',
@@ -240,8 +240,8 @@ window.GEO_SCALES = (function () {
     {
       idx: 5,
       id: 'lokaal-centrum',
-      bron11Idx: 4,
-      bron11: 'Lokaal (plaats / centrum)',
+      scaleIdx: 4,
+      scaleLabel: 'Lokaal (plaats / centrum)',
       shortName: 'Lokaal (centrum)',
       stopSub: 'Centrum · 1:25k',
       place: 'Utrecht (Centrum)',
@@ -643,8 +643,8 @@ window.GEO_SCALES = (function () {
     const infoDetail = document.getElementById('scaleInfoDetail');
     const infoUse = document.getElementById('scaleInfoUse');
 
-    const bron11Panel = document.getElementById('bron11Panel');
-    const bron11Rows = document.querySelectorAll('#bron11List .bron11-row');
+    const scaleIndPanel = document.getElementById('scaleIndPanel');
+    const scaleIndRows = document.querySelectorAll('#scaleIndList .scale-ind-row');
     const arrowLabelIn = document.getElementById('arrowLabelIn');
     const arrowLabelOut = document.getElementById('arrowLabelOut');
 
@@ -863,7 +863,7 @@ window.GEO_SCALES = (function () {
       levelBadge.textContent = `${lv.shortName} · ${lv.place}`;
       scaleBadge.textContent = lv.scaleText;
 
-      infoLevel.textContent = lv.bron11;
+      infoLevel.textContent = lv.scaleLabel;
       infoScale.textContent = lv.scaleText;
       infoDetail.textContent = lv.detail;
       infoUse.textContent = lv.use;
@@ -892,8 +892,8 @@ window.GEO_SCALES = (function () {
         kaderJumpBtn.hidden = true;
       }
 
-      bron11Rows.forEach((row) => {
-        row.classList.toggle('active', Number(row.dataset.scaleLevel) === lv.bron11Idx);
+      scaleIndRows.forEach((row) => {
+        row.classList.toggle('active', Number(row.dataset.scaleLevel) === lv.scaleIdx);
       });
     }
 
@@ -907,7 +907,7 @@ window.GEO_SCALES = (function () {
         state.playing = false;
         updatePlayButton();
         renderCompareCanvases();
-        bron11Rows.forEach((row) => row.classList.toggle('active', Number(row.dataset.scaleLevel) === 4));
+        scaleIndRows.forEach((row) => row.classList.toggle('active', Number(row.dataset.scaleLevel) === 4));
       } else {
         syncUI();
         renderFrame();
@@ -1024,7 +1024,7 @@ window.GEO_SCALES = (function () {
       }
     });
 
-    bron11Rows.forEach((row) => {
+    scaleIndRows.forEach((row) => {
       row.addEventListener('click', () => {
         const b11Lv = Number(row.dataset.scaleLevel);
         if (state.compareGen) setCompareMode(false);
@@ -1034,21 +1034,21 @@ window.GEO_SCALES = (function () {
     });
 
     function pulseHint(target, message = '') {
-      bron11Panel.classList.remove('hint-glow');
-      bron11Rows.forEach((r) => r.classList.remove('hint-pulse'));
+      scaleIndPanel.classList.remove('hint-glow');
+      scaleIndRows.forEach((r) => r.classList.remove('hint-pulse'));
 
-      if (target === 'bron11') {
-        bron11Panel.classList.add('hint-glow');
-        bron11Rows.forEach((r) => r.classList.add('hint-pulse'));
+      if (target === 'scales') {
+        scaleIndPanel.classList.add('hint-glow');
+        scaleIndRows.forEach((r) => r.classList.add('hint-pulse'));
         setTimeout(() => {
-          bron11Panel.classList.remove('hint-glow');
-          bron11Rows.forEach((r) => r.classList.remove('hint-pulse'));
+          scaleIndPanel.classList.remove('hint-glow');
+          scaleIndRows.forEach((r) => r.classList.remove('hint-pulse'));
         }, 4500);
       } else if (target === 'arrow-out') {
-        bron11Panel.classList.add('hint-glow');
+        scaleIndPanel.classList.add('hint-glow');
         arrowLabelOut.classList.add('pulse-active');
         setTimeout(() => {
-          bron11Panel.classList.remove('hint-glow');
+          scaleIndPanel.classList.remove('hint-glow');
           arrowLabelOut.classList.remove('pulse-active');
         }, 4500);
       } else if (target === 'kader' || target === 'nl-kader' || target === 'aus-kader') {

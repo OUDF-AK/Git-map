@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * INTERACTIEVE THEMATISCHE KAART VAN AUSTRALIË — GIS / SVG ENGINE
- * 1 havo/vwo · Methode De Geo · Hoofdstuk 1: Australië
+ * 1 havo/vwo · Hoofdstuk 1: Australië
  * ============================================================================
  */
 (function () {
@@ -351,7 +351,7 @@
       );
     });
 
-    // 2C. Oceaannamen & zeeën (zoals op de Bosatlas-kaart)
+    // 2C. Oceaannamen & zeeën
     const oceans = [
       { text: 'INDISCHE',  lon: 114.2, lat: -16.8 },
       { text: 'OCEAAN',    lon: 114.2, lat: -18.1 },
@@ -416,10 +416,10 @@
   }
 
   // --------------------------------------------------------------------------
-  // LAAG: NEERSLAG (exacte De Geo klassen: <250 mm kern in geel -> 3 blauwtinten)
+  // LAAG: NEERSLAG (<250 mm kern in geel -> 3 blauwtinten)
   // --------------------------------------------------------------------------
   function buildRainfallLayer() {
-    // Basislaag: 250 – 500 mm (roomgeel, zoals op de De Geo-neerslagkaart)
+    // Basislaag: 250 – 500 mm (roomgeel)
     els.layerRainfall.appendChild(
       svgEl('rect', {
         x: '0',
@@ -464,7 +464,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // LAAG (NIEUW): VEGETATIE & NATUURZONES (geïnspireerd op De Bosatlas)
+  // LAAG (NIEUW): VEGETATIE & NATUURZONES
   // --------------------------------------------------------------------------
   function buildVegetationLayer() {
     // Basis = (Half)woestijn (#FDF5D9)
@@ -501,7 +501,7 @@
       });
     });
 
-    // Bosatlas-namen voor woestijnen & regio's
+    // Namen voor woestijnen & regio's
     DATA.VEGETATION_LABELS.forEach((lbl) => {
       els.layerVegetationLabels.appendChild(
         svgEl('text', {
@@ -515,7 +515,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // LAAG (NIEUW): OORSPRONKELIJKE BEVOLKING (BESCHERMDE GEBIEDEN — DE GEO)
+  // LAAG (NIEUW): OORSPRONKELIJKE BEVOLKING (BESCHERMDE GEBIEDEN)
   // --------------------------------------------------------------------------
   function buildAboriginalLayer() {
     DATA.ABORIGINAL_LANDS.forEach((area) => {

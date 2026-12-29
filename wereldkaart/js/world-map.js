@@ -196,7 +196,7 @@
   ];
 
   // ========================================================================
-  // Bosatlas Elevation Legend Metadata (matches world-relief-osm.png & world-dem-grid.png bands 0..6)
+  // Elevation Legend Metadata (matches world-relief-osm.png & world-dem-grid.png bands 0..6)
   // ========================================================================
   const RELIEF_BANDS = [
     {
@@ -546,8 +546,8 @@
         `<line x1="0" y1="${y.toFixed(1)}" x2="1000" y2="${y.toFixed(1)}" stroke="#4D86A8" stroke-width="${l.bold ? '0.85' : '0.45'}" opacity="${l.bold ? '0.52' : '0.3'}" ${l.dashed ? 'stroke-dasharray="3.5 3"' : ''} />`
       );
       if (l.label) {
-        degreeLabels.push(`<text class="bosatlas-degree-label" x="6" y="${(y - 2.5).toFixed(1)}">${l.label}</text>`);
-        degreeLabels.push(`<text class="bosatlas-degree-label" x="994" y="${(y - 2.5).toFixed(1)}" text-anchor="end">${l.label}</text>`);
+        degreeLabels.push(`<text class="atlas-degree-label" x="6" y="${(y - 2.5).toFixed(1)}">${l.label}</text>`);
+        degreeLabels.push(`<text class="atlas-degree-label" x="994" y="${(y - 2.5).toFixed(1)}" text-anchor="end">${l.label}</text>`);
       }
     });
 
@@ -579,9 +579,9 @@
       const [px, py] = proj(p.lon, p.lat);
       const anchor = p.anchor || 'start';
       return `
-        <g class="bosatlas-peak">
+        <g class="atlas-peak">
           <polygon points="${px.toFixed(1)},${(py - 2.6).toFixed(1)} ${(px - 2.2).toFixed(1)},${(py + 1.5).toFixed(1)} ${(px + 2.2).toFixed(1)},${(py + 1.5).toFixed(1)}" fill="#3A2012" stroke="#FAFAF8" stroke-width="0.45" />
-          <text class="bosatlas-peak-label" x="${(px + (p.dx || 4)).toFixed(1)}" y="${(py + (p.dy || 2)).toFixed(1)}" text-anchor="${anchor}">${p.name}</text>
+          <text class="atlas-peak-label" x="${(px + (p.dx || 4)).toFixed(1)}" y="${(py + (p.dy || 2)).toFixed(1)}" text-anchor="${anchor}">${p.name}</text>
         </g>
       `;
     }).join('');
@@ -600,12 +600,12 @@
       const tspans = p.lines.map((txt, idx) =>
         `<tspan x="${px.toFixed(1)}" y="${(startY + idx * lineStep).toFixed(1)}">${txt}</tspan>`
       ).join('');
-      return `${leader}<text class="bosatlas-plate-label size-${p.size}" text-anchor="middle">${tspans}</text>`;
+      return `${leader}<text class="atlas-plate-label size-${p.size}" text-anchor="middle">${tspans}</text>`;
     }).join('');
 
     const oceanLabelsMarkup = OCEAN_LABELS.map((o) => {
       const [ox, oy] = proj(o.lon, o.lat);
-      return `<text class="bosatlas-ocean-label" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle">${o.text}</text>`;
+      return `<text class="atlas-ocean-label" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle">${o.text}</text>`;
     }).join('');
 
     const allLandCombinedMarkup = allLandPaths.map((d) => `<path d="${d}" />`).join('');
@@ -618,7 +618,7 @@
           </clipPath>
         </defs>
 
-        <!-- Bathymetrische Bosatlas-oceaan uit OSM / Terrarium DEM -->
+        <!-- Bathymetrische oceaan uit OSM / Terrarium DEM -->
         <rect x="0" y="0" width="1000" height="500" fill="#B0D7EC" />
         <image href="assets/maps/world-ocean-osm.png" x="0" y="0" width="1000" height="500" preserveAspectRatio="none" />
 
@@ -1015,14 +1015,14 @@
       profileChartWrap.innerHTML = `
         <svg class="profile-svg" id="elevation-profile-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hoogteprofiel ${profileState.label}">
           <defs>
-            <linearGradient id="bosatlas-profile-fill" gradientUnits="userSpaceOnUse" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}">
+            <linearGradient id="atlas-profile-fill" gradientUnits="userSpaceOnUse" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}">
               ${gradientStops}
             </linearGradient>
           </defs>
           <rect x="${pad.left}" y="${seaY.toFixed(1)}" width="${plotW}" height="${Math.max(0, pad.top + plotH - seaY).toFixed(1)}" fill="#CBE6F5" opacity="0.82" />
           ${yGrid.join('')}
           ${xGrid.join('')}
-          <path d="${terrainArea}" fill="url(#bosatlas-profile-fill)" opacity="0.94" />
+          <path d="${terrainArea}" fill="url(#atlas-profile-fill)" opacity="0.94" />
           <path d="M${topPts}" fill="none" stroke="#142220" stroke-width="1.6" stroke-linejoin="round" />
           <line x1="${pad.left}" y1="${seaY.toFixed(1)}" x2="${W - pad.right}" y2="${seaY.toFixed(1)}" stroke="#2B678C" stroke-width="1.15" stroke-dasharray="4 3" />
           <line id="prof-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#0B3D35" stroke-width="1.1" stroke-dasharray="3 2" opacity="0" />

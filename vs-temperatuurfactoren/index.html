@@ -2602,7 +2602,7 @@
 
       /* ====================================================================
          5. SCHOOLATLAS KAART (Natural Earth 50m + us-atlas 10m + DEM-reliëf)
-            100% open & Public Domain geodata met Bosatlas-fallback offline
+            100% open & Public Domain geodata met hypsometrische fallback offline
          ==================================================================== */
       const NA_ISO_CODES = new Set([
         '840', '124', '484', '304', '192', '044', '388', '332', '214', '630',
@@ -2624,7 +2624,7 @@
         [[-117.1,32.5],[-111.0,31.3],[-106.5,31.8],[-103.5,29.0],[-99.5,27.5],[-97.2,26.0]]
       ];
 
-      // Multi-tier Bosatlas hypsometrische SVG-fallback (geclipt binnen landmasker)
+      // Multi-tier hypsometrische SVG-fallback (geclipt binnen landmasker)
       const RELIEF_TIERS = [
         // Laagland-groen: oostelijke & zuidelijke kustvlaktes + Mississippidal + Central Valley
         { fill: '#d4e4c4', op: 0.78, coords: [[-98.5,25.5],[-96.0,33.5],[-91.5,39.0],[-87.0,42.5],[-80.0,42.5],[-72.5,44.0],[-66.5,46.0],[-67.0,41.0],[-75.5,35.0],[-80.0,24.8],[-90.0,28.5],[-98.5,25.5]] },
@@ -2899,7 +2899,7 @@
             srcCanvas.height = sh;
             const sctx = srcCanvas.getContext('2d');
             sctx.drawImage(img, 0, 0);
-            // Kan SecurityError geven bij file:/// — gevangen voor nette Bosatlas-SVG-fallback
+            // Kan SecurityError geven bij file:/// — gevangen voor nette reliëf-SVG-fallback
             const srcData = sctx.getImageData(0, 0, sw, sh).data;
 
             const dw = 348, dh = 228;
@@ -2932,7 +2932,7 @@
             geoState.reliefDataUrl[view] = dstCanvas.toDataURL('image/png');
             geoState.listeners.forEach((fn) => fn());
           } catch (_e) {
-            // file:/// tainted canvas: gebruik multi-tier Bosatlas SVG-fallback
+            // file:/// tainted canvas: gebruik multi-tier reliëf-SVG-fallback
           }
         });
       }
@@ -2948,7 +2948,7 @@
         if (parts.length) {
           statusEl.textContent = `Bron: ${parts.join(' · ')} · Klik op een stad`;
         } else {
-          statusEl.textContent = 'Offline weergave (Bosatlas-stijl) · Klik op een stad';
+          statusEl.textContent = 'Offline weergave (reliëfkaart) · Klik op een stad';
         }
       }
 
@@ -3114,7 +3114,7 @@
           }
         }
 
-        // 2. Reliëflaag (echt hergeprojecteerd OSM/DEM PNG of multi-tier Bosatlas SVG)
+        // 2. Reliëflaag (echt hergeprojecteerd OSM/DEM PNG of multi-tier reliëf-SVG)
         let reliefSvg = '';
         if (showRelief) {
           const dataUrl = geoState.reliefDataUrl[view];
