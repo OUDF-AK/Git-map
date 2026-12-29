@@ -3904,16 +3904,55 @@
           ctx.restore();
         }
 
-        /* 4. EUROPEAN CONTINENTAL CRUST (left plate, underthrusts smoothly beneath Adrië) */
+        // Late-stage continental plate buckling (0 in Phases 1-2, grows smoothly during Phases 3-4!)
+        const euPlateFold = pCollide * (0.85 + 0.15 * pErosion);
+        const adPlateFold = clamp(pCollide * 0.65 + pDolomites * 0.55, 0, 1.05);
+
+        const euTopY = (x) => {
+          if (euPlateFold <= 0.001) return frontTopY;
+          const nearEdge = ss(135, 345, x);
+          const foredeep = 6.5 * euPlateFold * Math.exp(-Math.pow((x - 185) / 56, 2));
+          const marginLift = -16 * euPlateFold * ss(235, 375, x);
+          const buckle = -Math.sin((x - 205) * 0.072) * 8.5 * euPlateFold * nearEdge;
+          return frontTopY + foredeep + marginLift + buckle;
+        };
+        const euMidY = (x) => {
+          const base = 368;
+          if (euPlateFold <= 0.001) return base;
+          const wave = Math.sin((x - 205) * 0.058) * 8.5 * euPlateFold * ss(140, 380, x);
+          const rootSag = 18 * pCollide * ss(300, euEdge, x);
+          return base + wave + rootSag;
+        };
+
+        const adTopY = (x) => {
+          if (adPlateFold <= 0.001) return frontTopY;
+          const nearEdge = ss(855, 650, x);
+          const poSag = 5.5 * pDolomites * Math.exp(-Math.pow((x - 825) / 56, 2));
+          const marginLift = -18 * adPlateFold * ss(785, 625, x);
+          const buckle = -Math.sin((795 - x) * 0.076) * 9.0 * adPlateFold * nearEdge;
+          return frontTopY + poSag + marginLift + buckle;
+        };
+        const adMidY = (x) => {
+          const base = 366;
+          if (adPlateFold <= 0.001) return base;
+          const wave = Math.sin((810 - x) * 0.060) * 8.0 * adPlateFold * ss(855, 620, x);
+          const rootSag = 14 * adPlateFold * ss(730, adEdge, x);
+          return base + wave + rootSag;
+        };
+
+        /* 4. EUROPEAN CONTINENTAL CRUST (left plate, underthrusts beneath Adrië & buckles in Phases 3-4!) */
         const euUpperBot = 368;
         const euLowerBot = 426;
         const euTipX = euEdge + pCollide * 88;
         const euTipDrop = pCollide * 58 + pErosion * 10;
 
-        // European lower crust
+        // European lower crust (top boundary bends smoothly along euMidY!)
         ctx.beginPath();
-        ctx.moveTo(0, euUpperBot);
-        ctx.lineTo(euEdge - 14, euUpperBot);
+        ctx.moveTo(0, euMidY(0));
+        for (let i = 1; i <= 24; i++) {
+          const x = lerp(0, euEdge - 14, i / 24);
+          ctx.lineTo(x, euMidY(x));
+        }
         ctx.bezierCurveTo(
           euEdge + 18, euUpperBot + 16 * pCollide,
           euTipX - 18, euUpperBot + euTipDrop * 0.70,
@@ -3933,44 +3972,114 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // European upper crust (gently sloped submarine shelf in P1-2, dives cleanly under Adrië in P3-4)
-        ctx.beginPath();
-        ctx.moveTo(0, frontTopY);
-        ctx.lineTo(euEdge - 36, frontTopY);
-        ctx.bezierCurveTo(
-          euEdge - 10, frontTopY + (1 - pCollide) * 18 + pCollide * 4,
-          euEdge + 18, lerp(ocBaseY - 12, frontTopY + 34 + euTipDrop * 0.52, pCollide),
-          euTipX + 28, lerp(ocBaseY + 6, euUpperBot + euTipDrop + 2, pCollide)
-        );
-        ctx.lineTo(euEdge - 14, euUpperBot + 6 * pCollide);
-        ctx.lineTo(0, euUpperBot);
-        ctx.closePath();
+        // European upper crust (gently sloped submarine shelf in P1-2, folds & shears in P3-4!)
+        const traceEuUpperCrust = () => {
+          const euTopEnd = euEdge - 36;
+          ctx.beginPath();
+          ctx.moveTo(0, euTopY(0));
+          for (let i = 1; i <= 32; i++) {
+            const x = lerp(0, euTopEnd, i / 32);
+            ctx.lineTo(x, euTopY(x));
+          }
+          ctx.bezierCurveTo(
+            euEdge - 10, euTopY(euTopEnd) + (1 - pCollide) * 18 + pCollide * 4,
+            euEdge + 18, lerp(ocBaseY - 12, frontTopY + 34 + euTipDrop * 0.52, pCollide),
+            euTipX + 28, lerp(ocBaseY + 6, euUpperBot + euTipDrop + 2, pCollide)
+          );
+          for (let i = 24; i >= 0; i--) {
+            const x = lerp(0, euEdge - 14, i / 24);
+            ctx.lineTo(x, euMidY(x) + 6 * pCollide * (i / 24));
+          }
+          ctx.closePath();
+        };
+
+        traceEuUpperCrust();
         ctx.fillStyle = "#cda364";
         ctx.fill();
         clipDrawTex(texCanvases.contUpper, 270, 0.95);
+
+        // Internal crystalline crustal folds & north-vergent basement thrusts (clipped inside European upper crust!)
+        if (euPlateFold > 0.06) {
+          ctx.save();
+          traceEuUpperCrust();
+          ctx.clip();
+          const euMaxX = Math.max(200, euEdge - 10);
+          const bandFracs = [0.30, 0.56, 0.80];
+          bandFracs.forEach((bf, idx) => {
+            ctx.beginPath();
+            for (let i = 0; i <= 28; i++) {
+              const x = lerp(0, euMaxX, i / 28);
+              const shift = Math.sin((x - 190 + idx * 14) * 0.072) * 4.2 * euPlateFold * ss(140, 340, x);
+              const y = lerp(euTopY(x), euMidY(x), bf) + shift;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = idx % 2 === 0 ? "rgba(116, 76, 36, 0.24)" : "rgba(245, 222, 174, 0.22)";
+            ctx.lineWidth = idx === 1 ? 5.2 : 3.8;
+            ctx.stroke();
+          });
+
+          const btAlpha = ss(0.15, 0.72, euPlateFold) * 0.68;
+          if (btAlpha > 0.02) {
+            ctx.globalAlpha = btAlpha;
+            for (const fx of [278, 342]) {
+              if (fx > euEdge + 24) continue;
+              const yBot = euMidY(fx + 22) - 4;
+              const yTop = euTopY(fx - 14) + 2;
+              const xBot = fx + 24, xMid = fx + 4, xTop = fx - 14;
+              ctx.strokeStyle = "#5a391b";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(xBot, yBot);
+              ctx.quadraticCurveTo(xMid, (yBot + yTop) * 0.5, xTop, yTop);
+              ctx.stroke();
+              // Half-arrow pointing up-left (north-vergent overthrust)
+              const mx = (xBot + xMid * 2 + xTop) * 0.25;
+              const my = (yBot + yTop) * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(mx + 4, my + 5);
+              ctx.lineTo(mx - 4, my - 5);
+              ctx.lineTo(mx + 1, my - 6);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        traceEuUpperCrust();
         ctx.strokeStyle = "#7a582f";
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
-        // Thin continental shelf sediment cap on Europa (tapers naturally to coastline)
+        // Thin continental shelf sediment cap on Europa (folds seamlessly with euTopY!)
+        const euCapEnd = euEdge - 32;
         ctx.beginPath();
-        ctx.moveTo(0, frontTopY);
-        ctx.lineTo(euEdge - 32, frontTopY);
-        ctx.quadraticCurveTo(euEdge - 14, frontTopY + 8, euEdge - 4, frontTopY + 18);
-        ctx.lineTo(0, frontTopY + 15);
+        ctx.moveTo(0, euTopY(0));
+        for (let i = 1; i <= 32; i++) {
+          const x = lerp(0, euCapEnd, i / 32);
+          ctx.lineTo(x, euTopY(x));
+        }
+        ctx.quadraticCurveTo(euEdge - 14, euTopY(euCapEnd) + 8, euEdge - 4, euTopY(euCapEnd) + 18);
+        for (let i = 32; i >= 0; i--) {
+          const x = lerp(0, euCapEnd, i / 32);
+          ctx.lineTo(x, euTopY(x) + 15);
+        }
         ctx.closePath();
         ctx.fillStyle = "#d2c4a3";
         ctx.fill();
         clipDrawTex(texCanvases.sedimentGrain, 280, 0.5);
 
-        /* 5. ADRIATIC CONTINENTAL CRUST (right plate, North Italy — overrides Europa cleanly) */
+        /* 5. ADRIATIC CONTINENTAL CRUST (right plate, North Italy — overrides Europa & back-folds in Phases 3-4!) */
         const adUpperBot = 366;
         const adLowerBot = 424;
 
-        // Adriatic lower crust
+        // Adriatic lower crust (top boundary bends smoothly along adMidY!)
         ctx.beginPath();
-        ctx.moveTo(W, adUpperBot);
-        ctx.lineTo(adEdge + 12, adUpperBot);
+        ctx.moveTo(W, adMidY(W));
+        for (let i = 1; i <= 24; i++) {
+          const x = lerp(W, adEdge + 12, i / 24);
+          ctx.lineTo(x, adMidY(x));
+        }
         ctx.bezierCurveTo(
           adEdge - 24, adUpperBot + 16 * pCollide,
           adEdge - 36, adLowerBot - 16 + rootDepth * 0.35,
@@ -3991,29 +4100,97 @@
         ctx.stroke();
 
         // Adriatic upper crust
-        ctx.beginPath();
-        ctx.moveTo(W, frontTopY);
-        ctx.lineTo(adEdge + 36, frontTopY);
-        ctx.bezierCurveTo(
-          adEdge + 8, frontTopY + (1 - pCollide) * 18 + pCollide * 4,
-          adEdge - 22, lerp(ocBaseY - 12, frontTopY + 52, pCollide),
-          adEdge + 12, adUpperBot
-        );
-        ctx.lineTo(W, adUpperBot);
-        ctx.closePath();
+        const traceAdUpperCrust = () => {
+          const adTopEnd = adEdge + 36;
+          ctx.beginPath();
+          ctx.moveTo(W, adTopY(W));
+          for (let i = 1; i <= 32; i++) {
+            const x = lerp(W, adTopEnd, i / 32);
+            ctx.lineTo(x, adTopY(x));
+          }
+          ctx.bezierCurveTo(
+            adEdge + 8, adTopY(adTopEnd) + (1 - pCollide) * 18 + pCollide * 4,
+            adEdge - 22, lerp(ocBaseY - 12, frontTopY + 52, pCollide),
+            adEdge + 12, adMidY(adEdge + 12)
+          );
+          for (let i = 24; i >= 0; i--) {
+            const x = lerp(W, adEdge + 12, i / 24);
+            ctx.lineTo(x, adMidY(x));
+          }
+          ctx.closePath();
+        };
+
+        traceAdUpperCrust();
         ctx.fillStyle = "#cda364";
         ctx.fill();
         clipDrawTex(texCanvases.contUpper, 270, 0.95);
+
+        // Internal crustal folds & south-vergent backthrusts (clipped inside Adriatic upper crust!)
+        if (adPlateFold > 0.06) {
+          ctx.save();
+          traceAdUpperCrust();
+          ctx.clip();
+          const adMinX = Math.min(820, adEdge + 10);
+          const bandFracs = [0.30, 0.56, 0.80];
+          bandFracs.forEach((bf, idx) => {
+            ctx.beginPath();
+            for (let i = 0; i <= 28; i++) {
+              const x = lerp(W, adMinX, i / 28);
+              const shift = Math.sin((810 - x + idx * 14) * 0.076) * 4.2 * adPlateFold * ss(855, 650, x);
+              const y = lerp(adTopY(x), adMidY(x), bf) + shift;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = idx % 2 === 0 ? "rgba(116, 76, 36, 0.24)" : "rgba(245, 222, 174, 0.22)";
+            ctx.lineWidth = idx === 1 ? 5.2 : 3.8;
+            ctx.stroke();
+          });
+
+          const adBtAlpha = ss(0.18, 0.78, adPlateFold) * 0.68;
+          if (adBtAlpha > 0.02) {
+            ctx.globalAlpha = adBtAlpha;
+            for (const fx of [678, 748]) {
+              if (fx < adEdge - 10) continue;
+              const yBot = adMidY(fx - 22) - 4;
+              const yTop = adTopY(fx + 14) + 2;
+              const xBot = fx - 24, xMid = fx - 4, xTop = fx + 14;
+              ctx.strokeStyle = "#6b2611";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(xBot, yBot);
+              ctx.quadraticCurveTo(xMid, (yBot + yTop) * 0.5, xTop, yTop);
+              ctx.stroke();
+              // Half-arrow pointing up-right (south-vergent backthrust)
+              const mx = (xBot + xMid * 2 + xTop) * 0.25;
+              const my = (yBot + yTop) * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(mx - 4, my + 5);
+              ctx.lineTo(mx + 4, my - 5);
+              ctx.lineTo(mx - 1, my - 6);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        traceAdUpperCrust();
         ctx.strokeStyle = "#7a582f";
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
-        // Warm limestone shelf cap on Adriatic side (connects smoothly to Dolomites)
+        // Warm limestone shelf cap on Adriatic side (folds organically into Dolomites!)
+        const adCapEnd = adEdge + 28;
         ctx.beginPath();
-        ctx.moveTo(W, frontTopY);
-        ctx.lineTo(adEdge + 28, frontTopY);
-        ctx.quadraticCurveTo(adEdge + 72, frontTopY - 8 * pDolomites, adEdge + 170, frontTopY + 13);
-        ctx.lineTo(W, frontTopY + 15);
+        ctx.moveTo(W, adTopY(W));
+        for (let i = 1; i <= 32; i++) {
+          const x = lerp(W, adCapEnd, i / 32);
+          ctx.lineTo(x, adTopY(x));
+        }
+        for (let i = 32; i >= 0; i--) {
+          const x = lerp(W, adCapEnd, i / 32);
+          const extra = 6 * pDolomites * Math.exp(-Math.pow((x - 684) / 72, 2));
+          ctx.lineTo(x, adTopY(x) + 15 + extra);
+        }
         ctx.closePath();
         ctx.fillStyle = "#e2d7c2";
         ctx.fill();
@@ -4084,15 +4261,18 @@
           ctx.restore();
         }
 
-        // Phase 4 foreland erosional sediment wedges (Molasse basin north + Po basin south!)
+        // Phase 4 foreland erosional sediment wedges filling the flexural foredeep troughs (Molasse north + Po south!)
         if (pErosion > 0.04) {
           ctx.save();
           ctx.globalAlpha = pErosion * 0.86;
-          // North Molasse wedge (left of Alps)
+          // North Molasse wedge (left of Alps, fills sag in euTopY)
           ctx.beginPath();
-          ctx.moveTo(105, frontTopY);
-          ctx.quadraticCurveTo(225, frontTopY + 1, 316, frontTopY + 2);
-          ctx.quadraticCurveTo(270, frontTopY + 22 * pErosion, 105, frontTopY + 3);
+          ctx.moveTo(115, frontTopY);
+          ctx.lineTo(265, frontTopY);
+          for (let i = 16; i >= 0; i--) {
+            const x = lerp(115, 265, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY + 2, euTopY(x) + 10 * pErosion));
+          }
           ctx.closePath();
           ctx.fillStyle = "#dfd2b4";
           ctx.fill();
@@ -4100,11 +4280,14 @@
           ctx.lineWidth = 0.9;
           ctx.stroke();
 
-          // South Po basin wedge (right of Dolomites)
+          // South Po basin wedge (right of Dolomites, fills sag in adTopY)
           ctx.beginPath();
-          ctx.moveTo(678, frontTopY + 2);
-          ctx.quadraticCurveTo(785, frontTopY + 1, 905, frontTopY);
-          ctx.quadraticCurveTo(780, frontTopY + 20 * pErosion, 678, frontTopY + 4);
+          ctx.moveTo(755, frontTopY);
+          ctx.lineTo(905, frontTopY);
+          for (let i = 16; i >= 0; i--) {
+            const x = lerp(755, 905, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY + 2, adTopY(x) + 10 * pErosion));
+          }
           ctx.closePath();
           ctx.fillStyle = "#d9caa6";
           ctx.fill();
@@ -4177,14 +4360,22 @@
           ctx.restore();
         }
 
-        // Subtle rim line along exposed European/Adriatic plains
+        // Subtle rim line along exposed folded European/Adriatic plains
         ctx.strokeStyle = "rgba(42, 34, 24, 0.30)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(0, frontTopY);
-        ctx.lineTo(Math.max(0, foldLeft + 6), frontTopY);
-        ctx.moveTo(Math.min(W, foldRight - 6), frontTopY);
-        ctx.lineTo(W, frontTopY);
+        const leftRimEnd = Math.max(0, foldLeft + 6);
+        ctx.moveTo(0, euTopY(0));
+        for (let i = 1; i <= 24; i++) {
+          const x = lerp(0, leftRimEnd, i / 24);
+          ctx.lineTo(x, euTopY(x));
+        }
+        const rightRimStart = Math.min(W, foldRight - 6);
+        ctx.moveTo(rightRimStart, adTopY(rightRimStart));
+        for (let i = 1; i <= 24; i++) {
+          const x = lerp(rightRimStart, W, i / 24);
+          ctx.lineTo(x, adTopY(x));
+        }
         ctx.stroke();
 
         // Subtle bottom vignette
