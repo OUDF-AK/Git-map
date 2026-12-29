@@ -2922,149 +2922,179 @@
         mantle: makeFullTexture(W, 320, (g, w, h) => {
           const r = seededRand(101);
           const base = g.createLinearGradient(0, 0, 0, h);
-          base.addColorStop(0, "#a83518");
-          base.addColorStop(0.28, "#8c2412");
-          base.addColorStop(0.68, "#6f190d");
-          base.addColorStop(1, "#4c0f08");
+          base.addColorStop(0, "#a33b19");
+          base.addColorStop(0.28, "#832410");
+          base.addColorStop(0.68, "#5f150a");
+          base.addColorStop(1, "#3e0c06");
           g.fillStyle = base;
           g.fillRect(0, 0, w, h);
 
-          // Soft organic convection plumes spanning the whole mantle (never tiled!)
+          // Broad smooth asthenosphere upwelling plumes (no muddy dark lines)
           const plumes = [
-            { x: 145, y: 265, rx: 220, c: "rgba(235, 112, 34, 0.22)" },
-            { x: 465, y: 290, rx: 320, c: "rgba(255, 146, 48, 0.28)" },
-            { x: 830, y: 255, rx: 250, c: "rgba(220, 86, 26, 0.20)" },
-            { x: 310, y: 120, rx: 210, c: "rgba(62, 12, 7, 0.26)" },
-            { x: 705, y: 140, rx: 230, c: "rgba(58, 10, 6, 0.24)" }
+            { x: 160, y: 270, rx: 240, c: "rgba(240, 120, 38, 0.24)" },
+            { x: 485, y: 295, rx: 350, c: "rgba(255, 156, 56, 0.30)" },
+            { x: 830, y: 265, rx: 260, c: "rgba(232, 98, 30, 0.22)" },
+            { x: 315, y: 98, rx: 220, c: "rgba(210, 74, 24, 0.10)" },
+            { x: 700, y: 112, rx: 240, c: "rgba(214, 78, 26, 0.11)" }
           ];
           for (const pl of plumes) {
-            const gr = g.createRadialGradient(pl.x, pl.y, 12, pl.x, pl.y, pl.rx);
+            const gr = g.createRadialGradient(pl.x, pl.y, 14, pl.x, pl.y, pl.rx);
             gr.addColorStop(0, pl.c);
-            gr.addColorStop(1, "rgba(120, 26, 12, 0)");
+            gr.addColorStop(0.58, pl.c.replace(/[\d.]+\)$/, "0.08)"));
+            gr.addColorStop(1, "rgba(95, 21, 10, 0)");
             g.fillStyle = gr;
             g.fillRect(0, 0, w, h);
           }
 
-          // Flowing magma convection currents
-          g.lineCap = "round";
-          for (let i = 0; i < 18; i++) {
-            const sx = r() * (w + 120) - 60;
-            const sy = 50 + r() * (h - 70);
-            const dx = (r() - 0.5) * 260;
-            const dy = (r() - 0.5) * 90;
-            g.strokeStyle = i % 3 === 0 ? "rgba(255, 175, 86, 0.08)" : "rgba(52, 8, 5, 0.14)";
-            g.lineWidth = 10 + r() * 24;
-            g.beginPath();
-            g.moveTo(sx, sy);
-            g.bezierCurveTo(
-              sx + dx * 0.35, sy - 28 + r() * 56,
-              sx + dx * 0.68, sy + dy - 26 + r() * 52,
-              sx + dx, sy + dy
-            );
-            g.stroke();
+          // Subtle horizontal isotherm glow bands
+          for (let i = 0; i < 6; i++) {
+            const y = 34 + i * 48;
+            const bG = g.createLinearGradient(0, y - 18, 0, y + 18);
+            bG.addColorStop(0, "rgba(255, 175, 92, 0)");
+            bG.addColorStop(0.5, i % 2 === 0 ? "rgba(255, 175, 92, 0.045)" : "rgba(42, 8, 4, 0.055)");
+            bG.addColorStop(1, "rgba(255, 175, 92, 0)");
+            g.fillStyle = bG;
+            g.fillRect(0, y - 18, w, 36);
           }
 
-          // Seamless fine mineral grain across entire 1000x320 mantle
-          for (let i = 0; i < 3600; i++) {
-            g.fillStyle = r() > 0.48 ? "rgba(255, 205, 140, 0.055)" : "rgba(32, 6, 4, 0.14)";
-            const sz = r() > 0.8 ? 2 : 1.2;
+          // Fine seamless mantle mineral grain
+          for (let i = 0; i < 4200; i++) {
+            g.fillStyle = r() > 0.46 ? "rgba(255, 206, 142, 0.05)" : "rgba(28, 5, 3, 0.13)";
+            const sz = r() > 0.84 ? 1.8 : 1.05;
             g.fillRect(r() * w, r() * h, sz, sz);
           }
         }),
         contUpper: makeFullTexture(W, TEX_H, (g, w, h) => {
           const r = seededRand(202);
           const base = g.createLinearGradient(0, 0, 0, h);
-          base.addColorStop(0, "#dab77d");
-          base.addColorStop(0.5, "#cda364");
-          base.addColorStop(1, "#b88a4e");
+          base.addColorStop(0, "#dbb678");
+          base.addColorStop(0.52, "#c99c58");
+          base.addColorStop(1, "#b18244");
           g.fillStyle = base;
           g.fillRect(0, 0, w, h);
 
-          // Gentle undulating metamorphic/granitic bands
-          for (let y = 4; y < h; y += 7 + Math.floor(r() * 5)) {
-            g.strokeStyle = r() > 0.5 ? "rgba(255, 242, 208, 0.13)" : "rgba(96, 62, 24, 0.11)";
-            g.lineWidth = 1.6 + r() * 2.2;
+          // Crisp subtle crystalline/granitic sub-horizontal veins
+          for (let y = 5; y < h; y += 6 + Math.floor(r() * 5)) {
+            g.strokeStyle = r() > 0.48 ? "rgba(255, 245, 214, 0.15)" : "rgba(92, 58, 22, 0.12)";
+            g.lineWidth = 1.1 + r() * 1.9;
             g.beginPath();
             g.moveTo(0, y);
-            const amp = 2 + r() * 4;
+            const amp = 1.2 + r() * 2.8;
             const ph = r() * Math.PI * 2;
-            for (let x = 80; x <= w; x += 80) {
-              g.lineTo(x, y + Math.sin(x * 0.012 + ph) * amp);
+            for (let x = 60; x <= w; x += 60) {
+              g.lineTo(x, y + Math.sin(x * 0.014 + ph) * amp);
             }
             g.stroke();
           }
 
           // Subtle mottled mineral shading
-          for (let i = 0; i < 42; i++) {
-            const x = r() * w, y = r() * h, rad = 28 + r() * 64;
+          for (let i = 0; i < 48; i++) {
+            const x = r() * w, y = r() * h, rad = 24 + r() * 56;
             const gr = g.createRadialGradient(x, y, 2, x, y, rad);
-            gr.addColorStop(0, r() > 0.5 ? "rgba(255, 246, 214, 0.08)" : "rgba(88, 56, 22, 0.08)");
-            gr.addColorStop(1, "rgba(205, 163, 100, 0)");
+            gr.addColorStop(0, r() > 0.5 ? "rgba(255, 247, 216, 0.09)" : "rgba(86, 54, 20, 0.09)");
+            gr.addColorStop(1, "rgba(201, 156, 88, 0)");
             g.fillStyle = gr;
             g.fillRect(0, 0, w, h);
           }
 
-          for (let i = 0; i < 2900; i++) {
-            g.fillStyle = r() > 0.5 ? "rgba(255, 249, 228, 0.18)" : "rgba(84, 52, 20, 0.16)";
-            const sz = r() > 0.82 ? 1.9 : 1.1;
+          for (let i = 0; i < 3600; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 250, 232, 0.20)" : "rgba(78, 46, 16, 0.17)";
+            const sz = r() > 0.84 ? 1.8 : 1.05;
             g.fillRect(r() * w, r() * h, sz, sz);
           }
         }),
         contLower: makeFullTexture(W, TEX_H, (g, w, h) => {
           const r = seededRand(303);
           const base = g.createLinearGradient(0, 0, 0, h);
-          base.addColorStop(0, "#976d47");
-          base.addColorStop(0.55, "#80593a");
-          base.addColorStop(1, "#664329");
+          base.addColorStop(0, "#8a603d");
+          base.addColorStop(0.55, "#6f492d");
+          base.addColorStop(1, "#54351f");
           g.fillStyle = base;
           g.fillRect(0, 0, w, h);
 
-          for (let i = 0; i < 38; i++) {
-            const x = r() * w, y = r() * h, rad = 32 + r() * 72;
+          // Subtle oblique metamorphic gneiss foliation streaks
+          for (let i = 0; i < 56; i++) {
+            const sy = r() * h;
+            const sx = r() * w;
+            const len = 45 + r() * 110;
+            g.strokeStyle = r() > 0.45 ? "rgba(224, 180, 128, 0.09)" : "rgba(32, 18, 8, 0.15)";
+            g.lineWidth = 1.2 + r() * 2.2;
+            g.beginPath();
+            g.moveTo(sx, sy);
+            g.quadraticCurveTo(sx + len * 0.5, sy + (r() - 0.5) * 10, sx + len, sy + (r() - 0.5) * 14);
+            g.stroke();
+          }
+
+          for (let i = 0; i < 40; i++) {
+            const x = r() * w, y = r() * h, rad = 30 + r() * 68;
             const gr = g.createRadialGradient(x, y, 4, x, y, rad);
-            gr.addColorStop(0, r() > 0.45 ? "rgba(218, 172, 118, 0.09)" : "rgba(38, 22, 12, 0.13)");
-            gr.addColorStop(1, "rgba(128, 89, 58, 0)");
+            gr.addColorStop(0, r() > 0.45 ? "rgba(218, 172, 118, 0.08)" : "rgba(34, 18, 9, 0.14)");
+            gr.addColorStop(1, "rgba(111, 73, 45, 0)");
             g.fillStyle = gr;
             g.fillRect(0, 0, w, h);
           }
 
-          for (let i = 0; i < 2600; i++) {
-            g.fillStyle = r() > 0.45 ? "rgba(232, 192, 138, 0.12)" : "rgba(38, 22, 12, 0.22)";
-            g.fillRect(r() * w, r() * h, 1.4 + r() * 2.6, 1 + r() * 1.2);
+          for (let i = 0; i < 3000; i++) {
+            g.fillStyle = r() > 0.45 ? "rgba(232, 192, 138, 0.12)" : "rgba(32, 18, 9, 0.22)";
+            g.fillRect(r() * w, r() * h, 1.3 + r() * 2.2, 1.0 + r() * 1.1);
           }
         }),
         oceanCrust: makeFullTexture(W, TEX_H, (g, w, h) => {
           const r = seededRand(404);
-          g.fillStyle = "#2b353c";
+          const base = g.createLinearGradient(0, 0, 0, h);
+          base.addColorStop(0, "#29343d");
+          base.addColorStop(1, "#1e272e");
+          g.fillStyle = base;
           g.fillRect(0, 0, w, h);
 
-          for (let i = 0; i < 36; i++) {
-            const x = r() * w, y = r() * h, rad = 26 + r() * 58;
+          // Subtle vertical sheeted-dyke basalt hints
+          for (let x = 6; x < w; x += 9 + Math.floor(r() * 8)) {
+            g.strokeStyle = r() > 0.5 ? "rgba(128, 152, 172, 0.08)" : "rgba(8, 12, 16, 0.14)";
+            g.lineWidth = 1.0 + r() * 1.4;
+            g.beginPath();
+            g.moveTo(x, 0);
+            g.lineTo(x + (r() - 0.5) * 6, h);
+            g.stroke();
+          }
+
+          for (let i = 0; i < 38; i++) {
+            const x = r() * w, y = r() * h, rad = 24 + r() * 54;
             const gr = g.createRadialGradient(x, y, 2, x, y, rad);
-            gr.addColorStop(0, r() > 0.5 ? "rgba(105, 130, 148, 0.11)" : "rgba(10, 14, 18, 0.18)");
-            gr.addColorStop(1, "rgba(43, 53, 60, 0)");
+            gr.addColorStop(0, r() > 0.5 ? "rgba(105, 132, 152, 0.12)" : "rgba(10, 14, 18, 0.20)");
+            gr.addColorStop(1, "rgba(36, 46, 54, 0)");
             g.fillStyle = gr;
             g.fillRect(0, 0, w, h);
           }
 
-          for (let i = 0; i < 2600; i++) {
-            g.fillStyle = r() > 0.5 ? "rgba(155, 178, 196, 0.14)" : "rgba(8, 12, 16, 0.30)";
-            g.fillRect(r() * w, r() * h, 1.6 + r() * 1.2, 1.2);
+          for (let i = 0; i < 2800; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(162, 186, 204, 0.14)" : "rgba(8, 12, 16, 0.28)";
+            g.fillRect(r() * w, r() * h, 1.5 + r() * 1.2, 1.1);
           }
         }),
         sedimentGrain: makeFullTexture(W, TEX_H, (g, w, h) => {
           const r = seededRand(505);
           g.clearRect(0, 0, w, h);
-          for (let i = 0; i < 3200; i++) {
-            g.fillStyle = r() > 0.5 ? "rgba(255, 250, 232, 0.22)" : "rgba(48, 38, 28, 0.18)";
-            const rw = r() > 0.78 ? 2.4 : 1.1;
-            g.fillRect(r() * w, r() * h, rw, 1.1);
+          for (let i = 0; i < 3400; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255, 250, 232, 0.20)" : "rgba(48, 38, 28, 0.16)";
+            const rw = r() > 0.78 ? 2.6 : 1.1;
+            g.fillRect(r() * w, r() * h, rw, 1.0);
           }
         }),
         mountainRock: makeFullTexture(W, 310, (g, w, h) => {
           const r = seededRand(606);
           g.clearRect(0, 0, w, h);
-          for (let i = 0; i < 2200; i++) {
+          // Subtle diagonal rock-cleavage hatch texture
+          g.lineWidth = 0.85;
+          for (let i = 0; i < 360; i++) {
+            const x = r() * w, y = r() * h;
+            const len = 6 + r() * 18;
+            g.strokeStyle = r() > 0.5 ? "rgba(255, 252, 244, 0.10)" : "rgba(24, 34, 42, 0.12)";
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + (r() > 0.4 ? 0.55 : -0.45) * len, y + len * 0.85);
+            g.stroke();
+          }
+          for (let i = 0; i < 2600; i++) {
             g.fillStyle = r() > 0.52 ? "rgba(255, 252, 244, 0.12)" : "rgba(28, 36, 42, 0.14)";
             g.fillRect(r() * w, r() * h, 1 + r() * 1.8, 1 + r() * 1.4);
           }
@@ -3084,65 +3114,68 @@
 
       function computeGeo(t) {
         const pDep = ss(0.00, 0.24, t);
-        const pClose = ss(0.14, 0.56, t);
+        const pClose = ss(0.14, 0.54, t);
         const pSubduct = ss(0.16, 0.56, t);
         const pWedge = ss(0.14, 0.56, t);
+        const pSpread = ss(0.36, 0.78, t);
         const pCollide = ss(0.46, 0.86, t);
-        const pDetach = ss(0.60, 0.86, t);
+        const pDetach = ss(0.58, 0.84, t);
         const pUplift = ss(0.40, 0.94, t);
         const pDolomites = ss(0.68, 1.00, t);
         const pErosion = ss(0.76, 1.00, t);
-        const oceanVis = 1 - ss(0.44, 0.56, t);
+        const oceanVis = 1 - ss(0.42, 0.54, t);
+        const slabFade = 1 - ss(0.84, 0.99, t) * 0.82;
 
         // Front cross-section top edge baseline
         const frontTopY = 296;
         const seaY = 302;
 
         // Monotonically converging continental margins (no snap-back!)
-        const euEdge = lerp(266, 496, pClose) + pCollide * 16;
-        const adEdge = lerp(734, 514, pClose) - pCollide * 12;
+        const euEdge = lerp(258, 488, pClose) + pCollide * 14;
+        const adEdge = lerp(742, 512, pClose) - pCollide * 10;
 
         // Thickening of continental crust under the Alps (deep European crustal root)
-        const rootDepth = pCollide * 98 + pErosion * 12;
+        const rootDepth = pCollide * 94 + pErosion * 10;
 
         // Ocean crust top y under water
         const ocBaseY = 368;
-        const ocThick = 27;
+        const ocThick = 26;
 
-        // Monotonically shortening basal contact of marine sediment basin
-        const baseLeft = euEdge - 48;
-        const baseRight = adEdge + 48;
+        // Sediment horizontal domain: starts snugly inside the oceanic trough (below seaY),
+        // then smoothly broadens across the colliding Alpine fold-and-thrust belt up to the Periadriatic suture!
+        const basinLeft = euEdge + 2;
+        const basinRight = adEdge - 2;
+        const baseLeft = lerp(basinLeft, 240, pSpread);
+        const baseRight = lerp(basinRight, 622, pSpread);
 
-        // Approximate outer visual bounds of the sediment/nappe package (for rim line & reference)
-        const earlyThrust = Math.pow(pClose, 1.3) * 26;
-        const foldLeft = Math.min(baseLeft, baseLeft - earlyThrust - 134 * pCollide);
-        const foldRight = Math.max(baseRight, baseRight + 86 * pDolomites);
+        const foldLeft = baseLeft;
+        const foldRight = baseRight;
 
         // Exact Alpine & Dolomites hero peak apex coordinates (shared with renderer & SVG overlay!)
         const mainBaseX = 478;
-        const mainHalfW = 128;
-        const mainRidgeShift = -0.05;
+        const mainHalfW = 132;
+        const mainRidgeShift = -0.04;
         const mainPeakH = 166 * pUplift * (1 + pErosion * 0.06);
         const mainPeakX = mainBaseX + mainHalfW * mainRidgeShift;
         const mainPeakY = frontTopY + 2 - mainPeakH;
 
-        const doloBaseX = 684;
+        const doloBaseX = 686;
         const doloHalfW = 54;
-        const doloRidgeShift = -0.04;
+        const doloRidgeShift = -0.03;
         const doloPeakH = 114 * pDolomites;
         const doloPeakX = doloBaseX + doloHalfW * doloRidgeShift;
         const doloPeakY = frontTopY + 2 - doloPeakH;
 
-        // Single continuous subduction curve (unbroken in P1-2, clean slab break-off in P3-4!)
-        const slabP0 = { x: lerp(euEdge - 36, 480, pCollide), y: lerp(ocBaseY, 392, pCollide) };
-        const slabP1 = { x: lerp(545, 536, pSubduct), y: lerp(ocBaseY, 378, pSubduct) };
+        // Single continuous subduction curve (unbroken in P1-2, clean slab break-off in P3, fades deep in P4!)
+        const slabP0 = { x: lerp(euEdge - 18, 466, pCollide), y: lerp(ocBaseY, 376, pCollide) };
+        const slabP1 = { x: lerp(545, 534, pSubduct), y: lerp(ocBaseY, 376, pSubduct) };
         const slabP2 = { x: lerp(662, 608, pSubduct), y: lerp(ocBaseY + 2, 444, pSubduct) };
-        const slabP3 = { x: lerp(adEdge + 36, 758 + pDetach * 28, pSubduct), y: lerp(ocBaseY, 596 + pDetach * 14, pSubduct) };
+        const slabP3 = { x: lerp(adEdge + 18, 760 + pDetach * 30, pSubduct), y: lerp(ocBaseY, 598 + pDetach * 24, pSubduct) };
 
         const uBreak = 0.36;
         const uUpperEnd = Math.max(0.08, uBreak - pDetach * 0.08);
         const uLowerStart = Math.min(0.68, uBreak + pDetach * 0.16);
-        const lowerSink = pDetach * 26;
+        const lowerSink = pDetach * 34 + ss(0.82, 1.0, t) * 48;
         const uDetMid = (uLowerStart + 0.94) * 0.5;
         const detMidPt = evalCubic(slabP0, slabP1, slabP2, slabP3, uDetMid);
         const detMidNext = evalCubic(slabP0, slabP1, slabP2, slabP3, Math.min(1, uDetMid + 0.02));
@@ -3153,7 +3186,7 @@
         const detachedMidY = detMidPt.y + lowerSink + (detDx / detLen) * (ocThick * 0.45);
 
         const gObj = {
-          t, pDep, pClose, pSubduct, pWedge, pDetach, pCollide, pUplift, pDolomites, pErosion, oceanVis,
+          t, pDep, pClose, pSubduct, pWedge, pSpread, pDetach, pCollide, pUplift, pDolomites, pErosion, oceanVis, slabFade,
           frontTopY, seaY, euEdge, adEdge, rootDepth, ocBaseY, ocThick,
           baseLeft, baseRight, foldLeft, foldRight,
           mainPeakX, mainPeakY, mainPeakH,
@@ -3164,14 +3197,14 @@
           fossilOriginX: 0, fossilOriginY: 0, fossilX: 0, fossilY: 0
         };
 
-        // Material-point fossil tracker (u=0.58, f=0.84 in marine limestone -> climbs onto highest Alpine peak!)
-        const fOrig = evalSedPointRaw(0.58, 0.84, computeGeoBase(0));
-        const fCur = evalSedPointRaw(0.58, 0.84, gObj);
-        const fPeakClimb = ss(0.56, 0.96, t);
+        // Material-point fossil tracker (u=0.58, f=0.76 in marine limestone -> climbs onto central Alpine peak!)
+        const fOrig = evalSedPointRaw(0.58, 0.76, computeGeoBase(0));
+        const fCur = evalSedPointRaw(0.58, 0.76, gObj);
+        const fPeakClimb = ss(0.58, 0.96, t);
         gObj.fossilOriginX = fOrig.x;
         gObj.fossilOriginY = fOrig.y;
-        gObj.fossilX = lerp(fCur.x, mainPeakX + 2, fPeakClimb);
-        gObj.fossilY = lerp(fCur.y, mainPeakY + 18, Math.pow(fPeakClimb, 0.92));
+        gObj.fossilX = lerp(fCur.x, mainPeakX + 8, fPeakClimb);
+        gObj.fossilY = lerp(fCur.y, mainPeakY + 22, Math.pow(fPeakClimb, 0.92));
 
         return gObj;
       }
@@ -3179,95 +3212,137 @@
       // Lightweight base geometry for material-point trajectory sampling (avoids recursion)
       function computeGeoBase(t) {
         const pDep = ss(0.00, 0.24, t);
-        const pClose = ss(0.14, 0.56, t);
+        const pClose = ss(0.14, 0.54, t);
         const pSubduct = ss(0.16, 0.56, t);
         const pWedge = ss(0.14, 0.56, t);
+        const pSpread = ss(0.36, 0.78, t);
         const pCollide = ss(0.46, 0.86, t);
         const pUplift = ss(0.40, 0.94, t);
         const pDolomites = ss(0.68, 1.00, t);
         const pErosion = ss(0.76, 1.00, t);
         const frontTopY = 296;
-        const euEdge = lerp(266, 496, pClose) + pCollide * 16;
-        const adEdge = lerp(734, 514, pClose) - pCollide * 12;
+        const euEdge = lerp(258, 488, pClose) + pCollide * 14;
+        const adEdge = lerp(742, 512, pClose) - pCollide * 10;
         const ocBaseY = 368;
-        const baseLeft = euEdge - 48;
-        const baseRight = adEdge + 48;
+        // Sediment horizontal domain: starts snugly inside the oceanic trough (below seaY),
+        // then smoothly broadens across the colliding Alpine fold-and-thrust belt up to the Periadriatic suture!
+        const basinLeft = euEdge + 2;
+        const basinRight = adEdge - 2;
+        const baseLeft = lerp(basinLeft, 240, pSpread);
+        const baseRight = lerp(basinRight, 622, pSpread);
         const mainPeakH = 166 * pUplift * (1 + pErosion * 0.06);
-        const mainPeakX = 478 + 128 * -0.05;
+        const mainPeakX = 478 + 132 * -0.04;
         const mainPeakY = frontTopY + 2 - mainPeakH;
-        return { t, pDep, pClose, pSubduct, pWedge, pCollide, pUplift, pDolomites, pErosion, frontTopY, euEdge, adEdge, ocBaseY, baseLeft, baseRight, mainPeakX, mainPeakY };
+        return { t, pDep, pClose, pSubduct, pWedge, pSpread, pCollide, pUplift, pDolomites, pErosion, frontTopY, euEdge, adEdge, ocBaseY, baseLeft, baseRight, mainPeakX, mainPeakY };
       }
 
-      // Single coherent 3-anticline fold profile (constant phase at all t -> ZERO abrupt frequency jumps!)
+      // Asymmetric north-vergent multi-harmonic crumple wave (constant phase at all t -> ZERO abrupt jumps!)
       function foldWave(u) {
-        return 0.72 * Math.sin(u * Math.PI * 5.0 - 0.35) + 0.28 * Math.sin(u * Math.PI * 9.0 + 0.5);
+        const p1 = u * Math.PI * 7.0 - 0.35;
+        const p2 = u * Math.PI * 13.0 + 0.55;
+        return 0.74 * Math.sin(p1 - 0.34 * Math.sin(p1)) + 0.26 * Math.sin(p2);
       }
 
-      // Kinematic progressive deformation of marine sediments (starts folding immediately as plates converge at t >= 0.14!)
+      // Continental plate buckling helpers (0 in Phases 1-2, grows smoothly in Phases 3-4!)
+      function evalEuTopY(x, g) {
+        const euPlateFold = g.pCollide * (0.85 + 0.15 * g.pErosion);
+        if (euPlateFold <= 0.001) return g.frontTopY;
+        const nearEdge = ss(110, 310, x);
+        const foredeep = 7.0 * euPlateFold * Math.exp(-Math.pow((x - 165) / 52, 2));
+        const marginLift = -14 * euPlateFold * ss(205, 345, x);
+        const buckle = -Math.sin((x - 175) * 0.072) * 8.5 * euPlateFold * nearEdge;
+        return g.frontTopY + foredeep + marginLift + buckle;
+      }
+
+      function evalEuMidY(x, g) {
+        const base = 368;
+        const euPlateFold = g.pCollide * (0.85 + 0.15 * g.pErosion);
+        if (euPlateFold <= 0.001) return base;
+        const wave = Math.sin((x - 175) * 0.058) * 9.0 * euPlateFold * ss(115, 360, x);
+        const rootSag = 18 * g.pCollide * ss(280, g.euEdge, x);
+        return base + wave + rootSag;
+      }
+
+      function evalAdTopY(x, g) {
+        const adPlateFold = clamp(g.pCollide * 0.65 + g.pDolomites * 0.55, 0, 1.05);
+        if (adPlateFold <= 0.001) return g.frontTopY;
+        const nearEdge = ss(890, 690, x);
+        const poSag = 7.5 * g.pDolomites * Math.exp(-Math.pow((x - 840) / 54, 2));
+        const marginLift = -15 * adPlateFold * ss(795, 655, x);
+        const doloCrustArch = -10.5 * g.pDolomites * Math.exp(-Math.pow((x - 686) / 62, 2));
+        const buckle = -Math.sin((825 - x) * 0.076) * 8.5 * adPlateFold * nearEdge;
+        return g.frontTopY + poSag + marginLift + doloCrustArch + buckle;
+      }
+
+      function evalAdMidY(x, g) {
+        const base = 366;
+        const adPlateFold = clamp(g.pCollide * 0.65 + g.pDolomites * 0.55, 0, 1.05);
+        if (adPlateFold <= 0.001) return base;
+        const wave = Math.sin((825 - x) * 0.060) * 8.5 * adPlateFold * ss(885, 640, x);
+        const rootSag = 14 * adPlateFold * ss(720, g.adEdge, x);
+        return base + wave + rootSag;
+      }
+
+      // Broad, grounded progressive deformation of marine sediments:
+      // - Phase 1: flat marine strata meeting the diagonal continental slopes flush (ZERO curled tips!)
+      // - Phase 2: growing accretionary wedge against Adriatic margin with leftward buckle folds
+      // - Phases 3-4: broad sweeping Alpine fold-and-thrust dome whose outer ends merge STRAIGHT
+      //   into the horizontal continental shelf cap layers (top y=frontTopY, bottom y=frontTopY+14)!
       function evalSedPointRaw(u, f, g) {
         const env = Math.sin(u * Math.PI);
         const env2 = env * env;
-        const edgeTaper = Math.pow(clamp(env, 0, 1), 0.68);
-        const interiorMask = ss(0.0, 0.12, u) * ss(1.0, 0.88, u);
+        const interiorMask = ss(0.0, 0.11, u) * ss(1.0, 0.89, u);
+        const foldEnv = Math.pow(clamp(env, 0, 1), 1.12) * interiorMask;
 
-        // Immediate shortening factor coupled directly to plate convergence (0 for t <= 0.14, rises smoothly right away!)
-        const shorten = Math.pow(g.pClose, 0.72);
+        // Immediate gentle shortening & crumpling coupled directly to plate convergence
+        const shorten = Math.pow(g.pClose, 0.78);
+        const frontU = lerp(0.88, 0.04, ss(0.14, 0.68, g.t));
+        const wavePassed = ss(frontU - 0.28, frontU + 0.16, u);
+        const earlyFold = shorten * (0.34 + 0.42 * wavePassed);
+        const localStrain = clamp((earlyFold + g.pCollide * 0.48) * interiorMask, 0, 1.0);
 
-        // Deformation wave starts at Adriatic bulldozing nose (u≈0.88) at t=0.14 and sweeps leftwards across the basin,
-        // while the whole compressed seabed already develops gentle buckle folds from the start of convergence!
-        const frontU = lerp(0.88, 0.02, ss(0.14, 0.68, g.t));
-        const wavePassed = ss(frontU - 0.30, frontU + 0.18, u);
-        const earlyFold = shorten * (0.36 + 0.34 * wavePassed);
-        const localStrain = clamp(
-          (earlyFold + g.pCollide * 0.44) * interiorMask,
-          0, 1.08
-        );
-
-        // Base shortens monotonically with the plates; upper sheets begin leaning & overriding early, then form full nappes!
+        // Smooth horizontal coordinate with north-vergence shear strictly inside interior (dx/du > 0 everywhere!)
         const xBase = lerp(g.baseLeft, g.baseRight, u);
-        const earlyThrust = Math.pow(g.pClose, 1.3) * 26;
-        const northThrust = -(earlyThrust + 134 * g.pCollide) * Math.pow(ss(0.86, 0.0, u), 0.78) * (0.26 + 0.74 * f);
-        const southBackthrust = 86 * g.pDolomites * Math.pow(ss(0.68, 1.0, u), 0.86) * (0.24 + 0.76 * f);
-
-        // True vergence: folds lean northward (left) in the main Alps, southward (right) in the Dolomites
         const fw = foldWave(u);
-        const vergenceDir = u < 0.78 ? -1 : 0.72;
-        const skewX = fw * localStrain * 15 * vergenceDir * f * env;
-        const x = xBase + northThrust + southBackthrust + skewX;
+        const spanScale = clamp((g.baseRight - g.baseLeft) / 260, 0.32, 1.0);
+        const nappeShift = -24 * g.pCollide * env * (0.15 + 0.85 * f) * ss(0.92, 0.14, u);
+        const skewX = fw * localStrain * 6.4 * spanScale * (-1) * (0.20 + 0.80 * f) * foldEnv;
+        const x = xBase + nappeShift + skewX;
 
-        // Basal contact feathers gently up onto continental shelves in P1-2, sits on thickened trough in P3-4
-        const leftShelfLift = ss(0.18, 0.0, u) * (1 - g.pCollide) * (g.ocBaseY - g.frontTopY - 8);
-        const rightShelfLift = ss(0.82, 1.0, u) * (1 - g.pCollide) * (g.ocBaseY - g.frontTopY - 8);
-        const shelfLift = leftShelfLift + rightShelfLift;
+        // Basal décollement contact (f = 0):
+        // - P1-2: flat floor at ocBaseY=368 feathering slightly to y=362 (zero upward curls into air!)
+        // - P3-4: joins European shelf cap & Adriatic Periadriatic contact at frontTopY+14, sloping smoothly to center root
+        const shelfLift = (ss(0.10, 0.0, u) + ss(0.90, 1.0, u)) * (1 - g.pSpread) * 6;
+        const botBasinY = g.ocBaseY - shelfLift;
+        const flankBaseY = lerp(evalEuTopY(g.baseLeft, g) + 14, evalAdTopY(g.baseRight, g) + 14, u);
+        const botDomeY = lerp(flankBaseY, g.ocBaseY - 6 * g.pCollide, Math.pow(clamp(env, 0, 1), 0.72));
+        const botBaseY = lerp(botBasinY, botDomeY, g.pSpread);
 
-        const botBaseY = lerp(
-          g.ocBaseY - shelfLift,
-          lerp(g.frontTopY + 3, 380 + Math.pow(env, 1.2) * 28, Math.pow(clamp(env, 0, 1), 0.55)),
-          g.pCollide
-        );
+        // Upper profile & thickness (Tethys fold belt only; Dolomites now sit on the Adriatic plate!):
+        // - P1-2: smooth flat-topped basin sediments sitting well below seaY=302
+        // - P3-4: thickness tapers seamlessly to EXACT shelf-cap thickness (14px -> top at frontTopY) at u=0 and u=1!
+        const edgeThick = lerp(lerp(24, 34, g.pDep), 14, g.pSpread);
+        const baseH = lerp(28, 40, g.pDep);
+        const midThick = lerp(baseH, baseH + 14, g.pSpread);
+        const wedgeBump = shorten * (1 - g.pCollide * 0.65) * 44 * Math.exp(-Math.pow((u - 0.74) / 0.18, 2)) * clamp(env * 2.2, 0, 1);
+        const earlyArch = shorten * (1 - g.pCollide * 0.55) * 14 * env2;
+        const mainDome = g.pUplift * 76 * Math.exp(-Math.pow((u - 0.56) / 0.30, 2)) * interiorMask;
 
-        // Progressive thickness buildup (conservation of sediment area right from the onset of horizontal shortening!)
-        const baseH = lerp(34, 46, g.pDep);
-        const wedgeBump = shorten * (1 - g.pCollide * 0.52) * 34 * Math.exp(-Math.pow((u - 0.74) / 0.22, 2)) * clamp(env * 2.2, 0, 1);
-        const earlyArch = shorten * (1 - g.pCollide * 0.45) * 14 * Math.pow(clamp(env, 0, 1), 1.15);
-        const dome = g.pUplift * 72 * Math.pow(clamp(env, 0, 1), 1.22);
-        const doloBump = g.pDolomites * 26 * Math.exp(-Math.pow((u - 0.88) / 0.09, 2)) * clamp(env * 2.4, 0, 1);
-
-        const naturalThick = baseH * (0.86 + localStrain * 1.08) * edgeTaper;
-        const totalTopLift = naturalThick + wedgeBump + earlyArch + dome * 0.44 + doloBump;
+        const naturalThick = lerp(edgeThick, midThick, Math.pow(clamp(env, 0, 1), 0.62)) * (1 + localStrain * 0.34);
+        const totalTopLift = naturalThick + wedgeBump + earlyArch + mainDome * 0.58;
         const topBaseY = botBaseY - totalTopLift;
 
-        // Coherent fold amplitude grows continuously from t=0.14 (gentle seabed ripples -> accretionary wedge -> full Alpine nappes!)
-        const foldAmp = localStrain * 25 + g.pUplift * 7;
-        const foldY = fw * foldAmp * env * (0.18 + 0.82 * f);
+        // Prominent coherent crumple folds rising continuously across Phases 2-4 (zero at outer edges!)
+        const foldAmp = localStrain * 20 + g.pCollide * 8;
+        const depthWeight = lerp(0.22, 0.44, g.pCollide) + lerp(0.78, 0.56, g.pCollide) * f;
+        const foldY = fw * foldAmp * foldEnv * depthWeight;
         let y = lerp(botBaseY, topBaseY, f) + foldY;
 
-        // Subtle glacial/river erosion truncation of the highest fold crests in Phase 4
+        // Soft Phase 4 erosion truncation so crumpled crests remain clearly visible under the peaks
         if (g.pErosion > 0.01) {
-          const erodedTop = g.frontTopY - 62 * Math.pow(clamp(env, 0, 1), 0.88) - doloBump * 0.55 + 6 * Math.sin(u * Math.PI * 8.0) * env2;
-          const cutStrength = g.pErosion;
+          const erodedTop = g.frontTopY - 56 * Math.exp(-Math.pow((u - 0.56) / 0.30, 2)) + 5.5 * Math.sin(u * Math.PI * 10.0) * env2;
           if (y < erodedTop) {
-            y = lerp(y, erodedTop, cutStrength * 0.85);
+            y = lerp(y, erodedTop, g.pErosion * 0.42);
           }
         }
         return { x, y, botY: botBaseY, localStrain };
@@ -3275,11 +3350,11 @@
 
       function fossilPosAt(tk) {
         const gb = computeGeoBase(tk);
-        const p = evalSedPointRaw(0.58, 0.84, gb);
-        const climb = ss(0.56, 0.96, tk);
+        const p = evalSedPointRaw(0.58, 0.76, gb);
+        const climb = ss(0.58, 0.96, tk);
         return {
-          x: lerp(p.x, gb.mainPeakX + 2, climb),
-          y: lerp(p.y, gb.mainPeakY + 18, Math.pow(climb, 0.92))
+          x: lerp(p.x, gb.mainPeakX + 8, climb),
+          y: lerp(p.y, gb.mainPeakY + 22, Math.pow(climb, 0.92))
         };
       }
 
@@ -3294,223 +3369,465 @@
         el.canvas.height = Math.round(rect.height * dpr);
       }
 
-      function drawSkyAndClouds(now) {
-        const sky = ctx.createLinearGradient(0, 0, 0, 290);
-        sky.addColorStop(0, "#4f8bc4");
-        sky.addColorStop(0.52, "#93c0e3");
-        sky.addColorStop(0.88, "#d9e9f2");
-        sky.addColorStop(1, "#f2eee2");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, 310);
+      function drawPainterlyCloud(cx, cy, scale, alpha, seed) {
+        const r = seededRand(seed);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
 
-        // Soft seamless sun glow drawn over entire sky (no square clip border!)
-        const sunG = ctx.createRadialGradient(790, 68, 8, 790, 68, 310);
-        sunG.addColorStop(0, "rgba(255, 250, 224, 0.78)");
-        sunG.addColorStop(0.22, "rgba(255, 240, 198, 0.34)");
-        sunG.addColorStop(0.55, "rgba(255, 236, 188, 0.10)");
-        sunG.addColorStop(1, "rgba(255, 236, 188, 0)");
-        ctx.fillStyle = sunG;
-        ctx.fillRect(0, 0, W, 310);
-
-        // Layered drifting wispy clouds (natural silhouettes, not stiff ovals)
-        const cloudDefs = [
-          { bx: 135, y: 64, s: 1.05, v: 3.1, a: 0.78 },
-          { bx: 455, y: 44, s: 0.92, v: 2.3, a: 0.68 },
-          { bx: 705, y: 98, s: 0.70, v: 3.8, a: 0.48 },
-          { bx: 880, y: 74, s: 0.86, v: 2.9, a: 0.66 }
+        // Soft overlapping atmospheric billows (cool shadow belly + sunlit upper-left crown)
+        const puffs = [
+          { x: -46, y: 6, rx: 32, ry: 12 },
+          { x: -20, y: -4, rx: 30, ry: 18 },
+          { x: 10, y: -7, rx: 36, ry: 20 },
+          { x: 40, y: 1, rx: 30, ry: 15 },
+          { x: 60, y: 7, rx: 22, ry: 10 }
         ];
-        const sec = now * 0.001;
-        for (const c of cloudDefs) {
-          const cx = ((c.bx + sec * c.v) % (W + 280)) - 140;
+        // Under-shadow wisps
+        for (const p of puffs) {
+          const jx = (r() - 0.5) * 4;
+          const gr = ctx.createRadialGradient(p.x + jx, p.y + 4, 2, p.x + jx, p.y + 5, p.rx * 1.15);
+          gr.addColorStop(0, "rgba(182, 206, 228, 0.56)");
+          gr.addColorStop(0.65, "rgba(196, 218, 236, 0.22)");
+          gr.addColorStop(1, "rgba(196, 218, 236, 0)");
           ctx.save();
-          ctx.translate(cx, c.y);
-          ctx.scale(c.s, c.s);
-          ctx.globalAlpha = c.a;
-
-          // Soft under-shadow wisp
-          const shG = ctx.createLinearGradient(0, -6, 0, 16);
-          shG.addColorStop(0, "rgba(244, 248, 252, 0.85)");
-          shG.addColorStop(1, "rgba(176, 202, 222, 0.42)");
-          ctx.fillStyle = shG;
+          ctx.translate(0, 2);
+          ctx.scale(1, p.ry / p.rx * 1.05);
+          ctx.fillStyle = gr;
           ctx.beginPath();
-          ctx.moveTo(-66, 8);
-          ctx.bezierCurveTo(-58, -4, -34, -8, -18, -3);
-          ctx.bezierCurveTo(-6, -22, 24, -22, 34, -4);
-          ctx.bezierCurveTo(50, -10, 72, -2, 76, 8);
-          ctx.bezierCurveTo(54, 14, -44, 15, -66, 8);
-          ctx.closePath();
-          ctx.fill();
-
-          // Warm sunlit upper wisps
-          ctx.fillStyle = "rgba(255, 253, 247, 0.74)";
-          ctx.beginPath();
-          ctx.moveTo(-48, 3);
-          ctx.bezierCurveTo(-36, -12, -14, -14, -2, -5);
-          ctx.bezierCurveTo(8, -24, 30, -21, 36, -5);
-          ctx.bezierCurveTo(46, -9, 60, -3, 62, 4);
-          ctx.bezierCurveTo(32, 6, -18, 6, -48, 3);
-          ctx.closePath();
+          ctx.arc(p.x + jx, (p.y + 5) * (p.rx / (p.ry * 1.05)), p.rx * 1.15, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
+        // Sunlit warm-ivory upper crowns (light from upper-left!)
+        for (const p of puffs) {
+          const jx = (r() - 0.5) * 3;
+          const gr = ctx.createRadialGradient(p.x - p.rx * 0.22 + jx, p.y - p.ry * 0.28, 2, p.x + jx, p.y - 1, p.rx);
+          gr.addColorStop(0, "rgba(255, 253, 246, 0.92)");
+          gr.addColorStop(0.55, "rgba(244, 248, 252, 0.54)");
+          gr.addColorStop(1, "rgba(244, 248, 252, 0)");
+          ctx.save();
+          ctx.scale(1, p.ry / p.rx);
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(p.x + jx, (p.y - 1) * (p.rx / p.ry), p.rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
       }
 
-      // Detailed sculpted Alpine/Dolomite mountain peak with rock grain, ridges & jagged snow gullies
+      function drawSkyAndClouds(now) {
+        const sky = ctx.createLinearGradient(0, 0, 0, 296);
+        sky.addColorStop(0, "#4782bc");
+        sky.addColorStop(0.46, "#83b6de");
+        sky.addColorStop(0.84, "#d4e6f1");
+        sky.addColorStop(1, "#f2ece0");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, 310);
+
+        // Single consistent upper-left sunlight glow matching lit mountain faces & cloud rims
+        const sunG = ctx.createRadialGradient(215, 62, 10, 215, 62, 390);
+        sunG.addColorStop(0, "rgba(255, 251, 232, 0.72)");
+        sunG.addColorStop(0.18, "rgba(255, 242, 206, 0.36)");
+        sunG.addColorStop(0.48, "rgba(255, 236, 192, 0.11)");
+        sunG.addColorStop(1, "rgba(255, 236, 192, 0)");
+        ctx.fillStyle = sunG;
+        ctx.fillRect(0, 0, W, 310);
+
+        // Soft warm horizon haze band
+        const hzG = ctx.createLinearGradient(0, 218, 0, 298);
+        hzG.addColorStop(0, "rgba(244, 238, 224, 0)");
+        hzG.addColorStop(1, "rgba(244, 238, 224, 0.42)");
+        ctx.fillStyle = hzG;
+        ctx.fillRect(0, 218, W, 80);
+
+        const cloudDefs = [
+          { bx: 165, y: 66, s: 1.08, v: 2.8, a: 0.78, seed: 31 },
+          { bx: 485, y: 46, s: 0.96, v: 2.1, a: 0.68, seed: 47 },
+          { bx: 735, y: 92, s: 0.72, v: 3.4, a: 0.48, seed: 53 },
+          { bx: 905, y: 64, s: 0.88, v: 2.5, a: 0.62, seed: 67 }
+        ];
+        const sec = now * 0.001;
+        for (const c of cloudDefs) {
+          const cx = ((c.bx + sec * c.v) % (W + 300)) - 150;
+          drawPainterlyCloud(cx, c.y, c.s, c.a, c.seed);
+        }
+      }
+
+      // Painterly craggy Alpine horn & buttress ridge renderer (upper-left sunlit, cool right shadow)
       function drawMountainPeak(cx, baseY, halfW, height, opts = {}) {
         const {
-          litTop = "#e2ddd2",
-          litBot = "#aaa496",
-          shadeTop = "#7a8894",
-          shadeBot = "#4b5864",
-          snowRatio = 0.44,
+          litTop = "#ebe4d6",
+          litBot = "#9c9284",
+          shadeTop = "#6f8295",
+          shadeBot = "#3d4f60",
+          snowRatio = 0.46,
           jagged = 0.0,
           ridgeShift = -0.05,
-          dolomite = false,
-          seed = 1
+          seed = 1,
+          hazy = false
         } = opts;
 
         const r = seededRand(Math.round(seed * 97 + 13));
         const peakX = cx + halfW * ridgeShift;
         const peakY = baseY - height;
 
-        // Multi-point jagged outer silhouette
-        const l1x = cx - halfW * 0.72, l1y = baseY - height * (0.28 + jagged * 0.07);
-        const l2x = cx - halfW * 0.48, l2y = baseY - height * (0.52 + jagged * 0.09);
-        const l3x = cx - halfW * 0.24, l3y = baseY - height * (0.78 + jagged * 0.05);
-        const r1x = cx + halfW * 0.22, r1y = baseY - height * (0.76 - jagged * 0.04);
-        const r2x = cx + halfW * 0.46, r2y = baseY - height * (0.50 + jagged * 0.08);
-        const r3x = cx + halfW * 0.72, r3y = baseY - height * (0.26 + jagged * 0.06);
+        // Asymmetric multi-shoulder silhouette (craggy, never simple triangles)
+        const leftPts = [
+          { x: cx - halfW, y: baseY },
+          { x: cx - halfW * 0.82, y: baseY - height * (0.18 + r() * 0.05) },
+          { x: cx - halfW * 0.66, y: baseY - height * (0.34 + jagged * 0.07 + (r() - 0.5) * 0.04) },
+          { x: cx - halfW * 0.46, y: baseY - height * (0.50 + jagged * 0.06 + (r() - 0.5) * 0.06) },
+          { x: cx - halfW * 0.28, y: baseY - height * (0.72 + (r() - 0.5) * 0.06) },
+          { x: cx - halfW * 0.14, y: baseY - height * (0.86 + (r() - 0.5) * 0.04) },
+          { x: peakX, y: peakY }
+        ];
+        const rightPts = [
+          { x: cx + halfW * 0.13, y: baseY - height * (0.82 + (r() - 0.5) * 0.05) },
+          { x: cx + halfW * 0.29, y: baseY - height * (0.68 - jagged * 0.03 + (r() - 0.5) * 0.06) },
+          { x: cx + halfW * 0.48, y: baseY - height * (0.48 + jagged * 0.07 + (r() - 0.5) * 0.06) },
+          { x: cx + halfW * 0.68, y: baseY - height * (0.30 + jagged * 0.05 + (r() - 0.5) * 0.05) },
+          { x: cx + halfW * 0.84, y: baseY - height * (0.14 + r() * 0.05) },
+          { x: cx + halfW, y: baseY }
+        ];
 
-        // Winding central ridge line for realistic light/shadow separation
-        const mid1x = peakX + halfW * (0.05 + (r() - 0.5) * 0.04), mid1y = baseY - height * 0.72;
-        const mid2x = peakX - halfW * (0.03 + (r() - 0.5) * 0.04), mid2y = baseY - height * 0.44;
-        const mid3x = peakX + halfW * 0.02, mid3y = baseY - height * 0.18;
+        // Winding central arête separating lit & shaded facets
+        const mid1 = { x: peakX + halfW * (0.04 + (r() - 0.5) * 0.05), y: baseY - height * 0.74 };
+        const mid2 = { x: peakX - halfW * (0.04 + (r() - 0.5) * 0.06), y: baseY - height * 0.48 };
+        const mid3 = { x: peakX + halfW * (0.03 + (r() - 0.5) * 0.05), y: baseY - height * 0.22 };
+        const midBase = { x: peakX - halfW * 0.03, y: baseY };
 
-        // Left (sunlit) face gradient
-        const litG = ctx.createLinearGradient(peakX - halfW * 0.35, peakY, cx, baseY);
+        // Left (sunlit) face
+        const litG = ctx.createLinearGradient(peakX - halfW * 0.48, peakY, cx + halfW * 0.05, baseY);
         litG.addColorStop(0, litTop);
+        litG.addColorStop(0.58, litBot);
         litG.addColorStop(1, litBot);
         ctx.beginPath();
-        ctx.moveTo(cx - halfW, baseY);
-        ctx.lineTo(l1x, l1y);
-        ctx.lineTo(l2x, l2y);
-        ctx.lineTo(l3x, l3y);
-        ctx.lineTo(peakX, peakY);
-        ctx.lineTo(mid1x, mid1y);
-        ctx.lineTo(mid2x, mid2y);
-        ctx.lineTo(mid3x, mid3y);
-        ctx.lineTo(peakX - halfW * 0.05, baseY);
+        ctx.moveTo(leftPts[0].x, leftPts[0].y);
+        for (let i = 1; i < leftPts.length; i++) ctx.lineTo(leftPts[i].x, leftPts[i].y);
+        ctx.lineTo(mid1.x, mid1.y);
+        ctx.lineTo(mid2.x, mid2.y);
+        ctx.lineTo(mid3.x, mid3.y);
+        ctx.lineTo(midBase.x, midBase.y);
         ctx.closePath();
         ctx.fillStyle = litG;
         ctx.fill();
 
-        // Right (shaded) face gradient
-        const shG = ctx.createLinearGradient(peakX, peakY, cx + halfW * 0.5, baseY);
+        // Right (shaded) face
+        const shG = ctx.createLinearGradient(peakX, peakY, cx + halfW * 0.55, baseY);
         shG.addColorStop(0, shadeTop);
         shG.addColorStop(1, shadeBot);
         ctx.beginPath();
         ctx.moveTo(peakX, peakY);
-        ctx.lineTo(r1x, r1y);
-        ctx.lineTo(r2x, r2y);
-        ctx.lineTo(r3x, r3y);
-        ctx.lineTo(cx + halfW, baseY);
-        ctx.lineTo(peakX - halfW * 0.05, baseY);
-        ctx.lineTo(mid3x, mid3y);
-        ctx.lineTo(mid2x, mid2y);
-        ctx.lineTo(mid1x, mid1y);
+        for (const p of rightPts) ctx.lineTo(p.x, p.y);
+        ctx.lineTo(midBase.x, midBase.y);
+        ctx.lineTo(mid3.x, mid3.y);
+        ctx.lineTo(mid2.x, mid2.y);
+        ctx.lineTo(mid1.x, mid1.y);
         ctx.closePath();
         ctx.fillStyle = shG;
         ctx.fill();
 
-        // Clip subtle rock grain + secondary rock ribs/crevices inside the peak silhouette
+        // Clip internal rock facets, texture grain, gullies & snowfields
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(cx - halfW, baseY);
-        ctx.lineTo(l1x, l1y);
-        ctx.lineTo(l2x, l2y);
-        ctx.lineTo(l3x, l3y);
-        ctx.lineTo(peakX, peakY);
-        ctx.lineTo(r1x, r1y);
-        ctx.lineTo(r2x, r2y);
-        ctx.lineTo(r3x, r3y);
-        ctx.lineTo(cx + halfW, baseY);
+        ctx.moveTo(leftPts[0].x, leftPts[0].y);
+        for (let i = 1; i < leftPts.length; i++) ctx.lineTo(leftPts[i].x, leftPts[i].y);
+        for (const p of rightPts) ctx.lineTo(p.x, p.y);
         ctx.closePath();
         ctx.clip();
 
-        ctx.globalAlpha = dolomite ? 0.45 : 0.62;
+        ctx.globalAlpha = hazy ? 0.25 : 0.58;
         ctx.drawImage(texCanvases.mountainRock, 0, 0);
         ctx.globalAlpha = 1;
 
-        // Sharp rock ribs / fissures (vertical striations on Dolomites!)
-        ctx.strokeStyle = dolomite ? "rgba(92, 74, 58, 0.34)" : "rgba(32, 44, 54, 0.30)";
-        ctx.lineWidth = dolomite ? 1.5 : 1.2;
-        const ribCount = dolomite ? 6 : 4;
-        for (let k = 0; k < ribCount; k++) {
-          const sx = peakX + (k - ribCount * 0.42) * (halfW * (dolomite ? 0.22 : 0.26));
-          const sy = peakY + height * (0.14 + (k % 2) * 0.14);
+        if (!hazy) {
+          // Secondary faceted rock buttresses on sunlit & shaded walls
+          ctx.fillStyle = "rgba(44, 56, 68, 0.24)";
           ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + (dolomite ? (k - 2) * 4 : (sx > peakX ? halfW * 0.18 : -halfW * 0.14)), baseY - height * 0.04);
+          ctx.moveTo(leftPts[3].x, leftPts[3].y);
+          ctx.lineTo(mid2.x - halfW * 0.14, mid2.y + height * 0.08);
+          ctx.lineTo(cx - halfW * 0.36, baseY);
+          ctx.lineTo(cx - halfW * 0.62, baseY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255, 249, 234, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(rightPts[1].x, rightPts[1].y);
+          ctx.lineTo(mid1.x + halfW * 0.14, mid1.y + height * 0.12);
+          ctx.lineTo(mid2.x + halfW * 0.10, mid2.y + height * 0.06);
+          ctx.closePath();
+          ctx.fill();
+
+          // Dark couloir crevices
+          ctx.strokeStyle = "rgba(28, 38, 48, 0.30)";
+          ctx.lineWidth = 1.15;
+          for (let k = 0; k < 5; k++) {
+            const sx = peakX + (k - 2) * halfW * 0.22;
+            const sy = peakY + height * (0.16 + (k % 2) * 0.14);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + (sx > peakX ? halfW * 0.16 : -halfW * 0.14), baseY - height * 0.03);
+            ctx.stroke();
+          }
+
+          // Sunlit crisp arête highlight edge
+          ctx.strokeStyle = "rgba(255, 251, 240, 0.45)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(peakX, peakY);
+          ctx.lineTo(mid1.x, mid1.y);
+          ctx.lineTo(mid2.x, mid2.y);
           ctx.stroke();
         }
 
-        // Jagged snowfields dipping into gullies (leaving dark rock ribs peeking through!)
+        // Wind-swept snowfields dipping down gullies (warm white lit, glacier blue shaded)
         if (snowRatio > 0.05) {
           const sy = peakY + height * snowRatio;
 
-          // Sunlit snow cap with couloir fingers
           ctx.beginPath();
           ctx.moveTo(peakX, peakY);
-          ctx.lineTo(l3x, l3y);
-          ctx.lineTo(cx - halfW * Math.min(0.68, snowRatio * 1.15), sy + 14);
-          ctx.lineTo(cx - halfW * 0.34, sy - 6);
-          ctx.lineTo(cx - halfW * 0.24, sy + 20);
-          ctx.lineTo(cx - halfW * 0.12, sy - 4);
-          ctx.lineTo(mid2x, Math.min(sy + 14, mid2y + 4));
-          ctx.lineTo(mid1x, mid1y);
+          ctx.lineTo(leftPts[5].x, leftPts[5].y);
+          ctx.lineTo(leftPts[4].x, leftPts[4].y);
+          ctx.lineTo(cx - halfW * Math.min(0.68, snowRatio * 1.12), sy + 16);
+          ctx.lineTo(cx - halfW * 0.38, sy - 6);
+          ctx.lineTo(cx - halfW * 0.25, sy + 20);
+          ctx.lineTo(cx - halfW * 0.12, sy - 5);
+          ctx.lineTo(mid2.x, Math.min(sy + 14, mid2.y + 4));
+          ctx.lineTo(mid1.x, mid1.y);
           ctx.closePath();
-          ctx.fillStyle = "#fcfbf7";
+          ctx.fillStyle = hazy ? "rgba(244, 248, 252, 0.72)" : "#fffdf8";
           ctx.fill();
 
-          // Shaded snowfield dipping deeper in shaded gully
           ctx.beginPath();
           ctx.moveTo(peakX, peakY);
-          ctx.lineTo(mid1x, mid1y);
-          ctx.lineTo(mid2x, Math.min(sy + 14, mid2y + 4));
-          ctx.lineTo(cx + halfW * 0.12, sy + 24);
-          ctx.lineTo(cx + halfW * 0.22, sy - 2);
-          ctx.lineTo(cx + halfW * 0.36, sy + 15);
-          ctx.lineTo(cx + halfW * Math.min(0.68, snowRatio * 1.05), sy + 3);
-          ctx.lineTo(r1x, r1y);
+          ctx.lineTo(mid1.x, mid1.y);
+          ctx.lineTo(mid2.x, Math.min(sy + 14, mid2.y + 4));
+          ctx.lineTo(cx + halfW * 0.12, sy + 22);
+          ctx.lineTo(cx + halfW * 0.24, sy - 3);
+          ctx.lineTo(cx + halfW * 0.38, sy + 14);
+          ctx.lineTo(cx + halfW * Math.min(0.66, snowRatio * 1.04), sy + 2);
+          ctx.lineTo(rightPts[1].x, rightPts[1].y);
+          ctx.lineTo(rightPts[0].x, rightPts[0].y);
           ctx.closePath();
-          ctx.fillStyle = "#cfe0ee";
+          ctx.fillStyle = hazy ? "rgba(196, 214, 232, 0.65)" : "#bdd6eb";
           ctx.fill();
+        }
+
+        // Base talus / scree softening apron
+        if (!hazy) {
+          const talusG = ctx.createLinearGradient(0, baseY - height * 0.22, 0, baseY);
+          talusG.addColorStop(0, "rgba(138, 128, 114, 0)");
+          talusG.addColorStop(1, "rgba(116, 110, 98, 0.42)");
+          ctx.fillStyle = talusG;
+          ctx.fillRect(cx - halfW, baseY - height * 0.22, halfW * 2, height * 0.24);
         }
 
         ctx.restore();
       }
 
-      // Varied multi-tiered conifer forest cluster helper (organic scale detail)
-      function drawForestCluster(x, y, count, scale, seed) {
-        const r = seededRand(seed);
-        const tones = ["#264733", "#31583f", "#3f6948"];
-        for (let i = 0; i < count; i++) {
-          const tx = x + (i - count * 0.5) * (6.2 * scale) + (r() - 0.5) * 4;
-          const ty = y + (r() - 0.5) * 5.5;
-          const h = (9 + r() * 11) * scale;
-          const w = (3.4 + r() * 2.4) * scale;
-          ctx.fillStyle = tones[Math.floor(r() * tones.length)];
+      // Dedicated Dolomites spire renderer: vertical pale pinkish-ivory limestone towers + scree/talus fans
+      function drawDolomiteSpire(cx, baseY, halfW, height, pDolo, seed) {
+        if (height < 5) return;
+        const r = seededRand(Math.round(seed * 61 + 19));
+
+        // 3 clustered steep fluted limestone towers (Tre Cime-inspired profile)
+        const towers = [
+          { dx: -halfW * 0.44, tw: halfW * 0.34, th: height * 0.72, topW: 0.42 },
+          { dx: -halfW * 0.02, tw: halfW * 0.42, th: height * 1.00, topW: 0.34 },
+          { dx: halfW * 0.42, tw: halfW * 0.32, th: height * 0.64, topW: 0.46 }
+        ];
+
+        for (let ti = 0; ti < towers.length; ti++) {
+          const tw = towers[ti];
+          const tx = cx + tw.dx;
+          const topY = baseY - tw.th;
+          const shoulderY = baseY - tw.th * 0.34;
+          const crownL = tx - tw.tw * tw.topW;
+          const crownR = tx + tw.tw * tw.topW;
+          const peakX = tx - tw.tw * 0.06;
+
+          // Lit left limestone cliff
+          const litG = ctx.createLinearGradient(crownL - 6, topY, tx, baseY);
+          litG.addColorStop(0, "#f8f1e6");
+          litG.addColorStop(0.55, "#e6d8c6");
+          litG.addColorStop(1, "#cbb9a3");
           ctx.beginPath();
-          ctx.moveTo(tx, ty - h);
-          ctx.lineTo(tx - w * 0.72, ty - h * 0.52);
-          ctx.lineTo(tx - w * 0.42, ty - h * 0.54);
-          ctx.lineTo(tx - w, ty);
-          ctx.lineTo(tx + w, ty);
-          ctx.lineTo(tx + w * 0.42, ty - h * 0.54);
-          ctx.lineTo(tx + w * 0.72, ty - h * 0.52);
+          ctx.moveTo(tx - tw.tw * 1.12, baseY);
+          ctx.lineTo(tx - tw.tw * 0.72, shoulderY + 6);
+          ctx.lineTo(crownL - 2, topY + tw.th * 0.16);
+          ctx.lineTo(crownL + 2, topY + tw.th * 0.05);
+          ctx.lineTo(peakX, topY);
+          ctx.lineTo(tx + 2, shoulderY - 12);
+          ctx.lineTo(tx - 1, baseY);
+          ctx.closePath();
+          ctx.fillStyle = litG;
+          ctx.fill();
+
+          // Shaded right vertical limestone cliff
+          const shG = ctx.createLinearGradient(peakX, topY, tx + tw.tw, baseY);
+          shG.addColorStop(0, "#b1a296");
+          shG.addColorStop(0.58, "#8c7d72");
+          shG.addColorStop(1, "#66584f");
+          ctx.beginPath();
+          ctx.moveTo(peakX, topY);
+          ctx.lineTo(crownR - 2, topY + tw.th * 0.08);
+          ctx.lineTo(crownR + 3, topY + tw.th * 0.22);
+          ctx.lineTo(tx + tw.tw * 0.74, shoulderY + 4);
+          ctx.lineTo(tx + tw.tw * 1.14, baseY);
+          ctx.lineTo(tx - 1, baseY);
+          ctx.lineTo(tx + 2, shoulderY - 12);
+          ctx.closePath();
+          ctx.fillStyle = shG;
+          ctx.fill();
+
+          // Crisp vertical fluting & horizontal dolomitic limestone ledges
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tx - tw.tw * 1.12, baseY);
+          ctx.lineTo(tx - tw.tw * 0.72, shoulderY + 6);
+          ctx.lineTo(crownL - 2, topY + tw.th * 0.16);
+          ctx.lineTo(crownL + 2, topY + tw.th * 0.05);
+          ctx.lineTo(peakX, topY);
+          ctx.lineTo(crownR - 2, topY + tw.th * 0.08);
+          ctx.lineTo(crownR + 3, topY + tw.th * 0.22);
+          ctx.lineTo(tx + tw.tw * 0.74, shoulderY + 4);
+          ctx.lineTo(tx + tw.tw * 1.14, baseY);
+          ctx.closePath();
+          ctx.clip();
+
+          ctx.strokeStyle = "rgba(88, 72, 58, 0.34)";
+          ctx.lineWidth = 1.05;
+          for (let f = -3; f <= 3; f++) {
+            const fx = tx + f * (tw.tw * 0.20);
+            ctx.beginPath();
+            ctx.moveTo(fx, topY + tw.th * 0.10 + Math.abs(f) * 3);
+            ctx.lineTo(fx + f * 1.2, baseY - tw.th * 0.12);
+            ctx.stroke();
+          }
+
+          // High snow ledges (sparser than central Alps)
+          if (pDolo > 0.25) {
+            ctx.fillStyle = `rgba(255, 252, 246, ${(0.68 * pDolo).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(crownL, topY + tw.th * 0.12);
+            ctx.lineTo(peakX, topY);
+            ctx.lineTo(tx - 1, topY + tw.th * 0.18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(tx - tw.tw * 0.55, topY + tw.th * 0.38, tw.tw * 0.52, 2.2);
+          }
+
+          // Characteristic pale Dolomite scree/talus fan at cliff foot
+          const fanG = ctx.createLinearGradient(0, baseY - tw.th * 0.36, 0, baseY);
+          fanG.addColorStop(0, "rgba(214, 199, 178, 0)");
+          fanG.addColorStop(0.55, "rgba(202, 186, 166, 0.45)");
+          fanG.addColorStop(1, "rgba(176, 162, 144, 0.72)");
+          ctx.fillStyle = fanG;
+          ctx.beginPath();
+          ctx.moveTo(tx - tw.tw * 1.2, baseY);
+          ctx.quadraticCurveTo(tx, baseY - tw.th * 0.42 + (r() - 0.5) * 4, tx + tw.tw * 1.2, baseY);
           ctx.closePath();
           ctx.fill();
+
+          ctx.restore();
         }
+      }
+
+      // Varied multi-tiered conifer & deciduous forest cluster helper (organic scale detail)
+      function drawForestCluster(x, y, count, scale, seed) {
+        const r = seededRand(seed);
+        const pines = ["#21412e", "#2d533b", "#396245"];
+        const broad = ["#4c7143", "#5c7e47", "#3f633a"];
+        for (let i = 0; i < count; i++) {
+          const tx = x + (i - count * 0.5) * (6.8 * scale) + (r() - 0.5) * 5;
+          const ty = y + (r() - 0.5) * 6;
+          if (r() > 0.74) {
+            const rad = (3.6 + r() * 3.0) * scale;
+            ctx.fillStyle = broad[Math.floor(r() * broad.length)];
+            ctx.beginPath();
+            ctx.arc(tx, ty - rad * 1.05, rad, 0, Math.PI * 2);
+            ctx.arc(tx - rad * 0.55, ty - rad * 0.65, rad * 0.72, 0, Math.PI * 2);
+            ctx.arc(tx + rad * 0.52, ty - rad * 0.72, rad * 0.68, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const h = (8.5 + r() * 11.5) * scale;
+            const w = (3.2 + r() * 2.4) * scale;
+            ctx.fillStyle = pines[Math.floor(r() * pines.length)];
+            ctx.beginPath();
+            ctx.moveTo(tx, ty - h);
+            ctx.lineTo(tx - w * 0.72, ty - h * 0.52);
+            ctx.lineTo(tx - w * 0.42, ty - h * 0.54);
+            ctx.lineTo(tx - w, ty);
+            ctx.lineTo(tx + w, ty);
+            ctx.lineTo(tx + w * 0.42, ty - h * 0.54);
+            ctx.lineTo(tx + w * 0.72, ty - h * 0.52);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+
+      // Helper for distant layered atmospheric coastal ridge silhouettes (closes seamlessly during collision!)
+      function drawCoastalRidge(side, edgeX, pClose, pUplift, horizonY, frontTopY) {
+        const isLeft = side === "left";
+        const closeSeal = ss(0.65, 0.96, pClose);
+        const farG = ctx.createLinearGradient(0, horizonY - 46, 0, frontTopY);
+        farG.addColorStop(0, isLeft ? "#8ea8b8" : "#96adba");
+        farG.addColorStop(1, isLeft ? "#66837e" : "#6c867e");
+        ctx.fillStyle = farG;
+        ctx.beginPath();
+        if (isLeft) {
+          const sx = lerp(0, 88, pClose);
+          const farEnd = lerp(edgeX + 18, 514, closeSeal);
+          ctx.moveTo(-16, frontTopY + 4);
+          ctx.lineTo(-16, 214 - pUplift * 12);
+          ctx.lineTo(42 + sx * 0.25, 200 - pUplift * 18);
+          ctx.lineTo(94 + sx * 0.35, 216 - pUplift * 14);
+          ctx.lineTo(148 + sx * 0.45, 198 - pUplift * 24);
+          ctx.lineTo(202 + sx * 0.55, 218 - pUplift * 16);
+          ctx.lineTo(246 + sx * 0.62, 212 - pUplift * 14);
+          ctx.lineTo(lerp(edgeX + 6, 488, closeSeal), lerp(240, 224, closeSeal));
+          ctx.lineTo(farEnd, frontTopY + 4);
+        } else {
+          const sx = lerp(0, -88, pClose);
+          const farEnd = lerp(edgeX - 18, 486, closeSeal);
+          ctx.moveTo(W + 16, frontTopY + 4);
+          ctx.lineTo(W + 16, 212 - pUplift * 14);
+          ctx.lineTo(954 + sx * 0.25, 198 - pUplift * 18);
+          ctx.lineTo(898 + sx * 0.35, 218 - pUplift * 14);
+          ctx.lineTo(846 + sx * 0.45, 202 - pUplift * 22);
+          ctx.lineTo(792 + sx * 0.55, 220 - pUplift * 16);
+          ctx.lineTo(754 + sx * 0.62, 214 - pUplift * 12);
+          ctx.lineTo(lerp(edgeX - 6, 512, closeSeal), lerp(240, 224, closeSeal));
+          ctx.lineTo(farEnd, frontTopY + 4);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Midground rolling forested coastal plain tapering organically to sea level
+        const grG = ctx.createLinearGradient(0, horizonY + 8, 0, frontTopY + 2);
+        grG.addColorStop(0, isLeft ? "#7b9e66" : "#84a168");
+        grG.addColorStop(0.55, isLeft ? "#5c814c" : "#65844e");
+        grG.addColorStop(1, "#3f6037");
+        ctx.fillStyle = grG;
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(-12, frontTopY + 2);
+          ctx.lineTo(-12, 240);
+          ctx.bezierCurveTo(64, 232, Math.max(96, edgeX - 115), 246, Math.max(128, edgeX - 52), 244);
+          ctx.bezierCurveTo(Math.max(148, edgeX - 24), 244, edgeX - 6, 272, lerp(edgeX + 18, 512, closeSeal), frontTopY + 2);
+        } else {
+          ctx.moveTo(W + 12, frontTopY + 2);
+          ctx.lineTo(W + 12, 240);
+          ctx.bezierCurveTo(936, 232, Math.min(904, edgeX + 115), 246, Math.min(872, edgeX + 52), 244);
+          ctx.bezierCurveTo(Math.min(852, edgeX + 24), 244, edgeX + 6, 272, lerp(edgeX - 18, 488, closeSeal), frontTopY + 2);
+        }
+        ctx.closePath();
+        ctx.fill();
       }
 
       function drawBackgroundLandscape(g, now) {
@@ -3518,170 +3835,102 @@
         const horizonY = 236;
         const sec = now * 0.001;
 
-        // 1. Far ocean backdrop during Phase 1 & 2 (meets front seaY seamlessly at y=302!)
+        // 1. Far Tethys ocean backdrop (rich aerial depth, ZERO harsh diagonal shoreline lines!)
         if (oceanVis > 0.005) {
           ctx.save();
           ctx.globalAlpha = oceanVis;
           const waterG = ctx.createLinearGradient(0, horizonY - 2, 0, g.seaY + 4);
-          waterG.addColorStop(0, "#75b3d8");
-          waterG.addColorStop(0.45, "#4c96c6");
-          waterG.addColorStop(1, "#3b8bc4");
+          waterG.addColorStop(0, "#86bedd");
+          waterG.addColorStop(0.32, "#4c98c8");
+          waterG.addColorStop(0.76, "#2c79b0");
+          waterG.addColorStop(1, "#1e6aa1");
           ctx.fillStyle = waterG;
-          ctx.fillRect(0, horizonY - 4, W, g.seaY - horizonY + 12);
+          ctx.fillRect(0, horizonY - 2, W, g.seaY - horizonY + 10);
 
-          // Soft turquoise shallow glow near both shorelines
-          const shLeft = ctx.createRadialGradient(euEdge + 18, 286, 6, euEdge + 18, 286, 92);
-          shLeft.addColorStop(0, "rgba(116, 212, 216, 0.36)");
-          shLeft.addColorStop(1, "rgba(116, 212, 216, 0)");
+          // Soft shallow turquoise glow only near each coastal bay
+          const shLeft = ctx.createRadialGradient(euEdge + 10, 290, 6, euEdge + 10, 290, 86);
+          shLeft.addColorStop(0, "rgba(118, 212, 218, 0.34)");
+          shLeft.addColorStop(1, "rgba(118, 212, 218, 0)");
           ctx.fillStyle = shLeft;
-          ctx.fillRect(Math.max(0, euEdge - 40), horizonY, 160, 74);
+          ctx.fillRect(Math.max(0, euEdge - 42), horizonY, 150, 74);
 
-          const shRight = ctx.createRadialGradient(adEdge - 18, 286, 6, adEdge - 18, 286, 92);
-          shRight.addColorStop(0, "rgba(116, 212, 216, 0.36)");
-          shRight.addColorStop(1, "rgba(116, 212, 216, 0)");
+          const shRight = ctx.createRadialGradient(adEdge - 10, 290, 6, adEdge - 10, 290, 86);
+          shRight.addColorStop(0, "rgba(118, 212, 218, 0.34)");
+          shRight.addColorStop(1, "rgba(118, 212, 218, 0)");
           ctx.fillStyle = shRight;
-          ctx.fillRect(Math.max(0, adEdge - 120), horizonY, 160, 74);
+          ctx.fillRect(Math.max(0, adEdge - 110), horizonY, 150, 74);
 
-          // Delicate sunlit water glints (no stiff horizontal bars!)
-          const glintSpan = Math.max(0, adEdge - euEdge - 40);
-          if (glintSpan > 30) {
-            for (let i = 0; i < 24; i++) {
-              const frac = ((i * 0.371) % 1);
-              const gx = euEdge + 22 + frac * glintSpan + Math.sin(sec * 0.8 + i) * 7;
+          // Delicate foreshortened sunlit glints leaning gently from upper-left sun
+          const glintSpan = Math.max(0, adEdge - euEdge - 36);
+          if (glintSpan > 28) {
+            for (let i = 0; i < 28; i++) {
+              const frac = (i * 0.371) % 1;
+              const gx = euEdge + 18 + frac * glintSpan + Math.sin(sec * 0.75 + i) * 6;
               const gy = horizonY + 6 + ((i * 0.618) % 1) * (g.seaY - horizonY - 12);
-              const alpha = (0.12 + 0.14 * Math.sin(sec * 1.9 + i * 2.1)) * (1 - Math.abs(frac - 0.5) * 0.8);
-              ctx.fillStyle = `rgba(235, 249, 255, ${alpha.toFixed(3)})`;
+              const depthFactor = (gy - horizonY) / (g.seaY - horizonY);
+              const alpha = (0.09 + 0.14 * Math.sin(sec * 1.8 + i * 2.1)) * (1 - Math.abs(frac - 0.35) * 0.7);
+              ctx.fillStyle = `rgba(240, 250, 255, ${clamp(alpha, 0, 0.28).toFixed(3)})`;
               ctx.beginPath();
-              ctx.ellipse(gx, gy, 5 + (i % 4) * 3, 1.1, 0, 0, Math.PI * 2);
+              ctx.ellipse(gx, gy, (3 + (i % 4) * 2.6) * (0.6 + depthFactor * 0.7), 0.7 + depthFactor * 0.6, 0, 0, Math.PI * 2);
               ctx.fill();
             }
           }
           ctx.restore();
         }
 
-        // 2. Distant hazy blue-green European & Adriatic ridge lines
-        const leftShift = lerp(0, 92, pClose);
-        const farEuG = ctx.createLinearGradient(0, 198, 0, frontTopY);
-        farEuG.addColorStop(0, "#9ab2b3");
-        farEuG.addColorStop(1, "#6f8d85");
-        ctx.fillStyle = farEuG;
-        ctx.beginPath();
-        ctx.moveTo(-20, frontTopY + 4);
-        ctx.bezierCurveTo(45, 206 - pUplift * 16, 108 + leftShift * 0.35, 214 - pUplift * 20, 175 + leftShift * 0.55, 202 - pUplift * 28);
-        ctx.bezierCurveTo(222 + leftShift * 0.65, 212 - pUplift * 20, 265 + leftShift * 0.72, 224 - pUplift * 14, euEdge + 16, frontTopY + 4);
-        ctx.closePath();
-        ctx.fill();
-
-        const rightShift = lerp(0, -92, pClose);
-        const farAdG = ctx.createLinearGradient(0, 198, 0, frontTopY);
-        farAdG.addColorStop(0, "#a0b4b6");
-        farAdG.addColorStop(1, "#748d83");
-        ctx.fillStyle = farAdG;
-        ctx.beginPath();
-        ctx.moveTo(W + 20, frontTopY + 4);
-        ctx.bezierCurveTo(940, 204 - pUplift * 18, 868 + rightShift * 0.4, 218 - pUplift * 20, 800 + rightShift * 0.58, 200 - pUplift * 26);
-        ctx.bezierCurveTo(750 + rightShift * 0.68, 210 - pUplift * 18, 708 + rightShift * 0.75, 224 - pUplift * 14, adEdge - 14, frontTopY + 4);
-        ctx.closePath();
-        ctx.fill();
-
-        // 3. Far hazy Alpine massif growing in Phase 3 & 4
+        // 2. Distant hazy Alpine massif growing in Phase 3 & 4 (behind coastal shoulders & hero chain!)
         if (pUplift > 0.02) {
-          const farScale = pUplift;
           ctx.save();
           ctx.globalAlpha = clamp(pUplift * 1.15, 0, 1);
           const farPeaks = [
-            { x: 248, w: 96, h: 72, s: 1 },
-            { x: 342, w: 114, h: 102, s: 2 },
-            { x: 438, w: 122, h: 132, s: 3 },
-            { x: 536, w: 120, h: 122, s: 4 },
-            { x: 636, w: 108, h: 88, s: 5 },
-            { x: 740, w: 94, h: 66, s: 6 }
+            { x: 236, w: 94, h: 68, s: 1 },
+            { x: 332, w: 118, h: 104, s: 2 },
+            { x: 432, w: 126, h: 138, s: 3 },
+            { x: 528, w: 124, h: 126, s: 4 },
+            { x: 626, w: 108, h: 86, s: 5 },
+            { x: 748, w: 92, h: 62, s: 6 }
           ];
           for (const p of farPeaks) {
-            drawMountainPeak(p.x, frontTopY - 6, p.w, p.h * farScale * (1 + pErosion * 0.06), {
-              litTop: "#d1dbe4",
-              litBot: "#a5b7c6",
-              shadeTop: "#95a8b8",
-              shadeBot: "#73899c",
+            drawMountainPeak(p.x, frontTopY - 4, p.w, p.h * pUplift * (1 + pErosion * 0.05), {
+              litTop: "#dae3ea",
+              litBot: "#a8bac8",
+              shadeTop: "#92a7b8",
+              shadeBot: "#708699",
               snowRatio: pUplift > 0.45 ? 0.36 : 0.06,
-              jagged: pErosion * 0.7,
-              seed: p.s
+              jagged: pErosion * 0.6,
+              seed: p.s,
+              hazy: true
             });
           }
           ctx.restore();
         }
 
-        // 4. Rolling organic green European coast (left)
-        const euGround = ctx.createLinearGradient(0, horizonY - 4, 0, frontTopY);
-        euGround.addColorStop(0, "#7ea36f");
-        euGround.addColorStop(0.5, "#608852");
-        euGround.addColorStop(1, "#486b3e");
-        ctx.fillStyle = euGround;
-        ctx.beginPath();
-        ctx.moveTo(-10, frontTopY + 2);
-        ctx.lineTo(-10, 232);
-        ctx.bezierCurveTo(68, 222, 134, 236, Math.max(150, euEdge - 92), 232);
-        ctx.bezierCurveTo(Math.max(168, euEdge - 48), 230, euEdge - 14, 248, euEdge + 22, frontTopY + 2);
-        ctx.closePath();
-        ctx.fill();
+        // 3. Organic coastal mountain ridges & forested lowlands (Europa left, Adrië right)
+        drawCoastalRidge("left", euEdge, pClose, pUplift, horizonY, frontTopY);
+        drawCoastalRidge("right", adEdge, pClose, pUplift, horizonY, frontTopY);
 
-        // Soft natural shoreline shimmer hugging frontTopY (no triangular shark-fin wedges!)
-        if (oceanVis > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = oceanVis * 0.55;
-          ctx.strokeStyle = "rgba(235, 250, 255, 0.72)";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(euEdge - 2, 244);
-          ctx.bezierCurveTo(euEdge + 12, 260, euEdge + 18, 276, euEdge + 24, frontTopY - 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+        // Varied organic coastal forest clusters scattered naturally at different depths
+        drawForestCluster(74, 286, 8, 0.88, 701);
+        drawForestCluster(148, 280, 6, 0.68, 705);
+        drawForestCluster(192, 290, 5, 0.78, 702);
+        drawForestCluster(814, 289, 6, 0.78, 703);
+        drawForestCluster(868, 281, 6, 0.68, 706);
+        drawForestCluster(928, 286, 8, 0.88, 704);
 
-        // 5. Rolling organic green Adriatic coast (right)
-        const adGround = ctx.createLinearGradient(0, horizonY - 4, 0, frontTopY);
-        adGround.addColorStop(0, "#8aa66f");
-        adGround.addColorStop(0.5, "#6b8b54");
-        adGround.addColorStop(1, "#4e6d3d");
-        ctx.fillStyle = adGround;
-        ctx.beginPath();
-        ctx.moveTo(W + 10, frontTopY + 2);
-        ctx.lineTo(W + 10, 230);
-        ctx.bezierCurveTo(924, 222, 858, 236, Math.min(850, adEdge + 92), 232);
-        ctx.bezierCurveTo(Math.min(830, adEdge + 46), 230, adEdge + 12, 248, adEdge - 22, frontTopY + 2);
-        ctx.closePath();
-        ctx.fill();
-
-        if (oceanVis > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = oceanVis * 0.55;
-          ctx.strokeStyle = "rgba(235, 250, 255, 0.72)";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(adEdge + 2, 244);
-          ctx.bezierCurveTo(adEdge - 12, 260, adEdge - 18, 276, adEdge - 24, frontTopY - 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Small organic coastal forest clusters in Phase 1-2 & forelands in Phase 3-4
-        drawForestCluster(92, 286, 8, 0.85, 701);
-        drawForestCluster(178, 288, 6, 0.75, 702);
-        drawForestCluster(825, 288, 7, 0.78, 703);
-        drawForestCluster(915, 286, 8, 0.86, 704);
-
-        // 6. Hero Alpine Mountain Chain (Phase 3 & 4)
+        // 4. Sculpted Hero Alpine Mountain Chain (Phase 3 & 4 — irregular overlapping horns!)
         if (pUplift > 0.02) {
           const heroPeaks = [
-            { x: 312, w: 92, h: 78, litT: "#ccc6ba", litB: "#8f8c81", shT: "#73808b", shB: "#4d5963", snow: 0.24, r: -0.04, s: 11 },
-            { x: 392, w: 108, h: 126, litT: "#dcd7cc", litB: "#9d978a", shT: "#758491", shB: "#4a5864", snow: 0.44, r: -0.06, s: 12 },
-            { x: 478, w: 128, h: 166, litT: "#e5e0d5", litB: "#a7a092", shT: "#748594", shB: "#465562", snow: 0.50, r: -0.05, s: 13 },
-            { x: 564, w: 110, h: 136, litT: "#dbd5c9", litB: "#9c9689", shT: "#768491", shB: "#4b5864", snow: 0.44, r: -0.04, s: 14 }
+            { x: 294, w: 84, h: 72, litT: "#cec8bc", litB: "#8f8b80", shT: "#72818e", shB: "#495663", snow: 0.20, r: -0.05, s: 11 },
+            { x: 368, w: 102, h: 114, litT: "#dfd9ce", litB: "#9d9688", shT: "#718291", shB: "#445360", snow: 0.40, r: -0.07, s: 15 },
+            { x: 422, w: 96, h: 132, litT: "#e4dfd3", litB: "#a19889", shT: "#6e8090", shB: "#41515e", snow: 0.44, r: -0.03, s: 12 },
+            { x: 478, w: 132, h: 166, litT: "#efe9dc", litB: "#a89f90", shT: "#6d8093", shB: "#3b4e60", snow: 0.50, r: -0.04, s: 13 },
+            { x: 544, w: 106, h: 138, litT: "#e2dcd0", litB: "#9c9486", shT: "#718290", shB: "#445360", snow: 0.44, r: -0.05, s: 14 },
+            { x: 598, w: 86, h: 92, litT: "#d5cec2", litB: "#938c7f", shT: "#74838f", shB: "#4a5762", snow: 0.28, r: 0.03, s: 16 }
           ];
           for (const p of heroPeaks) {
             const h = p.h * pUplift * (1 + pErosion * 0.06);
             if (h > 4) {
-              drawMountainPeak(p.x, frontTopY + 2, p.w, h, {
+              drawMountainPeak(p.x, frontTopY + 4, p.w, h, {
                 litTop: p.litT,
                 litBot: p.litB,
                 shadeTop: p.shT,
@@ -3694,116 +3943,118 @@
             }
           }
 
-          // Dolomites (distinct pale pinkish-ivory jagged limestone towers on south/right side!)
+          // Distinctive pale vertical-tower Dolomites (right / south flank!)
           if (pDolomites > 0.02) {
-            const doloPeaks = [
-              { x: 642, w: 62, h: 96, r: -0.03, s: 21 },
-              { x: 684, w: 54, h: 114, r: -0.04, s: 22 },
-              { x: 726, w: 58, h: 82, r: 0.04, s: 23 }
-            ];
-            for (const d of doloPeaks) {
-              drawMountainPeak(d.x, frontTopY + 2, d.w, d.h * pDolomites, {
-                litTop: "#f1e9dc",
-                litBot: "#cbbda9",
-                shadeTop: "#a49689",
-                shadeBot: "#73665b",
-                snowRatio: 0.24 * pDolomites,
-                jagged: 1.0,
-                ridgeShift: d.r,
-                dolomite: true,
-                seed: d.s
-              });
-            }
+            drawDolomiteSpire(686, frontTopY + 4, 58, 114 * pDolomites, pDolomites, 22);
           }
 
-          // Lush Alpine meadows & dense varied conifer forest clusters along lower slopes
-          const vegAlpha = ss(0.42, 0.85, pUplift);
+          // Lush Alpine meadows & dense varied forest slopes anchoring peaks into the ground
+          const vegAlpha = ss(0.38, 0.85, pUplift);
           if (vegAlpha > 0.02) {
             ctx.save();
             ctx.globalAlpha = vegAlpha;
-            const medL = ctx.createLinearGradient(0, frontTopY - 36, 0, frontTopY);
-            medL.addColorStop(0, "#688d56");
-            medL.addColorStop(1, "#446539");
+            const medL = ctx.createLinearGradient(0, frontTopY - 38, 0, frontTopY + 4);
+            medL.addColorStop(0, "#6c9154");
+            medL.addColorStop(1, "#416135");
             ctx.fillStyle = medL;
             ctx.beginPath();
-            ctx.moveTo(212, frontTopY + 2);
-            ctx.bezierCurveTo(278, frontTopY - 34 * pUplift, 342, frontTopY - 30 * pUplift, 400, frontTopY - 14 * pUplift);
-            ctx.quadraticCurveTo(436, frontTopY - 4 * pUplift, 466, frontTopY + 2);
+            ctx.moveTo(192, frontTopY + 3);
+            ctx.bezierCurveTo(258, frontTopY - 32 * pUplift, 326, frontTopY - 26 * pUplift, 386, frontTopY - 12 * pUplift);
+            ctx.quadraticCurveTo(426, frontTopY - 3 * pUplift, 462, frontTopY + 3);
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = "#486b3e";
+            const medR = ctx.createLinearGradient(0, frontTopY - 32, 0, frontTopY + 4);
+            medR.addColorStop(0, "#709255");
+            medR.addColorStop(1, "#466537");
+            ctx.fillStyle = medR;
             ctx.beginPath();
-            ctx.moveTo(576, frontTopY + 2);
-            ctx.bezierCurveTo(632, frontTopY - 26 * pUplift, 704, frontTopY - 28 * pUplift, 774, frontTopY - 10 * pUplift);
-            ctx.lineTo(816, frontTopY + 2);
+            ctx.moveTo(576, frontTopY + 3);
+            ctx.bezierCurveTo(628, frontTopY - 24 * pUplift, 702, frontTopY - 24 * pUplift, 768, frontTopY - 9 * pUplift);
+            ctx.lineTo(822, frontTopY + 3);
             ctx.closePath();
             ctx.fill();
 
-            drawForestCluster(258, frontTopY - 2, 10, 0.88, 801);
-            drawForestCluster(324, frontTopY - 4, 12, 0.82, 802);
-            drawForestCluster(382, frontTopY - 2, 8, 0.72, 803);
-            drawForestCluster(616, frontTopY - 3, 10, 0.78, 804);
-            drawForestCluster(738, frontTopY - 2, 11, 0.86, 805);
+            drawForestCluster(248, frontTopY, 10, 0.86, 801);
+            drawForestCluster(314, frontTopY - 2, 11, 0.82, 802);
+            drawForestCluster(376, frontTopY, 8, 0.72, 803);
+            drawForestCluster(616, frontTopY - 1, 9, 0.76, 804);
+            drawForestCluster(746, frontTopY, 11, 0.86, 805);
             ctx.restore();
           }
 
-          // Phase 4 Exogene details: Glacier tongues & sparkling mountain rivers!
+          // Phase 4 Exogene details: Recessed U-shaped glacier valley with moraines & meandering gravel-bank rivers!
           if (pErosion > 0.02) {
             ctx.save();
             ctx.globalAlpha = pErosion;
 
-            const glG = ctx.createLinearGradient(458, 178, 422, 286);
-            glG.addColorStop(0, "#f8fcff");
-            glG.addColorStop(0.5, "#bae0f5");
-            glG.addColorStop(1, "#72afd8");
-            ctx.fillStyle = glG;
+            // Dark rocky lateral moraine framing the central glacier tongue
+            ctx.fillStyle = "rgba(74, 72, 68, 0.62)";
             ctx.beginPath();
-            ctx.moveTo(466, 178);
-            ctx.bezierCurveTo(446, 206, 434, 240, 412, 280);
-            ctx.lineTo(428, 285);
-            ctx.bezierCurveTo(446, 256, 460, 224, 476, 188);
+            ctx.moveTo(462, 178);
+            ctx.bezierCurveTo(440, 210, 424, 244, 398, 282);
+            ctx.lineTo(432, 288);
+            ctx.bezierCurveTo(454, 256, 466, 224, 482, 186);
             ctx.closePath();
             ctx.fill();
 
-            // Crevasse lines on glacier
-            ctx.strokeStyle = "rgba(62, 120, 162, 0.35)";
-            ctx.lineWidth = 1.0;
+            const glG = ctx.createLinearGradient(468, 176, 412, 282);
+            glG.addColorStop(0, "#fbfeff");
+            glG.addColorStop(0.55, "#b9e0f5");
+            glG.addColorStop(1, "#6eaad6");
+            ctx.fillStyle = glG;
             ctx.beginPath();
-            ctx.moveTo(444, 226); ctx.lineTo(458, 230);
-            ctx.moveTo(432, 250); ctx.lineTo(446, 253);
-            ctx.moveTo(422, 270); ctx.lineTo(436, 272);
+            ctx.moveTo(468, 180);
+            ctx.bezierCurveTo(448, 208, 434, 240, 408, 279);
+            ctx.quadraticCurveTo(418, 286, 426, 282);
+            ctx.bezierCurveTo(446, 252, 460, 222, 476, 186);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle curved crevasse arcs inside glacier snout
+            ctx.strokeStyle = "rgba(56, 112, 154, 0.40)";
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(444, 226); ctx.quadraticCurveTo(452, 230, 458, 228);
+            ctx.moveTo(431, 248); ctx.quadraticCurveTo(440, 253, 447, 250);
+            ctx.moveTo(419, 267); ctx.quadraticCurveTo(426, 272, 434, 269);
             ctx.stroke();
 
-            // Smaller glacier on right flank
+            // Secondary high cirque glacier on right flank
             ctx.fillStyle = glG;
             ctx.beginPath();
-            ctx.moveTo(548, 196);
-            ctx.quadraticCurveTo(566, 224, 578, 252);
-            ctx.lineTo(566, 256);
-            ctx.quadraticCurveTo(552, 230, 540, 202);
+            ctx.moveTo(548, 194);
+            ctx.quadraticCurveTo(568, 222, 582, 252);
+            ctx.lineTo(568, 256);
+            ctx.quadraticCurveTo(552, 228, 540, 200);
             ctx.closePath();
             ctx.fill();
 
-            // Glacial meltwater river snaking toward European foreland
-            ctx.strokeStyle = "#3589c0";
-            ctx.lineWidth = 3.2;
+            // Gravel outwash bank + meltwater river snaking toward European Molasse plain
             ctx.lineCap = "round";
+            ctx.strokeStyle = "rgba(216, 206, 186, 0.72)";
+            ctx.lineWidth = 6.2;
             ctx.beginPath();
-            ctx.moveTo(418, 282);
-            ctx.bezierCurveTo(378, 286, 336, 276, 276, 290);
-            ctx.quadraticCurveTo(222, 298, 164, 290);
+            ctx.moveTo(414, 280);
+            ctx.bezierCurveTo(372, 286, 328, 278, 268, 290);
+            ctx.quadraticCurveTo(212, 297, 154, 292);
             ctx.stroke();
-            ctx.strokeStyle = "rgba(255,255,255,0.52)";
+            ctx.strokeStyle = "#2d82ba";
+            ctx.lineWidth = 3.1;
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(235, 249, 255, 0.56)";
             ctx.lineWidth = 1.0;
             ctx.stroke();
 
-            // Southern river exiting toward Po valley
-            ctx.strokeStyle = "#3589c0";
-            ctx.lineWidth = 2.6;
+            // Southern braided meltwater river exiting toward Po valley
+            ctx.strokeStyle = "rgba(216, 206, 186, 0.65)";
+            ctx.lineWidth = 5.0;
             ctx.beginPath();
-            ctx.moveTo(604, 274);
-            ctx.bezierCurveTo(648, 288, 704, 282, 766, 296);
+            ctx.moveTo(604, 276);
+            ctx.bezierCurveTo(646, 289, 704, 284, 774, 294);
+            ctx.stroke();
+            ctx.strokeStyle = "#2d82ba";
+            ctx.lineWidth = 2.5;
             ctx.stroke();
 
             ctx.restore();
@@ -3813,7 +4064,7 @@
 
       function drawCrossSection(g, now) {
         const {
-          t, pSubduct, pDetach, pCollide, pUplift, pDolomites, pErosion, oceanVis,
+          t, pSubduct, pDetach, pCollide, pUplift, pDolomites, pErosion, oceanVis, slabFade,
           frontTopY, seaY, euEdge, adEdge, rootDepth, ocBaseY, ocThick,
           foldLeft, foldRight, slabP0, slabP1, slabP2, slabP3,
           uUpperEnd, uLowerStart, lowerSink, fossilOriginX, fossilOriginY, fossilX, fossilY
@@ -3828,103 +4079,96 @@
           ctx.restore();
         };
 
-        /* 1. HOT SEAMLESS EARTH MANTLE (starts safely below upper crust so no red line leaks at surface!) */
+        /* 1. HOT SEAMLESS EARTH MANTLE */
         ctx.drawImage(texCanvases.mantle, 0, 354);
 
         // Warm asthenosphere upwelling glow beneath central collision zone
-        const glowX = lerp(500, 445, pSubduct);
-        const glowR = ctx.createRadialGradient(glowX, H - 18, 22, glowX, H - 18, 320);
-        glowR.addColorStop(0, "rgba(255, 160, 56, 0.34)");
-        glowR.addColorStop(0.5, "rgba(224, 78, 22, 0.12)");
-        glowR.addColorStop(1, "rgba(120, 26, 12, 0)");
+        const glowX = lerp(500, 455, pSubduct);
+        const glowR = ctx.createRadialGradient(glowX, H - 14, 24, glowX, H - 14, 340);
+        glowR.addColorStop(0, "rgba(255, 166, 62, 0.36)");
+        glowR.addColorStop(0.5, "rgba(224, 82, 24, 0.14)");
+        glowR.addColorStop(1, "rgba(95, 21, 10, 0)");
         ctx.fillStyle = glowR;
         ctx.fillRect(0, 354, W, H - 354);
 
-        /* 2. OCEAN WATER CROSS-SECTION (snugly tucked between sloping continental margins!) */
+        /* 2. OCEAN WATER CROSS-SECTION (drawn BEFORE continental margins & sediments -> ZERO leakage!) */
         const oceanFrontWidth = adEdge - euEdge;
         if (oceanFrontWidth > 4 && oceanVis > 0.01) {
           ctx.save();
           ctx.globalAlpha = oceanVis;
-          const waterFront = ctx.createLinearGradient(0, seaY, 0, ocBaseY - 16);
+          const waterFront = ctx.createLinearGradient(0, seaY, 0, ocBaseY + 2);
           waterFront.addColorStop(0, "#3b8bc4");
-          waterFront.addColorStop(0.45, "#1f6294");
-          waterFront.addColorStop(1, "#0d395c");
+          waterFront.addColorStop(0.42, "#1c6093");
+          waterFront.addColorStop(1, "#0b3152");
           ctx.fillStyle = waterFront;
           ctx.beginPath();
-          ctx.moveTo(euEdge - 28, seaY);
+          ctx.moveTo(euEdge - 36, seaY);
           for (let i = 0; i <= 20; i++) {
-            const x = lerp(euEdge - 28, adEdge + 28, i / 20);
-            const wy = seaY + Math.sin(sec * 2.1 + i * 0.85) * 1.1;
+            const x = lerp(euEdge - 36, adEdge + 36, i / 20);
+            const wy = seaY + Math.sin(sec * 2.0 + i * 0.85) * 1.0;
             ctx.lineTo(x, wy);
           }
-          ctx.lineTo(adEdge + 36, ocBaseY + 4);
-          ctx.lineTo(euEdge - 36, ocBaseY + 4);
+          ctx.lineTo(adEdge + 44, ocBaseY + 6);
+          ctx.lineTo(euEdge - 44, ocBaseY + 6);
           ctx.closePath();
           ctx.fill();
 
-          // Soft sunlit caustic shafts inside the ocean cutaway
-          const shaftG = ctx.createLinearGradient(0, seaY, 0, ocBaseY - 26);
-          shaftG.addColorStop(0, "rgba(182, 234, 255, 0.22)");
-          shaftG.addColorStop(1, "rgba(182, 234, 255, 0)");
+          // Soft sunlit caustic shafts leaning gently from upper-left sunlight
+          const shaftG = ctx.createLinearGradient(0, seaY, 0, ocBaseY - 22);
+          shaftG.addColorStop(0, "rgba(186, 236, 255, 0.24)");
+          shaftG.addColorStop(1, "rgba(186, 236, 255, 0)");
           ctx.fillStyle = shaftG;
           const midOceanX = (euEdge + adEdge) * 0.5;
-          const halfW = Math.min(110, oceanFrontWidth * 0.36);
+          const halfW = Math.min(115, oceanFrontWidth * 0.38);
           if (halfW > 14) {
             ctx.beginPath();
-            ctx.moveTo(midOceanX - halfW * 0.55, seaY);
-            ctx.lineTo(midOceanX + halfW * 0.55, seaY);
-            ctx.lineTo(midOceanX + halfW * 1.1, ocBaseY - 26);
-            ctx.lineTo(midOceanX - halfW * 1.1, ocBaseY - 26);
+            ctx.moveTo(midOceanX - halfW * 0.72, seaY);
+            ctx.lineTo(midOceanX + halfW * 0.36, seaY);
+            ctx.lineTo(midOceanX + halfW * 1.25, ocBaseY - 22);
+            ctx.lineTo(midOceanX - halfW * 0.55, ocBaseY - 22);
             ctx.closePath();
             ctx.fill();
           }
 
-          // Crisp translucent sea-surface rim uniting the 2.5D ocean plane and cutaway wall
+          // Subtle translucent sea-surface rim
           ctx.beginPath();
           for (let i = 0; i <= 20; i++) {
-            const x = lerp(euEdge - 28, adEdge + 28, i / 20);
-            const wy = seaY + Math.sin(sec * 2.1 + i * 0.85) * 1.1;
+            const x = lerp(euEdge - 36, adEdge + 36, i / 20);
+            const wy = seaY + Math.sin(sec * 2.0 + i * 0.85) * 1.0;
             if (i === 0) ctx.moveTo(x, wy);
             else ctx.lineTo(x, wy);
           }
-          ctx.strokeStyle = "rgba(222, 246, 255, 0.65)";
-          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "rgba(222, 246, 255, 0.62)";
+          ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          // Subtle sinking marine sediment flecks in Phase 1
+          // Drifting marine-snow sediment flecks in Phase 1
           if (t < 0.36) {
             const alpha = 1 - ss(0.18, 0.36, t);
-            ctx.globalAlpha = 0.52 * alpha * oceanVis;
+            ctx.globalAlpha = 0.48 * alpha * oceanVis;
             ctx.fillStyle = "#f2ead5";
             for (let i = 0; i < 20; i++) {
-              const fx = lerp(euEdge + 22, adEdge - 22, (i * 0.37) % 1);
-              const fy = seaY + 10 + ((sec * 9 + i * 17) % Math.max(16, ocBaseY - seaY - 46));
+              const fx = lerp(euEdge + 18, adEdge - 18, (i * 0.37) % 1);
+              const fy = seaY + 10 + ((sec * 8.5 + i * 17) % Math.max(16, ocBaseY - seaY - 46));
               ctx.beginPath();
-              ctx.arc(fx, fy, 1.35, 0, Math.PI * 2);
+              ctx.arc(fx, fy, 1.3, 0, Math.PI * 2);
               ctx.fill();
             }
           }
           ctx.restore();
         }
 
-        /* 3. SINGLE CONTINUOUS OCEANIC CRUST CURVE (bends in P2, cleanly tears open along one diagonal break in P3-4!) */
-        const drawSlabSegment = (u0, u1, yShift, thickness, raggedStart, raggedEnd, alpha = 1) => {
-          const steps = 20;
+        /* 3. SMOOTHLY CURVED OCEANIC CRUST (tapered tip, thermal assimilation & break-off seam!) */
+        const drawSlabSegment = (u0, u1, yShift, thickness, raggedStart, raggedEnd, alpha = 1, taperTip = false) => {
+          const steps = 24;
           const pts = [];
           for (let i = 0; i <= steps; i++) {
             const u = lerp(u0, u1, i / steps);
             const p = evalCubic(slabP0, slabP1, slabP2, slabP3, u);
-            pts.push({ x: p.x, y: p.y + yShift });
+            pts.push({ x: p.x, y: p.y + yShift, u });
           }
           if (pts.length < 2) return;
 
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-
-          // Optional clean diagonal tear edge at the distal break end
           const buildNorm = (i) => {
             const a = pts[Math.max(0, i - 1)];
             const b = pts[Math.min(pts.length - 1, i + 1)];
@@ -3933,15 +4177,39 @@
             return { nx: -dy / len, ny: dx / len, tx: dx / len, ty: dy / len };
           };
 
+          const thickAt = (i) => {
+            const frac = i / (pts.length - 1);
+            if (!taperTip) return thickness;
+            // Smooth basalt taper towards the deep rounded mantle tip (no flat rectangle cut!)
+            return thickness * (frac > 0.72 ? lerp(1, 0.42, ss(0.72, 1.0, frac)) : 1);
+          };
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+
+          const eN = buildNorm(pts.length - 1);
+          const eT = thickAt(pts.length - 1);
           if (raggedEnd) {
-            const eN = buildNorm(pts.length - 1);
-            ctx.lineTo(pts[pts.length - 1].x + eN.nx * thickness * 0.48 + eN.tx * 7, pts[pts.length - 1].y + eN.ny * thickness * 0.48 + eN.ty * 7);
+            ctx.lineTo(pts[pts.length - 1].x + eN.nx * eT * 0.48 + eN.tx * 7, pts[pts.length - 1].y + eN.ny * eT * 0.48 + eN.ty * 7);
+          } else if (taperTip) {
+            // Soft rounded deep slab tip
+            const ep = pts[pts.length - 1];
+            ctx.quadraticCurveTo(
+              ep.x + eN.nx * eT * 0.5 + eN.tx * 9,
+              ep.y + eN.ny * eT * 0.5 + eN.ty * 9,
+              ep.x + eN.nx * eT,
+              ep.y + eN.ny * eT
+            );
           }
 
           for (let i = pts.length - 1; i >= 0; i--) {
             const n = buildNorm(i);
+            const tHere = thickAt(i);
             const shiftStart = (raggedStart && i === 0) ? -7 : 0;
-            ctx.lineTo(pts[i].x + n.nx * thickness + n.tx * shiftStart, pts[i].y + n.ny * thickness + n.ty * shiftStart);
+            ctx.lineTo(pts[i].x + n.nx * tHere + n.tx * shiftStart, pts[i].y + n.ny * tHere + n.ty * shiftStart);
           }
           if (raggedStart) {
             const sN = buildNorm(0);
@@ -3949,147 +4217,144 @@
           }
           ctx.closePath();
 
-          ctx.fillStyle = "#2b353c";
+          ctx.fillStyle = "#29343d";
           ctx.fill();
-          clipDrawTex(texCanvases.oceanCrust, 280, 0.90);
+          clipDrawTex(texCanvases.oceanCrust, 280, 0.92);
 
-          // Thermal softening gradient on deep subducting/broken slab so it assimilates naturally into hot mantle
-          if (raggedStart || raggedEnd) {
+          // Thermal softening gradient on subducting/broken slab so it assimilates naturally into hot mantle
+          if (raggedStart || raggedEnd || taperTip) {
             const tip = pts[pts.length - 1];
             const head = pts[0];
             const thermG = ctx.createLinearGradient(head.x, head.y, tip.x, tip.y);
             if (raggedStart) {
-              thermG.addColorStop(0, "rgba(182, 74, 24, 0.52)");
-              thermG.addColorStop(0.28, "rgba(43, 53, 60, 0.0)");
-              thermG.addColorStop(0.75, "rgba(43, 53, 60, 0.0)");
-              thermG.addColorStop(1, "rgba(146, 40, 18, 0.65)");
+              thermG.addColorStop(0, "rgba(196, 82, 26, 0.58)");
+              thermG.addColorStop(0.28, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(0.70, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(1, "rgba(156, 44, 18, 0.72)");
+            } else if (raggedEnd) {
+              thermG.addColorStop(0, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(0.66, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(1, "rgba(194, 80, 28, 0.52)");
             } else {
-              thermG.addColorStop(0, "rgba(43, 53, 60, 0.0)");
-              thermG.addColorStop(0.72, "rgba(43, 53, 60, 0.0)");
-              thermG.addColorStop(1, "rgba(188, 78, 28, 0.48)");
+              thermG.addColorStop(0, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(0.78, "rgba(38, 48, 56, 0.0)");
+              thermG.addColorStop(1, "rgba(168, 54, 22, 0.48)");
             }
             ctx.fillStyle = thermG;
             ctx.fill();
           }
 
-          ctx.strokeStyle = raggedStart ? "rgba(62, 24, 14, 0.55)" : "rgba(18, 23, 27, 0.85)";
-          ctx.lineWidth = raggedStart ? 1.2 : 1.5;
+          ctx.strokeStyle = raggedStart ? "rgba(62, 24, 14, 0.48)" : "rgba(18, 24, 29, 0.78)";
+          ctx.lineWidth = raggedStart ? 1.1 : 1.4;
           ctx.stroke();
 
-          // Subtle top basalt rim highlight
+          // Subtle top chilled basalt margin highlight
           ctx.beginPath();
-          ctx.moveTo(pts[0].x, pts[0].y + 1.6);
-          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 1.6);
-          ctx.strokeStyle = "rgba(176, 198, 214, 0.25)";
-          ctx.lineWidth = 1.3;
+          ctx.moveTo(pts[0].x, pts[0].y + 1.5);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 1.5);
+          ctx.strokeStyle = "rgba(176, 198, 214, 0.28)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
           ctx.restore();
         };
 
         if (pDetach <= 0.04) {
-          // One continuous oceanic plate from Europa across Tethys (and diving smoothly in P2)
-          drawSlabSegment(0, 1, 0, ocThick, false, false, 1);
+          drawSlabSegment(0, 1, 0, ocThick, false, false, 1, pSubduct > 0.15);
         } else {
-          // Same exact curve cleanly torn apart at uBreak with a glowing magma break-off trace!
-          const upA = clamp(1 - pDetach * 0.25, 0.72, 1);
-          drawSlabSegment(0, uUpperEnd, 0, ocThick * 0.92, false, true, upA);
-          drawSlabSegment(uLowerStart, 1, lowerSink, ocThick * 0.96, true, false, 0.96);
+          // Torn apart cleanly in Phase 3; lower detached slab sinks deeper & softens in Phase 4!
+          const upA = clamp(1 - pDetach * 0.28, 0.68, 1);
+          drawSlabSegment(0, uUpperEnd, 0, ocThick * 0.90, false, true, upA, false);
+          drawSlabSegment(uLowerStart, 1, lowerSink, ocThick * 0.94, true, false, 0.95 * slabFade, true);
 
-          // Glowing diagonal break-off seam (slab break-off magma upwelling)
+          // Glowing break-off magma seam (peaks during Phase 3 detachment, fades in Phase 4)
           const bTop = evalCubic(slabP0, slabP1, slabP2, slabP3, uUpperEnd);
           const bBot = evalCubic(slabP0, slabP1, slabP2, slabP3, uLowerStart);
           const bMidX = (bTop.x + bBot.x) * 0.5;
           const bMidY = (bTop.y + bBot.y + lowerSink) * 0.5;
-          ctx.save();
-          const seamGlow = ctx.createRadialGradient(bMidX, bMidY, 4, bMidX, bMidY, 34);
-          seamGlow.addColorStop(0, `rgba(255, 166, 62, ${(0.55 * ss(0.05, 0.35, pDetach) * (1 - 0.35 * pDetach)).toFixed(3)})`);
-          seamGlow.addColorStop(1, "rgba(255, 120, 32, 0)");
-          ctx.fillStyle = seamGlow;
-          ctx.beginPath();
-          ctx.arc(bMidX, bMidY, 34, 0, Math.PI * 2);
-          ctx.fill();
+          const seamStr = ss(0.05, 0.35, pDetach) * (1 - ss(0.75, 0.98, t) * 0.85);
+          if (seamStr > 0.04) {
+            ctx.save();
+            const seamGlow = ctx.createRadialGradient(bMidX, bMidY, 4, bMidX, bMidY, 38);
+            seamGlow.addColorStop(0, `rgba(255, 172, 68, ${(0.58 * seamStr).toFixed(3)})`);
+            seamGlow.addColorStop(1, "rgba(255, 120, 32, 0)");
+            ctx.fillStyle = seamGlow;
+            ctx.beginPath();
+            ctx.arc(bMidX, bMidY, 38, 0, Math.PI * 2);
+            ctx.fill();
 
-          ctx.strokeStyle = `rgba(255, 204, 118, ${(0.52 * (1 - pDetach * 0.45)).toFixed(3)})`;
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(bTop.x + 8, bTop.y + 14);
-          ctx.lineTo(bBot.x - 4, bBot.y + lowerSink + 10);
-          ctx.stroke();
-          ctx.restore();
+            ctx.strokeStyle = `rgba(255, 208, 124, ${(0.48 * seamStr).toFixed(3)})`;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(bTop.x + 8, bTop.y + 12);
+            ctx.lineTo(bBot.x - 4, bBot.y + lowerSink + 8);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
 
-        // Late-stage continental plate buckling (0 in Phases 1-2, grows smoothly during Phases 3-4!)
+        // Continental plate profiles:
+        // - Passive margins in P1-2 taper smoothly & diagonally into oceanic crust (0 notches, 0 early buckling)
+        // - In P3-4 continental plates buckle & fold with wavy upper/lower boundaries, internal crystalline bands & basement thrusts!
         const euPlateFold = pCollide * (0.85 + 0.15 * pErosion);
         const adPlateFold = clamp(pCollide * 0.65 + pDolomites * 0.55, 0, 1.05);
-
-        const euTopY = (x) => {
-          if (euPlateFold <= 0.001) return frontTopY;
-          const nearEdge = ss(135, 345, x);
-          const foredeep = 6.5 * euPlateFold * Math.exp(-Math.pow((x - 185) / 56, 2));
-          const marginLift = -16 * euPlateFold * ss(235, 375, x);
-          const buckle = -Math.sin((x - 205) * 0.072) * 8.5 * euPlateFold * nearEdge;
-          return frontTopY + foredeep + marginLift + buckle;
-        };
-        const euMidY = (x) => {
-          const base = 368;
-          if (euPlateFold <= 0.001) return base;
-          const wave = Math.sin((x - 205) * 0.058) * 8.5 * euPlateFold * ss(140, 380, x);
-          const rootSag = 18 * pCollide * ss(300, euEdge, x);
-          return base + wave + rootSag;
-        };
-
-        const adTopY = (x) => {
-          if (adPlateFold <= 0.001) return frontTopY;
-          const nearEdge = ss(855, 650, x);
-          const poSag = 5.5 * pDolomites * Math.exp(-Math.pow((x - 825) / 56, 2));
-          const marginLift = -18 * adPlateFold * ss(785, 625, x);
-          const buckle = -Math.sin((795 - x) * 0.076) * 9.0 * adPlateFold * nearEdge;
-          return frontTopY + poSag + marginLift + buckle;
-        };
-        const adMidY = (x) => {
-          const base = 366;
-          if (adPlateFold <= 0.001) return base;
-          const wave = Math.sin((810 - x) * 0.060) * 8.0 * adPlateFold * ss(855, 620, x);
-          const rootSag = 14 * adPlateFold * ss(730, adEdge, x);
-          return base + wave + rootSag;
-        };
-
-        /* 4. EUROPEAN CONTINENTAL CRUST (left plate, underthrusts beneath Adrië & buckles in Phases 3-4!) */
+        const euTopY = (x) => evalEuTopY(x, g);
+        const euMidY = (x) => evalEuMidY(x, g);
+        const adTopY = (x) => evalAdTopY(x, g);
+        const adMidY = (x) => evalAdMidY(x, g);
         const euUpperBot = 368;
         const euLowerBot = 426;
-        const euTipX = euEdge + pCollide * 88;
-        const euTipDrop = pCollide * 58 + pErosion * 10;
+        const adUpperBot = 366;
+        const adLowerBot = 424;
+        const euTipX = euEdge + pCollide * 82;
+        const euTipDrop = pCollide * 52 + pErosion * 8;
 
-        // European lower crust (top boundary bends smoothly along euMidY!)
+        // Subtle Moho contact shadow cast into the mantle beneath both continental plates
+        ctx.save();
+        ctx.fillStyle = "rgba(30, 6, 4, 0.34)";
+        ctx.beginPath();
+        ctx.moveTo(0, euLowerBot - 2);
+        ctx.bezierCurveTo(
+          euEdge - 92, euLowerBot + rootDepth * 0.28,
+          euEdge + 12, euLowerBot + rootDepth * 0.78,
+          euTipX + 8, euLowerBot + rootDepth * 0.88 + 6
+        );
+        ctx.lineTo(euTipX + 8, euLowerBot + rootDepth * 0.88 - 8);
+        ctx.lineTo(0, euLowerBot - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        /* 4. EUROPEAN CONTINENTAL CRUST (left plate, smooth passive margin -> folded underthrust root) */
+        // Lower European crust (top boundary bends smoothly along euMidY)
         ctx.beginPath();
         ctx.moveTo(0, euMidY(0));
         for (let i = 1; i <= 24; i++) {
-          const x = lerp(0, euEdge - 14, i / 24);
+          const x = lerp(0, euEdge - 24, i / 24);
           ctx.lineTo(x, euMidY(x));
         }
         ctx.bezierCurveTo(
-          euEdge + 18, euUpperBot + 16 * pCollide,
-          euTipX - 18, euUpperBot + euTipDrop * 0.70,
-          euTipX + 28, euUpperBot + euTipDrop + 34
+          lerp(euEdge + 12, euEdge + 16, pCollide), lerp(ocBaseY + 12, euUpperBot + 16 * pCollide, pCollide),
+          lerp(euEdge + 38, euTipX - 18, pCollide), lerp(ocBaseY + ocThick - 1, euUpperBot + euTipDrop * 0.72, pCollide),
+          lerp(euEdge + 54, euTipX + 26, pCollide), lerp(ocBaseY + ocThick + 1, euUpperBot + euTipDrop + 36, pCollide)
         );
-        ctx.lineTo(euTipX - 6, euLowerBot + rootDepth * 0.85);
+        ctx.lineTo(lerp(euEdge - 6, euTipX - 10, pCollide), euLowerBot + rootDepth * 0.84);
         ctx.bezierCurveTo(
-          euEdge - 4, euLowerBot + rootDepth * 0.68,
-          euEdge - 95, euLowerBot + rootDepth * 0.25,
+          lerp(euEdge - 58, euEdge - 10, pCollide), euLowerBot + rootDepth * 0.66,
+          euEdge - 110, euLowerBot + rootDepth * 0.24,
           0, euLowerBot
         );
         ctx.closePath();
-        ctx.fillStyle = "#80593a";
+        ctx.fillStyle = "#6f492d";
         ctx.fill();
         clipDrawTex(texCanvases.contLower, 270, 0.94);
-        ctx.strokeStyle = "#4d341f";
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(44, 28, 16, 0.68)";
+        ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        // European upper crust (gently sloped submarine shelf in P1-2, folds & shears in P3-4!)
+        // Upper European crust (smooth sloping submarine shelf in P1-2, buckled & sheared in P3-4)
         const traceEuUpperCrust = () => {
-          const euTopEnd = euEdge - 36;
+          const euTopEnd = euEdge - 42;
           ctx.beginPath();
           ctx.moveTo(0, euTopY(0));
           for (let i = 1; i <= 32; i++) {
@@ -4097,23 +4362,23 @@
             ctx.lineTo(x, euTopY(x));
           }
           ctx.bezierCurveTo(
-            euEdge - 10, euTopY(euTopEnd) + (1 - pCollide) * 18 + pCollide * 4,
-            euEdge + 18, lerp(ocBaseY - 12, frontTopY + 34 + euTipDrop * 0.52, pCollide),
-            euTipX + 28, lerp(ocBaseY + 6, euUpperBot + euTipDrop + 2, pCollide)
+            euEdge - 18, lerp(frontTopY + 12, euTopY(euTopEnd) + 4, pCollide),
+            euEdge + 12, lerp(ocBaseY - 12, frontTopY + 34 + euTipDrop * 0.50, pCollide),
+            lerp(euEdge + 26, euTipX + 26, pCollide), lerp(ocBaseY + 2, euUpperBot + euTipDrop + 4, pCollide)
           );
           for (let i = 24; i >= 0; i--) {
-            const x = lerp(0, euEdge - 14, i / 24);
-            ctx.lineTo(x, euMidY(x) + 6 * pCollide * (i / 24));
+            const x = lerp(0, euEdge - 24, i / 24);
+            ctx.lineTo(x, euMidY(x) + 4 * pCollide * (i / 24));
           }
           ctx.closePath();
         };
 
         traceEuUpperCrust();
-        ctx.fillStyle = "#cda364";
+        ctx.fillStyle = "#c99c58";
         ctx.fill();
         clipDrawTex(texCanvases.contUpper, 270, 0.95);
 
-        // Internal crystalline crustal folds & north-vergent basement thrusts (clipped inside European upper crust!)
+        // Internal crystalline crustal folds & north-vergent basement overthrusts (clipped inside European upper crust!)
         if (euPlateFold > 0.06) {
           ctx.save();
           traceEuUpperCrust();
@@ -4124,31 +4389,31 @@
             ctx.beginPath();
             for (let i = 0; i <= 28; i++) {
               const x = lerp(0, euMaxX, i / 28);
-              const shift = Math.sin((x - 190 + idx * 14) * 0.072) * 4.2 * euPlateFold * ss(140, 340, x);
+              const shift = Math.sin((x - 175 + idx * 14) * 0.072) * 4.5 * euPlateFold * ss(115, 315, x);
               const y = lerp(euTopY(x), euMidY(x), bf) + shift;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = idx % 2 === 0 ? "rgba(116, 76, 36, 0.24)" : "rgba(245, 222, 174, 0.22)";
-            ctx.lineWidth = idx === 1 ? 5.2 : 3.8;
+            ctx.strokeStyle = idx % 2 === 0 ? "rgba(104, 66, 28, 0.28)" : "rgba(248, 228, 182, 0.24)";
+            ctx.lineWidth = idx === 1 ? 5.0 : 3.6;
             ctx.stroke();
           });
 
-          const btAlpha = ss(0.15, 0.72, euPlateFold) * 0.68;
+          const btAlpha = ss(0.14, 0.70, euPlateFold) * 0.74;
           if (btAlpha > 0.02) {
             ctx.globalAlpha = btAlpha;
-            for (const fx of [278, 342]) {
+            for (const fx of [206, 274]) {
               if (fx > euEdge + 24) continue;
               const yBot = euMidY(fx + 22) - 4;
               const yTop = euTopY(fx - 14) + 2;
               const xBot = fx + 24, xMid = fx + 4, xTop = fx - 14;
               ctx.strokeStyle = "#5a391b";
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = 1.65;
               ctx.beginPath();
               ctx.moveTo(xBot, yBot);
               ctx.quadraticCurveTo(xMid, (yBot + yTop) * 0.5, xTop, yTop);
               ctx.stroke();
-              // Half-arrow pointing up-left (north-vergent overthrust)
+              // Half-arrow pointing up-left (north-vergent basement overthrust)
               const mx = (xBot + xMid * 2 + xTop) * 0.25;
               const my = (yBot + yTop) * 0.5;
               ctx.beginPath();
@@ -4162,61 +4427,57 @@
         }
 
         traceEuUpperCrust();
-        ctx.strokeStyle = "#7a582f";
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = "rgba(96, 68, 34, 0.62)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Thin continental shelf sediment cap on Europa (folds seamlessly with euTopY!)
-        const euCapEnd = euEdge - 32;
+        // Thin continental shelf cap on Europa (folds seamlessly with euTopY!)
+        const euCapEnd = euEdge - 42;
         ctx.beginPath();
         ctx.moveTo(0, euTopY(0));
         for (let i = 1; i <= 32; i++) {
           const x = lerp(0, euCapEnd, i / 32);
           ctx.lineTo(x, euTopY(x));
         }
-        ctx.quadraticCurveTo(euEdge - 14, euTopY(euCapEnd) + 8, euEdge - 4, euTopY(euCapEnd) + 18);
+        ctx.quadraticCurveTo(euEdge - 18, lerp(frontTopY + 12, euTopY(euCapEnd) + 6, pCollide), euEdge + 2, lerp(ocBaseY - 12, euTopY(euCapEnd) + 18, pCollide));
         for (let i = 32; i >= 0; i--) {
           const x = lerp(0, euCapEnd, i / 32);
-          ctx.lineTo(x, euTopY(x) + 15);
+          ctx.lineTo(x, euTopY(x) + 14);
         }
         ctx.closePath();
-        ctx.fillStyle = "#d2c4a3";
+        ctx.fillStyle = "#d4c6a6";
         ctx.fill();
-        clipDrawTex(texCanvases.sedimentGrain, 280, 0.5);
+        clipDrawTex(texCanvases.sedimentGrain, 280, 0.48);
 
-        /* 5. ADRIATIC CONTINENTAL CRUST (right plate, North Italy — overrides Europa & back-folds in Phases 3-4!) */
-        const adUpperBot = 366;
-        const adLowerBot = 424;
-
-        // Adriatic lower crust (top boundary bends smoothly along adMidY!)
+        /* 5. ADRIATIC CONTINENTAL CRUST (right plate — smooth passive margin -> folded overriding ramp) */
+        // Lower Adriatic crust (top boundary bends smoothly along adMidY)
         ctx.beginPath();
         ctx.moveTo(W, adMidY(W));
         for (let i = 1; i <= 24; i++) {
-          const x = lerp(W, adEdge + 12, i / 24);
+          const x = lerp(W, adEdge + 24, i / 24);
           ctx.lineTo(x, adMidY(x));
         }
         ctx.bezierCurveTo(
-          adEdge - 24, adUpperBot + 16 * pCollide,
-          adEdge - 36, adLowerBot - 16 + rootDepth * 0.35,
-          adEdge + 16, adLowerBot + rootDepth * 0.42
+          lerp(adEdge - 14, adEdge - 20, pCollide), lerp(ocBaseY + 12, adUpperBot + 18 * pCollide, pCollide),
+          lerp(adEdge - 40, adEdge - 36, pCollide), lerp(ocBaseY + ocThick - 1, adLowerBot - 16 + rootDepth * 0.36, pCollide),
+          lerp(adEdge - 56, adEdge + 16, pCollide), lerp(ocBaseY + ocThick + 1, adLowerBot + rootDepth * 0.42, pCollide)
         );
         ctx.bezierCurveTo(
           adEdge + 92, adLowerBot + rootDepth * 0.18,
-          adEdge + 180, adLowerBot,
+          adEdge + 185, adLowerBot,
           W, adLowerBot
         );
         ctx.closePath();
-        ctx.fillStyle = "#80593a";
+        ctx.fillStyle = "#6f492d";
         ctx.fill();
         clipDrawTex(texCanvases.contLower, 270, 0.94);
-        // Soft diagonal suture shadow where Europa slides beneath Adrië (no harsh vertical crack!)
-        ctx.strokeStyle = "rgba(62, 42, 26, 0.52)";
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = "rgba(44, 28, 16, 0.56)";
+        ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        // Adriatic upper crust
+        // Upper Adriatic crust
         const traceAdUpperCrust = () => {
-          const adTopEnd = adEdge + 36;
+          const adTopEnd = adEdge + 42;
           ctx.beginPath();
           ctx.moveTo(W, adTopY(W));
           for (let i = 1; i <= 32; i++) {
@@ -4224,23 +4485,23 @@
             ctx.lineTo(x, adTopY(x));
           }
           ctx.bezierCurveTo(
-            adEdge + 8, adTopY(adTopEnd) + (1 - pCollide) * 18 + pCollide * 4,
-            adEdge - 22, lerp(ocBaseY - 12, frontTopY + 52, pCollide),
-            adEdge + 12, adMidY(adEdge + 12)
+            adEdge + 18, lerp(frontTopY + 12, adTopY(adTopEnd) + 4, pCollide),
+            adEdge - 14, lerp(ocBaseY - 12, frontTopY + 52, pCollide),
+            adEdge + 24, adMidY(adEdge + 24)
           );
           for (let i = 24; i >= 0; i--) {
-            const x = lerp(W, adEdge + 12, i / 24);
+            const x = lerp(W, adEdge + 24, i / 24);
             ctx.lineTo(x, adMidY(x));
           }
           ctx.closePath();
         };
 
         traceAdUpperCrust();
-        ctx.fillStyle = "#cda364";
+        ctx.fillStyle = "#c99c58";
         ctx.fill();
         clipDrawTex(texCanvases.contUpper, 270, 0.95);
 
-        // Internal crustal folds & south-vergent backthrusts (clipped inside Adriatic upper crust!)
+        // Internal crustal folds & south-vergent back-thrusts (clipped inside Adriatic upper crust!)
         if (adPlateFold > 0.06) {
           ctx.save();
           traceAdUpperCrust();
@@ -4251,31 +4512,31 @@
             ctx.beginPath();
             for (let i = 0; i <= 28; i++) {
               const x = lerp(W, adMinX, i / 28);
-              const shift = Math.sin((810 - x + idx * 14) * 0.076) * 4.2 * adPlateFold * ss(855, 650, x);
+              const shift = Math.sin((825 - x + idx * 14) * 0.076) * 4.5 * adPlateFold * ss(885, 685, x);
               const y = lerp(adTopY(x), adMidY(x), bf) + shift;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = idx % 2 === 0 ? "rgba(116, 76, 36, 0.24)" : "rgba(245, 222, 174, 0.22)";
-            ctx.lineWidth = idx === 1 ? 5.2 : 3.8;
+            ctx.strokeStyle = idx % 2 === 0 ? "rgba(104, 66, 28, 0.28)" : "rgba(248, 228, 182, 0.24)";
+            ctx.lineWidth = idx === 1 ? 5.0 : 3.6;
             ctx.stroke();
           });
 
-          const adBtAlpha = ss(0.18, 0.78, adPlateFold) * 0.68;
+          const adBtAlpha = ss(0.16, 0.76, adPlateFold) * 0.74;
           if (adBtAlpha > 0.02) {
             ctx.globalAlpha = adBtAlpha;
-            for (const fx of [678, 748]) {
+            for (const fx of [726, 794]) {
               if (fx < adEdge - 10) continue;
               const yBot = adMidY(fx - 22) - 4;
               const yTop = adTopY(fx + 14) + 2;
               const xBot = fx - 24, xMid = fx - 4, xTop = fx + 14;
               ctx.strokeStyle = "#6b2611";
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = 1.65;
               ctx.beginPath();
               ctx.moveTo(xBot, yBot);
               ctx.quadraticCurveTo(xMid, (yBot + yTop) * 0.5, xTop, yTop);
               ctx.stroke();
-              // Half-arrow pointing up-right (south-vergent backthrust)
+              // Half-arrow pointing up-right (south-vergent basement back-thrust)
               const mx = (xBot + xMid * 2 + xTop) * 0.25;
               const my = (yBot + yTop) * 0.5;
               ctx.beginPath();
@@ -4289,39 +4550,145 @@
         }
 
         traceAdUpperCrust();
-        ctx.strokeStyle = "#7a582f";
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = "rgba(96, 68, 34, 0.62)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Warm limestone shelf cap on Adriatic side (folds organically into Dolomites!)
-        const adCapEnd = adEdge + 28;
-        ctx.beginPath();
-        ctx.moveTo(W, adTopY(W));
-        for (let i = 1; i <= 32; i++) {
-          const x = lerp(W, adCapEnd, i / 32);
-          ctx.lineTo(x, adTopY(x));
-        }
-        for (let i = 32; i >= 0; i--) {
-          const x = lerp(W, adCapEnd, i / 32);
-          const extra = 6 * pDolomites * Math.exp(-Math.pow((x - 684) / 72, 2));
-          ctx.lineTo(x, adTopY(x) + 15 + extra);
-        }
-        ctx.closePath();
-        ctx.fillStyle = "#e2d7c2";
-        ctx.fill();
-        clipDrawTex(texCanvases.sedimentGrain, 280, 0.5);
+        // Stratified pale Adriatic carbonate/dolomite shelf package (origin of the Dolomites!)
+        const adCapEnd = adEdge + 42;
+        const doloCarbColors = ["#cbbba0", "#e6dac4", "#d6c8ae", "#f4eee0"];
+        const evalAdCarbY = (x, f) => {
+          const doloBell = Math.exp(-Math.pow((x - 686) / 50, 2)) * ss(782, 742, x) * ss(592, 624, x);
+          const botY = adTopY(x) + 14 + 9 * pDolomites * doloBell;
+          const thick = 14 + 28 * pDolomites * doloBell;
+          const doloFold = Math.sin((x - 624) * 0.145) * 5.8 * pDolomites * doloBell * (0.35 + 0.65 * f);
+          return lerp(botY, botY - thick, f) + doloFold;
+        };
 
-        /* 6. PROGRESSIVELY FOLDED & THRUST MARINE SEDIMENTS (monotone shortening, vergence, erosion truncation & clean atmospheric blend!) */
+        // Passive-margin slope tail connecting adCapEnd cleanly down to adEdge-2
+        ctx.beginPath();
+        ctx.moveTo(adCapEnd, adTopY(adCapEnd));
+        ctx.quadraticCurveTo(adEdge + 18, lerp(frontTopY + 12, adTopY(adCapEnd) + 6, pCollide), adEdge - 2, lerp(ocBaseY - 12, adTopY(adCapEnd) + 18, pCollide));
+        ctx.lineTo(adCapEnd, evalAdCarbY(adCapEnd, 0));
+        ctx.closePath();
+        ctx.fillStyle = "#e4d9c4";
+        ctx.fill();
+        clipDrawTex(texCanvases.sedimentGrain, 280, 0.48);
+
+        // 4 stratified Adriatic limestone/dolomite bands rising directly into the Dolomites spires
+        const carbSegs = 44;
+        const traceAdCarbOutline = () => {
+          ctx.beginPath();
+          for (let i = 0; i <= carbSegs; i++) {
+            const x = lerp(W, adCapEnd, i / carbSegs);
+            const y = evalAdCarbY(x, 0);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          for (let i = carbSegs; i >= 0; i--) {
+            const x = lerp(W, adCapEnd, i / carbSegs);
+            ctx.lineTo(x, evalAdCarbY(x, 1));
+          }
+          ctx.closePath();
+        };
+
+        for (let l = 0; l < doloCarbColors.length; l++) {
+          const f0 = l / doloCarbColors.length;
+          const f1 = (l + 1) / doloCarbColors.length;
+          ctx.beginPath();
+          for (let i = 0; i <= carbSegs; i++) {
+            const x = lerp(W, adCapEnd, i / carbSegs);
+            const y = evalAdCarbY(x, f0);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          for (let i = carbSegs; i >= 0; i--) {
+            const x = lerp(W, adCapEnd, i / carbSegs);
+            ctx.lineTo(x, evalAdCarbY(x, f1));
+          }
+          ctx.closePath();
+          ctx.fillStyle = doloCarbColors[l];
+          ctx.fill();
+          clipDrawTex(texCanvases.sedimentGrain, 260, 0.50);
+          ctx.strokeStyle = "rgba(64, 52, 34, 0.44)";
+          ctx.lineWidth = 0.95;
+          ctx.stroke();
+
+          // Subtle mid-layer lamination inside carbonate strata
+          const fm = (f0 + f1) * 0.5;
+          ctx.beginPath();
+          for (let i = 0; i <= carbSegs; i += 2) {
+            const x = lerp(W, adCapEnd, i / carbSegs);
+            const y = evalAdCarbY(x, fm);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(74, 58, 38, 0.16)";
+          ctx.lineWidth = 0.55;
+          ctx.stroke();
+        }
+
+        // 2 crisp south-vergent back-thrust faults pushing the Adriatic Dolomite layers upward & southward
+        if (pDolomites > 0.08) {
+          ctx.save();
+          traceAdCarbOutline();
+          ctx.clip();
+          const dtAlpha = ss(0.08, 0.58, pDolomites) * 0.92;
+          const doloFaults = [
+            { xBot: 654, xTop: 676 },
+            { xBot: 704, xTop: 728 }
+          ];
+          for (const df of doloFaults) {
+            const pBot = { x: df.xBot, y: evalAdCarbY(df.xBot, 0.04) };
+            const pMid = { x: (df.xBot + df.xTop) * 0.5 - 3, y: evalAdCarbY((df.xBot + df.xTop) * 0.5, 0.52) };
+            const pTop = { x: df.xTop, y: evalAdCarbY(df.xTop, 0.98) };
+
+            ctx.globalAlpha = dtAlpha * 0.40;
+            ctx.strokeStyle = "#3f1408";
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(pBot.x + 1.6, pBot.y + 1.0);
+            ctx.quadraticCurveTo(pMid.x + 1.6, pMid.y + 1.0, pTop.x + 1.6, pTop.y + 1.0);
+            ctx.stroke();
+
+            ctx.globalAlpha = dtAlpha;
+            ctx.strokeStyle = "#6b2611";
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(pBot.x, pBot.y);
+            ctx.quadraticCurveTo(pMid.x, pMid.y, pTop.x, pTop.y);
+            ctx.stroke();
+
+            // Half-arrow pointing up-right (south-vergent Dolomites back-thrust)
+            const mx = (pBot.x + pMid.x * 2 + pTop.x) * 0.25;
+            const my = (pBot.y + pMid.y * 2 + pTop.y) * 0.25;
+            const tx = pTop.x - pBot.x;
+            const ty = pTop.y - pBot.y;
+            const tl = Math.hypot(tx, ty) || 1;
+            const ux = tx / tl, uy = ty / tl;
+            const nx = -uy, ny = ux;
+            ctx.strokeStyle = "#6b2611";
+            ctx.lineWidth = 1.45;
+            ctx.beginPath();
+            ctx.moveTo(mx - ux * 5.5 + nx * 3.2, my - uy * 5.5 + ny * 3.2);
+            ctx.lineTo(mx + ux * 5.5 + nx * 3.2, my + uy * 5.5 + ny * 3.2);
+            ctx.lineTo(mx + ux * 0.8 + nx * 8.0, my + uy * 0.8 + ny * 8.0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        /* 6. BROAD, GROUNDED FOLDED & THRUST MARINE SEDIMENTS (6 rich lithologies + crisp crumpling!) */
         const sedColors = [
-          "#e6decb", // cream limestone
-          "#b8b4a9", // light grey marl
-          "#d4be92", // ochre sandstone
-          "#8f8d84", // dark grey shale
-          "#b2ad99", // olive siltstone
-          "#ece5d4"  // bright top limestone
+          "#dfd5c1", // cream pelagic limestone
+          "#7e817a", // cool grey marl
+          "#cfa968", // warm ochre sandstone
+          "#595d57", // dark slate shale
+          "#a5a388", // olive siltstone
+          "#ece4d2"  // bright pale top limestone
         ];
 
-        const segs = 88;
+        const segs = 128;
         const layers = sedColors.length;
 
         function traceSedimentOutline() {
@@ -4337,6 +4704,19 @@
           }
           ctx.closePath();
         }
+
+        // Soft basal décollement line (strictly along bottom arc f=0, zero hard border wrapping left/right ends!)
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const p = evalSedPointRaw(i / segs, 0, g);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = "rgba(44, 28, 14, 0.30)";
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.restore();
 
         // Draw the 6 coherently deforming sediment bands
         for (let l = 0; l < layers; l++) {
@@ -4357,60 +4737,39 @@
           ctx.fill();
           clipDrawTex(texCanvases.sedimentGrain, 220, 0.56);
 
-          ctx.strokeStyle = "rgba(56, 46, 34, 0.30)";
-          ctx.lineWidth = 0.8;
+          // Crisp bedding plane lines emphasizing folded/crumpled strata
+          ctx.strokeStyle = "rgba(34, 26, 18, 0.46)";
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+
+          // Delicate mid-layer fine lamination line for crisp geological realism
+          const fm = (f0 + f1) * 0.5;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i += 2) {
+            const pm = evalSedPointRaw(i / segs, fm, g);
+            if (i === 0) ctx.moveTo(pm.x, pm.y);
+            else ctx.lineTo(pm.x, pm.y);
+          }
+          ctx.strokeStyle = "rgba(48, 36, 24, 0.20)";
+          ctx.lineWidth = 0.65;
           ctx.stroke();
         }
 
-        // Soft upper strata-to-mountain atmospheric blend in P3-4 so peaks grow naturally out of the nappes
-        if (pCollide > 0.2) {
+        // Soft upper crest rock-shadow blend so peaks grow seamlessly out of the folded dome
+        if (pCollide > 0.18) {
           ctx.save();
           traceSedimentOutline();
           ctx.clip();
-          const blendG = ctx.createLinearGradient(0, frontTopY - 64, 0, frontTopY + 18);
-          blendG.addColorStop(0, `rgba(116, 126, 114, ${(0.28 * pCollide).toFixed(3)})`);
-          blendG.addColorStop(0.55, `rgba(218, 212, 198, ${(0.08 * pCollide).toFixed(3)})`);
+          const blendG = ctx.createLinearGradient(0, frontTopY - 56, 0, frontTopY + 14);
+          blendG.addColorStop(0, `rgba(92, 104, 96, ${(0.24 * pCollide).toFixed(3)})`);
+          blendG.addColorStop(0.55, `rgba(218, 212, 198, ${(0.06 * pCollide).toFixed(3)})`);
           blendG.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = blendG;
-          ctx.fillRect(0, frontTopY - 76, W, 102);
+          ctx.fillRect(0, frontTopY - 68, W, 88);
           ctx.restore();
         }
 
-        // Phase 4 foreland erosional sediment wedges filling the flexural foredeep troughs (Molasse north + Po south!)
-        if (pErosion > 0.04) {
-          ctx.save();
-          ctx.globalAlpha = pErosion * 0.86;
-          // North Molasse wedge (left of Alps, fills sag in euTopY)
-          ctx.beginPath();
-          ctx.moveTo(115, frontTopY);
-          ctx.lineTo(265, frontTopY);
-          for (let i = 16; i >= 0; i--) {
-            const x = lerp(115, 265, i / 16);
-            ctx.lineTo(x, Math.max(frontTopY + 2, euTopY(x) + 10 * pErosion));
-          }
-          ctx.closePath();
-          ctx.fillStyle = "#dfd2b4";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(88, 68, 42, 0.28)";
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-
-          // South Po basin wedge (right of Dolomites, fills sag in adTopY)
-          ctx.beginPath();
-          ctx.moveTo(755, frontTopY);
-          ctx.lineTo(905, frontTopY);
-          for (let i = 16; i >= 0; i--) {
-            const x = lerp(755, 905, i / 16);
-            ctx.lineTo(x, Math.max(frontTopY + 2, adTopY(x) + 10 * pErosion));
-          }
-          ctx.closePath();
-          ctx.fillStyle = "#d9caa6";
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        /* 7. THRUST FAULTS / DEKBLADEN (coupled to evalSedPointRaw & strictly clipped inside strata outline!) */
+        /* 7. THRUST FAULTS / DEKBLADEN (soft footwall shadow for 3D stepped depth!) */
         if (g.t > 0.22 || pCollide > 0.04) {
           ctx.save();
           traceSedimentOutline();
@@ -4433,23 +4792,33 @@
             ctx.stroke();
           };
 
-          // 4 North-vergent Alpine nappes propagating in-sequence from Adrië (right) toward Europa (left)!
+          // 4 North-vergent Alpine overthrusts propagating in-sequence from Adrië toward Europa
           const northFaults = [
-            { u: 0.70, t0: 0.24, t1: 0.44 },
-            { u: 0.56, t0: 0.32, t1: 0.52 },
-            { u: 0.40, t0: 0.40, t1: 0.60 },
-            { u: 0.24, t0: 0.48, t1: 0.68 }
+            { u: 0.76, t0: 0.24, t1: 0.44 },
+            { u: 0.59, t0: 0.32, t1: 0.52 },
+            { u: 0.42, t0: 0.40, t1: 0.60 },
+            { u: 0.25, t0: 0.48, t1: 0.68 }
           ];
           for (const nf of northFaults) {
             const fa = ss(nf.t0, nf.t1, g.t) * 0.90;
             if (fa <= 0.02) continue;
-            ctx.globalAlpha = fa;
             const fu = nf.u;
             const pBot = evalSedPointRaw(Math.min(0.95, fu + 0.05), 0.04, g);
             const pMid = evalSedPointRaw(fu, 0.52, g);
             const pTop = evalSedPointRaw(Math.max(0.05, fu - 0.05), 0.97, g);
-            ctx.strokeStyle = "#2b221a";
-            ctx.lineWidth = 1.9;
+
+            // Soft shadow on footwall (left) side for realistic stepped nappe overlap
+            ctx.globalAlpha = fa * 0.45;
+            ctx.strokeStyle = "#2b1d12";
+            ctx.lineWidth = 5.4;
+            ctx.beginPath();
+            ctx.moveTo(pBot.x - 1.8, pBot.y + 1.2);
+            ctx.quadraticCurveTo(pMid.x - 6.8, pMid.y + 1.2, pTop.x - 1.8, pTop.y + 1.2);
+            ctx.stroke();
+
+            ctx.globalAlpha = fa;
+            ctx.strokeStyle = "#2b2118";
+            ctx.lineWidth = 1.85;
             ctx.beginPath();
             ctx.moveTo(pBot.x, pBot.y);
             ctx.quadraticCurveTo(pMid.x - 5, pMid.y, pTop.x, pTop.y);
@@ -4457,41 +4826,107 @@
             drawThrustArrow(pBot, pMid, pTop, -1, "#162521");
           }
 
-          // South-vergent backthrust (Periadriatic / Dolomites) emerging in Phase 3-4!
-          if (pCollide > 0.35 || pDolomites > 0.05) {
-            const btA = clamp(ss(0.35, 0.75, pCollide) * 0.65 + pDolomites * 0.5, 0, 0.92);
+          // Prominent Periadriatic suture / overthrust separating Tethys Alpine nappes from the Adriatic Dolomites
+          if (pCollide > 0.30 || pDolomites > 0.05) {
+            const btA = clamp(ss(0.30, 0.70, pCollide) * 0.72 + pDolomites * 0.45, 0, 0.96);
+            const bBot = evalSedPointRaw(0.89, 0.02, g);
+            const bMid = evalSedPointRaw(0.94, 0.50, g);
+            const bTop = evalSedPointRaw(0.98, 0.98, g);
+
+            ctx.globalAlpha = btA * 0.44;
+            ctx.strokeStyle = "#3f1408";
+            ctx.lineWidth = 5.6;
+            ctx.beginPath();
+            ctx.moveTo(bBot.x + 1.6, bBot.y + 1.2);
+            ctx.quadraticCurveTo(bMid.x + 4.0, bMid.y + 1.2, bTop.x + 1.6, bTop.y + 1.2);
+            ctx.stroke();
+
             ctx.globalAlpha = btA;
-            const bBot = evalSedPointRaw(0.76, 0.06, g);
-            const bMid = evalSedPointRaw(0.81, 0.52, g);
-            const bTop = evalSedPointRaw(0.87, 0.96, g);
             ctx.strokeStyle = "#6b2611";
-            ctx.lineWidth = 2.05;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(bBot.x, bBot.y);
-            ctx.quadraticCurveTo(bMid.x + 4, bMid.y, bTop.x, bTop.y);
+            ctx.quadraticCurveTo(bMid.x + 2.4, bMid.y, bTop.x, bTop.y);
             ctx.stroke();
+            drawThrustArrow(bBot, bMid, bTop, -1, "#6b2611");
             drawThrustArrow(bBot, bMid, bTop, 1, "#6b2611");
           }
           ctx.restore();
         }
 
-        // Subtle rim line along exposed folded European/Adriatic plains
-        ctx.strokeStyle = "rgba(42, 34, 24, 0.30)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        const leftRimEnd = Math.max(0, foldLeft + 6);
-        ctx.moveTo(0, euTopY(0));
-        for (let i = 1; i <= 24; i++) {
-          const x = lerp(0, leftRimEnd, i / 24);
-          ctx.lineTo(x, euTopY(x));
+        // Phase 4 foreland erosional sediment wedges filling the flexural foredeep troughs (Molasse north + Po south)
+        if (pErosion > 0.04) {
+          ctx.save();
+          ctx.globalAlpha = pErosion * 0.88;
+          // North Molasse wedge (left of Alps)
+          ctx.beginPath();
+          ctx.moveTo(108, Math.max(frontTopY, euTopY(108)));
+          for (let i = 1; i <= 16; i++) {
+            const x = lerp(108, 248, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY, euTopY(x)));
+          }
+          for (let i = 16; i >= 0; i--) {
+            const x = lerp(108, 248, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY, euTopY(x)) + Math.max(0, (euTopY(x) - frontTopY) + 8 * pErosion));
+          }
+          ctx.closePath();
+          ctx.fillStyle = "#dfd2b4";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(88, 68, 42, 0.28)";
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+
+          // South Po basin wedge (right of Dolomites)
+          ctx.beginPath();
+          ctx.moveTo(752, Math.max(frontTopY, adTopY(752)));
+          for (let i = 1; i <= 16; i++) {
+            const x = lerp(752, 906, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY, adTopY(x)));
+          }
+          for (let i = 16; i >= 0; i--) {
+            const x = lerp(752, 906, i / 16);
+            ctx.lineTo(x, Math.max(frontTopY, adTopY(x)) + Math.max(0, (adTopY(x) - frontTopY) + 8 * pErosion));
+          }
+          ctx.closePath();
+          ctx.fillStyle = "#d9caa6";
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
-        const rightRimStart = Math.min(W, foldRight - 6);
-        ctx.moveTo(rightRimStart, adTopY(rightRimStart));
-        for (let i = 1; i <= 24; i++) {
-          const x = lerp(rightRimStart, W, i / 24);
-          ctx.lineTo(x, adTopY(x));
-        }
-        ctx.stroke();
+
+        // Subtle curved 2.5D turf & dark topsoil lip hugging the buckled European/Adriatic plates
+        const drawTurfLip = (x0, x1, topFn) => {
+          if (x1 - x0 < 6) return;
+          const steps = 28;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#483824";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const x = lerp(x0, x1, i / steps);
+            const y = topFn(x) + 1.0;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = "#4c723d";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const x = lerp(x0, x1, i / steps);
+            const y = topFn(x) - 1.4;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawTurfLip(0, Math.min(euEdge - 42, foldLeft + 6), euTopY);
+        const rightTurfStart = Math.max(adEdge + 42, foldRight - 6, lerp(adEdge + 42, 754, ss(0.08, 0.62, pDolomites)));
+        drawTurfLip(rightTurfStart, W, adTopY);
 
         // Subtle bottom vignette
         const botV = ctx.createLinearGradient(0, H - 30, 0, H);
@@ -4499,6 +4934,37 @@
         botV.addColorStop(1, "rgba(18, 8, 4, 0.36)");
         ctx.fillStyle = botV;
         ctx.fillRect(0, H - 30, W, 30);
+
+        // Understated vertical depth scale along the far-left cutaway edge (0 / ±35 / ±100 km)
+        ctx.save();
+        const depthTicks = [
+          { y: frontTopY, label: "0 km" },
+          { y: 424, label: "±35 km" },
+          { y: 542, label: "±100 km" }
+        ];
+        ctx.strokeStyle = "rgba(252, 250, 245, 0.42)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(11, frontTopY);
+        ctx.lineTo(11, 542);
+        ctx.stroke();
+        ctx.font = "600 9.2px 'IBM Plex Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        for (const tk of depthTicks) {
+          ctx.strokeStyle = "rgba(252, 250, 245, 0.58)";
+          ctx.beginPath();
+          ctx.moveTo(11, tk.y);
+          ctx.lineTo(18, tk.y);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(18, 12, 8, 0.65)";
+          ctx.lineWidth = 2.6;
+          ctx.strokeText(tk.label, 21, tk.y);
+          ctx.fillStyle = "rgba(252, 250, 245, 0.88)";
+          ctx.fillText(tk.label, 21, tk.y);
+          ctx.lineWidth = 1.0;
+        }
+        ctx.restore();
 
         /* 8. MATERIAL-COUPLED GOLDEN FOSSIL TRAIL (samples true progressive trajectory!) */
         if (state.showFossil) {
@@ -4615,21 +5081,21 @@
         if (phase === 2) {
           return [
             { id: "mantel", label: "Aardmantel", d: "M0,425 L1000,425 L1000,600 L0,600 Z" },
-            { id: "europa", label: "Europese plaat", d: "M0,240 L292,240 L292,424 L0,424 Z" },
-            { id: "adrie", label: "Adriatische plaat", d: "M694,240 L1000,240 L1000,424 L694,424 Z" },
+            { id: "europa", label: "Europese plaat", d: "M0,240 L252,240 L252,424 L0,424 Z" },
+            { id: "adrie", label: "Adriatische plaat", d: "M628,240 L1000,240 L1000,424 L628,424 Z" },
             { id: "wortel", label: "Verdikte continentale korst", d: "M355,392 L620,392 L620,518 L355,518 Z" },
             { id: "subductie", label: "Afgebroken oceanische plaat", d: `M${g.detachedMidX - 88},${g.detachedMidY - 58} L${g.detachedMidX + 112},${g.detachedMidY + 34} L${g.detachedMidX + 86},${g.detachedMidY + 86} L${g.detachedMidX - 108},${g.detachedMidY - 8} Z` },
-            { id: "plooien", label: "Opgeplooide sedimentlagen (jonge Alpen)", d: "M293,145 L693,145 L693,391 L293,391 Z" }
+            { id: "plooien", label: "Opgeplooide sedimentlagen (jonge Alpen)", d: "M253,136 L627,136 L627,391 L253,391 Z" }
           ];
         }
-        // Phase 4: Dolomites strictly separated to the right (x: 615..768) from central Alps fold belt (x <= 614)!
+        // Phase 4: Dolomites strictly separated to the right (x: 625..768) from central Alps fold belt (x <= 624)!
         return [
           { id: "mantel", label: "Aardmantel", d: "M0,425 L1000,425 L1000,600 L0,600 Z" },
-          { id: "europa", label: "Europese plaat", d: "M0,240 L276,240 L276,424 L0,424 Z" },
+          { id: "europa", label: "Europese plaat", d: "M0,240 L246,240 L246,424 L0,424 Z" },
           { id: "adrie", label: "Adriatische plaat", d: "M769,240 L1000,240 L1000,424 L769,424 Z" },
-          { id: "wortel", label: "Verdikte continentale korst", d: "M360,394 L625,394 L625,526 L360,526 Z" },
-          { id: "plooien", label: "Opgeplooide sedimentlagen (Alpen)", d: "M277,112 L614,112 L614,393 L277,393 Z" },
-          { id: "dolomieten", label: "Dolomieten", d: "M615,165 L768,165 L768,318 L615,318 Z" }
+          { id: "wortel", label: "Verdikte continentale korst", d: "M355,394 L625,394 L625,526 L355,526 Z" },
+          { id: "plooien", label: "Opgeplooide sedimentlagen (Alpen)", d: "M247,112 L624,112 L624,393 L247,393 Z" },
+          { id: "dolomieten", label: "Dolomieten", d: "M625,160 L768,160 L768,332 L625,332 Z" }
         ];
       }
 
@@ -4727,9 +5193,29 @@
           addArrow("M882,266 L784,266");
         }
 
-        if (g.t >= 0.22 && g.t <= 0.60) {
-          const sx = Math.max(460, g.adEdge - 58);
-          addArrow(`M${sx},390 Q${sx + 68},406 ${sx + 128},474`, "url(#arrowAmber)", "#5a2b04", "#fbbf24", 3.6);
+        // Synchronized yellow subduction arrow locked DEAD-CENTER along the actual oceanic slab cubic curve!
+        if (g.t >= 0.20 && g.t <= 0.56) {
+          const arrowAlpha = ss(0.20, 0.28, g.t) * (1 - ss(0.50, 0.56, g.t));
+          if (arrowAlpha > 0.02) {
+            const uSamples = 10;
+            const sPts = [];
+            for (let i = 0; i <= uSamples; i++) {
+              const u = lerp(0.32, 0.78, i / uSamples);
+              const p = evalCubic(g.slabP0, g.slabP1, g.slabP2, g.slabP3, u);
+              const pNext = evalCubic(g.slabP0, g.slabP1, g.slabP2, g.slabP3, Math.min(1, u + 0.02));
+              const dx = pNext.x - p.x, dy = pNext.y - p.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const nx = -dy / len, ny = dx / len;
+              sPts.push({ x: p.x + nx * (g.ocThick * 0.5), y: p.y + ny * (g.ocThick * 0.5) });
+            }
+            const sd = sPts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+            el.arrowsLayer.appendChild(svgEl("path", {
+              d: sd, fill: "none", stroke: "#5a2b04", "stroke-width": 5.8, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: arrowAlpha.toFixed(2)
+            }));
+            el.arrowsLayer.appendChild(svgEl("path", {
+              d: sd, fill: "none", stroke: "#fbbf24", "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round", "marker-end": "url(#arrowAmber)", opacity: arrowAlpha.toFixed(2)
+            }));
+          }
         }
 
         if (g.t >= 0.54) {
@@ -4773,8 +5259,8 @@
           defs = [
             { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
             { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
-            { id: "alpen", text: "Jonge Alpen ↑", lx: 634, ly: Math.max(82, g.mainPeakY - 12), ax: g.mainPeakX, ay: g.mainPeakY + 10 },
-            { id: "plooien", text: "Plooien & dekbladen", lx: 214, ly: 162, ax: 438, ay: 322 },
+            { id: "alpen", text: "Jonge Alpen ↑", lx: 634, ly: Math.max(82, g.mainPeakY - 12), ax: g.mainPeakX, ay: g.mainPeakY + 14 },
+            { id: "plooien", text: "Plooien & dekbladen", lx: 214, ly: 162, ax: 430, ay: 318 },
             { id: "wortel", text: "Verdikte continentale korst", lx: 278, ly: 516, ax: 468, ay: 438 },
             { id: "mantel", text: "Afgebroken oceaanplaat", lx: 816, ly: 544, ax: g.detachedMidX, ay: g.detachedMidY }
           ];
@@ -4782,11 +5268,11 @@
           defs = [
             { id: "europa", text: "Europa →", lx: 162, ly: 228, ax: 162, ay: 228, noLine: true },
             { id: "adrie", text: "← Adriatische plaat", lx: 836, ly: 228, ax: 836, ay: 228, noLine: true },
-            { id: "alpen", text: "Alpen (opheffing ↑)", lx: 332, ly: 88, ax: g.mainPeakX - 18, ay: g.mainPeakY + 28 },
-            { id: "erosie", text: "Gletsjers & riviererosie", lx: 196, ly: 166, ax: 446, ay: 224 },
-            { id: "dolomieten", text: "Dolomieten", lx: 816, ly: 152, ax: g.doloPeakX, ay: g.doloPeakY + 12 },
-            { id: "plooien", text: "Plooien & dekbladen", lx: 222, ly: 494, ax: 452, ay: 332 },
-            { id: "wortel", text: "Verdikte aardkorst", lx: 548, ly: 530, ax: 506, ay: 446 }
+            { id: "alpen", text: "Alpen (opheffing ↑)", lx: 314, ly: 82, ax: g.mainPeakX - 54, ay: g.mainPeakY + 34 },
+            { id: "erosie", text: "Gletsjers & riviererosie", lx: 184, ly: 158, ax: 446, ay: 234 },
+            { id: "dolomieten", text: "Dolomieten", lx: 816, ly: 150, ax: g.doloPeakX, ay: g.doloPeakY + 18 },
+            { id: "plooien", text: "Plooien & dekbladen", lx: 222, ly: 494, ax: 438, ay: 326 },
+            { id: "wortel", text: "Verdikte aardkorst", lx: 548, ly: 530, ax: 502, ay: 448 }
           ];
         }
 
