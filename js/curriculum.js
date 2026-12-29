@@ -215,6 +215,12 @@ window.CURRICULUM_DATA = [
             url: 'vs-temperatuurfactoren/index.html',
             type: 'Interactieve kaart',
             note: 'Vergelijk echte 1991–2020 klimaatgrafieken op een Natural Earth-kaart (reliëf, zeestromen & breedtecirkels), bereken de jaaramplitude, verklaar verschillen in 3 stappen met de 5 temperatuurfactoren en oefen met 4 mystery-cases & 8 quizvragen'
+          },
+          {
+            title: 'Binnenlandse migratie & Demografisch zwaartepunt (VS)',
+            url: 'vs-migratie-zwaartepunt/index.html',
+            type: 'Interactieve kaart',
+            note: 'Snowbelt/Rustbelt vs. Sunbelt, geanimeerde migratiestromen, historisch US Census-zwaartepunt (1790–2020 met knikpunt 1950), 6 voorbeeldsteden, Push & Pull-sorteerder, kaartonderzoek en quiz (6 vragen)'
           }
         ]
       },

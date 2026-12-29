@@ -1,0 +1,3618 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binnenlandse migratie in de VS · Klas 3 havo/vwo · ak-oudf.nl</title>
+  <meta name="description" content="Interactieve aardrijkskundemodule voor Klas 3 havo/vwo (H1 De Verenigde Staten in beeld): onderzoek push- en pullfactoren tussen Snowbelt/Rustbelt en Sunbelt en de verschuiving van het demografische zwaartepunt (1790–2020)." />
+  <link rel="icon" type="image/png" href="../images/wereldbol.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ======================================================================
+       AK-OUDF.NL HUISSTIJL — Warm-crème / Bosgroen / Warm Amber
+       Klas 3 havo/vwo · H1 De Verenigde Staten in beeld
+       ====================================================================== */
+    :root {
+      --bg-page: #f3efe6;
+      --surface: #fcfaf5;
+      --card: #ffffff;
+      --subtle: #eae4d6;
+      --border: rgba(22, 39, 34, 0.14);
+      --border-strong: rgba(22, 39, 34, 0.24);
+
+      --fg: #162521;
+      --muted: #485c56;
+
+      --accent: #1f4539;
+      --accent-hover: #16332a;
+      --accent-soft: #e5f0eb;
+      --accent-border: #bdd4c9;
+      --accent-ink: #ffffff;
+
+      --amber: #d97706;
+      --amber-deep: #b45309;
+      --amber-soft: #fef3e2;
+      --amber-border: #f3cd87;
+      --amber-ink: #7c3506;
+
+      --snow-fill: #dce8f0;
+      --snow-stroke: #3b6e8c;
+      --snow-deep: #24506a;
+      --snow-soft: #eef5f9;
+      --snow-border: #a5c5d8;
+
+      --sun-fill: #f7e2be;
+      --sun-stroke: #d97706;
+      --sun-deep: #b45309;
+
+      --other-fill: #ede8dc;
+      --other-stroke: #b9b19f;
+
+      --water: #d7e6ec;
+      --water-stroke: #7aa3b4;
+
+      --good: #157347;
+      --good-soft: #e8f7ef;
+      --good-border: #9fd8ba;
+      --bad: #b42318;
+      --bad-soft: #fef0ef;
+      --bad-border: #f4b7b2;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(22, 39, 34, 0.05);
+      --shadow-md: 0 8px 22px rgba(22, 39, 34, 0.08);
+      --topbar-h: 54px;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.44;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ================= APP SHELL (desktop past zonder paginascroll) ================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+      .app-shell {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* ================= COMPACTE BOVENBALK (één regel) ================= */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      background: rgba(252, 250, 245, 0.97);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(22, 39, 34, 0.04);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.2);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .mode-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--subtle);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* ================= SPLIT-SCREEN WORKSPACE ================= */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(350px, 1fr);
+      gap: 12px;
+      padding: 10px 14px 12px;
+    }
+
+    /* ---- LINKERKOLOM: Kaartlagen + Grote Kaart + Tijdlijn ---- */
+    .map-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .layers-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .layer-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .layer-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .layer-chip:hover {
+      color: var(--fg);
+      border-color: var(--accent);
+    }
+
+    .layer-chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .compare-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .compare-select {
+      appearance: auto;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 230px;
+    }
+
+    /* ---- KAARTKADER ---- */
+    .map-card {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 290px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #e7f0f3 0%, #dce8ed 100%);
+    }
+
+    .us-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .map-stage.predict-active .us-map-svg {
+      cursor: crosshair;
+    }
+
+    .state-path {
+      cursor: pointer;
+      transition: filter 0.14s ease, stroke-width 0.14s ease;
+    }
+
+    .state-path:hover {
+      filter: brightness(0.95);
+    }
+
+    .state-path.task-hit {
+      stroke: var(--accent) !important;
+      stroke-width: 2.3 !important;
+    }
+
+    .state-path.task-miss {
+      stroke: var(--bad) !important;
+      stroke-width: 2.2 !important;
+    }
+
+    /* Zwevende didactische tip (geen layout-shift) */
+    .map-overlay-tip {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(88%, 540px);
+      background: rgba(252, 250, 245, 0.96);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      color: var(--fg);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(22, 39, 34, 0.12);
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .map-mode-banner {
+      position: absolute;
+      top: 12px;
+      right: 64px;
+      max-width: min(50%, 380px);
+      background: rgba(31, 69, 57, 0.94);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(22, 39, 34, 0.16);
+      pointer-events: none;
+      z-index: 11;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-tooltip {
+      position: absolute;
+      z-index: 25;
+      pointer-events: none;
+      background: rgba(22, 37, 33, 0.96);
+      color: #fcfaf5;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      max-width: 230px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .map-tooltip strong {
+      font-size: 0.82rem;
+      display: block;
+      margin-bottom: 2px;
+      color: #ffffff;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tt-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: #fbd38d;
+    }
+
+    .map-status-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: rgba(252, 250, 245, 0.88);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Migratiestromen animatie */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 32; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .flow-dash {
+      animation: flowDash 2.1s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flow-dash {
+        animation: none;
+      }
+    }
+
+    .city-marker {
+      cursor: pointer;
+    }
+
+    .city-marker:hover .city-dot-ring {
+      opacity: 0.55;
+    }
+
+    .city-marker.active .city-dot-core {
+      stroke-width: 2.8;
+    }
+
+    /* ---- TIJDLIJN & 3 INDICATOREN ---- */
+    .timeline-panel {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px 9px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .timeline-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-btn {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .play-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .slider-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .year-readout {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--amber-deep);
+      min-width: 46px;
+      text-align: center;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .timeline-slider {
+      flex: 1 1 auto;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+      min-width: 80px;
+    }
+
+    .year-bound {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 9px;
+      padding: 4px 7px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .preset-yr {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .preset-lbl {
+      font-size: 0.69rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.9fr;
+      gap: 7px;
+    }
+
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 9px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.accent {
+      color: var(--amber-deep);
+    }
+
+    .kpi-value.green {
+      color: var(--accent);
+    }
+
+    /* ---- RECHTERKOLOM: Uitleg & Oefenpaneel ---- */
+    .side-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .side-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-scroll > * {
+      flex-shrink: 0;
+    }
+
+    .side-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .side-scroll::-webkit-scrollbar-thumb {
+      background: rgba(22, 39, 34, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Inklapbare kaarten (Instapvraag + kernbegrippen) */
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .instap-card {
+      background: linear-gradient(180deg, #fffdf8 0%, #fef6e7 100%);
+      border-color: var(--amber-border);
+    }
+
+    .acc-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--fg);
+      user-select: none;
+    }
+
+    .acc-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .acc-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+      flex-shrink: 0;
+    }
+
+    .acc-tag.green {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .acc-chev {
+      font-size: 0.78rem;
+      color: var(--muted);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    details[open] > .acc-summary .acc-chev {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      padding: 0 12px 11px;
+      font-size: 0.82rem;
+      color: var(--fg);
+      border-top: 1px solid rgba(22, 39, 34, 0.07);
+      padding-top: 9px;
+    }
+
+    .acc-body p {
+      margin: 0 0 7px;
+    }
+
+    .acc-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .acc-body ul {
+      margin: 4px 0 0;
+      padding-left: 17px;
+    }
+
+    .acc-body li {
+      margin-bottom: 3px;
+    }
+
+    .instap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .dir-choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .dir-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .dir-btn[aria-pressed="true"] {
+      background: var(--amber);
+      border-color: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--subtle);
+    }
+
+    .feedback-box {
+      margin-top: 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      line-height: 1.4;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .feedback-box.good {
+      background: var(--good-soft);
+      border-color: var(--good-border);
+      color: #0e4a2d;
+    }
+
+    .feedback-box.bad {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+      color: #7d1810;
+    }
+
+    .feedback-box.info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--fg);
+    }
+
+    /* ---- STADSKAART ---- */
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .city-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .city-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.14s ease;
+    }
+
+    .city-pill:hover {
+      background: var(--subtle);
+    }
+
+    .city-pill.snow[aria-pressed="true"] {
+      background: var(--snow-deep);
+      border-color: var(--snow-deep);
+      color: #ffffff;
+    }
+
+    .city-pill.sun[aria-pressed="true"] {
+      background: var(--amber-deep);
+      border-color: var(--amber-deep);
+      color: #ffffff;
+    }
+
+    .city-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .city-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .city-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .region-badge {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .region-badge.snow {
+      background: var(--snow-fill);
+      color: var(--snow-deep);
+      border: 1px solid var(--snow-border);
+    }
+
+    .region-badge.sun {
+      background: var(--sun-fill);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+
+    .factor-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.8rem;
+    }
+
+    .factor-list li {
+      margin-bottom: 2px;
+    }
+
+    .perspective-box {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+      padding: 7px 10px;
+      font-size: 0.79rem;
+      font-style: italic;
+      color: var(--fg);
+    }
+
+    .perspective-who {
+      display: block;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.71rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .nuance-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--fg);
+    }
+
+    .nuance-box.snow {
+      background: var(--snow-soft);
+      border-color: var(--snow-border);
+    }
+
+    .nuance-box strong {
+      color: var(--amber-ink);
+    }
+
+    .nuance-box.snow strong {
+      color: var(--snow-deep);
+    }
+
+    .core-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* ---- OEFENEN SUB-TABS ---- */
+    .practice-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .subtab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.14s ease;
+    }
+
+    .subtab-btn:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .subtab-btn[aria-selected="true"] {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(22, 39, 34, 0.1);
+    }
+
+    .progress-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1 1 auto;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* ---- PUSH & PULL SORTEERDER ---- */
+    .sort-card {
+      background: var(--card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sort-card-num {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .sort-card-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .bin-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .bin-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .bin-btn.push:hover:not(:disabled) {
+      background: var(--snow-fill);
+      border-color: var(--snow-stroke);
+    }
+
+    .bin-btn.pull:hover:not(:disabled) {
+      background: var(--sun-fill);
+      border-color: var(--amber);
+    }
+
+    .bin-btn.nuance:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .bin-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .bin-summary-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bin-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .bin-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .bin-group.push .bin-group-title { color: var(--snow-deep); }
+    .bin-group.pull .bin-group-title { color: var(--amber-ink); }
+    .bin-group.nuance .bin-group-title { color: var(--accent); }
+
+    .bin-chip {
+      display: block;
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      margin-top: 3px;
+      border-left: 3px solid var(--good);
+    }
+
+    .bin-chip.wrong-first {
+      border-left-color: var(--amber);
+    }
+
+    /* ---- ZWAARTEPUNT-ONDERZOEK ---- */
+    .task-step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .task-dot-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .task-dot-btn[aria-current="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .task-dot-btn.done {
+      background: var(--good-soft);
+      border-color: var(--good-border);
+      color: var(--good);
+    }
+
+    .task-dot-btn.done[aria-current="true"] {
+      background: var(--good);
+      color: #ffffff;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .task-prompt {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--fg);
+    }
+
+    .task-badge-hidden {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--amber-ink);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      align-self: flex-start;
+    }
+
+    .factor-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .factor-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .factor-check-item input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ---- QUIZ ---- */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .level-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .quiz-q {
+      margin: 0;
+      font-size: 0.89rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--fg);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt-letter {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--subtle);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-opt.correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: #0e4a2d;
+    }
+
+    .quiz-opt.correct .quiz-opt-letter {
+      background: var(--good);
+      color: #ffffff;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #7d1810;
+    }
+
+    .quiz-opt.wrong .quiz-opt-letter {
+      background: var(--bad);
+      color: #ffffff;
+    }
+
+    .solo-chain {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(22, 39, 34, 0.2);
+      font-size: 0.76rem;
+    }
+
+    .solo-chain strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--accent);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .score-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .score-tile .st-num {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .score-tile .st-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ================= RESPONSIVE (< 1024px) ================= */
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .map-card {
+        min-height: 360px;
+      }
+      .side-panel {
+        overflow: visible;
+      }
+      .side-scroll {
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 7px;
+      }
+      .brand {
+        flex: 1 1 100%;
+      }
+      .mode-switch {
+        order: 2;
+      }
+      .topbar-right {
+        order: 3;
+        flex: 1 1 auto;
+      }
+      .preset-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .city-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== COMPACTE BOVENBALK ==================== -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#1f4539" />
+          <path d="M6 25 C12 19, 19 19, 25 22 C29 24, 32 23, 35 20" fill="none" stroke="#9ec4d8" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M10 17 C16 14, 24 17, 29 26" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="11" cy="17" r="3" fill="#dce8f0" />
+          <circle cx="29" cy="26" r="3.4" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2" />
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title">Binnenlandse migratie in de VS</h1>
+          <span class="brand-sub">Klas 3 · H1 · Snowbelt, Sunbelt &amp; demografisch zwaartepunt</span>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Hoofdmodus">
+        <button type="button" class="mode-btn" id="modeDiscoverBtn" role="tab" aria-selected="true" aria-controls="discoverPanel">Ontdekken</button>
+        <button type="button" class="mode-btn" id="modePracticeBtn" role="tab" aria-selected="false" aria-controls="practicePanel">Oefenen</button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="pill-btn" id="labelsToggleBtn" aria-pressed="true" title="Toon of verberg plaats- en spoorlabels op de kaart">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          <span>Labels</span>
+        </button>
+        <a href="../index.html?klas=3" class="back-link">&larr; Startpagina</a>
+      </div>
+    </header>
+
+    <!-- ==================== SPLIT-SCREEN WERKRUIMTE ==================== -->
+    <main class="workspace">
+      <!-- LINKERKOLOM: Kaartlagen, Interactieve VS-kaart & Tijdlijn -->
+      <section class="map-column" aria-label="Interactieve kaart van de Verenigde Staten">
+        <div class="layers-bar" aria-label="Kaartlagen">
+          <div class="layer-group">
+            <button type="button" class="layer-chip" id="layerRegionsBtn" aria-pressed="true">
+              <span class="chip-dot" style="background:linear-gradient(135deg,#3b6e8c 50%,#d97706 50%);"></span>
+              Snowbelt &amp; Sunbelt
+            </button>
+            <button type="button" class="layer-chip" id="layerFlowsBtn" aria-pressed="true">
+              <span class="chip-dot" style="background:#f59e0b;"></span>
+              Migratiestromen
+            </button>
+            <button type="button" class="layer-chip" id="layerCentroidBtn" aria-pressed="true">
+              <span class="chip-dot" style="background:#fbbf24;border:1.5px solid #162521;"></span>
+              Zwaartepunt (1790–2020)
+            </button>
+          </div>
+          <label class="compare-control" for="compareSelect">
+            <span>Vergelijk:</span>
+            <select id="compareSelect" class="compare-select" aria-label="Vergelijkingslaag (relatieve cijfers)">
+              <option value="none">Geen</option>
+              <option value="growth">Bevolkingsgroei % (sinds 1970)</option>
+              <option value="temp">Gem. januaritemp. (°C)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="map-card">
+          <div class="map-stage" id="mapStage">
+            <svg id="usMapSvg" class="us-map-svg" viewBox="0 0 860 520" role="img" aria-label="Interactieve kaart van de 48 aaneengesloten staten van de Verenigde Staten met Snowbelt, Sunbelt, migratiestromen en demografisch zwaartepunt"></svg>
+            <div id="compareTipBanner" class="map-overlay-tip" role="status" hidden>
+              Let op: samenvallende kaartpatronen bewijzen nog geen oorzaak — gebruik push- en pullfactoren om het verband te verklaren.
+            </div>
+            <div id="mapModeBanner" class="map-mode-banner" role="status" hidden></div>
+            <div id="mapTooltip" class="map-tooltip" hidden></div>
+            <div id="geoStatusPill" class="map-status-pill">Kaartgeometrie laden&hellip;</div>
+          </div>
+        </div>
+
+        <div class="timeline-panel" aria-label="Tijdlijn demografisch zwaartepunt 1790 tot 2020">
+          <div class="timeline-top">
+            <button type="button" class="play-btn" id="playBtn" aria-pressed="false">
+              <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+              <span id="playLabel">Afspelen</span>
+            </button>
+            <div class="slider-wrap">
+              <span class="year-bound">1790</span>
+              <input type="range" id="yearSlider" class="timeline-slider" min="1790" max="2020" step="1" value="2020" aria-label="Jaartal tussen 1790 en 2020" />
+              <span class="year-bound">2020</span>
+              <span class="year-readout" id="yearReadout">2020</span>
+            </div>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Snelle tijdsprongen">
+            <button type="button" class="preset-btn" data-year="1790" aria-pressed="false">
+              <span class="preset-yr">1790</span>
+              <span class="preset-lbl">Start oostkust</span>
+            </button>
+            <button type="button" class="preset-btn" data-year="1890" aria-pressed="false">
+              <span class="preset-yr">1890</span>
+              <span class="preset-lbl">Westwaarts</span>
+            </button>
+            <button type="button" class="preset-btn" data-year="1950" aria-pressed="false">
+              <span class="preset-yr">1950</span>
+              <span class="preset-lbl">Knikpunt &amp; airco</span>
+            </button>
+            <button type="button" class="preset-btn" data-year="2020" aria-pressed="true">
+              <span class="preset-yr">2020</span>
+              <span class="preset-lbl">Sunbelt-groei</span>
+            </button>
+          </div>
+
+          <div class="kpi-strip" aria-live="polite">
+            <div class="kpi-box">
+              <div class="kpi-label">Jaar &amp; locatie zwaartepunt</div>
+              <div class="kpi-value" id="kpiLocation">2020 · Wright County, MO (37,4°N, 92,4°W)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Richting van verschuiving</div>
+              <div class="kpi-value accent" id="kpiDirection">Zuidwestwaarts &swarr;</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Aandeel VS in Sunbelt</div>
+              <div class="kpi-value green" id="kpiSunShare">~47%</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECHTERKOLOM: Ontdekken & Oefenen -->
+      <aside class="side-panel" aria-label="Uitleg en oefenpaneel">
+        <!-- ===== TAB 1: ONTDEKKEN ===== -->
+        <div id="discoverPanel" class="side-scroll" role="tabpanel" aria-labelledby="modeDiscoverBtn">
+          <!-- Instapvraag (inductief-vragend, inklapbaar) -->
+          <details class="card-box instap-card" id="instapDetails" open>
+            <summary class="acc-summary">
+              <span>Instapvraag: waar balanceert de VS?</span>
+              <span class="acc-tag">Voorspel eerst</span>
+              <span class="acc-chev" aria-hidden="true">&#9662;</span>
+            </summary>
+            <div class="acc-body">
+              <p><strong>Stel dat de kaart van de VS op één speld in balans moet blijven</strong> met alle 335 miljoen inwoners erop. Waar lag dat evenwichtspunt in <strong>1790</strong>, en welke kant schuift het sinds <strong>1950</strong> op?</p>
+              <p style="font-size:0.76rem;color:var(--muted);">1. Klik op de kaart waar jij denkt dat het evenwichtspunt in 1790 lag (optioneel) en kies een richting.</p>
+              <div class="dir-choice-row" role="group" aria-label="Voorspelde verschuivingsrichting na 1950">
+                <button type="button" class="dir-btn" data-dir="noordwest" aria-pressed="false">Noordwest &nwarr;</button>
+                <button type="button" class="dir-btn" data-dir="zuidwest" aria-pressed="false">Zuidwest &swarr;</button>
+                <button type="button" class="dir-btn" data-dir="oost" aria-pressed="false">Oost &rarr;</button>
+              </div>
+              <div class="instap-actions">
+                <button type="button" class="btn-primary" id="revealAnswerBtn">Bekijk het antwoord</button>
+                <button type="button" class="btn-secondary" id="resetInstapBtn">Opnieuw gokken</button>
+              </div>
+              <div id="instapFeedback" class="feedback-box info" hidden></div>
+            </div>
+          </details>
+
+          <!-- Stadskaart -->
+          <div>
+            <p class="section-kicker">6 voorbeeldsteden · klik op de kaart of kies hieronder</p>
+            <div class="city-pills" id="cityPills" role="group" aria-label="Voorbeeldsteden"></div>
+            <article class="city-card" id="cityCard" aria-live="polite"></article>
+          </div>
+
+          <!-- Compacte kernkaarten -->
+          <div class="core-stack">
+            <details class="card-box">
+              <summary class="acc-summary">
+                <span>Push &amp; pull in het kort</span>
+                <span class="acc-tag green">Kern</span>
+                <span class="acc-chev" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="acc-body">
+                <p><strong>Pushfactoren (Snowbelt / Rustbelt):</strong> strenge winters en hoge stookkosten, neergang of verplaatsing van oude zware industrie (staal, auto's), verlies van banen, verouderde wijken en relatief hoge loon-, grond- en belastingkosten.</p>
+                <p><strong>Pullfactoren (Sunbelt):</strong> warm en zonnig klimaat (breed leefbaar geworden door airconditioning), groeiende nieuwe sectoren (hightech, diensten, energie, ruimtevaart, toerisme), gunstig vestigingsklimaat (lagere belastingen, goedkopere grond, minder vakbondsmacht), ruime nieuwbouw/suburbs en aantrekkingskracht op gepensioneerden.</p>
+              </div>
+            </details>
+
+            <details class="card-box">
+              <summary class="acc-summary">
+                <span>Twee fasen van het zwaartepunt</span>
+                <span class="acc-tag green">1790–2020</span>
+                <span class="acc-chev" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="acc-body">
+                <p>Het <strong>demografisch zwaartepunt</strong> (<em>mean center of population</em>) is het evenwichtspunt waarop een platte kaart van de VS in balans zou blijven als elke inwoner even zwaar woog.</p>
+                <ul>
+                  <li><strong>1790 → ca. 1940 (vooral westwaarts):</strong> kolonisatie van het binnenland, aanleg van spoorwegen, vruchtbare landbouwgrond en groei aan de westkust.</li>
+                  <li><strong>ca. 1950 → 2020 (knik naar zuidwest):</strong> binnenlandse migratie (Snowbelt → Sunbelt), buitenlandse immigratie uit o.a. Latijns-Amerika en Azië én een relatief jongere bevolking met hogere natuurlijke aanwas in het zuiden en zuidwesten.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="card-box">
+              <summary class="acc-summary">
+                <span>Geografische nuance</span>
+                <span class="acc-tag">Niet zwart-wit</span>
+                <span class="acc-chev" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="acc-body">
+                <p><strong>Schaduwkanten van snelle Sunbelt-groei:</strong> ernstig watertekort (o.a. in Arizona en rond de Coloradorivier), extreme zomerhitte, uitdijende buitenwijken (<em>urban sprawl</em>), files en in kuststaten zoals Florida risico op orkanen en zeespiegelstijging.</p>
+                <p><strong>Vernieuwing in de Snowbelt:</strong> delen van het noordoosten en de Grote Meren keren het tij door te investeren in universiteiten, medische zorg, robotica en zakelijke diensten (zoals Pittsburgh en Boston).</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- ===== TAB 2: OEFENEN ===== -->
+        <div id="practicePanel" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;" role="tabpanel" aria-labelledby="modePracticeBtn" hidden>
+          <div class="practice-tabs" role="tablist" aria-label="Oefenonderdelen">
+            <button type="button" class="subtab-btn" id="subSortBtn" role="tab" aria-selected="true" aria-controls="subSortPanel">Push &amp; Pull (10)</button>
+            <button type="button" class="subtab-btn" id="subInvestigateBtn" role="tab" aria-selected="false" aria-controls="subInvestigatePanel">Zwaartepunt (4)</button>
+            <button type="button" class="subtab-btn" id="subQuizBtn" role="tab" aria-selected="false" aria-controls="subQuizPanel">Quiz (6)</button>
+          </div>
+
+          <!-- Sub-tab 1: Push & Pull sorteerder -->
+          <div id="subSortPanel" class="side-scroll" role="tabpanel" aria-labelledby="subSortBtn"></div>
+
+          <!-- Sub-tab 2: Zwaartepunt-onderzoek -->
+          <div id="subInvestigatePanel" class="side-scroll" role="tabpanel" aria-labelledby="subInvestigateBtn" hidden></div>
+
+          <!-- Sub-tab 3: Quiz -->
+          <div id="subQuizPanel" class="side-scroll" role="tabpanel" aria-labelledby="subQuizBtn" hidden></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Open source bibliotheken voor Natural Earth / us-atlas TopoJSON (met ingebedde fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ======================================================================
+       1. OPEN DATA — STATEN, ZWAARTEPUNT (US CENSUS 1790–2020), STEDEN
+          Zelfgeschreven onderbouw-Nederlands, openbare referentiecijfers
+       ====================================================================== */
+    const STATE_DATA = {
+      '01': { code: 'AL', name: 'Alabama',        region: 'sunbelt',  rustCore: false, growth1970: 46,  janTemp: 8 },
+      '04': { code: 'AZ', name: 'Arizona',        region: 'sunbelt',  rustCore: false, growth1970: 303, janTemp: 7 },
+      '05': { code: 'AR', name: 'Arkansas',       region: 'sunbelt',  rustCore: false, growth1970: 57,  janTemp: 4 },
+      '06': { code: 'CA', name: 'Californië',     region: 'sunbelt',  rustCore: false, growth1970: 98,  janTemp: 8 },
+      '08': { code: 'CO', name: 'Colorado',       region: 'other',    rustCore: false, growth1970: 162, janTemp: -4 },
+      '09': { code: 'CT', name: 'Connecticut',    region: 'snowbelt', rustCore: false, growth1970: 19,  janTemp: -2 },
+      '10': { code: 'DE', name: 'Delaware',       region: 'other',    rustCore: false, growth1970: 81,  janTemp: 1 },
+      '11': { code: 'DC', name: 'Washington D.C.',region: 'other',    rustCore: false, growth1970: -9,  janTemp: 2 },
+      '12': { code: 'FL', name: 'Florida',        region: 'sunbelt',  rustCore: false, growth1970: 217, janTemp: 15 },
+      '13': { code: 'GA', name: 'Georgia',        region: 'sunbelt',  rustCore: false, growth1970: 133, janTemp: 8 },
+      '16': { code: 'ID', name: 'Idaho',          region: 'other',    rustCore: false, growth1970: 158, janTemp: -5 },
+      '17': { code: 'IL', name: 'Illinois',       region: 'snowbelt', rustCore: true,  growth1970: 15,  janTemp: -3 },
+      '18': { code: 'IN', name: 'Indiana',        region: 'snowbelt', rustCore: true,  growth1970: 31,  janTemp: -2 },
+      '19': { code: 'IA', name: 'Iowa',           region: 'other',    rustCore: false, growth1970: 13,  janTemp: -7 },
+      '20': { code: 'KS', name: 'Kansas',         region: 'other',    rustCore: false, growth1970: 31,  janTemp: -1 },
+      '21': { code: 'KY', name: 'Kentucky',       region: 'other',    rustCore: false, growth1970: 40,  janTemp: 1 },
+      '22': { code: 'LA', name: 'Louisiana',      region: 'sunbelt',  rustCore: false, growth1970: 28,  janTemp: 10 },
+      '23': { code: 'ME', name: 'Maine',          region: 'snowbelt', rustCore: false, growth1970: 37,  janTemp: -9 },
+      '24': { code: 'MD', name: 'Maryland',       region: 'other',    rustCore: false, growth1970: 57,  janTemp: 1 },
+      '25': { code: 'MA', name: 'Massachusetts',  region: 'snowbelt', rustCore: false, growth1970: 24,  janTemp: -3 },
+      '26': { code: 'MI', name: 'Michigan',       region: 'snowbelt', rustCore: true,  growth1970: 13,  janTemp: -6 },
+      '27': { code: 'MN', name: 'Minnesota',      region: 'snowbelt', rustCore: false, growth1970: 50,  janTemp: -11 },
+      '28': { code: 'MS', name: 'Mississippi',    region: 'sunbelt',  rustCore: false, growth1970: 34,  janTemp: 7 },
+      '29': { code: 'MO', name: 'Missouri',       region: 'other',    rustCore: false, growth1970: 32,  janTemp: -1 },
+      '30': { code: 'MT', name: 'Montana',        region: 'other',    rustCore: false, growth1970: 56,  janTemp: -6 },
+      '31': { code: 'NE', name: 'Nebraska',       region: 'other',    rustCore: false, growth1970: 32,  janTemp: -5 },
+      '32': { code: 'NV', name: 'Nevada',         region: 'sunbelt',  rustCore: false, growth1970: 535, janTemp: 0 },
+      '33': { code: 'NH', name: 'New Hampshire',  region: 'snowbelt', rustCore: false, growth1970: 87,  janTemp: -7 },
+      '34': { code: 'NJ', name: 'New Jersey',     region: 'snowbelt', rustCore: false, growth1970: 29,  janTemp: 0 },
+      '35': { code: 'NM', name: 'Nieuw-Mexico',   region: 'sunbelt',  rustCore: false, growth1970: 108, janTemp: 2 },
+      '36': { code: 'NY', name: 'New York',       region: 'snowbelt', rustCore: true,  growth1970: 11,  janTemp: -5 },
+      '37': { code: 'NC', name: 'Noord-Carolina', region: 'sunbelt',  rustCore: false, growth1970: 105, janTemp: 4 },
+      '38': { code: 'ND', name: 'Noord-Dakota',   region: 'other',    rustCore: false, growth1970: 26,  janTemp: -12 },
+      '39': { code: 'OH', name: 'Ohio',           region: 'snowbelt', rustCore: true,  growth1970: 11,  janTemp: -2 },
+      '40': { code: 'OK', name: 'Oklahoma',       region: 'sunbelt',  rustCore: false, growth1970: 55,  janTemp: 3 },
+      '41': { code: 'OR', name: 'Oregon',         region: 'other',    rustCore: false, growth1970: 103, janTemp: 1 },
+      '42': { code: 'PA', name: 'Pennsylvania',   region: 'snowbelt', rustCore: true,  growth1970: 10,  janTemp: -3 },
+      '44': { code: 'RI', name: 'Rhode Island',   region: 'snowbelt', rustCore: false, growth1970: 16,  janTemp: -1 },
+      '45': { code: 'SC', name: 'Zuid-Carolina',  region: 'sunbelt',  rustCore: false, growth1970: 98,  janTemp: 7 },
+      '46': { code: 'SD', name: 'Zuid-Dakota',    region: 'other',    rustCore: false, growth1970: 33,  janTemp: -8 },
+      '47': { code: 'TN', name: 'Tennessee',      region: 'sunbelt',  rustCore: false, growth1970: 76,  janTemp: 3 },
+      '48': { code: 'TX', name: 'Texas',          region: 'sunbelt',  rustCore: false, growth1970: 160, janTemp: 8 },
+      '49': { code: 'UT', name: 'Utah',           region: 'other',    rustCore: false, growth1970: 209, janTemp: -3 },
+      '50': { code: 'VT', name: 'Vermont',        region: 'snowbelt', rustCore: false, growth1970: 45,  janTemp: -8 },
+      '51': { code: 'VA', name: 'Virginia',       region: 'other',    rustCore: false, growth1970: 86,  janTemp: 2 },
+      '53': { code: 'WA', name: 'Washington',     region: 'other',    rustCore: false, growth1970: 126, janTemp: 0 },
+      '54': { code: 'WV', name: 'West-Virginia',  region: 'snowbelt', rustCore: true,  growth1970: 3,   janTemp: -1 },
+      '55': { code: 'WI', name: 'Wisconsin',      region: 'snowbelt', rustCore: true,  growth1970: 33,  janTemp: -9 },
+      '56': { code: 'WY', name: 'Wyoming',        region: 'other',    rustCore: false, growth1970: 74,  janTemp: -6 }
+    };
+
+    const REGION_LABELS = {
+      snowbelt: 'Snowbelt / Rustbelt',
+      sunbelt: 'Sunbelt',
+      other: 'Overgangsgebied'
+    };
+
+    // Officieel historisch demografisch zwaartepunt (US Census Bureau 1790–2020)
+    const CENTROIDS = [
+      { year: 1790, lon: -76.19, lat: 39.28, loc: 'Kent County, MD',        sunShare: 28 },
+      { year: 1800, lon: -76.94, lat: 39.27, loc: 'Howard County, MD',      sunShare: 28 },
+      { year: 1810, lon: -77.62, lat: 39.19, loc: 'Loudoun County, VA',     sunShare: 28 },
+      { year: 1820, lon: -78.55, lat: 39.10, loc: 'Hardy County, WV',       sunShare: 27 },
+      { year: 1830, lon: -79.28, lat: 38.97, loc: 'Grant County, WV',       sunShare: 27 },
+      { year: 1840, lon: -80.30, lat: 39.03, loc: 'Upshur County, WV',      sunShare: 27 },
+      { year: 1850, lon: -81.32, lat: 38.98, loc: 'Wirt County, WV',        sunShare: 27 },
+      { year: 1860, lon: -82.81, lat: 39.01, loc: 'Pike County, OH',        sunShare: 26 },
+      { year: 1870, lon: -83.60, lat: 39.20, loc: 'Highland County, OH',    sunShare: 26 },
+      { year: 1880, lon: -84.66, lat: 39.07, loc: 'Boone County, KY',       sunShare: 26 },
+      { year: 1890, lon: -85.55, lat: 39.20, loc: 'Decatur County, IN',     sunShare: 26 },
+      { year: 1900, lon: -85.82, lat: 39.16, loc: 'Bartholomew County, IN', sunShare: 27 },
+      { year: 1910, lon: -86.54, lat: 39.17, loc: 'Monroe County, IN',      sunShare: 27 },
+      { year: 1920, lon: -86.72, lat: 39.17, loc: 'Owen County, IN',        sunShare: 27 },
+      { year: 1930, lon: -87.13, lat: 39.06, loc: 'Greene County, IN',      sunShare: 28 },
+      { year: 1940, lon: -87.38, lat: 38.95, loc: 'Sullivan County, IN',    sunShare: 29 },
+      { year: 1950, lon: -88.16, lat: 38.84, loc: 'Richland County, IL',    sunShare: 30 },
+      { year: 1960, lon: -89.21, lat: 38.60, loc: 'Clinton County, IL',     sunShare: 32 },
+      { year: 1970, lon: -89.71, lat: 38.46, loc: 'St. Clair County, IL',   sunShare: 34 },
+      { year: 1980, lon: -90.57, lat: 38.14, loc: 'Jefferson County, MO',   sunShare: 37 },
+      { year: 1990, lon: -91.22, lat: 37.87, loc: 'Crawford County, MO',    sunShare: 40 },
+      { year: 2000, lon: -91.81, lat: 37.70, loc: 'Phelps County, MO',      sunShare: 42 },
+      { year: 2010, lon: -92.17, lat: 37.52, loc: 'Texas County, MO',       sunShare: 45 },
+      { year: 2020, lon: -92.35, lat: 37.42, loc: 'Wright County, MO',      sunShare: 47 }
+    ];
+
+    // 6 klikbare voorbeeldsteden (met niet-overlappende label-offsets)
+    const CITIES = [
+      {
+        id: 'detroit',
+        name: 'Detroit',
+        state: 'MI',
+        lon: -83.05,
+        lat: 42.33,
+        region: 'snowbelt',
+        dx: -10,
+        dy: -10,
+        anchor: 'end',
+        factorType: 'Pushfactoren (Rustbelt)',
+        factors: [
+          'Neergang van de zware auto-industrie door automatisering en verplaatsing naar lagelonenstaten en het buitenland.',
+          'Flink banenverlies leidde tot leegstand in oudere woonwijken en een sterke bevolkingskrimp.',
+          'Koude winters aan de Grote Meren zorgen voor hoge stook- en onderhoudskosten.'
+        ],
+        who: 'Inwonerperspectief · oud-monteur (58)',
+        quote: '“Mijn vader en ik bouwden hier veertig jaar auto’s, maar toen de fabriek sloot vertrokken bijna alle jonge gezinnen uit onze straat. Onze dochter verhuisde naar Texas voor werk in de logistiek en een warmer huis.”',
+        nuanceTitle: 'Nuance & vernieuwing',
+        nuance: 'De binnenstad trekt de laatste jaren weer kleine ondernemers, creatieve bedrijven en renovatieprojecten aan, al blijft het herstel ongelijk verdeeld over de wijken.'
+      },
+      {
+        id: 'pittsburgh',
+        name: 'Pittsburgh',
+        state: 'PA',
+        lon: -79.99,
+        lat: 40.44,
+        region: 'snowbelt',
+        dx: 10,
+        dy: -7,
+        anchor: 'start',
+        factorType: 'Pushfactoren & economische herstart',
+        factors: [
+          'Sluiting van grote staalfabrieken in de jaren 1970 en 1980 veroorzaakte hoge werkloosheid.',
+          'Luchtvervuiling en verouderde industrieterreinen langs de rivieren drukten lang op het imago.',
+          'Relatief koude winters en hogere kosten dan in veel zuidelijke steden.'
+        ],
+        who: 'Inwonerperspectief · studente geneeskunde (22)',
+        quote: '“Mijn grootouders kenden Pittsburgh vooral van de rokende staalovens. Nu werk ik bij een groot ziekenhuis en zie ik voormalige fabriekshallen veranderen in labs voor robotica en software.”',
+        nuanceTitle: 'Nuance: niet elke Rustbelt-stad krimpt weg',
+        nuance: 'Dankzij sterke universiteiten, zorginstellingen en technologiebedrijven heeft Pittsburgh zich opvallend goed vernieuwd tot kennis- en diensteneconomie.'
+      },
+      {
+        id: 'buffalo',
+        name: 'Buffalo',
+        state: 'NY',
+        lon: -78.88,
+        lat: 42.89,
+        region: 'snowbelt',
+        dx: 10,
+        dy: -9,
+        anchor: 'start',
+        factorType: 'Pushfactoren (Snowbelt / Rustbelt)',
+        factors: [
+          'Zware sneeuwval (lake-effect snow) vanaf Lake Erie en strenge winters geven hoge stook- en infrastructuurkosten.',
+          'Verlies van oude graan-, staal- en zware industrie verminderde het aantal banen sinds ca. 1960.',
+          'Hoge belastingdruk in de staat New York en verouderde bedrijventerreinen.'
+        ],
+        who: 'Inwonerperspectief · lerares (34)',
+        quote: '“In januari sneeuwt het hier soms een meter op één dag, en veel oud-klasgenoten zijn naar Florida of North Carolina gegaan. Toch blijf ik, want voor dezelfde prijs als een klein appartement in Miami heb ik hier een ruim huis.”',
+        nuanceTitle: 'Nuance & herstel',
+        nuance: 'Relatief betaalbare woningen, de nabijheid van de Niagarawatervallen en investeringen in onderwijs en zorg remmen de krimp inmiddels af.'
+      },
+      {
+        id: 'phoenix',
+        name: 'Phoenix',
+        state: 'AZ',
+        lon: -112.07,
+        lat: 33.45,
+        region: 'sunbelt',
+        dx: -11,
+        dy: 4,
+        anchor: 'end',
+        factorType: 'Pullfactoren (Sunbelt)',
+        factors: [
+          'Zonnig en droog klimaat, het hele jaar door leefbaar dankzij grootschalige airconditioning.',
+          'Veel vlakke, relatief goedkope bouwgrond voor ruime nieuwbouwwijken (suburbs).',
+          'Sterke groei in diensten, chipproductie, zorg en een grote aantrekkingskracht op gepensioneerden.'
+        ],
+        who: 'Inwonerperspectief · gepensioneerd echtpaar (69)',
+        quote: '“We ruilden de ijzige winters van Michigan in voor droge zon en een gelijkvloerse woning in een rustige buitenwijk. Binnen zetten we in de zomer gewoon de airco wat koeler.”',
+        nuanceTitle: 'Schaduwkant van snelle groei',
+        nuance: 'Structureel watertekort in het stroomgebied van de Coloradorivier, extreme zomerhitte (regelmatig boven 43 °C) en groot energieverbruik door airconditioning vormen grote risico’s.'
+      },
+      {
+        id: 'austin',
+        name: 'Austin',
+        state: 'TX',
+        lon: -97.74,
+        lat: 30.27,
+        region: 'sunbelt',
+        dx: 10,
+        dy: 5,
+        anchor: 'start',
+        factorType: 'Pullfactoren (Sunbelt)',
+        factors: [
+          'Gunstig vestigingsklimaat: Texas heft geen inkomstenbelasting voor inwoners en kent lagere bedrijfslasten en minder vakbondsmacht.',
+          'Sterk groeiende hightech-, energie- en start-upsector, gevoed door een grote universiteit.',
+          'Jonge, hoogopgeleide beroepsbevolking en veel ruimte voor nieuwe bedrijventerreinen.'
+        ],
+        who: 'Bedrijfsperspectief · directeur softwarebedrijf (41)',
+        quote: '“Vanuit Californië en het noordoosten scheelt verhuizen naar Austin ons miljoenen aan kantoor- en belastingkosten. Bovendien trekken de zonnige sfeer en lage belastingen veel jonge ingenieurs aan.”',
+        nuanceTitle: 'Schaduwkant van snelle groei',
+        nuance: 'Door de enorme toestroom stijgen de huizenprijzen snel, raken snelwegen verstopt door files en groeit de stad uitgestrekt (urban sprawl) met veel autoverkeer.'
+      },
+      {
+        id: 'miami-orlando',
+        name: 'Miami / Orlando',
+        state: 'FL',
+        lon: -80.85,
+        lat: 27.15,
+        region: 'sunbelt',
+        dx: -10,
+        dy: 5,
+        anchor: 'end',
+        factorType: 'Pullfactoren (Sunbelt)',
+        factors: [
+          'Subtropisch, warm winterklimaat trekt zowel gepensioneerden als miljoenen toeristen aan.',
+          'Belangrijke toegangspoort voor internationale immigratie uit Latijns-Amerika en het Caribisch gebied.',
+          'Sterke dienstensector (toerisme, luchtvaart, handel, zorg) en relatief lage staatsbelastingen.'
+        ],
+        who: 'Inwonerperspectief · hotelmanager (36)',
+        quote: '“Mijn ouders kwamen uit Cuba en mijn collega’s komen deels uit New York en deels uit Zuid-Amerika. Het hele jaar door komen er nieuwe mensen bij voor het weer, de stranden en het werk in het toerisme.”',
+        nuanceTitle: 'Schaduwkant van snelle groei',
+        nuance: 'Florida is kwetsbaar voor krachtige orkanen, snel stijgende woonverzekeringen en zeespiegelstijging langs de dichtbebouwde laaggelegen kust.'
+      }
+    ];
+
+    // Gebogen migratiestromen (Snowbelt/Grote Meren → Texas, Florida, Arizona, Californië)
+    const FLOW_ARROWS = [
+      { id: 'ny-fl', from: [-74.8, 41.2], ctrl: [-73.5, 33.8], to: [-80.6, 28.0], weight: 4.4 },
+      { id: 'mi-tx', from: [-83.2, 42.1], ctrl: [-89.5, 36.2], to: [-97.4, 30.8], weight: 4.0 },
+      { id: 'il-az', from: [-87.9, 41.5], ctrl: [-99.8, 39.2], to: [-111.7, 33.6], weight: 3.5 },
+      { id: 'oh-ca', from: [-81.8, 40.6], ctrl: [-101.5, 41.2], to: [-118.2, 34.4], weight: 3.1 },
+      { id: 'pa-fl', from: [-79.2, 40.5], ctrl: [-79.8, 34.2], to: [-81.5, 29.2], weight: 3.0 }
+    ];
+
+    // Push & Pull sorteerder (10 kaartjes)
+    const SORT_CARDS = [
+      { id: 1, text: 'Sluiting van grote autofabrieken rond Detroit', cat: 'push', why: 'Banenverlies door neergang van de oude zware industrie duwt inwoners weg uit de Rustbelt.' },
+      { id: 2, text: 'Grootschalige opkomst van airconditioning vanaf de jaren 1950', cat: 'pull', why: 'Airconditioning maakte warme zomers in het zuiden en zuidwesten comfortabel voor wonen en werken.' },
+      { id: 3, text: 'Strenge winters met veel sneeuw en hoge stookkosten', cat: 'push', why: 'Het koude klimaat en de hoge energiekosten in de Snowbelt zijn een klassieke pushfactor.' },
+      { id: 4, text: 'Lagere belastingen voor bedrijven en minder vakbondsmacht in Texas', cat: 'pull', why: 'Dit zorgt voor een gunstig vestigingsklimaat, waardoor bedrijven en banen naar de Sunbelt verhuizen.' },
+      { id: 5, text: 'Dreigend watertekort uit de Coloradorivier rond Phoenix', cat: 'nuance', why: 'Dit is geen reden om naar Phoenix te verhuizen, maar juist een schaduwkant van de snelle groei in het droge zuidwesten.' },
+      { id: 6, text: 'Vertrek van gepensioneerden naar het zonnige klimaat van Florida', cat: 'pull', why: 'Het warme winterklimaat en voorzieningen trekken ouderen uit het noorden sterk aan.' },
+      { id: 7, text: 'Uitdijende buitenwijken (urban sprawl) en dagelijkse files', cat: 'nuance', why: 'Veel snelgroeiende Sunbelt-steden groeien ruim op in de breedte, wat leidt tot fileproblemen en lange reistijden.' },
+      { id: 8, text: 'Relatief hoge loon-, grond- en belastingkosten in het noordoosten', cat: 'push', why: 'Voor industrie en bedrijven wordt ondernemen in de Snowbelt daardoor minder aantrekkelijk dan in de Sunbelt.' },
+      { id: 9, text: 'Vernieuwing van oude staalstad Pittsburgh naar zorg en robotica', cat: 'nuance', why: 'Dit nuancert het zwart-witbeeld: niet elke stad in de Snowbelt krimpt of blijft hangen in zware industrie.' },
+      { id: 10, text: 'Snelle groei van hightech, ruimtevaart en toerisme in het zuiden', cat: 'pull', why: 'Nieuwe werkgelegenheid in groeisectoren trekt vooral jonge beroepsbevolking naar de Sunbelt.' }
+    ];
+
+    // Zwaartepunt-onderzoek (4 interactieve kaartopdrachten)
+    const INVESTIGATE_TASKS = [
+      {
+        id: 't1',
+        type: 'map-click',
+        title: '1. Westwaartse trek (1790–1940)',
+        prompt: 'Klik op een staat in het Midden-Westen (bijv. OH, IN, IL) of aan de westkust (CA, OR, WA) waar het binnenland en de spoorwegen vóór 1940 voor een sterk westwaartse verschuiving zorgden.',
+        year: 1920,
+        accept: (fips, st) => ['OH', 'IN', 'IL', 'MO', 'IA', 'KS', 'NE', 'CA', 'OR', 'WA'].includes(st.code),
+        okText: (st) => `Goed aangewezen (${st.name})! Tussen 1790 en 1940 trokken kolonisten, boeren en treinreizigers vooral westwaarts naar nieuw landbouwgebied en de groeiende westkust.`,
+        badText: (st) => `${st.name} ligt niet in de hoofdzone van de westwaartse ontginning of de westkust. Probeer een staat rond de lijn Ohio–Missouri of helemaal aan de Grote Oceaan.`
+      },
+      {
+        id: 't2',
+        type: 'map-click',
+        title: '2. Het knikpunt rond 1950',
+        prompt: 'Klik op of vlak bij de staat waar het demografische zwaartepunt rond 1950 lag en waar de koers duidelijk knikt van westwaarts naar zuidwestwaarts.',
+        year: 1950,
+        accept: (fips, st, lonLat) => {
+          if (['IL', 'IN', 'MO'].includes(st.code)) return true;
+          const dx = lonLat[0] - (-88.16);
+          const dy = lonLat[1] - 38.84;
+          return Math.hypot(dx, dy) < 3.6;
+        },
+        okText: (st) => `Precies in de buurt (${st.name})! In 1950 lag het zwaartepunt in Richland County (Illinois, 38,8°N, 88,2°W). Daarna draaide het spoor scherp richting het zuidwesten.`,
+        badText: (st) => `${st.name} ligt te ver van het knikpunt van 1950. Volg het spoor vanuit de oostkust recht naar het westen tot ongeveer halverwege de VS (tussen Ohio en Missouri).`
+      },
+      {
+        id: 't3',
+        type: 'multi-cause',
+        title: '3. Meerdere oorzaken combineren',
+        prompt: 'Een geografische knik heeft bijna nooit één oorzaak. Vink precies de 3 factoren aan die samen de zuidwestwaartse verschuiving na 1950 verklaren:',
+        year: 1990,
+        options: [
+          { id: 'dom', label: 'Binnenlandse migratie van Snowbelt/Rustbelt naar de Sunbelt (banen, klimaat, airco).', correct: true },
+          { id: 'imm', label: 'Buitenlandse immigratie uit o.a. Latijns-Amerika en Azië, sterk gericht op het zuiden en zuidwesten.', correct: true },
+          { id: 'nat', label: 'Een relatief jongere bevolking met hogere natuurlijke aanwas in delen van het zuiden en zuidwesten.', correct: true },
+          { id: 'rail', label: 'De allereerste aanleg van spoorwegen over de Appalachen richting Ohio.', correct: false },
+          { id: 'coal', label: 'Grote uitbreiding van klassieke steenkoolmijnen en hoogovens rond Detroit en Buffalo.', correct: false }
+        ],
+        okText: 'Sterk geredeneerd! Binnenlandse migratie, internationale immigratie én hogere natuurlijke aanwas versterken elkaar alle drie. Zo vermijd je monocausaal denken.',
+        badText: 'Nog niet helemaal de juiste 3. Tip: kies alleen ontwikkelingen van ná 1950 die het zuiden en zuidwesten laten groeien (migratie, immigratie en bevolkingsopbouw).'
+      },
+      {
+        id: 't4',
+        type: 'map-click',
+        title: '4. Trekkracht in de Sunbelt na 1950',
+        prompt: 'Klik op een Sunbelt-staat in het zuiden of zuidwesten die sinds 1970 een sterke bevolkingsgroei (minimaal +100%) heeft doorgemaakt.',
+        year: 2020,
+        accept: (fips, st) => st.region === 'sunbelt' && st.growth1970 >= 100,
+        okText: (st) => `Goed gekozen (${st.name}: +${st.growth1970}% sinds 1970)! Zonnige groeistaten als Texas, Florida, Arizona, Nevada, Georgia en North Carolina trekken het zwaartepunt krachtig naar het zuidwesten.`,
+        badText: (st) => {
+          if (st.region === 'sunbelt') {
+            return `${st.name} hoort wel bij de Sunbelt, maar groeide sinds 1970 met +${st.growth1970}% (minder dan 100%). Zoek een Sunbelt-staat die harder groeide, zoals Texas, Florida, Arizona, Nevada, Georgia of Noord-Carolina.`;
+          }
+          return `${st.name} hoort niet bij de Sunbelt. Kijk naar de zuidelijke en zuidwestelijke staten van Florida tot Californië en Nevada.`;
+        }
+      }
+    ];
+
+    // Quiz (6 vragen: 2 Kennis, 2 Inzicht, 2 Toepassing/transfer; exact 3 opties, geen altijd/nooit of dubbele ontkenning)
+    const QUIZ_QUESTIONS = [
+      {
+        level: 'Kennis',
+        q: 'Wat wordt bedoeld met het demografisch zwaartepunt van de Verenigde Staten?',
+        options: [
+          'Het geografische middelpunt van het landoppervlak zonder rekening te houden met inwoners.',
+          'Het evenwichtspunt waarop een platte kaart van de VS in balans blijft als elke inwoner even zwaar woog.',
+          'De grootste agglomeratie van het land waar op dat moment het hoogste inwonertal woont.'
+        ],
+        correct: 1,
+        ok: 'Klopt! Elke inwoner telt als een gelijk gewichtje op de kaart. Verhuizen veel mensen naar het zuidwesten, dan verschuift het evenwichtspunt die kant op.',
+        wrong: 'Je haalt hier het bevolkingsevenwicht door elkaar met het landoppervlak of één grote stad. Alleen bij het evenwichtspunt telt elke inwoner in de hele VS even zwaar mee.',
+        solo: 'Volledige redenering: Inwoners spreiden zich ongelijk over de VS → weeg elke inwoner even zwaar → het balanspunt verschuift mee met bevolkingsgroei en migratie.'
+      },
+      {
+        level: 'Kennis',
+        q: 'Welke combinatie bestaat uitsluitend uit kenmerkende pushfactoren van de Snowbelt (Rustbelt)?',
+        options: [
+          'Strenge winters, fabriekssluitingen in zware industrie en relatief hoge belastingkosten.',
+          'Zonnige winters, groeiende hightech-sector en grote beschikbaarheid van nieuwbouwgrond.',
+          'Minder vakbondsmacht, watertekort in rivieren en snelle opkomst van airconditioning.'
+        ],
+        correct: 0,
+        ok: 'Helemaal goed! Koude winters, verlies van oude zware industrie en hoge kosten duwen bewoners en bedrijven weg uit het noordoosten en rond de Grote Meren.',
+        wrong: 'Een pushfactor is een reden om ergens te vertrekken uit het herkomstgebied. Opties met zonnige winters, hightech of airco horen juist bij de Sunbelt.',
+        solo: 'Volledige redenering: Oude industrie krimpt + strenge winters/hoge kosten → minder banen en hogere lasten (push) → inwoners en bedrijven vertrekken.'
+      },
+      {
+        level: 'Inzicht',
+        q: 'Waarom maakte de route van het zwaartepunt pas ná ongeveer 1950 een duidelijke knik naar het zuidwesten?',
+        options: [
+          'Doordat spoorwegen naar de westkust pas na 1950 in gebruik werden genomen.',
+          'Doordat airco, binnenlandse migratie, immigratie uit Latijns-Amerika/Azië en hogere aanwas toen samenvielen.',
+          'Doordat het noordoosten van de VS na 1950 plotseling een veel kouder poolklimaat kreeg.'
+        ],
+        correct: 1,
+        ok: 'Precies! Meerdere oorzaken versterkten elkaar tegelijk: airco maakte het zuiden leefbaar, banen verhuisden, immigranten vestigden zich in het zuiden/zuidwesten en de bevolking was daar jonger.',
+        wrong: 'Let op de tijdlijn én op meervoudige oorzaken. De transcontinentale spoorwegen bestonden al rond 1869 en het klimaat veranderde in 1950 niet opeens in een poolklimaat.',
+        solo: 'Volledige redenering: Opkomst airco + gunstig vestigingsklimaat → binnenlandse migratie ↑ + immigratie ↑ + hogere natuurlijke aanwas → duidelijke knik naar het zuidwesten.'
+      },
+      {
+        level: 'Inzicht',
+        q: 'Een leerling vergelijkt de choropleet ‘Bevolkingsgroei (%) sinds 1970’ met ‘Gem. januaritemperatuur (°C)’ en ziet veel warme staten hard groeien. Welke conclusie is geografisch het zuiverst?',
+        options: [
+          'Een hogere januaritemperatuur verklaart op zichzelf volledig waarom staten harder groeien.',
+          'De kaart toont een samenvallend patroon; voor de verklaring zijn ook economie, belastingen en immigratie nodig.',
+          'Relatieve groeicijfers zijn ongeschikt om staten van ongelijke oppervlakte te vergelijken.'
+        ],
+        correct: 1,
+        ok: 'Uitstekend kaartinzicht! Samenvallende kaartpatronen bewijzen nog geen oorzakelijk verband. Je moet externe kennis over push- en pullfactoren toevoegen.',
+        wrong: 'Pas op voor twee valkuilen: (1) kaarten tonen correlatie, geen oorzaak, en (2) relatieve cijfers (%) zijn juist wél geschikt om grote en kleine staten eerlijk te vergelijken.',
+        solo: 'Volledige redenering: Warme staten groeien vaak snel (patroon) → dat bewijst nog geen enkele oorzaak → combineer klimaat met banengroei, airco, belastingklimaat en immigratie.'
+      },
+      {
+        level: 'Toepassing',
+        q: 'Een Amerikaans softwarebedrijf verplaatst zijn hoofdkantoor van Cleveland (Ohio) naar Austin (Texas). Welke redenering past het best bij deze keuze?',
+        options: [
+          'Cleveland biedt lagere belastingen en minder vakbondsmacht dan snelgroeiende steden in Texas.',
+          'Austin combineert lagere bedrijfskosten en minder vakbondsmacht met een jonge, hoogopgeleide beroepsbevolking.',
+          'In Austin zijn vrijwel geen files of stijgende huizenprijzen doordat de stad nauwelijks groeit.'
+        ],
+        correct: 1,
+        ok: 'Sterk toegepast! Je verbindt het gunstige vestigingsklimaat van Texas rechtstreeks aan de aantrekkingskracht op moderne hightech-bedrijven en jong talent.',
+        wrong: 'Kijk goed naar de kenmerken van beide regio’s: Cleveland ligt in de Rustbelt met hogere lasten, terwijl snelgroeiend Austin juist wél te maken heeft met files en duurdere woningen.',
+        solo: 'Volledige redenering: Oude industrieregio (hoge kosten) → verhuizing naar Sunbelt (lagere belasting, minder vakbondsmacht, universiteit & talent) → snelle groei met nieuwe knelpunten.'
+      },
+      {
+        level: 'Toepassing',
+        q: 'Een stadsbestuur in een snelgroeiende woestijnstad in Arizona verwacht de komende 20 jaar nog 400.000 nieuwe inwoners. Welke maatregel past het best bij de schaduwkanten van de Sunbelt?',
+        options: [
+          'Vooral nieuwe zwembaden en grasvelden aanleggen om het woestijnklimaat koeler te laten lijken.',
+          'Investeren in waterbesparing, schaduwrijk openbaar vervoer en compacter bouwen tegen urban sprawl.',
+          'Alle nieuwbouw verplaatsen naar de oevers van de Coloradorivier zodat het water dichterbij is.'
+        ],
+        correct: 1,
+        ok: 'Heel goed! Zo pak je zowel waterschaarste, extreme hitte als urban sprawl en autoverkeer tegelijk aan.',
+        wrong: 'Snelle groei in een droge Sunbelt-stad vraagt om zuinig watergebruik en beperking van eindeloze buitenwijken, niet om meer waterverbruik of bouwen in kwetsbare rivierzones.',
+        solo: 'Volledige redenering: Snelle groei + woestijnklimaat → risico op watertekort, hitte en urban sprawl → planning gericht op waterbesparing, compacte wijken en openbaar vervoer.'
+      }
+    ];
+
+    /* ======================================================================
+       2. INGEBEDDE FALLBACK-GEOMETRIE (48 aaneengesloten staten + DC)
+          Zorgt dat de kaart direct (0 ms) en offline scherp zichtbaar is.
+          Zodra us-atlas 10m via CDN laadt, wordt deze naadloos verfijnd.
+       ====================================================================== */
+    const FALLBACK_STATES = {
+      '53': [[-124.7,48.4],[-123.3,48.2],[-122.7,49.0],[-117.0,49.0],[-117.0,46.0],[-119.0,46.0],[-121.0,45.6],[-124.0,46.2],[-124.7,48.4]],
+      '41': [[-124.0,46.2],[-121.0,45.6],[-119.0,46.0],[-117.0,46.0],[-116.5,44.5],[-117.0,42.0],[-124.2,42.0],[-124.5,43.5],[-124.0,46.2]],
+      '06': [[-124.2,42.0],[-120.0,42.0],[-120.0,39.0],[-114.6,35.0],[-114.7,32.7],[-117.1,32.5],[-118.4,34.0],[-120.6,34.5],[-122.4,37.8],[-123.8,39.5],[-124.2,42.0]],
+      '16': [[-117.0,49.0],[-116.0,49.0],[-116.0,47.5],[-114.5,45.5],[-113.0,44.5],[-111.0,44.5],[-111.0,42.0],[-117.0,42.0],[-116.5,44.5],[-117.0,46.0],[-117.0,49.0]],
+      '32': [[-120.0,42.0],[-114.0,42.0],[-114.0,37.0],[-114.6,35.0],[-120.0,39.0],[-120.0,42.0]],
+      '04': [[-114.6,35.0],[-114.0,37.0],[-109.0,37.0],[-109.0,31.3],[-111.1,31.3],[-114.7,32.7],[-114.6,35.0]],
+      '30': [[-116.0,49.0],[-104.0,49.0],[-104.0,45.0],[-111.0,45.0],[-111.0,44.5],[-113.0,44.5],[-114.5,45.5],[-116.0,47.5],[-116.0,49.0]],
+      '56': [[-111.0,45.0],[-104.0,45.0],[-104.0,41.0],[-111.0,41.0],[-111.0,45.0]],
+      '49': [[-114.0,42.0],[-111.0,42.0],[-111.0,41.0],[-109.0,41.0],[-109.0,37.0],[-114.0,37.0],[-114.0,42.0]],
+      '08': [[-109.0,41.0],[-102.0,41.0],[-102.0,37.0],[-109.0,37.0],[-109.0,41.0]],
+      '35': [[-109.0,37.0],[-103.0,37.0],[-103.0,32.0],[-106.6,31.8],[-108.2,31.3],[-109.0,31.3],[-109.0,37.0]],
+      '38': [[-104.0,49.0],[-97.2,49.0],[-96.6,45.9],[-104.0,45.9],[-104.0,49.0]],
+      '46': [[-104.0,45.9],[-96.6,45.9],[-96.4,43.0],[-104.0,43.0],[-104.0,45.9]],
+      '31': [[-104.0,43.0],[-96.4,43.0],[-95.3,40.0],[-102.0,40.0],[-102.0,41.0],[-104.0,41.0],[-104.0,43.0]],
+      '20': [[-102.0,40.0],[-94.6,40.0],[-94.6,37.0],[-102.0,37.0],[-102.0,40.0]],
+      '40': [[-103.0,37.0],[-94.6,37.0],[-94.4,33.6],[-96.5,33.9],[-99.0,34.4],[-100.0,34.5],[-100.0,36.5],[-103.0,36.5],[-103.0,37.0]],
+      '48': [[-103.0,36.5],[-100.0,36.5],[-100.0,34.5],[-99.0,34.4],[-96.5,33.9],[-94.0,33.6],[-93.8,29.7],[-95.2,28.8],[-97.2,26.0],[-99.4,27.2],[-101.2,29.6],[-103.5,29.0],[-106.6,31.8],[-103.0,32.0],[-103.0,36.5]],
+      '27': [[-97.2,49.0],[-95.1,49.0],[-89.5,48.0],[-92.0,46.7],[-92.8,45.0],[-91.2,43.5],[-96.4,43.5],[-96.6,45.9],[-97.2,49.0]],
+      '19': [[-96.4,43.5],[-91.2,43.5],[-90.2,42.0],[-91.4,40.4],[-95.3,40.6],[-96.4,43.0],[-96.4,43.5]],
+      '29': [[-95.3,40.6],[-91.4,40.4],[-90.2,38.8],[-89.2,37.0],[-89.5,36.0],[-90.2,36.5],[-94.6,36.5],[-94.6,40.0],[-95.3,40.6]],
+      '05': [[-94.6,36.5],[-90.2,36.5],[-89.7,35.9],[-91.1,33.0],[-94.0,33.0],[-94.4,33.6],[-94.6,36.5]],
+      '22': [[-94.0,33.0],[-91.1,33.0],[-91.3,31.0],[-89.8,30.2],[-88.9,29.2],[-90.5,29.2],[-92.5,29.6],[-93.8,29.7],[-94.0,33.0]],
+      '55': [[-92.0,46.7],[-90.6,46.6],[-87.8,45.2],[-87.0,45.0],[-87.7,42.5],[-90.6,42.5],[-91.2,43.5],[-92.8,45.0],[-92.0,46.7]],
+      '17': [[-90.6,42.5],[-87.7,42.5],[-87.5,37.9],[-89.2,37.0],[-90.2,38.8],[-91.4,40.4],[-90.2,42.0],[-90.6,42.5]],
+      '26': [[-90.4,46.5],[-88.5,47.0],[-84.5,46.3],[-84.8,45.8],[-83.4,45.0],[-82.4,43.0],[-83.4,41.7],[-86.8,41.7],[-86.4,43.8],[-85.2,45.8],[-87.5,45.2],[-90.4,46.5]],
+      '18': [[-87.5,41.7],[-84.8,41.7],[-84.8,39.1],[-86.0,38.2],[-87.5,37.9],[-87.5,41.7]],
+      '21': [[-89.2,37.0],[-87.5,37.9],[-86.0,38.2],[-84.8,39.1],[-82.6,38.5],[-82.0,37.5],[-83.6,36.6],[-89.2,36.5],[-89.2,37.0]],
+      '47': [[-89.7,35.9],[-89.2,36.5],[-83.6,36.6],[-81.6,36.6],[-84.3,35.0],[-90.1,35.0],[-89.7,35.9]],
+      '28': [[-91.1,33.0],[-90.1,35.0],[-88.1,35.0],[-88.5,30.3],[-89.8,30.2],[-91.3,31.0],[-91.1,33.0]],
+      '01': [[-88.1,35.0],[-85.6,35.0],[-84.9,32.3],[-85.0,31.0],[-87.5,30.9],[-88.5,30.3],[-88.1,35.0]],
+      '13': [[-85.6,35.0],[-83.1,35.0],[-81.1,32.0],[-81.4,30.7],[-84.9,30.7],[-85.0,31.0],[-84.9,32.3],[-85.6,35.0]],
+      '12': [[-87.5,30.9],[-84.9,30.7],[-81.4,30.7],[-80.1,26.8],[-80.3,25.2],[-81.8,26.2],[-82.8,28.5],[-84.5,30.0],[-87.5,30.2],[-87.5,30.9]],
+      '39': [[-84.8,41.7],[-80.5,42.0],[-80.5,40.6],[-81.6,39.2],[-82.6,38.5],[-84.8,39.1],[-84.8,41.7]],
+      '54': [[-82.6,38.5],[-81.6,39.2],[-80.5,40.6],[-79.5,39.7],[-77.8,39.3],[-79.7,38.5],[-81.6,37.2],[-82.0,37.5],[-82.6,38.5]],
+      '51': [[-83.6,36.6],[-81.6,37.2],[-79.7,38.5],[-77.8,39.3],[-76.9,38.4],[-76.0,37.0],[-75.9,36.6],[-81.6,36.6],[-83.6,36.6]],
+      '37': [[-84.3,35.0],[-81.6,36.6],[-75.9,36.6],[-75.5,35.2],[-77.8,33.9],[-79.0,34.8],[-83.1,35.0],[-84.3,35.0]],
+      '45': [[-83.1,35.0],[-79.0,34.8],[-78.5,33.9],[-81.1,32.0],[-83.1,35.0]],
+      '42': [[-80.5,42.0],[-75.1,42.0],[-74.7,41.0],[-75.4,39.7],[-80.5,39.7],[-80.5,42.0]],
+      '24': [[-79.5,39.7],[-75.7,39.7],[-75.1,38.4],[-76.3,38.0],[-77.8,39.3],[-79.5,39.7]],
+      '10': [[-75.7,39.7],[-75.4,39.7],[-75.1,38.4],[-75.7,38.5],[-75.7,39.7]],
+      '11': [[-77.12,38.94],[-76.91,38.90],[-77.04,38.79],[-77.12,38.94]],
+      '34': [[-75.1,41.4],[-73.9,41.0],[-74.1,39.5],[-74.9,38.9],[-75.5,39.6],[-74.7,41.0],[-75.1,41.4]],
+      '36': [[-79.7,42.9],[-76.2,43.5],[-74.7,45.0],[-73.3,45.0],[-73.5,41.2],[-74.0,40.6],[-71.9,41.0],[-73.7,41.0],[-74.7,41.0],[-75.1,42.0],[-79.7,42.2],[-79.7,42.9]],
+      '09': [[-73.7,42.0],[-71.8,42.0],[-71.8,41.3],[-73.7,41.0],[-73.7,42.0]],
+      '44': [[-71.8,42.0],[-71.1,42.0],[-71.1,41.5],[-71.8,41.3],[-71.8,42.0]],
+      '25': [[-73.5,42.7],[-70.8,42.9],[-70.0,41.8],[-71.1,41.5],[-71.8,42.0],[-73.5,42.0],[-73.5,42.7]],
+      '50': [[-73.3,45.0],[-71.5,45.0],[-72.5,42.7],[-73.3,42.7],[-73.3,45.0]],
+      '33': [[-71.5,45.0],[-71.0,45.2],[-70.8,42.9],[-72.5,42.7],[-71.5,45.0]],
+      '23': [[-71.0,45.2],[-69.2,47.4],[-67.8,47.0],[-67.0,44.8],[-70.8,43.1],[-71.0,45.2]]
+    };
+
+    const GREAT_LAKES = [
+      [[-92.1,46.8],[-91.3,47.6],[-89.5,48.0],[-87.2,48.8],[-85.0,47.9],[-84.5,46.5],[-86.8,46.4],[-88.5,46.9],[-90.6,46.7],[-92.1,46.8]],
+      [[-87.6,41.6],[-87.9,43.0],[-87.7,44.8],[-86.7,45.8],[-85.1,45.9],[-84.8,45.7],[-85.6,44.8],[-86.3,43.8],[-86.5,42.3],[-87.2,41.6],[-87.6,41.6]],
+      [[-84.5,46.0],[-83.0,46.2],[-81.5,45.8],[-80.2,45.0],[-81.4,44.4],[-81.8,43.4],[-82.4,42.9],[-82.7,43.9],[-83.9,43.6],[-83.4,44.6],[-84.1,45.6],[-84.5,46.0]],
+      [[-83.4,41.7],[-82.5,42.1],[-80.8,42.6],[-79.0,42.9],[-79.3,42.5],[-80.5,42.1],[-82.2,41.4],[-83.2,41.5],[-83.4,41.7]],
+      [[-79.8,43.3],[-79.0,43.8],[-77.2,44.0],[-76.1,44.2],[-76.1,43.5],[-77.5,43.2],[-79.2,43.2],[-79.8,43.3]]
+    ];
+
+    /* ======================================================================
+       3. PROJECTIE — EXACT ALBERS EQUAL-AREA CONIC (D3 + pure-JS fallback)
+       ====================================================================== */
+    const MAP_W = 860;
+    const MAP_H = 520;
+    const PROJ_PARAMS = {
+      phi1: 29.5,
+      phi2: 45.5,
+      lon0: -96.0,
+      lat0: 38.2,
+      scale: 910,
+      tx: 432,
+      ty: 276
+    };
+
+    function makeAlbersFallback(p) {
+      const rad = Math.PI / 180;
+      const p1 = p.phi1 * rad;
+      const p2 = p.phi2 * rad;
+      const p0 = p.lat0 * rad;
+      const l0 = p.lon0 * rad;
+      const n = 0.5 * (Math.sin(p1) + Math.sin(p2));
+      const C = Math.cos(p1) * Math.cos(p1) + 2 * n * Math.sin(p1);
+      const rho0 = Math.sqrt(C - 2 * n * Math.sin(p0)) / n;
+
+      function project(lonDeg, latDeg) {
+        const phi = latDeg * rad;
+        const theta = n * (lonDeg * rad - l0);
+        const inside = Math.max(0, C - 2 * n * Math.sin(phi));
+        const rho = Math.sqrt(inside) / n;
+        const x = p.tx + p.scale * rho * Math.sin(theta);
+        const y = p.ty - p.scale * (rho0 - rho * Math.cos(theta));
+        return [x, y];
+      }
+
+      function invert(x, y) {
+        const dx = (x - p.tx) / p.scale;
+        const dy = rho0 - (p.ty - y) / p.scale;
+        const rho = Math.sqrt(dx * dx + dy * dy);
+        const theta = Math.atan2(dx, dy);
+        const sinPhi = Math.max(-1, Math.min(1, (C - rho * rho * n * n) / (2 * n)));
+        const lat = Math.asin(sinPhi) / rad;
+        const lon = (l0 + theta / n) / rad;
+        return [lon, lat];
+      }
+
+      return { pt: project, invert, pathGen: null };
+    }
+
+    const FALLBACK_PROJ = makeAlbersFallback(PROJ_PARAMS);
+
+    function getActiveProjector() {
+      if (window.d3 && typeof window.d3.geoAlbers === 'function') {
+        const d3p = window.d3.geoAlbers()
+          .parallels([PROJ_PARAMS.phi1, PROJ_PARAMS.phi2])
+          .rotate([-PROJ_PARAMS.lon0, 0])
+          .center([0, PROJ_PARAMS.lat0])
+          .scale(PROJ_PARAMS.scale)
+          .translate([PROJ_PARAMS.tx, PROJ_PARAMS.ty]);
+        return {
+          pt: (lon, lat) => d3p([lon, lat]) || [-999, -999],
+          invert: (x, y) => (typeof d3p.invert === 'function' ? d3p.invert([x, y]) : FALLBACK_PROJ.invert(x, y)),
+          pathGen: window.d3.geoPath().projection(d3p)
+        };
+      }
+      return FALLBACK_PROJ;
+    }
+
+    function ringToPath(coords, proj) {
+      let d = '';
+      for (let i = 0; i < coords.length; i++) {
+        const [x, y] = proj.pt(coords[i][0], coords[i][1]);
+        if (!isFinite(x) || !isFinite(y)) continue;
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      return d + 'Z';
+    }
+
+    function haversineKm(lon1, lat1, lon2, lat2) {
+      const R = 6371;
+      const rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad;
+      const dLon = (lon2 - lon1) * rad;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function formatCoord(lon, lat) {
+      return `${lat.toFixed(1).replace('.', ',')}°N, ${Math.abs(lon).toFixed(1).replace('.', ',')}°W`;
+    }
+
+    function interpolateCentroid(year) {
+      const y = Math.max(1790, Math.min(2020, year));
+      if (y <= CENTROIDS[0].year) return { ...CENTROIDS[0], year: y };
+      if (y >= CENTROIDS[CENTROIDS.length - 1].year) return { ...CENTROIDS[CENTROIDS.length - 1], year: y };
+      for (let i = 0; i < CENTROIDS.length - 1; i++) {
+        const a = CENTROIDS[i];
+        const b = CENTROIDS[i + 1];
+        if (y >= a.year && y <= b.year) {
+          const t = (y - a.year) / (b.year - a.year);
+          return {
+            year: Math.round(y),
+            lon: a.lon + (b.lon - a.lon) * t,
+            lat: a.lat + (b.lat - a.lat) * t,
+            loc: t < 0.5 ? a.loc : b.loc,
+            sunShare: Math.round(a.sunShare + (b.sunShare - a.sunShare) * t)
+          };
+        }
+      }
+      return { ...CENTROIDS[CENTROIDS.length - 1] };
+    }
+
+    /* ======================================================================
+       4. APPLICATIESTATUS
+       ====================================================================== */
+    const state = {
+      mode: 'discover',        // 'discover' | 'practice'
+      subTab: 'sort',          // 'sort' | 'investigate' | 'quiz'
+      labels: true,
+      savedLabelsBeforeTask: null,
+
+      layers: {
+        regions: true,
+        flows: true,
+        centroid: true
+      },
+      compare: 'none',         // 'none' | 'growth' | 'temp'
+      year: 2020,
+      playing: false,
+      playRaf: null,
+      lastTick: 0,
+
+      selectedCity: 'detroit',
+
+      // Instapvraag
+      instapRevealed: false,
+      instapGuessLonLat: null,
+      instapGuessDir: null,
+
+      // GeoJSON geladen van us-atlas 10m
+      usFeatures: null,
+      geoSource: 'fallback',
+
+      // Push & Pull sorteerder
+      sortIdx: 0,
+      sortAnswers: {},         // cardId -> { chosen, firstTryCorrect }
+      sortLastFeedback: null,
+
+      // Zwaartepunt-onderzoek
+      taskIdx: 0,
+      taskDone: {},            // taskId -> true
+      taskFeedback: {},        // taskId -> { ok, text }
+      taskHighlightFips: null,
+      taskHighlightOk: false,
+      taskMultiPicked: {},
+
+      // Quiz
+      quizIdx: 0,
+      quizAnswers: {},         // qIdx -> optionIdx
+      quizFinished: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    /* ======================================================================
+       5. KLEURSCHALEN (kleurblindvriendelijk, altijd relatieve cijfers)
+       ====================================================================== */
+    function getGrowthColor(g) {
+      if (g < 25)  return '#eef1f3';
+      if (g < 50)  return '#d3e1dc';
+      if (g < 90)  return '#9dc1b2';
+      if (g < 150) return '#568c78';
+      return '#1f4539';
+    }
+
+    function getJanTempColor(t) {
+      if (t <= -6) return '#3b6e8c';
+      if (t <= -1) return '#8eb6cb';
+      if (t <= 4)  return '#efe7d4';
+      if (t <= 9)  return '#f2be6b';
+      return '#d97706';
+    }
+
+    function getStateFill(st) {
+      if (state.compare === 'growth') return getGrowthColor(st.growth1970);
+      if (state.compare === 'temp')   return getJanTempColor(st.janTemp);
+      if (!state.layers.regions)      return '#f6f3ec';
+      if (st.region === 'snowbelt')   return '#dce8f0';
+      if (st.region === 'sunbelt')    return '#f7e2be';
+      return '#ede8dc';
+    }
+
+    function getStateStroke(st) {
+      if (state.compare !== 'none') return 'rgba(22, 37, 33, 0.36)';
+      if (!state.layers.regions)    return 'rgba(22, 37, 33, 0.25)';
+      if (st.region === 'snowbelt') return '#3b6e8c';
+      if (st.region === 'sunbelt')  return '#c77a14';
+      return '#b9b19f';
+    }
+
+    /* ======================================================================
+       6. KAART RENDEREN (SVG + 4 verplichte kaartelementen)
+       ====================================================================== */
+    function getMapTitle() {
+      if (state.compare === 'growth') return 'VS: Bevolkingsgroei per staat (% sinds 1970)';
+      if (state.compare === 'temp')   return 'VS: Gemiddelde januaritemperatuur (°C)';
+      if (state.layers.regions && state.layers.centroid) return 'VS: Snowbelt, Sunbelt & demografisch zwaartepunt';
+      if (state.layers.regions && state.layers.flows)    return 'VS: Snowbelt, Sunbelt & binnenlandse migratiestromen';
+      if (state.layers.centroid) return 'VS: Verschuiving van het demografisch zwaartepunt';
+      if (state.layers.flows)    return 'VS: Binnenlandse migratiestromen (1950–2020)';
+      return 'Verenigde Staten: 48 aaneengesloten staten';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function buildLegendSvg() {
+      const items = [];
+      if (state.compare === 'growth') {
+        items.push({ kind: 'title', text: 'Groei sinds 1970 (%)' });
+        items.push({ kind: 'swatch', color: '#eef1f3', label: '< 25%' });
+        items.push({ kind: 'swatch', color: '#d3e1dc', label: '25 – 49%' });
+        items.push({ kind: 'swatch', color: '#9dc1b2', label: '50 – 89%' });
+        items.push({ kind: 'swatch', color: '#568c78', label: '90 – 149%' });
+        items.push({ kind: 'swatch', color: '#1f4539', label: '≥ 150%' });
+      } else if (state.compare === 'temp') {
+        items.push({ kind: 'title', text: 'Gem. januari (°C)' });
+        items.push({ kind: 'swatch', color: '#3b6e8c', label: '≤ -6 °C' });
+        items.push({ kind: 'swatch', color: '#8eb6cb', label: '-5 tot -1 °C' });
+        items.push({ kind: 'swatch', color: '#efe7d4', label: '0 tot 4 °C' });
+        items.push({ kind: 'swatch', color: '#f2be6b', label: '5 tot 9 °C' });
+        items.push({ kind: 'swatch', color: '#d97706', label: '≥ 10 °C' });
+      } else if (state.layers.regions) {
+        items.push({ kind: 'title', text: 'Regio’s & thema’s' });
+        items.push({ kind: 'swatch', color: '#dce8f0', stroke: '#3b6e8c', label: 'Snowbelt' });
+        items.push({ kind: 'hatch',  color: '#dce8f0', stroke: '#3b6e8c', label: 'Rustbelt-kern' });
+        items.push({ kind: 'swatch', color: '#f7e2be', stroke: '#d97706', label: 'Sunbelt' });
+        items.push({ kind: 'swatch', color: '#ede8dc', stroke: '#b9b19f', label: 'Overgangsstaat' });
+      } else {
+        items.push({ kind: 'title', text: 'Legenda' });
+      }
+
+      if (state.layers.flows) {
+        items.push({ kind: 'arrow', label: 'Migratiestroom' });
+      }
+      if (state.layers.centroid) {
+        items.push({ kind: 'dot', color: '#fbbf24', label: 'Zwaartepunt' });
+        items.push({ kind: 'kink', label: 'Knikpunt 1950' });
+      }
+
+      const rowH = 15;
+      const boxW = 148;
+      const boxH = 12 + items.length * rowH;
+      const x0 = 14;
+      const y0 = MAP_H - boxH - 12;
+
+      let inner = `<rect x="${x0}" y="${y0}" width="${boxW}" height="${boxH}" rx="10" fill="rgba(252,250,245,0.95)" stroke="rgba(22,39,34,0.2)" stroke-width="1" />`;
+      items.forEach((it, idx) => {
+        const y = y0 + 16 + idx * rowH;
+        if (it.kind === 'title') {
+          inner += `<text x="${x0 + 10}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" font-weight="700" fill="#162521">${escapeHtml(it.text)}</text>`;
+        } else if (it.kind === 'swatch') {
+          inner += `<rect x="${x0 + 10}" y="${y - 8}" width="12" height="9" rx="2" fill="${it.color}" stroke="${it.stroke || 'rgba(22,37,33,0.35)'}" stroke-width="0.9" />`;
+          inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
+        } else if (it.kind === 'hatch') {
+          inner += `<rect x="${x0 + 10}" y="${y - 8}" width="12" height="9" rx="2" fill="#dce8f0" stroke="#3b6e8c" stroke-width="0.9" />`;
+          inner += `<rect x="${x0 + 10}" y="${y - 8}" width="12" height="9" rx="2" fill="url(#rustHatch)" />`;
+          inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
+        } else if (it.kind === 'arrow') {
+          inner += `<line x1="${x0 + 9}" y1="${y - 3.5}" x2="${x0 + 22}" y2="${y - 3.5}" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" />`;
+          inner += `<polygon points="${x0 + 23},${y - 3.5} ${x0 + 19},${y - 6.3} ${x0 + 19},${y - 0.7}" fill="#b45309" />`;
+          inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
+        } else if (it.kind === 'dot') {
+          inner += `<circle cx="${x0 + 16}" cy="${y - 3.5}" r="4.5" fill="${it.color}" stroke="#162521" stroke-width="1.3" />`;
+          inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
+        } else if (it.kind === 'kink') {
+          inner += `<polygon points="${x0 + 16},${y - 8} ${x0 + 20.5},${y - 3.5} ${x0 + 16},${y + 1} ${x0 + 11.5},${y - 3.5}" fill="#1f4539" stroke="#ffffff" stroke-width="1" />`;
+          inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
+        }
+      });
+      return inner;
+    }
+
+    function buildScaleBarSvg(proj) {
+      // Bereken exacte breedte van 1000 km op 38° NB rond -96° WL
+      const pA = proj.pt(-101.7, 38.0);
+      const pB = proj.pt(-90.3, 38.0);
+      const distKm = haversineKm(-101.7, 38.0, -90.3, 38.0);
+      const pxPerKm = Math.hypot(pB[0] - pA[0], pB[1] - pA[1]) / distKm;
+      const w1000 = Math.max(85, Math.min(200, pxPerKm * 1000));
+      const w500 = w1000 / 2;
+
+      const x0 = 176;
+      const y0 = MAP_H - 38;
+      return `
+        <g transform="translate(${x0},${y0})" aria-label="Schaalbalk 0 tot 1000 kilometer">
+          <rect x="-8" y="-13" width="${(w1000 + 28).toFixed(1)}" height="36" rx="8" fill="rgba(252,250,245,0.92)" stroke="rgba(22,39,34,0.18)" stroke-width="1" />
+          <text x="0" y="-2" font-family="IBM Plex Mono, monospace" font-size="8.4" font-weight="600" fill="#485c56">SCHAAL</text>
+          <rect x="0" y="3" width="${w500.toFixed(1)}" height="6" fill="#1f4539" stroke="#162521" stroke-width="0.7" />
+          <rect x="${w500.toFixed(1)}" y="3" width="${w500.toFixed(1)}" height="6" fill="#fcfaf5" stroke="#162521" stroke-width="0.7" />
+          <text x="0" y="18" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">0</text>
+          <text x="${w500.toFixed(1)}" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">500</text>
+          <text x="${w1000.toFixed(1)}" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">1000 km</text>
+        </g>
+      `;
+    }
+
+    function buildNorthArrowSvg() {
+      const cx = MAP_W - 34;
+      const cy = 38;
+      return `
+        <g transform="translate(${cx},${cy})" aria-label="Noordpijl">
+          <circle cx="0" cy="0" r="20" fill="rgba(252,250,245,0.94)" stroke="rgba(22,39,34,0.2)" stroke-width="1" />
+          <polygon points="0,-13 5,5 0,1.5" fill="#1f4539" />
+          <polygon points="0,-13 -5,5 0,1.5" fill="#9fb7ad" stroke="#1f4539" stroke-width="0.6" />
+          <text x="0" y="14.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="700" fill="#162521">N</text>
+        </g>
+      `;
+    }
+
+    function renderMap() {
+      const svg = $('usMapSvg');
+      if (!svg) return;
+      const proj = getActiveProjector();
+      const showLabels = state.labels;
+
+      const isPredictMode = (state.mode === 'discover' && !state.instapRevealed);
+      const isInvestigateClick = (
+        state.mode === 'practice' &&
+        state.subTab === 'investigate' &&
+        INVESTIGATE_TASKS[state.taskIdx] &&
+        INVESTIGATE_TASKS[state.taskIdx].type === 'map-click'
+      );
+
+      $('mapStage').classList.toggle('predict-active', isPredictMode || isInvestigateClick);
+
+      // Toon contextbanner of vergelijkingstip
+      const tipBanner = $('compareTipBanner');
+      const modeBanner = $('mapModeBanner');
+      if (isInvestigateClick) {
+        tipBanner.hidden = true;
+        modeBanner.hidden = false;
+        modeBanner.textContent = 'Opdracht actief: labels zijn tijdelijk verborgen — klik op de kaart';
+      } else if (isPredictMode) {
+        tipBanner.hidden = true;
+        modeBanner.hidden = false;
+        modeBanner.textContent = 'Instapvraag: klik waar jij denkt dat het evenwichtspunt in 1790 lag';
+      } else {
+        modeBanner.hidden = true;
+        tipBanner.hidden = (state.compare === 'none');
+      }
+
+      // ---- Defs ----
+      let html = `
+        <defs>
+          <pattern id="rustHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(36,80,106,0.22)" stroke-width="2" />
+          </pattern>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="rgba(22,39,34,0.28)" />
+          </filter>
+          <marker id="flowHead" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0.5 1.5 L 11 6 L 0.5 10.5 L 2.8 6 z" fill="#b45309" />
+          </marker>
+          <marker id="flowHeadHalo" viewBox="0 0 14 14" refX="10.2" refY="7" markerWidth="15.5" markerHeight="15.5" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0 0.8 L 13.5 7 L 0 13.2 L 2.8 7 z" fill="#ffffff" />
+          </marker>
+        </defs>
+      `;
+
+      // Rustig kader
+      html += `<rect x="4" y="4" width="${MAP_W - 8}" height="${MAP_H - 8}" rx="12" fill="none" stroke="rgba(22,39,34,0.12)" stroke-width="1" />`;
+
+      // Subtiele graadlijnen
+      html += `<g opacity="0.28" stroke="#6f93a3" stroke-width="0.6" stroke-dasharray="3,4" fill="none">`;
+      [30, 40].forEach((lat) => {
+        const pts = [];
+        for (let lon = -128; lon <= -64; lon += 4) pts.push(proj.pt(lon, lat));
+        html += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('')}" />`;
+      });
+      [-120, -110, -100, -90, -80, -70].forEach((lon) => {
+        const pts = [];
+        for (let lat = 23; lat <= 51; lat += 4) pts.push(proj.pt(lon, lat));
+        html += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('')}" />`;
+      });
+      html += `</g>`;
+
+      // ---- Staten ----
+      html += `<g id="statesLayer">`;
+      if (state.usFeatures && proj.pathGen) {
+        for (const feat of state.usFeatures) {
+          const fips = String(feat.id || '').padStart(2, '0');
+          const st = STATE_DATA[fips];
+          if (!st) continue;
+          const d = proj.pathGen(feat);
+          if (!d) continue;
+          const fill = getStateFill(st);
+          const stroke = getStateStroke(st);
+          const cls = ['state-path'];
+          if (state.taskHighlightFips === fips) cls.push(state.taskHighlightOk ? 'task-hit' : 'task-miss');
+          html += `<path class="${cls.join(' ')}" data-fips="${fips}" d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${st.code === 'DC' ? 0.9 : 1.05}" stroke-linejoin="round" />`;
+          if (st.rustCore && state.layers.regions && state.compare === 'none') {
+            html += `<path d="${d}" fill="url(#rustHatch)" pointer-events="none" />`;
+          }
+        }
+      } else {
+        for (const fips of Object.keys(FALLBACK_STATES)) {
+          const st = STATE_DATA[fips];
+          if (!st) continue;
+          const d = ringToPath(FALLBACK_STATES[fips], proj);
+          const fill = getStateFill(st);
+          const stroke = getStateStroke(st);
+          const cls = ['state-path'];
+          if (state.taskHighlightFips === fips) cls.push(state.taskHighlightOk ? 'task-hit' : 'task-miss');
+          html += `<path class="${cls.join(' ')}" data-fips="${fips}" d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.05" stroke-linejoin="round" />`;
+          if (st.rustCore && state.layers.regions && state.compare === 'none') {
+            html += `<path d="${d}" fill="url(#rustHatch)" pointer-events="none" />`;
+          }
+        }
+      }
+      html += `</g>`;
+
+      // Grote Meren
+      html += `<g pointer-events="none">`;
+      GREAT_LAKES.forEach((lake) => {
+        html += `<path d="${ringToPath(lake, proj)}" fill="#c8dfe8" stroke="#6c96a8" stroke-width="0.9" />`;
+      });
+      html += `</g>`;
+
+      // Oceaanlabels (subtiel, altijd binnen het kaartkader)
+      if (showLabels) {
+        const gOcean = [
+          { lines: ['GROTE', 'OCEAAN'], lon: -122.4, lat: 30.8, rot: 0 },
+          { text: 'ATLANTISCHE OCEAAN', lon: -70.6, lat: 32.8, rot: -48 },
+          { text: 'GOLF VAN MEXICO', lon: -90.4, lat: 25.4, rot: 0 }
+        ];
+        gOcean.forEach((o) => {
+          const [ox, oy] = proj.pt(o.lon, o.lat);
+          if (o.lines) {
+            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.6" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" pointer-events="none">`;
+            html += `<tspan x="${ox.toFixed(1)}" dy="0">${o.lines[0]}</tspan>`;
+            html += `<tspan x="${ox.toFixed(1)}" dy="10.5">${o.lines[1]}</tspan>`;
+            html += `</text>`;
+          } else {
+            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.6" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" transform="rotate(${o.rot} ${ox.toFixed(1)} ${oy.toFixed(1)})" pointer-events="none">${o.text}</text>`;
+          }
+        });
+      }
+
+      // ---- Binnenlandse migratiestromen (schalen mee na 1950) ----
+      if (state.layers.flows) {
+        const flowScale = state.year <= 1940
+          ? 0.22
+          : Math.min(1, 0.25 + ((state.year - 1940) / 70) * 0.75);
+        const flowOpacity = state.year <= 1940 ? 0.22 : Math.min(0.95, 0.35 + ((state.year - 1940) / 60) * 0.6);
+
+        html += `<g opacity="${flowOpacity.toFixed(2)}" pointer-events="none">`;
+        FLOW_ARROWS.forEach((f) => {
+          const p0 = proj.pt(f.from[0], f.from[1]);
+          const pc = proj.pt(f.ctrl[0], f.ctrl[1]);
+          const p1 = proj.pt(f.to[0], f.to[1]);
+          const w = f.weight * (0.65 + 0.35 * flowScale);
+          const d = `M${p0[0].toFixed(1)},${p0[1].toFixed(1)} Q${pc[0].toFixed(1)},${pc[1].toFixed(1)} ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`;
+          // Witte halo
+          html += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${(w + 3.2).toFixed(1)}" stroke-linecap="round" marker-end="url(#flowHeadHalo)" opacity="0.92" />`;
+          // Hoofdpijl
+          html += `<path d="${d}" fill="none" stroke="#b45309" stroke-width="${w.toFixed(1)}" stroke-linecap="round" marker-end="url(#flowHead)" />`;
+          // Subtiele geanimeerde stroomstreepjes (vanaf 1950)
+          if (state.year >= 1950) {
+            html += `<path class="flow-dash" d="${d}" fill="none" stroke="#fef3e2" stroke-width="${Math.max(1.2, w * 0.34).toFixed(1)}" stroke-dasharray="6,10" stroke-linecap="round" />`;
+          }
+        });
+        html += `</g>`;
+      }
+
+      // ---- Regio-labels op kaart ----
+      if (showLabels && state.layers.regions && state.compare === 'none') {
+        const [sx, sy] = proj.pt(-88.2, 44.6);
+        const [ux, uy] = proj.pt(-103.5, 32.6);
+        html += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12.2" font-weight="700" fill="#24506a" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke" pointer-events="none">Snowbelt / Rustbelt</text>`;
+        html += `<text x="${ux.toFixed(1)}" y="${uy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12.8" font-weight="700" fill="#9a4208" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke" pointer-events="none">Sunbelt</text>`;
+      }
+
+      // ---- Demografisch zwaartepuntspoor (1790–2020) ----
+      const hideFullTrailForInstap = (state.mode === 'discover' && !state.instapRevealed);
+      if (state.layers.centroid && !hideFullTrailForInstap) {
+        const ptsAll = CENTROIDS.map((c) => ({ ...c, xy: proj.pt(c.lon, c.lat) }));
+        const ptsActive = ptsAll.filter((c) => c.year <= state.year);
+        const cur = interpolateCentroid(state.year);
+        const curXY = proj.pt(cur.lon, cur.lat);
+
+        // Licht achterpad voor de volledige 1790–2020 route
+        const fullWest = ptsAll.filter((c) => c.year <= 1950);
+        const fullSW = ptsAll.filter((c) => c.year >= 1950);
+        html += `<g pointer-events="none">`;
+        html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
+        html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(31,69,57,0.34)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
+        html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
+        html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(180,83,9,0.36)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
+
+        // Actieve spoor tot huidig jaar
+        if (ptsActive.length >= 1) {
+          const wPts = ptsActive.filter((c) => c.year <= 1950);
+          if (state.year > 1790 && wPts.length >= 1) {
+            const endW = state.year <= 1950 ? curXY : ptsAll.find((c) => c.year === 1950).xy;
+            const dW = wPts.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('') + `L${endW[0].toFixed(1)},${endW[1].toFixed(1)}`;
+            html += `<path d="${dW}" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" />`;
+            html += `<path d="${dW}" fill="none" stroke="#1f4539" stroke-width="2.8" stroke-linecap="round" />`;
+          }
+          if (state.year > 1950) {
+            const swPts = ptsActive.filter((c) => c.year >= 1950);
+            const dSW = swPts.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('') + `L${curXY[0].toFixed(1)},${curXY[1].toFixed(1)}`;
+            html += `<path d="${dSW}" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round" />`;
+            html += `<path d="${dSW}" fill="none" stroke="#d97706" stroke-width="3.2" stroke-linecap="round" />`;
+          }
+        }
+
+        // Decenniumstipjes
+        ptsAll.forEach((c) => {
+          if (c.year === 1950 || c.year === 1790 || c.year === 2020) return;
+          const reached = c.year <= state.year;
+          html += `<circle cx="${c.xy[0].toFixed(1)}" cy="${c.xy[1].toFixed(1)}" r="${reached ? 2.4 : 1.7}" fill="${reached ? (c.year > 1950 ? '#d97706' : '#1f4539') : '#9aa6a2'}" stroke="#ffffff" stroke-width="0.9" />`;
+        });
+
+        // 1790 startmarker + label
+        const p1790 = ptsAll[0].xy;
+        html += `<circle cx="${p1790[0].toFixed(1)}" cy="${p1790[1].toFixed(1)}" r="4.2" fill="#1f4539" stroke="#ffffff" stroke-width="1.4" />`;
+        if (showLabels) {
+          html += `<text x="${(p1790[0] + 8).toFixed(1)}" y="${(p1790[1] + 4).toFixed(1)}" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">1790</text>`;
+        }
+
+        // 1950 knikpunt (diamant)
+        const p1950 = ptsAll.find((c) => c.year === 1950).xy;
+        html += `<polygon points="${p1950[0].toFixed(1)},${(p1950[1] - 6.5).toFixed(1)} ${(p1950[0] + 6.5).toFixed(1)},${p1950[1].toFixed(1)} ${p1950[0].toFixed(1)},${(p1950[1] + 6.5).toFixed(1)} ${(p1950[0] - 6.5).toFixed(1)},${p1950[1].toFixed(1)}" fill="#1f4539" stroke="#ffffff" stroke-width="1.5" />`;
+        if (showLabels) {
+          html += `<text x="${p1950[0].toFixed(1)}" y="${(p1950[1] - 11).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3.2" paint-order="stroke">1950 knikpunt</text>`;
+        }
+
+        // 2020 eindlabel (indien huidig jaar < 2020)
+        const p2020 = ptsAll[ptsAll.length - 1].xy;
+        if (showLabels && state.year < 2015) {
+          html += `<text x="${(p2020[0] - 8).toFixed(1)}" y="${(p2020[1] + 13).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#b45309" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">2020</text>`;
+        }
+
+        // Gouden actieve evenwichtspunt-marker
+        html += `<circle cx="${curXY[0].toFixed(1)}" cy="${curXY[1].toFixed(1)}" r="10.5" fill="rgba(217,119,6,0.22)" />`;
+        html += `<circle cx="${curXY[0].toFixed(1)}" cy="${curXY[1].toFixed(1)}" r="6.2" fill="#fbbf24" stroke="#162521" stroke-width="2" filter="url(#softShadow)" />`;
+        if (showLabels) {
+          const ly = state.year === 1950 ? curXY[1] + 19 : curXY[1] + 18;
+          html += `<text x="${curXY[0].toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${Math.round(state.year)}</text>`;
+        }
+        html += `</g>`;
+      }
+
+      // Leerling-voorspelling pin (Instapvraag)
+      if (state.instapGuessLonLat) {
+        const gp = proj.pt(state.instapGuessLonLat[0], state.instapGuessLonLat[1]);
+        html += `<g pointer-events="none">`;
+        html += `<circle cx="${gp[0].toFixed(1)}" cy="${gp[1].toFixed(1)}" r="9" fill="none" stroke="#1f4539" stroke-width="2" stroke-dasharray="3,2" />`;
+        html += `<circle cx="${gp[0].toFixed(1)}" cy="${gp[1].toFixed(1)}" r="3.6" fill="#1f4539" stroke="#ffffff" stroke-width="1.2" />`;
+        html += `<text x="${gp[0].toFixed(1)}" y="${(gp[1] - 12).toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.2" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">Jouw gok</text>`;
+        html += `</g>`;
+      }
+
+      // ---- 6 klikbare voorbeeldsteden ----
+      html += `<g id="citiesLayer">`;
+      CITIES.forEach((city) => {
+        const [cx, cy] = proj.pt(city.lon, city.lat);
+        const isActive = state.selectedCity === city.id;
+        const fill = city.region === 'snowbelt' ? '#24506a' : '#b45309';
+        const ring = city.region === 'snowbelt' ? '#3b6e8c' : '#d97706';
+        html += `<g class="city-marker ${isActive ? 'active' : ''}" data-city="${city.id}" role="button" tabindex="0" aria-label="Stad ${escapeHtml(city.name)} (${escapeHtml(city.state)})">`;
+        html += `<circle class="city-dot-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isActive ? 10 : 7.5}" fill="${ring}" opacity="${isActive ? '0.32' : '0.18'}" />`;
+        html += `<circle class="city-dot-core" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isActive ? 5.8 : 4.6}" fill="${fill}" stroke="#ffffff" stroke-width="1.8" />`;
+        if (showLabels) {
+          html += `<text x="${(cx + city.dx).toFixed(1)}" y="${(cy + city.dy).toFixed(1)}" text-anchor="${city.anchor}" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${escapeHtml(city.name)}</text>`;
+        }
+        html += `</g>`;
+      });
+      html += `</g>`;
+
+      // ---- 4 VERPLICHTE KAARTELEMENTEN ----
+      // 1. Titel (dynamisch)
+      const titleText = getMapTitle();
+      const titleW = Math.min(MAP_W - 96, Math.max(250, titleText.length * 6.9 + 34));
+      html += `<g pointer-events="none">`;
+      html += `<rect x="14" y="12" width="${titleW.toFixed(0)}" height="28" rx="9" fill="rgba(252,250,245,0.95)" stroke="rgba(22,39,34,0.18)" stroke-width="1" />`;
+      html += `<text x="26" y="30" font-family="Playfair Display, Georgia, serif" font-size="13.2" font-weight="700" fill="#162521">${escapeHtml(titleText)}</text>`;
+      html += `</g>`;
+
+      // 2. Legenda (dynamisch)
+      html += buildLegendSvg();
+
+      // 3. Schaalbalk (0 - 500 - 1000 km)
+      html += buildScaleBarSvg(proj);
+
+      // 4. Noordpijl
+      html += buildNorthArrowSvg();
+
+      svg.innerHTML = html;
+      attachMapInteractions(svg, proj);
+    }
+
+    function getSvgLonLat(svg, evt, proj) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const svgPt = pt.matrixTransform(ctm.inverse());
+      return proj.invert(svgPt.x, svgPt.y);
+    }
+
+    function attachMapInteractions(svg, proj) {
+      const tooltip = $('mapTooltip');
+      const stage = $('mapStage');
+
+      // Hover & klik op staten
+      svg.querySelectorAll('.state-path').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const fips = el.getAttribute('data-fips');
+          const st = STATE_DATA[fips];
+          if (!st || !tooltip) return;
+          const growthStr = st.growth1970 >= 0 ? `+${st.growth1970}%` : `${st.growth1970}%`;
+          const tempStr = `${st.janTemp > 0 ? '+' : ''}${st.janTemp} °C`;
+          tooltip.innerHTML = `
+            <strong>${escapeHtml(st.name)} (${st.code})</strong>
+            <div class="tt-row"><span>Regio</span><span class="tt-val">${escapeHtml(REGION_LABELS[st.region])}</span></div>
+            <div class="tt-row"><span>Groei sinds 1970</span><span class="tt-val">${growthStr}</span></div>
+            <div class="tt-row"><span>Gem. januari</span><span class="tt-val">${tempStr}</span></div>
+          `;
+          const rect = stage.getBoundingClientRect();
+          const tx = Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 12));
+          const ty = Math.min(rect.height - 92, Math.max(8, e.clientY - rect.top - 12));
+          tooltip.style.left = tx + 'px';
+          tooltip.style.top = ty + 'px';
+          tooltip.hidden = false;
+        });
+
+        el.addEventListener('pointerleave', () => {
+          if (tooltip) tooltip.hidden = true;
+        });
+
+        el.addEventListener('click', (e) => {
+          const fips = el.getAttribute('data-fips');
+          const st = STATE_DATA[fips];
+          const lonLat = getSvgLonLat(svg, e, proj);
+          if (!st || !lonLat) return;
+
+          // 1. Zwaartepunt-onderzoek klikopdracht
+          if (state.mode === 'practice' && state.subTab === 'investigate') {
+            const task = INVESTIGATE_TASKS[state.taskIdx];
+            if (task && task.type === 'map-click') {
+              handleInvestigateClick(task, fips, st, lonLat);
+              return;
+            }
+          }
+
+          // 2. Instapvraag voorspelling
+          if (state.mode === 'discover' && !state.instapRevealed) {
+            state.instapGuessLonLat = lonLat;
+            const fb = $('instapFeedback');
+            fb.className = 'feedback-box info';
+            fb.innerHTML = `Jouw gok staat op <strong>${escapeHtml(st.name)}</strong> (${formatCoord(lonLat[0], lonLat[1])}). Kies eventueel een richting en klik op <strong>Bekijk het antwoord</strong> om te vergelijken.`;
+            fb.hidden = false;
+            renderMap();
+          }
+        });
+      });
+
+      // Klikken & toetsenbord op voorbeeldsteden
+      svg.querySelectorAll('.city-marker').forEach((el) => {
+        const select = (e) => {
+          e.stopPropagation();
+          const cid = el.getAttribute('data-city');
+          state.selectedCity = cid;
+          if (state.mode !== 'discover') {
+            setMode('discover');
+          }
+          renderCityCard();
+          renderMap();
+        };
+        el.addEventListener('click', select);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            select(e);
+          }
+        });
+      });
+    }
+
+    /* ======================================================================
+       7. TIJDLIJN & 3 INDICATOREN
+       ====================================================================== */
+    function updateTimelineUI() {
+      const y = Math.round(state.year);
+      const cur = interpolateCentroid(y);
+      $('yearSlider').value = y;
+      $('yearReadout').textContent = y;
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const by = Number(btn.getAttribute('data-year'));
+        btn.setAttribute('aria-pressed', String(Math.abs(y - by) <= 2));
+      });
+
+      $('kpiLocation').textContent = `${y} · ${cur.loc} (${formatCoord(cur.lon, cur.lat)})`;
+      if (y <= 1795) {
+        $('kpiDirection').textContent = 'Start oostkust (MD)';
+      } else if (y < 1950) {
+        $('kpiDirection').textContent = 'Vooral westwaarts ←';
+      } else if (y === 1950) {
+        $('kpiDirection').textContent = 'Knikpunt west → zuidwest';
+      } else {
+        $('kpiDirection').textContent = 'Zuidwestwaarts ↙';
+      }
+      $('kpiSunShare').textContent = `~${cur.sunShare}%`;
+    }
+
+    function stopPlay() {
+      state.playing = false;
+      if (state.playRaf) {
+        cancelAnimationFrame(state.playRaf);
+        state.playRaf = null;
+      }
+      $('playBtn').setAttribute('aria-pressed', 'false');
+      $('playLabel').textContent = 'Afspelen';
+      $('playIcon').innerHTML = '<polygon points="6,4 20,12 6,20"></polygon>';
+    }
+
+    function startPlay() {
+      if (state.year >= 2020) state.year = 1790;
+      state.playing = true;
+      state.lastTick = performance.now();
+      $('playBtn').setAttribute('aria-pressed', 'true');
+      $('playLabel').textContent = 'Pauzeren';
+      $('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="0.6"></rect><rect x="14" y="4" width="4" height="16" rx="0.6"></rect>';
+
+      function step(now) {
+        if (!state.playing) return;
+        const dt = (now - state.lastTick) / 1000;
+        state.lastTick = now;
+        state.year += dt * 32; // ~7 sec voor 1790 -> 2020
+        if (state.year >= 2020) {
+          state.year = 2020;
+          updateTimelineUI();
+          renderMap();
+          stopPlay();
+          return;
+        }
+        updateTimelineUI();
+        renderMap();
+        state.playRaf = requestAnimationFrame(step);
+      }
+      state.playRaf = requestAnimationFrame(step);
+    }
+
+    /* ======================================================================
+       8. STADSKAART (RECHTERPANEEL ONTDEKKEN)
+       ====================================================================== */
+    function renderCityCard() {
+      const pills = $('cityPills');
+      pills.innerHTML = CITIES.map((c) => {
+        const cls = c.region === 'snowbelt' ? 'snow' : 'sun';
+        return `<button type="button" class="city-pill ${cls}" data-city="${c.id}" aria-pressed="${state.selectedCity === c.id}">${escapeHtml(c.name)}</button>`;
+      }).join('');
+
+      pills.querySelectorAll('.city-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCity = btn.getAttribute('data-city');
+          renderCityCard();
+          renderMap();
+        });
+      });
+
+      const city = CITIES.find((c) => c.id === state.selectedCity) || CITIES[0];
+      const cls = city.region === 'snowbelt' ? 'snow' : 'sun';
+      const badgeText = city.region === 'snowbelt' ? 'Snowbelt / Rustbelt' : 'Sunbelt';
+
+      $('cityCard').innerHTML = `
+        <div class="city-head">
+          <div>
+            <h2 class="city-name">${escapeHtml(city.name)}</h2>
+            <div class="city-sub">${escapeHtml(city.state)} · ${formatCoord(city.lon, city.lat)}</div>
+          </div>
+          <span class="region-badge ${cls}">${badgeText}</span>
+        </div>
+        <div>
+          <p class="section-kicker" style="margin-bottom:4px;">${escapeHtml(city.factorType)}</p>
+          <ul class="factor-list">
+            ${city.factors.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="perspective-box">
+          <span class="perspective-who">${escapeHtml(city.who)}</span>
+          ${escapeHtml(city.quote)}
+        </div>
+        <div class="nuance-box ${cls}">
+          <strong>${escapeHtml(city.nuanceTitle)}:</strong> ${escapeHtml(city.nuance)}
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       9. OEFENEN — SUB-TAB 1: PUSH & PULL SORTEERDER (10 kaartjes)
+       ====================================================================== */
+    function renderSortPanel() {
+      const panel = $('subSortPanel');
+      const total = SORT_CARDS.length;
+      const doneCount = Object.keys(state.sortAnswers).length;
+      const firstTryOk = Object.values(state.sortAnswers).filter((a) => a.firstTryCorrect).length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      let html = `
+        <div class="progress-bar-row">
+          <span>Gesorteerd: ${doneCount}/${total}</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <span>${firstTryOk} direct goed</span>
+        </div>
+      `;
+
+      if (doneCount < total) {
+        const card = SORT_CARDS[state.sortIdx];
+        const answered = Boolean(state.sortAnswers[card.id]);
+        html += `
+          <div class="sort-card">
+            <div class="sort-card-num">Kaartje ${state.sortIdx + 1} van ${total}</div>
+            <p class="sort-card-text">${escapeHtml(card.text)}</p>
+          </div>
+          <div class="bin-buttons">
+            <button type="button" class="bin-btn push" data-cat="push" ${answered ? 'disabled' : ''}>
+              <span>Pushfactor (Snowbelt / Rustbelt)</span><span>&#9656;</span>
+            </button>
+            <button type="button" class="bin-btn pull" data-cat="pull" ${answered ? 'disabled' : ''}>
+              <span>Pullfactor (Sunbelt)</span><span>&#9656;</span>
+            </button>
+            <button type="button" class="bin-btn nuance" data-cat="nuance" ${answered ? 'disabled' : ''}>
+              <span>Schaduwkant / nuance</span><span>&#9656;</span>
+            </button>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="feedback-box good">
+            <strong>Alle 10 kaartjes gesorteerd!</strong><br />
+            Je had <strong>${firstTryOk} van de ${total}</strong> kaartjes in één keer in de juiste bak. Bekijk hieronder het overzicht of start opnieuw.
+            <div style="margin-top:8px;">
+              <button type="button" class="btn-secondary" id="resetSortBtn">Opnieuw sorteren</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.sortLastFeedback) {
+        html += `<div class="feedback-box ${state.sortLastFeedback.ok ? 'good' : 'bad'}" role="status">${state.sortLastFeedback.html}</div>`;
+      }
+
+      // Overzicht van reeds gesorteerde kaartjes per bak
+      const groups = [
+        { key: 'push', title: 'Pushfactor (Snowbelt)' },
+        { key: 'pull', title: 'Pullfactor (Sunbelt)' },
+        { key: 'nuance', title: 'Schaduwkant / nuance' }
+      ];
+      if (doneCount > 0) {
+        html += `<div class="bin-summary-grid">`;
+        groups.forEach((g) => {
+          const items = SORT_CARDS.filter((c) => state.sortAnswers[c.id] && c.cat === g.key);
+          html += `
+            <div class="bin-group ${g.key}">
+              <div class="bin-group-title"><span>${g.title}</span><span>${items.length}</span></div>
+              ${items.map((c) => `<span class="bin-chip ${state.sortAnswers[c.id].firstTryCorrect ? '' : 'wrong-first'}">${escapeHtml(c.text)}</span>`).join('')}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      panel.innerHTML = html;
+
+      panel.querySelectorAll('.bin-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          const card = SORT_CARDS[state.sortIdx];
+          const ok = cat === card.cat;
+          const catLabel = {
+            push: 'Pushfactor (Snowbelt)',
+            pull: 'Pullfactor (Sunbelt)',
+            nuance: 'Schaduwkant / nuance'
+          };
+          state.sortAnswers[card.id] = { chosen: cat, firstTryCorrect: ok };
+          state.sortLastFeedback = {
+            ok,
+            html: ok
+              ? `<strong>Juist!</strong> (${catLabel[card.cat]}) — ${escapeHtml(card.why)}`
+              : `<strong>Niet helemaal.</strong> Dit hoort bij <strong>${catLabel[card.cat]}</strong>. ${escapeHtml(card.why)}`
+          };
+          if (state.sortIdx < SORT_CARDS.length - 1) {
+            state.sortIdx++;
+          }
+          renderSortPanel();
+        });
+      });
+
+      const resetBtn = $('resetSortBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.sortIdx = 0;
+          state.sortAnswers = {};
+          state.sortLastFeedback = null;
+          renderSortPanel();
+        });
+      }
+    }
+
+    /* ======================================================================
+       10. OEFENEN — SUB-TAB 2: ZWAARTEPUNT-ONDERZOEK (4 opdrachten)
+       ====================================================================== */
+    function handleInvestigateClick(task, fips, st, lonLat) {
+      const ok = task.accept(fips, st, lonLat);
+      state.taskHighlightFips = fips;
+      state.taskHighlightOk = ok;
+      state.taskFeedback[task.id] = {
+        ok,
+        text: ok ? task.okText(st) : task.badText(st)
+      };
+      if (ok) {
+        state.taskDone[task.id] = true;
+      }
+      renderInvestigatePanel();
+      renderMap();
+    }
+
+    function renderInvestigatePanel() {
+      const panel = $('subInvestigatePanel');
+      const task = INVESTIGATE_TASKS[state.taskIdx];
+      const doneCount = Object.keys(state.taskDone).length;
+      const pct = Math.round((doneCount / INVESTIGATE_TASKS.length) * 100);
+      const fb = state.taskFeedback[task.id];
+
+      let bodyHtml = '';
+      if (task.type === 'map-click') {
+        bodyHtml = `<p style="font-size:0.75rem;color:var(--muted);margin:0;">Klik direct op een staat op de kaart links om je antwoord te testen.</p>`;
+      } else {
+        bodyHtml = `
+          <div class="factor-check-list">
+            ${task.options.map((opt) => `
+              <label class="factor-check-item">
+                <input type="checkbox" data-opt="${opt.id}" ${state.taskMultiPicked[opt.id] ? 'checked' : ''} />
+                <span>${escapeHtml(opt.label)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-primary" id="checkMultiBtn">Controleer 3 factoren</button>
+          </div>
+        `;
+      }
+
+      panel.innerHTML = `
+        <div class="progress-bar-row">
+          <span>Afgerond: ${doneCount}/4</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="task-step-row" role="group" aria-label="Opdrachtkeuze">
+          ${INVESTIGATE_TASKS.map((t, idx) => `
+            <button type="button" class="task-dot-btn ${state.taskDone[t.id] ? 'done' : ''}" data-tidx="${idx}" aria-current="${idx === state.taskIdx ? 'true' : 'false'}">Opdr. ${idx + 1}</button>
+          `).join('')}
+        </div>
+        <div class="task-card">
+          <span class="task-badge-hidden">Labels automatisch verborgen</span>
+          <h2 class="task-title">${escapeHtml(task.title)}</h2>
+          <p class="task-prompt">${escapeHtml(task.prompt)}</p>
+          ${bodyHtml}
+          ${fb ? `<div class="feedback-box ${fb.ok ? 'good' : 'bad'}" role="status">${escapeHtml(fb.text)}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;gap:6px;margin-top:2px;">
+            <button type="button" class="btn-secondary" id="prevTaskBtn" ${state.taskIdx === 0 ? 'disabled' : ''}>&larr; Vorige</button>
+            <button type="button" class="btn-primary" id="nextTaskBtn" ${state.taskIdx === INVESTIGATE_TASKS.length - 1 ? 'disabled' : ''}>Volgende &rarr;</button>
+          </div>
+        </div>
+      `;
+
+      panel.querySelectorAll('.task-dot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.taskIdx = Number(btn.getAttribute('data-tidx'));
+          state.taskHighlightFips = null;
+          state.year = INVESTIGATE_TASKS[state.taskIdx].year;
+          updateTimelineUI();
+          renderInvestigatePanel();
+          renderMap();
+        });
+      });
+
+      panel.querySelectorAll('input[data-opt]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          state.taskMultiPicked[cb.getAttribute('data-opt')] = cb.checked;
+        });
+      });
+
+      const checkMultiBtn = $('checkMultiBtn');
+      if (checkMultiBtn) {
+        checkMultiBtn.addEventListener('click', () => {
+          const pickedIds = Object.keys(state.taskMultiPicked).filter((k) => state.taskMultiPicked[k]);
+          if (pickedIds.length !== 3) {
+            state.taskFeedback[task.id] = { ok: false, text: `Je hebt nu ${pickedIds.length} factor(en) aangevinkt. Kies precies 3 factoren.` };
+            renderInvestigatePanel();
+            return;
+          }
+          const ok = task.options.filter((o) => o.correct).every((o) => state.taskMultiPicked[o.id]);
+          state.taskFeedback[task.id] = { ok, text: ok ? task.okText : task.badText };
+          if (ok) state.taskDone[task.id] = true;
+          renderInvestigatePanel();
+        });
+      }
+
+      const prevBtn = $('prevTaskBtn');
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        if (state.taskIdx > 0) {
+          state.taskIdx--;
+          state.taskHighlightFips = null;
+          state.year = INVESTIGATE_TASKS[state.taskIdx].year;
+          updateTimelineUI();
+          renderInvestigatePanel();
+          renderMap();
+        }
+      });
+
+      const nextBtn = $('nextTaskBtn');
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if (state.taskIdx < INVESTIGATE_TASKS.length - 1) {
+          state.taskIdx++;
+          state.taskHighlightFips = null;
+          state.year = INVESTIGATE_TASKS[state.taskIdx].year;
+          updateTimelineUI();
+          renderInvestigatePanel();
+          renderMap();
+        }
+      });
+    }
+
+    /* ======================================================================
+       11. OEFENEN — SUB-TAB 3: QUIZ (6 vragen, 3 opties per vraag)
+       ====================================================================== */
+    function renderQuizPanel() {
+      const panel = $('subQuizPanel');
+      const total = QUIZ_QUESTIONS.length;
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      if (state.quizFinished) {
+        const scoreByLevel = { Kennis: 0, Inzicht: 0, Toepassing: 0 };
+        let totalCorrect = 0;
+        QUIZ_QUESTIONS.forEach((q, idx) => {
+          if (state.quizAnswers[idx] === q.correct) {
+            totalCorrect++;
+            scoreByLevel[q.level]++;
+          }
+        });
+
+        panel.innerHTML = `
+          <div class="task-card">
+            <span class="level-badge">Eindscore</span>
+            <h2 class="task-title">Je scoorde ${totalCorrect} van de ${total} goed</h2>
+            <p class="task-prompt">${totalCorrect >= 5
+              ? 'Sterk werk! Je beheerst de push- en pullfactoren én je kunt de verschuiving van het zwaartepunt helder verklaren.'
+              : 'Goed geoefend! Kijk nog even naar de onderdelen waar je punten liet liggen en gebruik de kaart links ter ondersteuning.'}</p>
+            <div class="score-grid">
+              <div class="score-tile"><div class="st-num">${scoreByLevel.Kennis}/2</div><div class="st-lbl">Kennis</div></div>
+              <div class="score-tile"><div class="st-num">${scoreByLevel.Inzicht}/2</div><div class="st-lbl">Inzicht</div></div>
+              <div class="score-tile"><div class="st-num">${scoreByLevel.Toepassing}/2</div><div class="st-lbl">Toepassing</div></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="reviewQuizBtn">Vragen terugkijken</button>
+              <button type="button" class="btn-secondary" id="restartQuizBtn">Opnieuw maken</button>
+            </div>
+          </div>
+        `;
+        $('reviewQuizBtn').addEventListener('click', () => {
+          state.quizFinished = false;
+          state.quizIdx = 0;
+          renderQuizPanel();
+        });
+        $('restartQuizBtn').addEventListener('click', () => {
+          state.quizFinished = false;
+          state.quizIdx = 0;
+          state.quizAnswers = {};
+          renderQuizPanel();
+        });
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[state.quizIdx];
+      const chosen = state.quizAnswers[state.quizIdx];
+      const isAnswered = chosen !== undefined;
+      const letters = ['A', 'B', 'C'];
+
+      panel.innerHTML = `
+        <div class="progress-bar-row">
+          <span>Vraag ${state.quizIdx + 1}/${total}</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <span>${answeredCount} beantwoord</span>
+        </div>
+        <div class="task-card">
+          <div class="quiz-meta">
+            <span class="level-badge">${escapeHtml(q.level)}</span>
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);">3 opties</span>
+          </div>
+          <p class="quiz-q">${escapeHtml(q.q)}</p>
+          <div class="quiz-options">
+            ${q.options.map((opt, idx) => {
+              const cls = ['quiz-opt'];
+              if (isAnswered) {
+                if (idx === q.correct) cls.push('correct');
+                else if (idx === chosen) cls.push('wrong');
+              }
+              return `
+                <button type="button" class="${cls.join(' ')}" data-qopt="${idx}" ${isAnswered ? 'disabled' : ''}>
+                  <span class="quiz-opt-letter">${letters[idx]}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${isAnswered ? `
+            <div class="feedback-box ${chosen === q.correct ? 'good' : 'bad'}" role="status">
+              <strong>${chosen === q.correct ? 'Goed antwoord!' : 'Nog niet juist.'}</strong>
+              ${escapeHtml(chosen === q.correct ? q.ok : q.wrong)}
+              ${chosen !== q.correct ? `<div class="solo-chain"><strong>Van enkelvoudig naar samenhangend:</strong>${escapeHtml(q.solo)}</div>` : ''}
+            </div>
+          ` : ''}
+          <div style="display:flex;justify-content:space-between;gap:6px;margin-top:2px;">
+            <button type="button" class="btn-secondary" id="prevQuizBtn" ${state.quizIdx === 0 ? 'disabled' : ''}>&larr; Vorige</button>
+            <button type="button" class="btn-primary" id="nextQuizBtn">
+              ${state.quizIdx < total - 1 ? 'Volgende &rarr;' : 'Bekijk eindscore'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      panel.querySelectorAll('.quiz-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.quizAnswers[state.quizIdx] = Number(btn.getAttribute('data-qopt'));
+          renderQuizPanel();
+        });
+      });
+
+      $('prevQuizBtn').addEventListener('click', () => {
+        if (state.quizIdx > 0) {
+          state.quizIdx--;
+          renderQuizPanel();
+        }
+      });
+
+      $('nextQuizBtn').addEventListener('click', () => {
+        if (state.quizIdx < total - 1) {
+          state.quizIdx++;
+          renderQuizPanel();
+        } else {
+          state.quizFinished = true;
+          renderQuizPanel();
+        }
+      });
+    }
+
+    /* ======================================================================
+       12. MODUS & SUB-TAB SCHAKELING (incl. automatisch labels verbergen)
+       ====================================================================== */
+    function syncLabelsButton() {
+      const inInvestigate = (state.mode === 'practice' && state.subTab === 'investigate');
+      const btn = $('labelsToggleBtn');
+      btn.setAttribute('aria-pressed', String(state.labels));
+      btn.disabled = inInvestigate;
+    }
+
+    function applyAutoLabelRule(enteringInvestigate) {
+      if (enteringInvestigate) {
+        if (state.savedLabelsBeforeTask === null) {
+          state.savedLabelsBeforeTask = state.labels;
+        }
+        state.labels = false;
+      } else if (state.savedLabelsBeforeTask !== null) {
+        state.labels = state.savedLabelsBeforeTask;
+        state.savedLabelsBeforeTask = null;
+      }
+      syncLabelsButton();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const isDiscover = mode === 'discover';
+      $('modeDiscoverBtn').setAttribute('aria-selected', String(isDiscover));
+      $('modePracticeBtn').setAttribute('aria-selected', String(!isDiscover));
+      $('discoverPanel').hidden = !isDiscover;
+      $('practicePanel').hidden = isDiscover;
+
+      applyAutoLabelRule(!isDiscover && state.subTab === 'investigate');
+      if (!isDiscover) {
+        setSubTab(state.subTab);
+      } else {
+        renderMap();
+      }
+    }
+
+    function setSubTab(subTab) {
+      state.subTab = subTab;
+      $('subSortBtn').setAttribute('aria-selected', String(subTab === 'sort'));
+      $('subInvestigateBtn').setAttribute('aria-selected', String(subTab === 'investigate'));
+      $('subQuizBtn').setAttribute('aria-selected', String(subTab === 'quiz'));
+      $('subSortPanel').hidden = (subTab !== 'sort');
+      $('subInvestigatePanel').hidden = (subTab !== 'investigate');
+      $('subQuizPanel').hidden = (subTab !== 'quiz');
+
+      const enteringInvestigate = (state.mode === 'practice' && subTab === 'investigate');
+      applyAutoLabelRule(enteringInvestigate);
+
+      if (enteringInvestigate) {
+        state.layers.centroid = true;
+        $('layerCentroidBtn').setAttribute('aria-pressed', 'true');
+        state.year = INVESTIGATE_TASKS[state.taskIdx].year;
+        updateTimelineUI();
+        renderInvestigatePanel();
+      } else if (subTab === 'sort') {
+        renderSortPanel();
+      } else if (subTab === 'quiz') {
+        renderQuizPanel();
+      }
+      renderMap();
+    }
+
+    /* ======================================================================
+       13. OPEN US-ATLAS 10m LADEN (CDN + fallback-URL + offline bescherming)
+       ====================================================================== */
+    function loadUsAtlas(attempt) {
+      const pill = $('geoStatusPill');
+      if (!window.d3 || !window.topojson || typeof fetch !== 'function') {
+        if ((attempt || 0) < 10) {
+          setTimeout(() => loadUsAtlas((attempt || 0) + 1), 160);
+        } else if (pill) {
+          pill.textContent = 'Bron: ingebedde fallback (offline)';
+        }
+        return;
+      }
+
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json',
+        'https://unpkg.com/us-atlas@3/states-10m.json'
+      ];
+
+      function tryFetch(idx) {
+        if (idx >= urls.length) {
+          if (pill) pill.textContent = 'Bron: ingebedde fallback (offline)';
+          return;
+        }
+        fetch(urls[idx])
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+          .then((us) => {
+            if (!us || !us.objects || !us.objects.states) throw new Error('Ongeldige TopoJSON');
+            const all = window.topojson.feature(us, us.objects.states).features || [];
+            const filtered = all.filter((f) => {
+              const id = String(f.id || '').padStart(2, '0');
+              return Boolean(STATE_DATA[id]);
+            });
+            if (filtered.length >= 48) {
+              state.usFeatures = filtered;
+              state.geoSource = 'us-atlas';
+              if (pill) pill.textContent = 'Bron: US Census / Natural Earth · us-atlas 10m';
+              renderMap();
+            } else {
+              throw new Error('Te weinig staten');
+            }
+          })
+          .catch(() => tryFetch(idx + 1));
+      }
+
+      tryFetch(0);
+    }
+
+    /* ======================================================================
+       14. EVENT BINDINGS & INIT
+       ====================================================================== */
+    function initEvents() {
+      $('modeDiscoverBtn').addEventListener('click', () => setMode('discover'));
+      $('modePracticeBtn').addEventListener('click', () => setMode('practice'));
+
+      $('subSortBtn').addEventListener('click', () => setSubTab('sort'));
+      $('subInvestigateBtn').addEventListener('click', () => setSubTab('investigate'));
+      $('subQuizBtn').addEventListener('click', () => setSubTab('quiz'));
+
+      $('labelsToggleBtn').addEventListener('click', () => {
+        if (state.mode === 'practice' && state.subTab === 'investigate') return;
+        state.labels = !state.labels;
+        syncLabelsButton();
+        renderMap();
+      });
+
+      const bindLayerBtn = (id, key) => {
+        $(id).addEventListener('click', () => {
+          state.layers[key] = !state.layers[key];
+          $(id).setAttribute('aria-pressed', String(state.layers[key]));
+          renderMap();
+        });
+      };
+      bindLayerBtn('layerRegionsBtn', 'regions');
+      bindLayerBtn('layerFlowsBtn', 'flows');
+      bindLayerBtn('layerCentroidBtn', 'centroid');
+
+      $('compareSelect').addEventListener('change', (e) => {
+        state.compare = e.target.value;
+        renderMap();
+      });
+
+      $('yearSlider').addEventListener('input', (e) => {
+        if (state.playing) stopPlay();
+        state.year = Number(e.target.value);
+        updateTimelineUI();
+        renderMap();
+      });
+
+      $('playBtn').addEventListener('click', () => {
+        if (state.playing) stopPlay();
+        else startPlay();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.playing) stopPlay();
+          state.year = Number(btn.getAttribute('data-year'));
+          updateTimelineUI();
+          renderMap();
+        });
+      });
+
+      // Instapvraag
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.instapGuessDir = btn.getAttribute('data-dir');
+          document.querySelectorAll('.dir-btn').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      $('revealAnswerBtn').addEventListener('click', () => {
+        state.instapRevealed = true;
+        state.layers.centroid = true;
+        $('layerCentroidBtn').setAttribute('aria-pressed', 'true');
+        const dirText = state.instapGuessDir === 'zuidwest'
+          ? 'Je richtingsvoorspelling (<strong>zuidwest</strong>) klopte helemaal! '
+          : (state.instapGuessDir ? 'Goed geprobeerd — de echte richting na 1950 is <strong>zuidwestwaarts</strong>. ' : '');
+        const fb = $('instapFeedback');
+        fb.className = 'feedback-box good';
+        fb.innerHTML = `${dirText}In <strong>1790</strong> lag het evenwichtspunt nog aan de oostkust (<strong>Kent County, Maryland</strong>). Tot ca. 1940 schoof het vooral <strong>westwaarts</strong>; vanaf <strong>1950</strong> knikt het spoor scherp <strong>zuidwestwaarts</strong> naar Missouri (2020) door binnenlandse migratie, immigratie en hogere aanwas in het zuiden/zuidwesten.`;
+        fb.hidden = false;
+        renderMap();
+      });
+
+      $('resetInstapBtn').addEventListener('click', () => {
+        state.instapRevealed = false;
+        state.instapGuessLonLat = null;
+        state.instapGuessDir = null;
+        document.querySelectorAll('.dir-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        $('instapFeedback').hidden = true;
+        renderMap();
+      });
+    }
+
+    initEvents();
+    updateTimelineUI();
+    renderCityCard();
+    renderSortPanel();
+    renderMap();
+    loadUsAtlas(0);
+  })();
+  </script>
+</body>
+</html>
