@@ -594,32 +594,92 @@ window.GEO_GLOBE = (function () {
     meridian180Group.add(createDashedMeridian(180, EARTH_R + 0.01, 0x7dd3fc));
     globeGroup.add(meridian180Group);
 
-    // Halfronden
+    // Halfronden (hoog contrast over zowel zee als land + subtiele diagonale arcering)
     const hemiGroup = new THREE.Group();
     const hemiNS = new THREE.Group();
     const hemiEW = new THREE.Group();
     const hemiQuad = new THREE.Group();
 
-    function makeShell(phiStart, phiLen, thetaStart, thetaLen, colorHex, opacity) {
+    function makeHemiTexture(baseRgba, stripeRgba, dir, repeatX, repeatY) {
+      const size = 64;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseRgba;
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = stripeRgba;
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      const step = 32;
+      for (let i = -size; i <= size * 2; i += step) {
+        if (dir >= 0) {
+          ctx.moveTo(i, size);
+          ctx.lineTo(i + size, 0);
+        } else {
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + size, size);
+        }
+      }
+      ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeShell(phiStart, phiLen, thetaStart, thetaLen, baseRgba, stripeRgba, dir) {
+      const repeatX = Math.max(4, Math.round((phiLen / Math.PI) * 10));
+      const repeatY = Math.max(4, Math.round((thetaLen / Math.PI) * 10));
+      const tex = makeHemiTexture(baseRgba, stripeRgba, dir, repeatX, repeatY);
       return new THREE.Mesh(
-        new THREE.SphereGeometry(EARTH_R + 0.0035, 48, 32, phiStart, phiLen, thetaStart, thetaLen),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity, depthWrite: false, side: THREE.FrontSide })
+        new THREE.SphereGeometry(EARTH_R + 0.0038, 64, 40, phiStart, phiLen, thetaStart, thetaLen),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.FrontSide })
       );
     }
 
+    function makeSeamLat(latDeg) {
+      const m = createLatitudeTube(latDeg, EARTH_R + 0.0052, 0.0032, 0xffffff);
+      m.material.transparent = true;
+      m.material.opacity = 0.65;
+      return m;
+    }
+
+    function makeSeamLon(lonDeg) {
+      const m = createMeridianTube(lonDeg, EARTH_R + 0.0052, 0.0032, 0xffffff);
+      m.material.transparent = true;
+      m.material.opacity = 0.65;
+      return m;
+    }
+
+    const HEMI_NORTH = ['rgba(250, 204, 21, 0.38)', 'rgba(255, 251, 204, 0.24)', 1];
+    const HEMI_SOUTH = ['rgba(236, 72, 153, 0.40)', 'rgba(255, 224, 240, 0.24)', -1];
+    const HEMI_WEST  = ['rgba(168, 85, 247, 0.42)', 'rgba(243, 232, 255, 0.24)', -1];
+    const HEMI_EAST  = ['rgba(249, 115, 22, 0.42)', 'rgba(255, 237, 213, 0.24)', 1];
+
     hemiNS.add(
-      makeShell(0, Math.PI * 2, 0, Math.PI / 2, 0x38bdf8, 0.22),
-      makeShell(0, Math.PI * 2, Math.PI / 2, Math.PI / 2, 0xfb923c, 0.24)
+      makeShell(0, Math.PI * 2, 0, Math.PI / 2, ...HEMI_NORTH),
+      makeShell(0, Math.PI * 2, Math.PI / 2, Math.PI / 2, ...HEMI_SOUTH),
+      makeSeamLat(0)
     );
     hemiEW.add(
-      makeShell(0, Math.PI, 0, Math.PI, 0x8b5cf6, 0.24),
-      makeShell(Math.PI, Math.PI, 0, Math.PI, 0x22c55e, 0.22)
+      makeShell(0, Math.PI, 0, Math.PI, ...HEMI_WEST),
+      makeShell(Math.PI, Math.PI, 0, Math.PI, ...HEMI_EAST),
+      makeSeamLon(0),
+      makeSeamLon(180)
     );
     hemiQuad.add(
-      makeShell(0, Math.PI, 0, Math.PI / 2, 0x818cf8, 0.22),
-      makeShell(Math.PI, Math.PI, 0, Math.PI / 2, 0x38bdf8, 0.22),
-      makeShell(0, Math.PI, Math.PI / 2, Math.PI / 2, 0xc084fc, 0.22),
-      makeShell(Math.PI, Math.PI, Math.PI / 2, Math.PI / 2, 0xf97316, 0.28)
+      makeShell(0, Math.PI, 0, Math.PI / 2, ...HEMI_WEST),
+      makeShell(Math.PI, Math.PI, 0, Math.PI / 2, ...HEMI_NORTH),
+      makeShell(0, Math.PI, Math.PI / 2, Math.PI / 2, ...HEMI_EAST),
+      makeShell(Math.PI, Math.PI, Math.PI / 2, Math.PI / 2, ...HEMI_SOUTH),
+      makeSeamLat(0),
+      makeSeamLon(0),
+      makeSeamLon(180)
     );
     hemiGroup.add(hemiNS, hemiEW, hemiQuad);
     globeGroup.add(hemiGroup);
@@ -650,6 +710,13 @@ window.GEO_GLOBE = (function () {
       for (let lat = -88; lat <= 88; lat += 4) pts.push(latLonToVec3(lat, lon, EARTH_R + 0.005));
       graticuleGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridLineMat));
     }
+    const poleDotGeom = new THREE.SphereGeometry(0.017, 14, 14);
+    const poleDotMat = new THREE.MeshBasicMaterial({ color: 0xe6f2ff });
+    [90, -90].forEach((lat) => {
+      const dot = new THREE.Mesh(poleDotGeom, poleDotMat);
+      dot.position.copy(latLonToVec3(lat, 0, EARTH_R + 0.008));
+      graticuleGroup.add(dot);
+    });
     globeGroup.add(graticuleGroup);
 
     // 3D-pins Australië & Nederland
@@ -682,11 +749,13 @@ window.GEO_GLOBE = (function () {
       { text: 'Zuidelijk + Oostelijk', lat: -40, lon: 118, cls: 'globe-hemi-label hemi-south', group: 'hemi-quad' },
       { text: 'Noordelijk + Oostelijk', lat: 35, lon: 70, cls: 'globe-hemi-label hemi-north', group: 'hemi-quad' },
       { text: 'Noordelijk + Westelijk', lat: 34, lon: -75, cls: 'globe-hemi-label hemi-west', group: 'hemi-quad' },
-      { text: 'Zuidelijk + Westelijk', lat: -30, lon: -65, cls: 'globe-hemi-label hemi-west', group: 'hemi-quad' },
+      { text: 'Zuidelijk + Westelijk', lat: -30, lon: -65, cls: 'globe-hemi-label hemi-east', group: 'hemi-quad' },
       { text: 'Kreeftskeerkring · 23,5° NB', lat: 23.5, lon: 25, dynamicLon: true, cls: 'globe-line-label', group: 'tropics' },
       { text: 'Noordpoolcirkel · 66,5° NB', lat: 66.5, lon: 25, dynamicLon: true, cls: 'globe-line-label', group: 'polar' },
       { text: 'Zuidpoolcirkel · 66,5° ZB', lat: -66.5, lon: 120, dynamicLon: true, cls: 'globe-line-label', group: 'polar' },
       { text: '180°-meridiaan', lat: 12, lon: 180, cls: 'globe-line-label', group: 'm180' },
+      { text: '90° NB', lat: 90, lon: 0, isPole: true, cls: 'globe-grid-label globe-pole-label', group: 'grid' },
+      { text: '90° ZB', lat: -90, lon: 0, isPole: true, cls: 'globe-grid-label globe-pole-label', group: 'grid' },
       { text: '60° NB', lat: 60, lon: 15, dynamicLon: true, cls: 'globe-grid-label', group: 'grid' },
       { text: '30° NB', lat: 30, lon: 15, dynamicLon: true, cls: 'globe-grid-label', group: 'grid' },
       { text: '30° ZB', lat: -30, lon: 15, dynamicLon: true, cls: 'globe-grid-label', group: 'grid' },
@@ -933,14 +1002,20 @@ window.GEO_GLOBE = (function () {
         if (!show) { el.style.display = 'none'; return; }
 
         const lon = spec.dynamicLon ? centerLon : spec.lon;
-        const p = projectToOverlay(latLonToVec3(spec.lat, lon, EARTH_R + 0.022), w, h, 0.22);
+        const extraR = spec.isPole ? 0.045 : 0.022;
+        const minDot = spec.isPole ? -0.06 : 0.22;
+        const p = projectToOverlay(latLonToVec3(spec.lat, lon, EARTH_R + extraR), w, h, minDot);
         if (!p.visible) {
           el.style.display = 'none';
         } else {
           el.style.display = 'block';
           el.style.left = `${p.x.toFixed(1)}px`;
-          el.style.top = `${p.y.toFixed(1)}px`;
-          el.style.opacity = Math.min(1, (p.facing - 0.18) * 3.2).toFixed(2);
+          const topY = spec.isPole ? THREE.MathUtils.clamp(p.y, 14, h - 14) : p.y;
+          el.style.top = `${topY.toFixed(1)}px`;
+          const alpha = spec.isPole
+            ? Math.min(1, Math.max(0.78, (p.facing + 0.14) * 3.2))
+            : Math.min(1, (p.facing - 0.18) * 3.2);
+          el.style.opacity = alpha.toFixed(2);
         }
       });
     }
