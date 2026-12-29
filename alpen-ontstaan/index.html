@@ -4950,7 +4950,7 @@
           [-9.4, 37.0], [-9.5, 42.1], [-8.9, 43.2], [-2.0, 43.4], [-1.3, 44.8], [-2.4, 47.3],
           [-4.7, 48.2], [-1.8, 49.6], [1.6, 50.9], [3.4, 51.3], [4.9, 52.9], [7.2, 53.5],
           [8.6, 54.0], [8.5, 56.5], [10.6, 57.5], [10.5, 54.5], [12.5, 54.4], [14.5, 53.9],
-          [18.8, 54.5], [22.0, 54.5], [28.0, 54.5], [28.0, 41.0], [23.8, 37.9], [20.5, 39.2],
+          [18.8, 54.5], [22.0, 54.5], [36.5, 54.5], [36.5, 41.0], [23.8, 37.9], [20.5, 39.2],
           [19.2, 42.2], [17.0, 43.5], [14.4, 45.1], [13.7, 45.7], [12.4, 45.4], [10.0, 44.4],
           [7.5, 43.7], [5.1, 43.3], [3.2, 42.4], [2.2, 41.4], [-0.4, 39.4], [-2.1, 36.7], [-5.6, 36.0]
         ],
@@ -4965,7 +4965,7 @@
         // Sicily
         [[12.4, 38.05], [14.0, 38.18], [15.65, 38.25], [15.1, 36.7], [13.4, 37.35]],
         // North Africa (Morocco -> Algeria -> Tunisia -> Libya)
-        [[-12.0, 35.6], [-5.8, 35.8], [-2.0, 35.2], [3.0, 36.8], [8.6, 36.9], [10.9, 37.1], [11.1, 35.4], [10.6, 33.8], [13.2, 32.9], [15.4, 32.2], [20.0, 32.6], [25.0, 31.8], [32.0, 31.2], [32.0, 24.0], [-12.0, 24.0]]
+        [[-12.0, 35.6], [-5.8, 35.8], [-2.0, 35.2], [3.0, 36.8], [8.6, 36.9], [10.9, 37.1], [11.1, 35.4], [10.6, 33.8], [13.2, 32.9], [15.4, 32.2], [20.0, 32.6], [25.0, 31.8], [36.5, 31.2], [36.5, 24.0], [-12.0, 24.0]]
       ];
 
       function fallbackProject(lon, lat) {
@@ -4994,7 +4994,7 @@
         return pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + " Z";
       }
 
-      // Shared southern passive margin of the European Plate (Helvetic margin, SW -> NE)
+      // Shared southern passive margin of the European Plate (Helvetic margin -> Carpathians -> Black Sea, SW -> E)
       const TETHYS_NORTH_COORDS = [
         [3.8, 43.0],   // Gulf of Lion / Ligurian margin
         [5.4, 43.7],   // Provence
@@ -5004,12 +5004,15 @@
         [11.4, 47.3],  // Bavaria / Tyrol
         [14.2, 47.6],  // Austria
         [17.2, 47.9],  // Vienna / Western Carpathians
-        [20.5, 48.0]   // Eastern Carpathian continuation
+        [20.5, 48.0],  // Eastern Carpathians
+        [25.0, 47.4],  // Northern Black Sea / Romania margin
+        [30.5, 46.6],  // Eastern European passive margin
+        [36.5, 45.8]   // Past right viewport edge (full bleed!)
       ];
 
       // Clip polygon for the true European Plate (north of Tethys + Iberia; excludes Italy, islands & Balkans!)
       const EU_CLIP_COORDS = [
-        [-16.0, 62.0], [34.0, 62.0], [34.0, 46.4], [24.5, 47.5],
+        [-16.0, 62.0], [36.5, 62.0],
         ...TETHYS_NORTH_COORDS.slice().reverse(),
         [2.6, 41.6], [0.5, 35.0], [-16.0, 35.0]
       ];
@@ -5039,7 +5042,7 @@
       const AF_CLIP_COORDS = [
         [-16.0, 35.8], [-5.6, 35.9], [-2.0, 36.2], [2.5, 37.2],
         [8.5, 37.4], [11.4, 37.4], [12.0, 36.2], [15.5, 35.2],
-        [22.0, 34.0], [34.0, 33.5], [34.0, 24.0], [-16.0, 24.0]
+        [22.0, 34.0], [36.5, 33.5], [36.5, 24.0], [-16.0, 24.0]
       ];
 
       // Subtle modern Italy silhouette drawn INSIDE adGroup in P1-2 (moves & rotates with Adria -> zero double Italy!)
@@ -5124,7 +5127,7 @@
         const scan = (arr) => {
           if (hit || !Array.isArray(arr)) return;
           if (typeof arr[0] === "number" && typeof arr[1] === "number") {
-            if (arr[0] >= -16 && arr[0] <= 34 && arr[1] >= 26 && arr[1] <= 62) hit = true;
+            if (arr[0] >= -16 && arr[0] <= 38 && arr[1] >= 26 && arr[1] <= 62) hit = true;
             return;
           }
           for (let i = 0; i < arr.length; i++) {
@@ -5205,11 +5208,11 @@
 
         // 1. Background sea + subtle graticule grid (oversized so letterbox margins show ZERO seam!)
         el.mapSeaBg.appendChild(svgEl("rect", { x: -420, y: -260, width: 1840, height: 1120, fill: "url(#mapSeaGrad)" }));
-        for (let lon = -12; lon <= 32; lon += 4) {
+        for (let lon = -12; lon <= 36; lon += 4) {
           el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[lon, 28], [lon, 58]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
         }
         for (let lat = 32; lat <= 54; lat += 2) {
-          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[-16, lat], [34, lat]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
+          el.mapSeaBg.appendChild(svgEl("path", { d: lineToPath([[-16, lat], [38, lat]], 0, false), fill: "none", stroke: "rgba(31, 69, 57, 0.08)", "stroke-width": 0.9 }));
         }
 
         // Update European & African Plate clip paths (exact match with TETHYS_NORTH_COORDS -> 0.0 px ocean overlap!)
@@ -5229,7 +5232,16 @@
         const adTransform = `translate(${adShiftX.toFixed(1)}, ${adShiftY.toFixed(1)}) rotate(${adRotDeg.toFixed(2)} ${pivX.toFixed(1)} ${pivY.toFixed(1)})`;
 
         const northPts = TETHYS_NORTH_COORDS.map((c) => mapProjFn(c[0], c[1]));
-        const southPts = ADRIA_NORTH_COORDS.map((c) => xformAdriaPx(mapProjFn(c[0], c[1]), pivX, pivY, adShiftX, adShiftY, adRotDeg));
+        const adriaNorthPts = ADRIA_NORTH_COORDS.map((c) => xformAdriaPx(mapProjFn(c[0], c[1]), pivX, pivY, adShiftX, adShiftY, adRotDeg));
+        const eastSouthCoords = [
+          [24.5, lerp(39.4, 43.4, g.pClose)],
+          [30.5, lerp(37.4, 42.0, g.pClose)],
+          [36.5, lerp(36.2, 41.2, g.pClose)]
+        ];
+        const southPts = [
+          ...adriaNorthPts,
+          ...eastSouthCoords.map((c) => mapProjFn(c[0], c[1]))
+        ];
 
         // 2. Modern southern/eastern reference landmasses (fade in ONLY during P3-4 once Adria docks -> zero double Italy!)
         const getFeatD = (feat) => geoGeomToPath(feat.geometry) || (mapPathGen ? mapPathGen(feat) : "");
@@ -5249,21 +5261,16 @@
           }
         }
 
-        // 3. 2-tier Bathymetric SW-NE Alpine Tethys strictly BETWEEN northPts and southPts (zero overlap!)
+        // 3. 2-tier Bathymetric SW-NE Alpine Tethys strictly BETWEEN northPts and southPts (full-bleed east, zero overlap!)
         if (g.oceanVis > 0.01) {
-          const [eastTopX, eastTopY] = mapProjFn(25.5, 47.2);
-          const [eastBotX, eastBotYRaw] = mapProjFn(25.5, 43.2);
-          const eastBotY = eastBotYRaw + adShiftY * 0.45;
-          const westOpenPt = [
-            lerp(northPts[0][0], southPts[0][0], 0.5) - 42,
-            lerp(northPts[0][1], southPts[0][1], 0.5) + 28
-          ];
+          const eastBleedX = 1160;
           const shelfPts = [
             ...northPts,
-            [eastTopX, eastTopY],
-            [eastBotX, eastBotY],
+            [eastBleedX, northPts[northPts.length - 1][1]],
+            [eastBleedX, southPts[southPts.length - 1][1]],
             ...southPts.slice().reverse(),
-            westOpenPt
+            mapProjFn(3.6, 39.2),
+            mapProjFn(2.4, 41.2)
           ];
           el.mapTethysLayer.appendChild(svgEl("path", {
             d: ptsToClosedPath(shelfPts),
@@ -5274,9 +5281,11 @@
           const deepTop = [];
           const deepBot = [];
           for (let i = 0; i < northPts.length; i++) {
-            deepTop.push([lerp(northPts[i][0], southPts[i][0], 0.22), lerp(northPts[i][1], southPts[i][1], 0.22)]);
-            deepBot.push([lerp(northPts[i][0], southPts[i][0], 0.78), lerp(northPts[i][1], southPts[i][1], 0.78)]);
+            deepTop.push([lerp(northPts[i][0], southPts[i][0], 0.18), lerp(northPts[i][1], southPts[i][1], 0.18)]);
+            deepBot.push([lerp(northPts[i][0], southPts[i][0], 0.82), lerp(northPts[i][1], southPts[i][1], 0.82)]);
           }
+          deepTop.push([eastBleedX, deepTop[deepTop.length - 1][1]]);
+          deepBot.push([eastBleedX, deepBot[deepBot.length - 1][1]]);
           el.mapTethysLayer.appendChild(svgEl("path", {
             d: ptsToSmoothClosed(deepTop.concat(deepBot.slice().reverse())),
             fill: "url(#mapTethysGrad)",
