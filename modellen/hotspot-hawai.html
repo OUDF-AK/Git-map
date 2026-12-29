@@ -183,6 +183,41 @@
       box-shadow: 0 2px 6px rgba(31, 69, 57, 0.25);
     }
 
+    .cam-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 3px;
+    }
+
+    .cam-pill.cut-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+    }
+
+    .cam-pill.cut-pill:hover {
+      background: #fde6be;
+      border-color: var(--amber);
+      color: #92400e;
+    }
+
+    .cam-pill.cut-pill.active {
+      background: var(--lava);
+      border-color: var(--lava);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.28);
+    }
+
+    .cam-pill.cut-pill svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
     .header-right {
       display: flex;
       align-items: center;
@@ -772,7 +807,7 @@
 
     .toggle-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
     }
 
@@ -1057,10 +1092,19 @@
         </div>
       </div>
 
-      <div class="cam-preset-bar" role="group" aria-label="Camerastandpunten">
+      <div class="cam-preset-bar" role="group" aria-label="Camerastandpunten en dwarsdoorsnede">
         <button type="button" class="cam-pill active" data-cam="iso">3D-blok</button>
-        <button type="button" class="cam-pill" data-cam="cross">Dwarsdoorsnede</button>
+        <button type="button" class="cam-pill" data-cam="cross">Zijaanzicht</button>
         <button type="button" class="cam-pill" data-cam="bathy">Bathymetrie</button>
+        <span class="cam-divider" aria-hidden="true"></span>
+        <button type="button" class="cam-pill cut-pill" id="btnTopCutaway" aria-pressed="false" title="Snijd het blok open door het midden van de vulkanen om de dwarsdoorsnede en mantelpluim te zien (sneltoets D)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h18" />
+            <path d="M7 7l5-4 5 4" />
+            <path d="M7 17l5 4 5-4" />
+          </svg>
+          <span id="topCutawayLabel">Dwarsdoorsnede</span>
+        </button>
       </div>
 
       <div class="header-right">
@@ -1160,6 +1204,7 @@
             <div class="panel-card">
               <div class="section-kicker">Weergave</div>
               <div class="toggle-grid">
+                <button type="button" class="btn-ctrl" id="btnToggleCutaway" aria-pressed="false" title="Snijd de vulkanen open voor de dwarsdoorsnede en mantelpluim (sneltoets D)">Doorsnede: uit</button>
                 <button type="button" class="btn-ctrl active-toggle" id="btnToggleWater" aria-pressed="true" title="Oceaanwater aan of uit (sneltoets W)">Water: aan</button>
                 <button type="button" class="btn-ctrl active-toggle" id="btnToggleLabels" aria-pressed="true" title="Labels en aanwijslijnen tonen of verbergen (sneltoets L)">Labels: aan</button>
                 <button type="button" class="btn-ctrl" id="btnAutoRotate" aria-pressed="false" title="Langzaam ronddraaien (sneltoets R)">Draaien</button>
@@ -1417,14 +1462,16 @@
       ];
 
       const SEAMOUNTS = [
-        { x0: -9.6, z: -4.3, r: 0.62, h: 0.5 },  { x0: -6.8, z: -3.0, r: 0.5, h: 0.38 },
-        { x0: -4.4, z: -4.6, r: 0.7, h: 0.55 },  { x0: -1.6, z: -3.3, r: 0.55, h: 0.42 },
-        { x0: 1.2, z: -4.8, r: 0.66, h: 0.5 },   { x0: 3.9, z: -2.9, r: 0.48, h: 0.36 },
-        { x0: 6.9, z: -4.4, r: 0.72, h: 0.58 },  { x0: 9.6, z: -2.5, r: 0.52, h: 0.4 },
-        { x0: -8.2, z: -0.7, r: 0.45, h: 0.3 },  { x0: -3.0, z: -1.1, r: 0.5, h: 0.34 },
-        { x0: 2.4, z: -0.5, r: 0.42, h: 0.3 },   { x0: 8.0, z: 0.3, r: 0.5, h: 0.35 },
-        { x0: -10.5, z: 2.0, r: 0.4, h: 0.26 },  { x0: -5.6, z: 2.5, r: 0.38, h: 0.24 },
-        { x0: 0.2, z: 2.1, r: 0.4, h: 0.26 },    { x0: 10.4, z: 2.8, r: 0.42, h: 0.28 }
+        // Achterzijde (NO van de eilandenketen)
+        { x0: -9.6, z: -4.6, r: 0.62, h: 0.5 },  { x0: -6.8, z: -3.4, r: 0.5, h: 0.38 },
+        { x0: -4.2, z: -4.9, r: 0.7, h: 0.54 },  { x0: -1.4, z: -3.6, r: 0.55, h: 0.42 },
+        { x0: 1.5, z: -4.8, r: 0.66, h: 0.5 },   { x0: 4.1, z: -3.5, r: 0.48, h: 0.36 },
+        { x0: 7.0, z: -4.6, r: 0.72, h: 0.56 },  { x0: 9.6, z: -3.3, r: 0.52, h: 0.4 },
+        // Voorzijde (ZW van de eilandenketen, zichtbaar als de volledige oceaan dicht is)
+        { x0: -9.2, z: 3.5, r: 0.54, h: 0.4 },   { x0: -6.1, z: 4.7, r: 0.64, h: 0.48 },
+        { x0: -3.2, z: 3.6, r: 0.48, h: 0.34 },  { x0: -0.4, z: 4.8, r: 0.62, h: 0.46 },
+        { x0: 2.3, z: 3.7, r: 0.46, h: 0.32 },   { x0: 5.8, z: 4.8, r: 0.56, h: 0.4 },
+        { x0: 8.6, z: 3.9, r: 0.58, h: 0.44 },   { x0: 10.6, z: 4.9, r: 0.48, h: 0.34 }
       ];
 
       // 5 formatieve meerkeuzevragen (3 opties; Kennis -> Inzicht -> Toepassing)
@@ -1516,13 +1563,15 @@
       const Y_BOTTOM = -5.6;
 
       const HOTSPOT_X = 5.4;
-      const CHAIN_Z = HALF_D;
+      const CHAIN_Z = 0.0; // Eilandenketen ligt midden in de Grote Oceaan
       const UNITS = 2.5;
 
       const SEG_X = 220;
       const SEG_Z = 120;
       const NX = SEG_X + 1;
       const NZ = SEG_Z + 1;
+      const CUT_J_FULL = SEG_Z;                 // Volledige oceaan (+HALF_D)
+      const CUT_J_SLICE = Math.round(SEG_Z / 2); // Dwarsdoorsnede midden door vulkanen (z = 0)
 
       const LITHO_LABEL_X = -5.1;
 
@@ -1532,6 +1581,9 @@
         playing: false,
         showLabels: true,
         showWater: true,
+        showCutaway: false,
+        cutFrac: 0.0,
+        cutJ: CUT_J_FULL,
         autoRotate: false,
         selectedId: null,
         animClock: 0,
@@ -1558,6 +1610,9 @@
       const btnStepHeden = $("btnStepHeden");
       const btnReset = $("btnReset");
       const btnPresetHawaii = $("btnPresetHawaii");
+      const btnTopCutaway = $("btnTopCutaway");
+      const topCutawayLabel = $("topCutawayLabel");
+      const btnToggleCutaway = $("btnToggleCutaway");
       const btnToggleWater = $("btnToggleWater");
       const btnToggleLabels = $("btnToggleLabels");
       const btnAutoRotate = $("btnAutoRotate");
@@ -1721,9 +1776,9 @@
       };
 
       const CAM_PRESETS = {
-        iso:   { theta: 0.48, phi: 1.04, spanW: 27.6, spanH: 14.5, near: 5.5, target: [0.1, -1.85, 0.35] },
-        cross: { theta: 0.0,  phi: 1.46, spanW: 26.8, spanH: 11.4, near: HALF_D, target: [0.0, -2.08, 0.0] },
-        bathy: { theta: 0.25, phi: 0.54, spanW: 26.5, spanH: 16.5, near: 3.0, target: [0.0, -1.35, 0.15] }
+        iso:   { theta: 0.44, phi: 0.98, spanW: 27.6, spanH: 15.2, near: 5.5, target: [0.1, -1.75, 0.0] },
+        cross: { theta: 0.0,  phi: 1.46, spanW: 26.8, spanH: 11.4, near: 2.2, target: [0.0, -2.08, -1.4] },
+        bathy: { theta: 0.25, phi: 0.52, spanW: 26.5, spanH: 16.5, near: 3.0, target: [0.0, -1.35, 0.0] }
       };
 
       function fitRadius(p) {
@@ -1738,7 +1793,8 @@
         camCtrl.thetaGoal = p.theta;
         camCtrl.phiGoal = p.phi;
         camCtrl.radiusGoal = fitRadius(p);
-        camCtrl.targetGoal.set(p.target[0], p.target[1], p.target[2]);
+        const zShift = (name === "iso" && state.showCutaway) ? -1.4 : 0;
+        camCtrl.targetGoal.set(p.target[0], p.target[1], p.target[2] + zShift);
         if (instant) {
           camCtrl.theta = camCtrl.thetaGoal;
           camCtrl.phi = camCtrl.phiGoal;
@@ -1748,9 +1804,14 @@
         state.activeCamPreset = name;
         camButtons.forEach((b) => b.classList.toggle("active", b.dataset.cam === name));
 
-        if (name === "bathy" && state.showWater) {
-          state.showWater = false;
-          syncWaterVisibility();
+        if (name === "cross" && !state.showCutaway) {
+          setCutaway(true);
+        } else if (name === "bathy") {
+          if (state.showWater) {
+            state.showWater = false;
+            syncWaterVisibility();
+          }
+          if (state.showCutaway) setCutaway(false);
         } else if (name === "iso" && !state.showWater) {
           state.showWater = true;
           syncWaterVisibility();
@@ -1866,6 +1927,7 @@
         uTime: { value: 0 },
         uPlateShift: { value: 0 },
         uSpeed: { value: 1 },
+        uCutMix: { value: 0 },
         uCond: { value: Array.from({ length: MAX_COND }, () => new THREE.Vector4()) },
         uCondCount: { value: 0 }
       };
@@ -1886,6 +1948,7 @@
         uniform float uTime;
         uniform float uPlateShift;
         uniform float uSpeed;
+        uniform float uCutMix;
         uniform float uHotX;
         uniform float uShade;
         uniform float uFront;
@@ -1994,7 +2057,8 @@
           float dash = step(0.42, fract(hc * 1.35));
           col = mix(col, vec3(0.08, 0.025, 0.01), (1.0 - smoothstep(0.013, 0.028, abs(y - uYLitho))) * dash * 0.9);
 
-          if (uFront > 0.5) {
+          if (uFront > 0.5 && uCutMix > 0.005) {
+            vec3 baseCol = col;
             // ---------- Rafelige stationaire mantelpluim ----------
             float dx = hc - uHotX;
             float s = clamp((y - uYBot) / (uYLitho - uYBot), 0.0, 1.0);
@@ -2073,6 +2137,7 @@
 
               col = mix(col, cc, m);
             }
+            col = mix(baseCol, col, uCutMix);
           }
 
           // Donkere rand langs het bovenreli\u00ebf en lichte sokkelschaduw onderaan
@@ -2092,6 +2157,7 @@
             uTime: shared.uTime,
             uPlateShift: shared.uPlateShift,
             uSpeed: shared.uSpeed,
+            uCutMix: shared.uCutMix,
             uCond: shared.uCond,
             uCondCount: shared.uCondCount,
             uHotX: { value: HOTSPOT_X },
@@ -2253,10 +2319,17 @@
       contactShadow.position.set(0.5, Y_BOTTOM - 0.08, -0.35);
       scene.add(contactShadow);
 
-      // --- Wateroppervlak ---
+      // --- Wateroppervlak (Z-co\u00f6rdinaten schalen vloeiend mee met de dwarsdoorsnede) ---
       const WSX = 88, WSZ = 48;
       const waterGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_D, WSX, WSZ);
       waterGeo.rotateX(-Math.PI / 2);
+      const waterBaseU = new Float32Array(waterGeo.attributes.position.count);
+      {
+        const wp0 = waterGeo.attributes.position;
+        for (let i = 0; i < wp0.count; i++) {
+          waterBaseU[i] = (wp0.getZ(i) + HALF_D) / BLOCK_D;
+        }
+      }
       const waterMat = new THREE.MeshStandardMaterial({
         color: 0x62b9e3,
         transparent: true,
@@ -2272,11 +2345,13 @@
       oceanGroup.add(waterMesh);
       pickables.push(waterMesh);
 
-      const waterRim = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.PlaneGeometry(BLOCK_W, BLOCK_D).rotateX(-Math.PI / 2)),
+      const waterRimGeo = new THREE.BufferGeometry();
+      waterRimGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(5 * 3), 3));
+      const waterRim = new THREE.Line(
+        waterRimGeo,
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })
       );
-      waterRim.position.y = Y_SEA + 0.005;
+      waterRim.frustumCulled = false;
       oceanGroup.add(waterRim);
 
       // --- Rode bewegingspijlen (NW) ---
@@ -2318,13 +2393,12 @@
           o.geometry.dispose();
         }
         const tail = 1 + 0.8 * (state.speed / 10);
-        const z = HALF_D + 0.035;
         [-1, 1].forEach((side) => {
           const reach = side < 0 ? 1.45 * tail : 1.45;
           const curve = new THREE.QuadraticBezierCurve3(
-            new THREE.Vector3(HOTSPOT_X + side * 0.12, Y_BOTTOM + 0.35, z),
-            new THREE.Vector3(HOTSPOT_X + side * 0.22, Y_LITHO - 0.5, z),
-            new THREE.Vector3(HOTSPOT_X + side * reach, Y_LITHO - 0.3, z)
+            new THREE.Vector3(HOTSPOT_X + side * 0.12, Y_BOTTOM + 0.35, 0),
+            new THREE.Vector3(HOTSPOT_X + side * 0.22, Y_LITHO - 0.5, 0),
+            new THREE.Vector3(HOTSPOT_X + side * reach, Y_LITHO - 0.3, 0)
           );
           const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.038, 6, false), plumeArrowMat);
           plumeArrowGroup.add(tube);
@@ -2423,7 +2497,29 @@
         new THREE.Color(0x423a35)
       ];
 
+      const treeProps = [];
+      const rockProps = [];
+      const zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+
+      function applyCutawayProps(cutZ) {
+        for (let i = 0; i < treeProps.length; i++) {
+          const item = treeProps[i];
+          treeInstancedMesh.setMatrixAt(i, item.z <= cutZ - 0.08 ? item.mat : zeroMatrix);
+        }
+        treeInstancedMesh.count = treeProps.length;
+        treeInstancedMesh.instanceMatrix.needsUpdate = true;
+
+        for (let i = 0; i < rockProps.length; i++) {
+          const item = rockProps[i];
+          rockInstancedMesh.setMatrixAt(i, item.z <= cutZ - 0.07 ? item.mat : zeroMatrix);
+        }
+        rockInstancedMesh.count = rockProps.length;
+        rockInstancedMesh.instanceMatrix.needsUpdate = true;
+      }
+
       function populateScaleProps(peaks) {
+        treeProps.length = 0;
+        rockProps.length = 0;
         let tIdxCount = 0;
         let rIdxCount = 0;
 
@@ -2431,9 +2527,9 @@
           const pk = peaks[p];
           const seedBase = pk.parent ? pk.parent.id.length * 37 + (p + 1) * 19 : p * 23;
 
-          // Mini-bomen relatief aan piekcoördinaten (schuiven vloeiend mee zonder trillen)
+          // Mini-bomen rondom het volledige 3D-eiland (schuiven vloeiend mee zonder trillen)
           if (pk.veg > 0.2 && tIdxCount < MAX_TREES) {
-            const perPeak = Math.min(Math.round((pk.r * 58) * clamp(pk.veg * 1.15, 0, 1)), 135);
+            const perPeak = Math.min(Math.round((pk.r * 74) * clamp(pk.veg * 1.15, 0, 1)), 155);
             for (let i = 0; i < perPeak && tIdxCount < MAX_TREES; i++) {
               const rRand = hash2(seedBase + i * 1.31, i * 2.17);
               const aRand = hash2(seedBase + i * 3.73, i * 0.91);
@@ -2445,7 +2541,6 @@
 
               const wy = terrainAt(wx, wz);
               if (wy < Y_SEA + 0.048) continue;
-              // Geen bomen op de heetste lava of de hoogste kale top
               if (wy > Y_SEA + 0.92 && pk.active > 0.35) continue;
               const glowAt = glowAtTerrain(wx, wz);
               if (glowAt > 0.07) continue;
@@ -2456,7 +2551,7 @@
               dummy.rotation.set(0, aRand * Math.PI * 2, 0);
               dummy.scale.set(scale, scale * (0.85 + rRand * 0.38), scale);
               dummy.updateMatrix();
-              treeInstancedMesh.setMatrixAt(tIdxCount, dummy.matrix);
+              treeProps.push({ z: wz, mat: dummy.matrix.clone() });
 
               const col = treePalette[Math.floor(hash2(i * 2.9, seedBase) * treePalette.length)];
               instColor.copy(col).offsetHSL((sRand - 0.5) * 0.02, 0, (rRand - 0.5) * 0.06);
@@ -2467,7 +2562,7 @@
 
           // Basaltblokken langs jonge zwarte kusten en kraterranden
           if (rIdxCount < MAX_ROCKS) {
-            const perRock = Math.min(Math.round(pk.r * 16), 34);
+            const perRock = Math.min(Math.round(pk.r * 18), 36);
             for (let i = 0; i < perRock && rIdxCount < MAX_ROCKS; i++) {
               const rRand = hash2(seedBase + 500 + i * 1.9, i * 3.1);
               const aRand = hash2(seedBase + 700 + i * 2.7, i * 1.4);
@@ -2486,7 +2581,7 @@
               dummy.rotation.set(rRand * 0.4, aRand * Math.PI * 2, (rRand - 0.5) * 0.4);
               dummy.scale.set(sc, sc * 0.85, sc);
               dummy.updateMatrix();
-              rockInstancedMesh.setMatrixAt(rIdxCount, dummy.matrix);
+              rockProps.push({ z: wz, mat: dummy.matrix.clone() });
 
               const rc = rockPalette[Math.floor(hash2(i * 4.4, seedBase + 11) * rockPalette.length)];
               rockInstancedMesh.setColorAt(rIdxCount, rc);
@@ -2495,13 +2590,9 @@
           }
         }
 
-        treeInstancedMesh.count = tIdxCount;
-        treeInstancedMesh.instanceMatrix.needsUpdate = true;
         if (treeInstancedMesh.instanceColor) treeInstancedMesh.instanceColor.needsUpdate = true;
-
-        rockInstancedMesh.count = rIdxCount;
-        rockInstancedMesh.instanceMatrix.needsUpdate = true;
         if (rockInstancedMesh.instanceColor) rockInstancedMesh.instanceColor.needsUpdate = true;
+        applyCutawayProps(gz[state.cutJ]);
       }
 
       /* =====================================================================
@@ -2600,11 +2691,11 @@
           if (v.isHawaiiComplex) {
             const r = v.R, h = v.H;
             v.subDefs = [
-              { name: "Mauna Kea", x: v.x - 0.46 * r, z: CHAIN_Z - 0.42 * r, h: h * 0.97, r: r * 0.6, active: v.activeLevel * 0.25, veg: clamp(v.vegetation + 0.38, 0, 1) },
-              { name: "Mauna Loa", x: v.x + 0.03 * r, z: CHAIN_Z - 0.04, h: h, r: r * 0.78, active: v.activeLevel, veg: v.vegetation * 0.5 },
-              { name: "Kīlauea", x: v.x + 0.52 * r, z: CHAIN_Z - 0.3 * r, h: h * 0.72, r: r * 0.48, active: v.activeLevel * 0.96, veg: v.vegetation * 0.35 }
+              { name: "Mauna Kea", x: v.x - 0.44 * r, z: CHAIN_Z - 0.34 * r, h: h * 0.97, r: r * 0.6, active: v.activeLevel * 0.25, veg: clamp(v.vegetation + 0.38, 0, 1) },
+              { name: "Mauna Loa", x: v.x + 0.03 * r, z: CHAIN_Z,            h: h,        r: r * 0.78, active: v.activeLevel, veg: v.vegetation * 0.5 },
+              { name: "Kīlauea",   x: v.x + 0.50 * r, z: CHAIN_Z - 0.16 * r, h: h * 0.74, r: r * 0.5, active: v.activeLevel * 0.96, veg: v.vegetation * 0.35 }
             ];
-            peaks.push({ ...base, x: v.x, z: CHAIN_Z, h: h * 0.6, r: r * 1.05, active: v.activeLevel * 0.5, veg: Math.max(v.vegetation, 0.24) });
+            peaks.push({ ...base, x: v.x, z: CHAIN_Z, h: h * 0.62, r: r * 1.05, active: v.activeLevel * 0.5, veg: Math.max(v.vegetation, 0.24) });
             for (const s of v.subDefs) peaks.push({ ...base, x: s.x, z: s.z, h: s.h, r: s.r, active: s.active, veg: s.veg });
           } else if (v.isCompositePair) {
             v.nihoaX = v.x - Math.max(1.1, v.nihoaOffsetMln * (state.speed / 10) * UNITS);
@@ -2784,9 +2875,9 @@
         updateSections();
         measureVolcanoPeaks();
         updateConduits();
-        placeFrontArrows();
         buildPlumeArrows();
         populateScaleProps(peaks);
+        applyCutaway(state.cutJ, smoothstep(0.45, 0.96, state.cutFrac));
         shared.uPlateShift.value = plateShift;
         shared.uSpeed.value = sr;
         syncLabels();
@@ -2797,46 +2888,46 @@
       const wTop = new THREE.Color(0x5ec0e8);
       const wDeep = new THREE.Color(0x114976);
 
-      function updateSections() {
-        for (const f of FACES) {
-          const pos = f.geo.attributes.position.array;
-          const top = f.geo.attributes.aTop.array;
-          const wPos = f.wGeo.attributes.position.array;
-          const wCol = f.wGeo.attributes.color.array;
-          const lPos = f.edgeLine.geometry.attributes.position.array;
-          for (let n = 0; n < f.count; n++) {
-            const k = f.pick(n);
-            const h = HGT[k];
-            const x = f.axisZ ? f.fixed : gx[n];
-            const z = f.axisZ ? gz[n] : f.fixed;
-            const a = n * 2;
-            pos[a * 3] = x; pos[a * 3 + 1] = h; pos[a * 3 + 2] = z;
-            pos[a * 3 + 3] = x; pos[a * 3 + 4] = Y_BOTTOM; pos[a * 3 + 5] = z;
-            top[a] = h; top[a + 1] = h;
+      function updateSingleFace(f) {
+        const pos = f.geo.attributes.position.array;
+        const top = f.geo.attributes.aTop.array;
+        const wPos = f.wGeo.attributes.position.array;
+        const wCol = f.wGeo.attributes.color.array;
+        const lPos = f.edgeLine.geometry.attributes.position.array;
+        for (let n = 0; n < f.count; n++) {
+          const k = f.pick(n);
+          const h = HGT[k];
+          const x = f.axisZ ? f.fixed : gx[n];
+          const z = f.axisZ ? gz[n] : f.fixed;
+          const a = n * 2;
+          pos[a * 3] = x; pos[a * 3 + 1] = h; pos[a * 3 + 2] = z;
+          pos[a * 3 + 3] = x; pos[a * 3 + 4] = Y_BOTTOM; pos[a * 3 + 5] = z;
+          top[a] = h; top[a + 1] = h;
 
-            const wt = h < 0 ? 0 : h;
-            wPos[a * 3] = x; wPos[a * 3 + 1] = wt; wPos[a * 3 + 2] = z;
-            wPos[a * 3 + 3] = x; wPos[a * 3 + 4] = h; wPos[a * 3 + 5] = z;
-            tmpA.copy(wTop);
-            wCol[a * 3] = tmpA.r; wCol[a * 3 + 1] = tmpA.g; wCol[a * 3 + 2] = tmpA.b;
-            tmpB.copy(wTop).lerp(wDeep, clamp(-h / 1.4, 0, 1));
-            wCol[a * 3 + 3] = tmpB.r; wCol[a * 3 + 4] = tmpB.g; wCol[a * 3 + 5] = tmpB.b;
+          const wt = h < 0 ? 0 : h;
+          wPos[a * 3] = x; wPos[a * 3 + 1] = wt; wPos[a * 3 + 2] = z;
+          wPos[a * 3 + 3] = x; wPos[a * 3 + 4] = h; wPos[a * 3 + 5] = z;
+          tmpA.copy(wTop);
+          wCol[a * 3] = tmpA.r; wCol[a * 3 + 1] = tmpA.g; wCol[a * 3 + 2] = tmpA.b;
+          tmpB.copy(wTop).lerp(wDeep, clamp(-h / 1.4, 0, 1));
+          wCol[a * 3 + 3] = tmpB.r; wCol[a * 3 + 4] = tmpB.g; wCol[a * 3 + 5] = tmpB.b;
 
-            const off = f.name === "front" ? 0.004 : f.name === "back" ? -0.004 : 0;
-            const offX = f.name === "right" ? 0.004 : f.name === "left" ? -0.004 : 0;
-            lPos[n * 3] = x + offX; lPos[n * 3 + 1] = h + 0.004; lPos[n * 3 + 2] = z + off;
-          }
-          f.geo.attributes.position.needsUpdate = true;
-          f.geo.attributes.aTop.needsUpdate = true;
-          f.geo.computeBoundingSphere();
-          f.wGeo.attributes.position.needsUpdate = true;
-          f.wGeo.attributes.color.needsUpdate = true;
-          f.wGeo.computeBoundingSphere();
-          f.edgeLine.geometry.attributes.position.needsUpdate = true;
+          const off = f.name === "front" ? 0.004 : f.name === "back" ? -0.004 : 0;
+          const offX = f.name === "right" ? 0.004 : f.name === "left" ? -0.004 : 0;
+          lPos[n * 3] = x + offX; lPos[n * 3 + 1] = h + 0.004; lPos[n * 3 + 2] = z + off;
         }
+        f.geo.attributes.position.needsUpdate = true;
+        f.geo.attributes.aTop.needsUpdate = true;
+        f.geo.computeBoundingSphere();
+        f.wGeo.attributes.position.needsUpdate = true;
+        f.wGeo.attributes.color.needsUpdate = true;
+        f.wGeo.computeBoundingSphere();
+        f.edgeLine.geometry.attributes.position.needsUpdate = true;
+      }
 
+      function updateCornerLines(cutJ) {
         const cp = cornerGeo.attributes.position.array;
-        const corners = [[0, 0], [SEG_X, 0], [0, SEG_Z], [SEG_X, SEG_Z]];
+        const corners = [[0, 0], [SEG_X, 0], [0, cutJ], [SEG_X, cutJ]];
         let c = 0;
         for (const [i, j] of corners) {
           const h = HGT[j * NX + i];
@@ -2844,12 +2935,73 @@
           cp[c++] = gx[i]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j];
           cp[c++] = gx[i]; cp[c++] = topY; cp[c++] = gz[j];
         }
-        const bottom = [[0, 0, SEG_X, 0], [SEG_X, 0, SEG_X, SEG_Z], [SEG_X, SEG_Z, 0, SEG_Z], [0, SEG_Z, 0, 0]];
+        const bottom = [[0, 0, SEG_X, 0], [SEG_X, 0, SEG_X, cutJ], [SEG_X, cutJ, 0, cutJ], [0, cutJ, 0, 0]];
         for (const [i1, j1, i2, j2] of bottom) {
           cp[c++] = gx[i1]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j1];
           cp[c++] = gx[i2]; cp[c++] = Y_BOTTOM; cp[c++] = gz[j2];
         }
         cornerGeo.attributes.position.needsUpdate = true;
+      }
+
+      function updateWaterBounds(cutZ) {
+        const wp = waterGeo.attributes.position;
+        for (let i = 0; i < wp.count; i++) {
+          wp.setZ(i, lerp(-HALF_D, cutZ, waterBaseU[i]));
+        }
+        wp.needsUpdate = true;
+        waterGeo.computeBoundingSphere();
+
+        const rp = waterRimGeo.attributes.position.array;
+        const ry = Y_SEA + 0.006;
+        rp[0] = -HALF_W; rp[1] = ry; rp[2] = -HALF_D;
+        rp[3] =  HALF_W; rp[4] = ry; rp[5] = -HALF_D;
+        rp[6] =  HALF_W; rp[7] = ry; rp[8] =  cutZ;
+        rp[9] = -HALF_W; rp[10] = ry; rp[11] = cutZ;
+        rp[12] = -HALF_W; rp[13] = ry; rp[14] = -HALF_D;
+        waterRimGeo.attributes.position.needsUpdate = true;
+      }
+
+      function applyCutaway(cutJ, cutMix) {
+        const cutZ = gz[cutJ];
+        state.cutJ = cutJ;
+
+        // 1. Snijd terrein-mesh exact af bij rij cutJ (nul artefacten)
+        terrainGeo.setDrawRange(0, SEG_X * cutJ * 6);
+
+        // 2. Verschuif het voorste snijvlak naar z = cutZ en kort linker-/rechterwanden in
+        const frontFace = FACES[0];
+        frontFace.fixed = cutZ;
+        frontFace.pick = (n) => cutJ * NX + n;
+        updateSingleFace(frontFace);
+
+        for (let fi = 2; fi <= 3; fi++) {
+          const sf = FACES[fi];
+          sf.geo.setDrawRange(0, cutJ * 6);
+          sf.wGeo.setDrawRange(0, cutJ * 6);
+          sf.edgeLine.geometry.setDrawRange(0, cutJ + 1);
+        }
+
+        // 3. Hoeklijnen, wateroppervlak en contactschaduw
+        updateCornerLines(cutJ);
+        updateWaterBounds(cutZ);
+        contactShadow.position.z = (-HALF_D + cutZ) * 0.5 - 0.25;
+        contactShadow.scale.y = ((cutZ + HALF_D) + 11) / (BLOCK_D + 11);
+
+        // 4. Pijlen, mantelpluim-convectie, verlichting & voorgrond-props
+        for (const m of frontArrows) m.position.z = cutZ + 0.015;
+        plumeArrowGroup.position.z = cutZ + 0.035;
+        plumeArrowGroup.visible = cutMix > 0.35;
+        plumeLight.position.z = cutZ + 2.2;
+        plumeLight.intensity = 1.15 * cutMix;
+
+        shared.uCutMix.value = cutMix;
+        placeFrontArrows(cutMix);
+        applyCutawayProps(cutZ);
+      }
+
+      function updateSections() {
+        for (const f of FACES) updateSingleFace(f);
+        updateCornerLines(state.cutJ);
       }
 
       function terrainAt(x, z) {
@@ -2865,15 +3017,15 @@
       }
 
       function frontHeight(x) {
-        return terrainAt(x, HALF_D);
+        return terrainAt(x, CHAIN_Z);
       }
 
       function maxNear(x, z, rad) {
         let m = -99;
         for (let dx = -rad; dx <= rad; dx += 0.06) {
-          for (let dz = -rad; dz <= 0.001; dz += 0.06) {
+          for (let dz = -rad; dz <= rad; dz += 0.06) {
             const zz = z + dz;
-            if (zz > HALF_D) continue;
+            if (zz < -HALF_D || zz > HALF_D) continue;
             const h = terrainAt(x + dx, zz);
             if (h > m) m = h;
           }
@@ -2884,11 +3036,11 @@
       function measureVolcanoPeaks() {
         for (const v of currentVolcanoes) {
           if (v.isHawaiiComplex && v.subDefs) {
-            v.subPeaks = v.subDefs.map((s) => ({ name: s.name, x: s.x, z: s.z, y: maxNear(s.x, s.z, 0.12), active: s.active }));
+            v.subPeaks = v.subDefs.map((s) => ({ name: s.name, x: s.x, z: s.z, y: maxNear(s.x, s.z, 0.14), active: s.active }));
             const ml = v.subPeaks[1];
             v.peakX = ml.x; v.peakZ = ml.z; v.peakY = Math.max(v.subPeaks[0].y, ml.y, v.subPeaks[2].y);
           } else {
-            v.peakX = v.x; v.peakZ = CHAIN_Z - 0.08; v.peakY = maxNear(v.x, CHAIN_Z, 0.18);
+            v.peakX = v.x; v.peakZ = CHAIN_Z; v.peakY = maxNear(v.x, CHAIN_Z, 0.18);
           }
         }
       }
@@ -2922,20 +3074,25 @@
         shared.uCondCount.value = condList.length;
       }
 
-      function placeFrontArrows() {
-        const avoid = condList.map((c) => c.x).concat([LITHO_LABEL_X, HOTSPOT_X + 1.5]);
-        const chosen = [];
-        for (let n = 0; n < 3; n++) {
-          let best = null, bestScore = -1;
-          for (let x = -HALF_W + 1.1; x <= HALF_W - 1.1; x += 0.2) {
-            if (chosen.some((c) => Math.abs(c - x) < 3.0)) continue;
-            const dmin = avoid.reduce((m, a) => Math.min(m, Math.abs(a - x)), 99);
-            if (dmin < 1.05) continue;
-            const spread = chosen.length ? chosen.reduce((m, c) => Math.min(m, Math.abs(c - x)), 99) : 0;
-            const score = Math.min(dmin, 1.6) * 10 + Math.min(spread, 7) - Math.abs(x) * 0.02;
-            if (score > bestScore) { bestScore = score; best = x; }
+      function placeFrontArrows(cutMix = shared.uCutMix.value) {
+        let chosen;
+        if (cutMix < 0.3) {
+          chosen = [-7.8, 0.0, 7.2];
+        } else {
+          const avoid = condList.map((c) => c.x).concat([LITHO_LABEL_X, HOTSPOT_X + 1.5]);
+          chosen = [];
+          for (let n = 0; n < 3; n++) {
+            let best = null, bestScore = -1;
+            for (let x = -HALF_W + 1.1; x <= HALF_W - 1.1; x += 0.2) {
+              if (chosen.some((c) => Math.abs(c - x) < 3.0)) continue;
+              const dmin = avoid.reduce((m, a) => Math.min(m, Math.abs(a - x)), 99);
+              if (dmin < 1.05) continue;
+              const spread = chosen.length ? chosen.reduce((m, c) => Math.min(m, Math.abs(c - x)), 99) : 0;
+              const score = Math.min(dmin, 1.6) * 10 + Math.min(spread, 7) - Math.abs(x) * 0.02;
+              if (score > bestScore) { bestScore = score; best = x; }
+            }
+            if (best !== null) chosen.push(best);
           }
-          if (best !== null) chosen.push(best);
         }
         frontArrows.forEach((m, i) => {
           if (chosen[i] !== undefined && state.speed > 0) {
@@ -2988,15 +3145,29 @@
         }
         const litY = lerp(Y_CRUST, Y_LITHO, 0.52);
         const astY = lerp(Y_LITHO, Y_BOTTOM, 0.5);
-        out.push({ kind: "layer", side: "bottom", id: "asthenosfeer", cls: "tag-astheno", text: "Asthenosfeer", world: new THREE.Vector3(-4.6, astY, HALF_D), flip: true });
-        out.push({ kind: "layer", side: "bottom", id: "mantelpluim", cls: "tag-plume", text: "Stationaire mantelpluim", world: new THREE.Vector3(HOTSPOT_X, Y_BOTTOM + 0.8, HALF_D) });
-        out.push({ kind: "layer", side: "right", id: "hotspot", cls: "tag-hotspot", text: "Hotspot", world: new THREE.Vector3(HOTSPOT_X + 0.2, lerp(Y_CRUST, Y_LITHO, 0.42), HALF_D) });
-        out.push({ kind: "layer", side: "left", id: "lithosfeer", cls: "tag-litho", text: `Lithosfeer (← NW, ${state.speed} cm/jr)`, world: new THREE.Vector3(LITHO_LABEL_X, litY, HALF_D), flip: true });
-        if (state.showWater) {
-          out.push({ kind: "layer", side: "left", id: "oceaan", cls: "tag-ocean", text: "Grote Oceaan", world: new THREE.Vector3(-2.5, Y_SEA + 0.02, -3.0) });
+        const cutZ = gz[state.cutJ];
+        const cutOpen = state.showCutaway;
+        out.push({ kind: "layer", side: "bottom", id: "asthenosfeer", cls: "tag-astheno", text: "Asthenosfeer", world: new THREE.Vector3(-4.6, astY, cutZ), trackCut: true, flip: true });
+        if (cutOpen) {
+          out.push({ kind: "layer", side: "bottom", id: "mantelpluim", cls: "tag-plume", text: "Stationaire mantelpluim", world: new THREE.Vector3(HOTSPOT_X, Y_BOTTOM + 0.8, cutZ), trackCut: true });
         }
-        out.push({ kind: "dir", text: "NW", world: new THREE.Vector3(-HALF_W - 0.65, Y_SEA + 0.15, HALF_D) });
-        out.push({ kind: "dir", text: "ZO", world: new THREE.Vector3(HALF_W + 0.65, Y_SEA + 0.15, HALF_D) });
+        out.push({
+          kind: "layer",
+          side: "right",
+          id: "hotspot",
+          cls: "tag-hotspot",
+          text: "Hotspot",
+          world: cutOpen
+            ? new THREE.Vector3(HOTSPOT_X + 0.2, lerp(Y_CRUST, Y_LITHO, 0.42), cutZ)
+            : new THREE.Vector3(HOTSPOT_X, Y_SEA + 0.12, CHAIN_Z),
+          trackCut: cutOpen
+        });
+        out.push({ kind: "layer", side: "left", id: "lithosfeer", cls: "tag-litho", text: `Lithosfeer (← NW, ${state.speed} cm/jr)`, world: new THREE.Vector3(LITHO_LABEL_X, litY, cutZ), trackCut: true, flip: true });
+        if (state.showWater) {
+          out.push({ kind: "layer", side: "left", id: "oceaan", cls: "tag-ocean", text: "Grote Oceaan", world: new THREE.Vector3(-9.7, Y_SEA - 0.12, -2.4) });
+        }
+        out.push({ kind: "dir", text: "NW", world: new THREE.Vector3(-HALF_W - 0.65, Y_SEA + 0.15, cutZ), trackCut: true });
+        out.push({ kind: "dir", text: "ZO", world: new THREE.Vector3(HALF_W + 0.65, Y_SEA + 0.15, cutZ), trackCut: true });
         return out;
       }
 
@@ -3156,6 +3327,7 @@
 
         const camBack = camera.position.z < -HALF_D * 0.25;
         const showSubs = camCtrl.radius < fitRadius(CAM_PRESETS.iso) * 0.72;
+        const cutZ = gz[state.cutJ];
 
         // 1) Meet labelafmetingen
         for (const it of labelItems) {
@@ -3193,7 +3365,9 @@
         const dirRects = [];
         for (const it of labelItems) {
           if (it.kind !== "dir") continue;
-          const p = project(it.world);
+          const wPos = it.world.clone();
+          if (it.trackCut) wPos.z = cutZ;
+          const p = project(wPos);
           if (!p.ok) { it.el.style.display = "none"; continue; }
           const dx = clamp(p.x, 26, W - 26);
           const dy = clamp(p.y, 82, H - 56);
@@ -3221,12 +3395,13 @@
         const bottomNodes = [];
         const leftNodes = [];
         const rightNodes = [];
-        const blockBottomPt = project(new THREE.Vector3(0, Y_BOTTOM, HALF_D));
-        const blockTopPt = project(new THREE.Vector3(0, Y_SEA, HALF_D));
+        const blockBottomPt = project(new THREE.Vector3(0, Y_BOTTOM, cutZ));
+        const blockTopPt = project(new THREE.Vector3(0, Y_SEA, cutZ));
 
         for (const it of labelItems) {
           if (it.kind !== "layer") continue;
           const world = it.world.clone();
+          if (it.trackCut) world.z = cutZ;
           if (it.flip && camBack) world.z = -HALF_D;
           const p = project(world);
           if (!p.ok) { it.el.style.display = "none"; continue; }
@@ -3317,7 +3492,7 @@
 
       function regionAtSection(p, face) {
         const y = p.y;
-        if (face === "front") {
+        if (face === "front" && state.cutFrac > 0.55) {
           if (insidePlume(p.x, y)) return "mantelpluim";
           if (Math.abs(p.x - HOTSPOT_X) < 0.5 && y > Y_LITHO && y < Y_FLOOR) return "hotspot";
           if (y > Y_FLOOR - 0.5) {
@@ -3431,6 +3606,32 @@
       }
       tabButtons.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
+      function setCutaway(on) {
+        state.showCutaway = Boolean(on);
+        syncCutawayButtons();
+        if (state.activeCamPreset === "iso") {
+          const p = CAM_PRESETS.iso;
+          camCtrl.targetGoal.set(p.target[0], p.target[1], p.target[2] + (state.showCutaway ? -1.4 : 0));
+        }
+        syncLabels();
+      }
+
+      function syncCutawayButtons() {
+        const on = state.showCutaway;
+        if (btnTopCutaway) {
+          btnTopCutaway.classList.toggle("active", on);
+          btnTopCutaway.setAttribute("aria-pressed", String(on));
+        }
+        if (topCutawayLabel) {
+          topCutawayLabel.textContent = on ? "Doorsnede: aan" : "Dwarsdoorsnede";
+        }
+        if (btnToggleCutaway) {
+          btnToggleCutaway.classList.toggle("active-toggle", on);
+          btnToggleCutaway.setAttribute("aria-pressed", String(on));
+          btnToggleCutaway.textContent = on ? "Doorsnede: aan" : "Doorsnede: uit";
+        }
+      }
+
       function syncWaterVisibility() {
         oceanGroup.visible = state.showWater;
         btnToggleWater.setAttribute("aria-pressed", String(state.showWater));
@@ -3447,6 +3648,10 @@
 
       function openInfoCard(id) {
         state.selectedId = id;
+        // Als een leerling op Mantelpluim klikt, snijd de dwarsdoorsnede direct open zodat hij zichtbaar is
+        if (id === "mantelpluim" && !state.showCutaway) {
+          setCutaway(true);
+        }
         switchTab("explore");
         refreshInspector();
         labelSig = "";
@@ -3668,6 +3873,8 @@
         openInfoCard("hawaii");
         updateUI();
       });
+      btnTopCutaway.addEventListener("click", () => setCutaway(!state.showCutaway));
+      btnToggleCutaway.addEventListener("click", () => setCutaway(!state.showCutaway));
       btnToggleWater.addEventListener("click", () => {
         state.showWater = !state.showWater;
         syncWaterVisibility();
@@ -3708,6 +3915,7 @@
       window.addEventListener("keydown", (e) => {
         if (e.target.tagName === "INPUT") return;
         if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+        else if (e.key === "d" || e.key === "D") { setCutaway(!state.showCutaway); }
         else if (e.key === "l" || e.key === "L") { state.showLabels = !state.showLabels; updateUI(); }
         else if (e.key === "w" || e.key === "W") { state.showWater = !state.showWater; syncWaterVisibility(); }
         else if (e.key === "r" || e.key === "R") { state.autoRotate = !state.autoRotate; syncAutoRotate(); }
@@ -3805,6 +4013,19 @@
         }
         if (state.terrainDirty) rebuildWorld();
 
+        // Vloeiende dwarsdoorsnede-animatie (volledige oceaan <-> doorsnede door vulkanen)
+        const cutGoal = state.showCutaway ? 1.0 : 0.0;
+        if (Math.abs(state.cutFrac - cutGoal) > 0.0005) {
+          const step = dt * 2.8;
+          state.cutFrac = state.cutFrac < cutGoal
+            ? Math.min(cutGoal, state.cutFrac + step)
+            : Math.max(cutGoal, state.cutFrac - step);
+          const eased = smoothstep(0, 1, state.cutFrac);
+          const nextJ = Math.round(lerp(CUT_J_FULL, CUT_J_SLICE, eased));
+          const mixVal = smoothstep(0.45, 0.96, state.cutFrac);
+          applyCutaway(nextJ, mixVal);
+        }
+
         if (state.speed > 0) {
           const slide = ((state.animClock * (0.22 + state.speed * 0.03)) % 1) * 0.32;
           for (const m of frontArrows) m.position.x = m.userData.baseX + 0.16 - slide;
@@ -3813,9 +4034,10 @@
 
         if (state.showWater) {
           const tW = state.animClock * 1.3;
+          const cutZ = gz[state.cutJ];
           for (let i = 0; i < waterPos.count; i++) {
             const x = waterPos.getX(i), z = waterPos.getZ(i);
-            const edge = Math.min(HALF_W - Math.abs(x), HALF_D - Math.abs(z));
+            const edge = Math.min(HALF_W - Math.abs(x), z + HALF_D, cutZ - z);
             const amp = smoothstep(0, 0.6, edge);
             waterPos.setY(i, (Math.sin(x * 0.72 + tW) * 0.019 + Math.cos(z * 0.92 + tW * 0.8) * 0.015) * amp);
           }
@@ -3840,6 +4062,7 @@
       // Start
       onResize();
       applyCamPreset("iso", true);
+      syncCutawayButtons();
       syncWaterVisibility();
       syncAutoRotate();
       rebuildWorld();

@@ -215,6 +215,240 @@
       color: var(--primary);
     }
 
+    .btn-top.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-top.active:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-top .chev {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    .btn-top.active .chev {
+      transform: rotate(180deg);
+    }
+
+    /* ==================== UITKLAPBARE DWARSDOORSNEDE AARDE ==================== */
+    .earth-drawer {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 376px;
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      z-index: 24;
+      background: rgba(252, 250, 245, 0.98);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 13px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transform-origin: top left;
+      animation: drawerPop 0.18s ease-out;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(22, 39, 34, 0.22) transparent;
+    }
+
+    .earth-drawer[hidden] {
+      display: none !important;
+    }
+
+    @keyframes drawerPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .earth-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .earth-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      line-height: 1.15;
+    }
+
+    .earth-sub {
+      font-size: 0.72rem;
+      color: var(--ink-sec);
+      margin-top: 2px;
+    }
+
+    .earth-svg-wrap {
+      background: #f5f1e8;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 4px 4px;
+    }
+
+    .earth-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .earth-hit {
+      cursor: pointer;
+      transition: filter 0.14s ease, opacity 0.14s ease;
+    }
+
+    .earth-hit:hover {
+      filter: brightness(1.08);
+    }
+
+    .earth-hit.is-selected {
+      filter: brightness(1.08) drop-shadow(0 0 3px rgba(217, 119, 6, 0.75));
+      stroke: #162521 !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .earth-label-grp {
+      cursor: pointer;
+    }
+
+    .earth-label-grp text.e-lbl-main {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      fill: #162521;
+    }
+
+    .earth-label-grp text.e-lbl-sub {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 400;
+      fill: #485c56;
+    }
+
+    .earth-label-grp.is-selected text.e-lbl-main {
+      fill: #1f4539;
+    }
+
+    .earth-label-grp.is-selected line,
+    .earth-label-grp.is-selected polyline {
+      stroke: #d97706 !important;
+      stroke-width: 2 !important;
+    }
+
+    .earth-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .earth-pill {
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-sec);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .earth-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .earth-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .earth-detail {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .earth-detail-title {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .earth-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .earth-stat {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+    }
+
+    .earth-stat-lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .earth-stat-val {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-top: 1px;
+      line-height: 1.2;
+    }
+
+    .earth-detail-desc {
+      font-size: 0.76rem;
+      color: var(--ink-sec);
+      line-height: 1.4;
+    }
+
+    .earth-japan-note {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 5px 8px;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.73rem;
+      color: #6b3406;
+      line-height: 1.36;
+    }
+
+    .earth-scale-tip {
+      font-size: 0.7rem;
+      color: var(--ink-sec);
+      line-height: 1.36;
+      background: var(--primary-soft);
+      border: 1px solid rgba(31, 69, 57, 0.16);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
     /* ==================== HOOFDWERKRUIMTE ==================== */
     .main-workspace {
       flex: 1 1 auto;
@@ -1014,6 +1248,13 @@
       .stage-hint {
         display: none;
       }
+      .earth-drawer {
+        left: 8px;
+        right: 8px;
+        top: 8px;
+        width: auto;
+        max-height: calc(100% - 16px);
+      }
     }
 
     @media (max-width: 580px) {
@@ -1051,6 +1292,15 @@
       </div>
 
       <div class="header-right">
+        <button type="button" class="btn-top" id="btnEarthLayers" aria-expanded="false" aria-controls="earthDrawer" title="Klap de dwarsdoorsnede van de aarde uit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <path d="M12 2.5V12h9.5"></path>
+            <circle cx="12" cy="12" r="4.5" stroke-opacity="0.7"></circle>
+          </svg>
+          <span class="hide-sm">Opbouw aarde</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
         <a href="../index.html?klas=1" class="btn-top" title="Terug naar startpagina Klas 1">
           <span aria-hidden="true">←</span>
           <span class="hide-sm">Startpagina</span>
@@ -1064,6 +1314,156 @@
         <div id="webglMount" role="img" aria-label="Interactieve 3D-maquette van de subductiezone bij Japan met de Pacifische plaat, Japantrog, asthenosfeer, smeltende plaat, magmakamer, stratovulkanen, hypocentrum, epicentrum en tsunami"></div>
         <svg id="leaderSvg" aria-hidden="true"></svg>
         <div id="labelsLayer" aria-live="polite"></div>
+
+        <!-- Uitklapbare dwarsdoorsnede van de aarde -->
+        <section class="earth-drawer" id="earthDrawer" aria-label="Dwarsdoorsnede van de aarde" hidden>
+          <div class="earth-head">
+            <div>
+              <h2 class="earth-title">Opbouw van de aarde</h2>
+              <div class="earth-sub">Van buiten naar binnen (straal: 6.371 km)</div>
+            </div>
+            <button type="button" class="inspector-close" id="btnCloseEarth" aria-label="Sluit dwarsdoorsnede">&times;</button>
+          </div>
+
+          <div class="earth-svg-wrap">
+            <svg class="earth-svg" viewBox="0 0 348 228" role="img" aria-label="Interactieve dwarsdoorsnede van de aarde met aardkorst, mantel, buitenkern en binnenkern">
+              <defs>
+                <radialGradient id="egOcean" cx="35%" cy="32%" r="72%">
+                  <stop offset="0%" stop-color="#6cb6df" />
+                  <stop offset="58%" stop-color="#2c75a3" />
+                  <stop offset="100%" stop-color="#174463" />
+                </radialGradient>
+                <radialGradient id="egMantle" cx="0%" cy="100%" r="105%">
+                  <stop offset="0%" stop-color="#ea580c" />
+                  <stop offset="68%" stop-color="#b44318" />
+                  <stop offset="91%" stop-color="#9a3412" />
+                  <stop offset="100%" stop-color="#c2410c" />
+                </radialGradient>
+                <radialGradient id="egOuterCore" cx="0%" cy="100%" r="100%">
+                  <stop offset="0%" stop-color="#facc15" />
+                  <stop offset="60%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#d97706" />
+                </radialGradient>
+                <radialGradient id="egInnerCore" cx="25%" cy="75%" r="90%">
+                  <stop offset="0%" stop-color="#fefce8" />
+                  <stop offset="65%" stop-color="#fef08a" />
+                  <stop offset="100%" stop-color="#facc15" />
+                </radialGradient>
+                <clipPath id="globeClip">
+                  <circle cx="116" cy="122" r="92" />
+                </clipPath>
+              </defs>
+
+              <!-- Schaduw onder de aardbol -->
+              <ellipse cx="118" cy="218" rx="68" ry="6" fill="rgba(22,37,33,0.12)" />
+
+              <!-- Hele aardbol met oceanen en vereenvoudigde continenten -->
+              <g clip-path="url(#globeClip)">
+                <circle cx="116" cy="122" r="92" fill="url(#egOcean)" />
+                <path d="M40 94 C54 78, 76 72, 92 84 C102 91, 96 108, 86 116 C75 124, 70 138, 60 144 C46 140, 34 120, 40 94 Z" fill="#4f8556" opacity="0.92" />
+                <path d="M58 148 C70 144, 84 156, 86 174 C88 188, 76 202, 62 198 C54 184, 50 162, 58 148 Z" fill="#5c915d" opacity="0.9" />
+                <path d="M126 146 C140 138, 166 144, 180 158 C186 170, 174 184, 158 188 C142 190, 128 176, 126 146 Z" fill="#4a7c52" opacity="0.88" />
+                <path d="M24 126 C40 120, 52 130, 46 148 C34 154, 22 146, 24 126 Z" fill="#6b9f62" opacity="0.82" />
+                <!-- Donkere diepteschaduw op rand van de uitsnede -->
+                <path d="M116 122 L116 30 A92 92 0 0 1 208 122 Z" fill="#162521" />
+              </g>
+              <circle cx="116" cy="122" r="92" fill="none" stroke="rgba(22,37,33,0.32)" stroke-width="1.2" />
+
+              <!-- Uitgesneden kwart-dwarsdoorsnede: (116,122), van boven (116,30) naar rechts (208,122) -->
+              <!-- 1. Aardkorst (buitenste dunne ring, r=92) -->
+              <path id="earthSvgKorst" class="earth-hit is-selected" data-earth-layer="korst"
+                d="M116 122 L116 30 A92 92 0 0 1 208 122 Z"
+                fill="#5c4b3b" stroke="#2c241d" stroke-width="1" />
+
+              <!-- 2. Mantel (r=85) + subtiele lichtere band bovenin voor de asthenosfeer -->
+              <path id="earthSvgMantel" class="earth-hit" data-earth-layer="mantel"
+                d="M116 122 L116 37 A85 85 0 0 1 201 122 Z"
+                fill="url(#egMantle)" stroke="#7c2d12" stroke-width="1" />
+              <!-- Subtiele stippelboog die bovenkant mantel / asthenosfeer aanduidt -->
+              <path d="M116 45 A77 77 0 0 1 193 122"
+                fill="none" stroke="rgba(255,237,213,0.52)" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none" />
+
+              <!-- 3. Buitenkern (r=47) -->
+              <path id="earthSvgBuitenkern" class="earth-hit" data-earth-layer="buitenkern"
+                d="M116 122 L116 75 A47 47 0 0 1 163 122 Z"
+                fill="url(#egOuterCore)" stroke="#92400e" stroke-width="1" />
+
+              <!-- 4. Binnenkern (r=21) -->
+              <path id="earthSvgBinnenkern" class="earth-hit" data-earth-layer="binnenkern"
+                d="M116 122 L116 101 A21 21 0 0 1 137 122 Z"
+                fill="url(#egInnerCore)" stroke="#ca8a04" stroke-width="1" />
+
+              <!-- Amber zoom-kader rondom het stukje aardkorst van ons 3D-model -->
+              <rect x="132" y="30" width="22" height="14" rx="2.5" fill="none" stroke="#d97706" stroke-width="2" pointer-events="none" />
+              <line x1="154" y1="33" x2="196" y2="21" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" pointer-events="none" />
+              <text x="199" y="23" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">Ons 3D-model (~200 km)</text>
+
+              <!-- Bijschriften & aanwijslijnen rechts -->
+              <g class="earth-label-grp is-selected" data-earth-layer="korst">
+                <polyline points="170,51 226,51" fill="none" stroke="#485c56" stroke-width="1.3" />
+                <circle cx="170" cy="51" r="2.6" fill="#fcfaf5" stroke="#162521" stroke-width="1.1" />
+                <text class="e-lbl-main" x="231" y="54">Aardkorst</text>
+                <text class="e-lbl-sub" x="231" y="65">5–70 km (platen)</text>
+              </g>
+
+              <g class="earth-label-grp" data-earth-layer="mantel">
+                <polyline points="170,92 226,92" fill="none" stroke="#485c56" stroke-width="1.3" />
+                <circle cx="170" cy="92" r="2.6" fill="#fcfaf5" stroke="#162521" stroke-width="1.1" />
+                <text class="e-lbl-main" x="231" y="95">Mantel</text>
+                <text class="e-lbl-sub" x="231" y="106">incl. asthenosfeer</text>
+              </g>
+
+              <!-- Subtiele accolade voor "Aardkern" -->
+              <path d="M225 130 L221 130 L221 182 L225 182" fill="none" stroke="rgba(180,83,9,0.55)" stroke-width="1.3" />
+              <text x="231" y="198" font-family="Atkinson Hyperlegible, sans-serif" font-size="9" font-weight="700" fill="#b45309" letter-spacing="0.04em">SAMEN: DE AARDKERN</text>
+
+              <g class="earth-label-grp" data-earth-layer="buitenkern">
+                <polyline points="149,112 204,136 226,136" fill="none" stroke="#485c56" stroke-width="1.3" />
+                <circle cx="149" cy="112" r="2.6" fill="#fcfaf5" stroke="#162521" stroke-width="1.1" />
+                <text class="e-lbl-main" x="231" y="139">Buitenkern</text>
+                <text class="e-lbl-sub" x="231" y="150">vloeibaar metaal</text>
+              </g>
+
+              <g class="earth-label-grp" data-earth-layer="binnenkern">
+                <polyline points="127,118 190,174 226,174" fill="none" stroke="#485c56" stroke-width="1.3" />
+                <circle cx="127" cy="118" r="2.6" fill="#fcfaf5" stroke="#162521" stroke-width="1.1" />
+                <text class="e-lbl-main" x="231" y="177">Binnenkern</text>
+                <text class="e-lbl-sub" x="231" y="188">vast metaal (~5.500 °C)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="earth-pills" role="group" aria-label="Kies een aardlaag">
+            <button type="button" class="earth-pill active" data-earth-layer="korst">Aardkorst</button>
+            <button type="button" class="earth-pill" data-earth-layer="mantel">Mantel</button>
+            <button type="button" class="earth-pill" data-earth-layer="buitenkern">Buitenkern</button>
+            <button type="button" class="earth-pill" data-earth-layer="binnenkern">Binnenkern</button>
+          </div>
+
+          <div class="earth-detail" aria-live="polite">
+            <div class="earth-detail-title" id="earthDetailTitle">Aardkorst</div>
+            <div class="earth-stats">
+              <div class="earth-stat">
+                <div class="earth-stat-lbl">Dikte</div>
+                <div class="earth-stat-val" id="earthStatThick">5–70 km</div>
+              </div>
+              <div class="earth-stat">
+                <div class="earth-stat-lbl">Temp.</div>
+                <div class="earth-stat-val" id="earthStatTemp">~0–400 °C</div>
+              </div>
+              <div class="earth-stat">
+                <div class="earth-stat-lbl">Toestand</div>
+                <div class="earth-stat-val" id="earthStatState">Vast gesteente</div>
+              </div>
+            </div>
+            <p class="earth-detail-desc" id="earthDetailDesc"></p>
+            <div class="earth-japan-note" id="earthJapanNote"></div>
+          </div>
+
+          <div class="earth-scale-tip">
+            <strong>Schaalvergelijking:</strong> Vergelijk de aarde met een appel — de aardkorst is ongeveer zo dun als de schil. Ons 3D-model zoomt dus heel ver in op de buitenste ~200 km!
+          </div>
+        </section>
 
         <div class="tsunami-banner" id="tsunamiBanner" role="status" aria-live="polite">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -1337,25 +1737,27 @@
       const Y_COAST_BASE = 0.34;
       const Y_BOTTOM = -8.6;
 
-      const TRENCH_X = -2.2;
+      const TRENCH_X = -1.6;
       const FRONT_VOLC_X = 6.2;
       const FRONT_VOLC_Z = HALF_D; // precies op voorste snijvlak doormidden gesneden!
       const BACK_VOLC_X = 7.4;
       const BACK_VOLC_Z = -2.6;
 
       // Vaste ankerpunten langs het snijvlak
-      const MELT_X = 5.7;
-      const MELT_Y = -4.9;
+      const MELT_X = 5.6;
+      const MELT_Y = -5.5;
       const CHAMBER_Y = -1.05;
 
-      // Subductiekromme voor de bovenkant van de duikende Pacifische plaat
-      function slabTopY(x, slabProg) {
-        const startX = TRENCH_X - 0.8;
-        if (x <= startX) return Y_OCEAN_FLOOR - 0.18 * smoothstep(TRENCH_X - 3.6, startX, x);
-        const dx = x - startX;
-        const dip = 0.11 * dx + 0.048 * Math.pow(dx, 1.48);
-        const y = Y_OCEAN_FLOOR - 0.18 - dip;
-        return y;
+      // Gedeelde subductiekromme voor de bovenkant van de Pacifische (oceanische) plaat.
+      // Links van TRENCH_X volgt deze exact de zeebodem de Japantrog in; rechts duikt zij direct onder de continentale plaat weg.
+      function slabTopY(x, trenchProg) {
+        const trenchDepth = 0.22 + 1.08 * trenchProg;
+        if (x <= TRENCH_X) {
+          const bendT = smoothstep(TRENCH_X - 4.4, TRENCH_X, x);
+          return Y_OCEAN_FLOOR - trenchDepth * Math.pow(bendT, 1.85);
+        }
+        const dx = x - TRENCH_X;
+        return (Y_OCEAN_FLOOR - trenchDepth) - 0.36 * dx - 0.022 * Math.pow(dx, 1.55);
       }
 
       /* =====================================================================
@@ -1756,7 +2158,7 @@
       const CAM_PRESETS = {
         iso:     { theta: 0.44, phi: 1.07, spanW: 28.8, spanH: 17.8, near: 6.2, target: [0.35, -2.45, 0.25] },
         cross:   { theta: 0.0,  phi: 1.48, spanW: 27.2, spanH: 15.6, near: HALF_D + 0.5, target: [0.4, -2.55, 0.0] },
-        trench:  { theta: -0.32, phi: 0.94, spanW: 16.8, spanH: 12.2, near: 4.5, target: [-2.2, -2.1, 2.2] },
+        trench:  { theta: -0.32, phi: 0.94, spanW: 16.8, spanH: 12.2, near: 4.5, target: [-1.5, -2.0, 2.5] },
         volcano: { theta: 0.62, phi: 1.08, spanW: 15.0, spanH: 10.6, near: 4.5, target: [5.4, 1.35, 1.2] }
       };
 
@@ -1930,39 +2332,42 @@
       function terrainHeight(x, z, prog) {
         const { trenchProg, volcProg } = prog;
 
-        // Opgeheven rand van Japan (kustvlakte → beboste heuvels)
-        const coastStart = TRENCH_X + 0.65;
-        const shelf = smoothstep(coastStart, TRENCH_X + 3.2, x);
-        const islandShore = smoothstep(TRENCH_X + 2.6, TRENCH_X + 4.1, x);
-        const inlandHills = smoothstep(TRENCH_X + 4.6, TRENCH_X + 9.4, x);
+        // Houd voor- en achtersnede exact op TRENCH_X zodat de 3D-trog naadloos aansluit op de doorsnede
+        const edgePin = smoothstep(HALF_D, HALF_D - 1.2, Math.abs(z));
+        const tX = TRENCH_X + (noise2(z * 0.45, 2.3) - 0.5) * 0.16 * edgePin;
+        const trenchDepth = 0.22 + 1.08 * trenchProg;
+        const trenchBotY = Y_OCEAN_FLOOR - trenchDepth;
 
-        // Oceanische bodem + subtiele abysale heuvels
-        const abyssNoise = (fbm2(x * 0.45, z * 0.45, 3) - 0.5) * 0.16;
-        let y = Y_OCEAN_FLOOR + abyssNoise * (1 - shelf);
+        let y;
+        if (x <= tX) {
+          // Oceanische plaat: buigt zelf omlaag tot op de bodem van de Japantrog
+          const bendT = smoothstep(tX - 4.4, tX, x);
+          const abyssNoise = (fbm2(x * 0.45, z * 0.45, 3) - 0.5) * 0.14 * (1 - bendT);
+          y = Y_OCEAN_FLOOR - trenchDepth * Math.pow(bendT, 1.85) + abyssNoise;
+        } else {
+          // Continentale plaat (Japan): begint exact op het knikpunt (tX, trenchBotY) en stijgt als steile rechter trogwand op
+          const dxR = x - tX;
+          const slopeRise = smoothstep(0.0, 3.6, dxR);
+          const sharpV = Math.pow(clamp(dxR / 3.6, 0, 1), 0.72);
+          y = lerp(trenchBotY, Y_COAST_BASE + 0.04, lerp(sharpV, slopeRise, 0.35));
 
-        // Kontinentale helling + kustvlakte
-        y = lerp(y, -0.18, shelf);
-        y = lerp(y, Y_COAST_BASE + 0.04, islandShore);
+          // Japanse heuvelrug en bergen (met natuurlijke ruis)
+          const inlandHills = smoothstep(tX + 3.4, tX + 8.6, x);
+          const ridgeN = fbm2(x * 0.38 + 3.1, z * 0.42 - 1.7, 4);
+          const ridge = (0.35 + ridgeN * 1.05) * inlandHills * (0.62 + 0.38 * volcProg);
+          y += ridge;
 
-        // Japanse heuvelrug en bergen (met natuurlijke ruis)
-        const ridgeN = fbm2(x * 0.38 + 3.1, z * 0.42 - 1.7, 4);
-        const ridge = (0.35 + ridgeN * 1.05) * inlandHills * (0.62 + 0.38 * volcProg);
-        y += ridge;
-
-        // Kustplaats-plateau vlak houden rond x=2.6..4.4, z=-2.2..2.6
-        const cityMask = (1 - smoothstep(0.85, 1.8, Math.abs(x - 3.3))) * (1 - smoothstep(1.9, 2.9, Math.abs(z + 0.2)));
-        y = lerp(y, Y_COAST_BASE + 0.04, cityMask * 0.88);
-
-        // Diepzeetrog (Japantrog) langs TRENCH_X
-        const trenchNoise = (noise2(z * 0.55, 2.3) - 0.5) * 0.22;
-        const trenchW = 1.65;
-        const tProfile = Math.exp(-Math.pow((x - (TRENCH_X + trenchNoise)) / trenchW, 2));
-        y -= (0.28 + 1.05 * trenchProg) * tProfile;
+          // Kustplaats-plateau vlak houden rond x=2.6..4.4, z=-2.2..2.6 (laat trogwand intact)
+          const cityMask = (1 - smoothstep(0.85, 1.8, Math.abs(x - 3.3)))
+                         * (1 - smoothstep(1.9, 2.9, Math.abs(z + 0.2)))
+                         * smoothstep(2.0, 3.2, dxR);
+          y = lerp(y, Y_COAST_BASE + 0.04, cityMask * 0.88);
+        }
 
         // Subtiele elastische opheffing van de kusthelling bij zeebeving/tsunami
         if (state.reboundOffset > 0.001) {
-          const rb = Math.exp(-Math.pow((x - (TRENCH_X + 1.9)) / 1.5, 2));
-          y += state.reboundOffset * rb;
+          const rb = Math.exp(-Math.pow((x - (TRENCH_X + 1.6)) / 1.4, 2));
+          y += state.reboundOffset * rb * smoothstep(0.0, 0.4, x - tX);
         }
 
         // Voorste doorgesneden stratovulkaan op z = HALF_D
@@ -2051,15 +2456,15 @@
           return v;
         }
 
-        // Bovenkant van de Pacifische (oceanische) plaat als functie van x
+        // Bovenkant van de Pacifische (oceanische) plaat als functie van x (exact gelijk aan JS slabTopY)
         float calcSlabTop(float x) {
-          float startX = uTrenchX - 0.8;
-          if (x <= startX) {
-            return uYOcean - 0.18 * smoothstep(uTrenchX - 3.6, startX, x);
+          float trenchDepth = 0.22 + 1.08 * uTrenchProg;
+          if (x <= uTrenchX) {
+            float bendT = smoothstep(uTrenchX - 4.4, uTrenchX, x);
+            return uYOcean - trenchDepth * pow(bendT, 1.85);
           }
-          float dx = x - startX;
-          float dip = 0.11 * dx + 0.048 * pow(dx, 1.48);
-          return uYOcean - 0.18 - dip;
+          float dx = x - uTrenchX;
+          return (uYOcean - trenchDepth) - 0.36 * dx - 0.022 * pow(dx, 1.55);
         }
 
         void main() {
@@ -2099,10 +2504,10 @@
             float crustThick = 0.52;
             float lithoThick = 1.48;
 
-            // Continentale korst (Euraziatische plaat / Japan) rechts van de trog
-            float contBaseY = -2.35 + strataWave * 0.65 - 0.12 * smoothstep(2.0, 9.0, x);
-            float inCont = smoothstep(uTrenchX + 0.05, uTrenchX + 0.65, x)
-                         * smoothstep(contBaseY - 0.06, contBaseY + 0.06, y);
+            // Continentale korst (Euraziatische plaat / Japan): start exact op het knikpunt uTrenchX en rust direct op de duikende plaat
+            float contBaseY = max(sTop, -2.65 + strataWave * 0.55);
+            float inCont = smoothstep(uTrenchX - 0.04, uTrenchX + 0.08, x)
+                         * smoothstep(contBaseY - 0.05, contBaseY + 0.05, y);
             if (inCont > 0.001) {
               float band = fbm(vec2(x * 0.72, y * 3.8 + strataWave));
               vec3 cLow = vec3(0.42, 0.32, 0.21);
@@ -2117,9 +2522,9 @@
               col = mix(col, cc, inCont);
             }
 
-            // Opgeplooid sediment aan de rand van de Japantrog
-            float wedgeMask = smoothstep(uTrenchX - 0.55, uTrenchX + 0.5, x)
-                            * (1.0 - smoothstep(uTrenchX + 1.4, uTrenchX + 2.8, x))
+            // Opgeplooid sediment direct langs de rechterwand van de Japantrog (boven de duikende plaat)
+            float wedgeMask = smoothstep(uTrenchX + 0.05, uTrenchX + 0.5, x)
+                            * (1.0 - smoothstep(uTrenchX + 1.2, uTrenchX + 2.2, x))
                             * step(sTop, y);
             if (wedgeMask > 0.001 && y < vTop) {
               float fold = sin((x - uTrenchX) * 14.0 + y * 9.0 + fbm(vec2(x * 2.5, y * 2.5)) * 2.4);
@@ -2129,8 +2534,8 @@
 
             // Pacifische plaat: dunne donkere basaltkorst + stijve onderlaag die rafelig wegsmelt in de asthenosfeer
             float meltNoise = fbm(vec2(x * 2.1 + 1.3, y * 2.7 - uTime * 0.14));
-            float meltStart = mix(slabLenX + 2.0, 3.6, uMeltProg);
-            float meltEnd = mix(slabLenX + 3.0, 8.35, uMeltProg);
+            float meltStart = mix(slabLenX + 2.0, 3.2, uMeltProg);
+            float meltEnd = mix(slabLenX + 3.0, 8.2, uMeltProg);
             float meltEat = smoothstep(meltStart, meltEnd, x + (meltNoise - 0.5) * 1.65) * uMeltProg;
 
             // De plaat wordt dunner naarmate hij dieper wegsmelt
@@ -2169,9 +2574,9 @@
 
               col = mix(col, sc, inSlab);
 
-              // Scherp schuifvlak-lijntje bovenaan de koude duikende plaat
+              // Scherp schuifvlak-lijntje bovenaan de koude duikende plaat vanaf de trogbodem (uTrenchX)
               float faultLine = (1.0 - smoothstep(0.015, 0.055, abs(y - sTop)))
-                              * smoothstep(uTrenchX - 0.2, uTrenchX + 0.6, x)
+                              * smoothstep(uTrenchX - 0.05, uTrenchX + 0.12, x)
                               * (1.0 - smoothstep(0.15, 0.55, heatZone));
               col = mix(col, vec3(0.03, 0.035, 0.04), faultLine * 0.85);
             }
@@ -2250,7 +2655,7 @@
             // Aardbevingsflits langs het schuifvlak bij zeebeving
             if (uFront > 0.5 && uQuakeFlash > 0.01) {
               float sTopF = calcSlabTop(x);
-              float qDist = length(vec2(x - (uTrenchX + 2.65), y - (sTopF + 0.02)));
+              float qDist = length(vec2(x - (uTrenchX + 2.1), y - (sTopF + 0.02)));
               float qGlow = exp(-qDist * 0.85) * uQuakeFlash;
               col = mix(col, vec3(2.8, 0.95, 0.18), qGlow * 0.62);
             }
@@ -2545,11 +2950,11 @@
       function tsunamiWaveHeightAt(x) {
         if (!state.tsunamiActive) return 0;
         const t = state.tsunamiT; // 0..9s
-        // Front van de golf start bij de Japantrog (x=-1.0) en reist naar de kust (x=+2.2)
-        const waveX = lerp(-0.8, 3.35, clamp(t / 5.4, 0, 1));
+        // Front van de golf start boven het opspringende deel tussen trog en kust (x=-0.2) en reist naar de kust (x=+3.35)
+        const waveX = lerp(-0.2, 3.35, clamp(t / 5.4, 0, 1));
         const dx = x - waveX;
         // Shoaling: naarmate golf ondieper water bereikt wordt hij hoger en steiler!
-        const shoal = smoothstep(-0.8, 2.0, waveX);
+        const shoal = smoothstep(-0.2, 2.0, waveX);
         const amp = (0.34 + 0.72 * shoal) * (1 - smoothstep(6.2, 8.6, t));
         const width = lerp(0.88, 0.56, shoal);
         const mainWave = Math.exp(-Math.pow(dx / width, 2)) * amp;
@@ -2793,12 +3198,14 @@
       }
 
       function updatePlateArrows(tSec, prog) {
-        const baseXPositions = [-9.2, -5.6];
+        const baseXPositions = [-9.2, -5.2];
         for (let i = 0; i < 2; i++) {
           const shift = ((tSec * 0.45 + i * 0.5) % 1) * 0.85;
           const x = baseXPositions[i] + shift;
-          plateArrows[i].position.set(x, Y_OCEAN_FLOOR - 0.88, HALF_D + 0.04);
-          plateArrows[i].rotation.z = 0;
+          const y1 = slabTopY(x - 0.35, prog.trenchProg) - 0.85;
+          const y2 = slabTopY(x + 0.35, prog.trenchProg) - 0.85;
+          plateArrows[i].position.set(x, (y1 + y2) * 0.5, HALF_D + 0.04);
+          plateArrows[i].rotation.z = Math.atan2(y2 - y1, 0.7);
           plateArrows[i].visible = true;
         }
         // Pijlen die met de duikende plaat schuin naar beneden wijzen
@@ -2808,8 +3215,8 @@
           const xStart = TRENCH_X + 0.2;
           const xEnd = lerp(TRENCH_X + 0.8, 7.6, prog.slabProg);
           const x = lerp(xStart, xEnd, frac);
-          const y1 = slabTopY(x - 0.35, prog.slabProg) - 0.88;
-          const y2 = slabTopY(x + 0.35, prog.slabProg) - 0.88;
+          const y1 = slabTopY(x - 0.35, prog.trenchProg) - 0.85;
+          const y2 = slabTopY(x + 0.35, prog.trenchProg) - 0.85;
           const ang = Math.atan2(y2 - y1, 0.7);
           p.position.set(x, (y1 + y2) * 0.5, HALF_D + 0.04);
           p.rotation.z = ang;
@@ -2852,8 +3259,8 @@
             const p = (tSec * ms.speed + ms.phase) % 1;
             const xStart = MELT_X + ms.xOff * 0.85;
             const x = lerp(xStart, FRONT_VOLC_X + (hash2(i, 2.2) - 0.5) * 0.45, Math.pow(p, 1.15)) + Math.sin(p * 6.0 + i) * 0.08;
-            const sTop = slabTopY(xStart, prog.slabProg);
-            const yStart = lerp(sTop - 0.75, MELT_Y + 0.15, 0.4);
+            const sTop = slabTopY(xStart, prog.trenchProg);
+            const yStart = lerp(sTop - 0.45, MELT_Y + 0.15, 0.4);
             const y = lerp(yStart, CHAMBER_Y - 0.2, p);
             const sc = ms.size * Math.sin(p * Math.PI) * active;
             dummy.position.set(x, y, HALF_D + 0.09);
@@ -2870,13 +3277,13 @@
       const quakeGroup = new THREE.Group();
       scene.add(quakeGroup);
 
-      const hypoX = TRENCH_X + 2.65;
-      const hypoY = slabTopY(hypoX, 1.0) - 0.08;
+      const hypoX = TRENCH_X + 2.1;
+      const hypoYInit = slabTopY(hypoX, 1.0) - 0.06;
       const hypoCore = new THREE.Mesh(
         new THREE.SphereGeometry(0.24, 16, 12),
         new THREE.MeshBasicMaterial({ color: 0xef4444, toneMapped: false })
       );
-      hypoCore.position.set(hypoX, hypoY, HALF_D + 0.11);
+      hypoCore.position.set(hypoX, hypoYInit, HALF_D + 0.11);
       quakeGroup.add(hypoCore);
 
       const quakeRings = [];
@@ -2885,7 +3292,7 @@
           new THREE.RingGeometry(0.84, 0.96, 40),
           new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })
         );
-        ring.position.set(hypoX, hypoY, HALF_D + 0.12);
+        ring.position.set(hypoX, hypoYInit, HALF_D + 0.12);
         ring.renderOrder = 7;
         quakeGroup.add(ring);
         quakeRings.push(ring);
@@ -2893,7 +3300,7 @@
 
       // Verticale stippellijn tussen hypocentrum en epicentrum
       const epiLineGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(hypoX, hypoY, HALF_D + 0.1),
+        new THREE.Vector3(hypoX, hypoYInit, HALF_D + 0.1),
         new THREE.Vector3(hypoX, Y_SEA + 0.06, HALF_D + 0.1)
       ]);
       const epiLine = new THREE.Line(
@@ -2925,12 +3332,17 @@
         quakeGroup.visible = show;
         if (!show) return;
 
+        const hypoYCur = slabTopY(hypoX, prog.trenchProg) - 0.06;
+        const epiY = state.showWater ? Y_SEA + 0.08 : terrainHeight(hypoX, HALF_D - 0.1, prog) + 0.08;
+
+        hypoCore.position.y = hypoYCur;
         const boost = 1.0 + state.quakeFlash * 1.4;
         const speedMul = state.tsunamiActive ? 1.85 : 0.7;
         const pulse = 0.88 + 0.24 * Math.sin(tSec * (state.tsunamiActive ? 14 : 4.2));
         hypoCore.scale.setScalar(pulse * (1.0 + state.quakeFlash * 0.65));
 
         quakeRings.forEach((r, idx) => {
+          r.position.y = hypoYCur;
           const p = (tSec * 0.55 * speedMul + idx / 3) % 1;
           const sc = 0.28 + p * (state.tsunamiActive ? 2.45 : 1.45);
           r.scale.setScalar(sc);
@@ -2938,7 +3350,12 @@
           r.material.color.setHex(state.tsunamiActive ? 0xf59e0b : 0xef4444);
         });
 
-        const epiY = state.showWater ? Y_SEA + 0.08 : terrainHeight(hypoX, HALF_D - 0.1, prog) + 0.08;
+        const lp = epiLineGeo.attributes.position.array;
+        lp[1] = hypoYCur;
+        lp[4] = epiY - 0.02;
+        epiLineGeo.attributes.position.needsUpdate = true;
+        epiLine.computeLineDistances();
+
         epiRing.position.y = epiY;
         epiDot.position.y = epiY + 0.02;
         epiRing.scale.setScalar(0.95 + 0.35 * Math.sin(tSec * 3.8) * boost);
@@ -3022,21 +3439,21 @@
         const frontTopY = terrainHeight(FRONT_VOLC_X, FRONT_VOLC_Z, prog);
         const backTopY = terrainHeight(BACK_VOLC_X, BACK_VOLC_Z, prog);
         const cityY = terrainHeight(3.3, -0.2, prog);
-        const hypoYCur = slabTopY(TRENCH_X + 2.65, Math.max(0.3, prog.slabProg)) - 0.08;
+        const hypoYCur = slabTopY(hypoX, prog.trenchProg) - 0.06;
 
         return [
           // Bovenrand
           { id: "volcano", side: "top", dot: "dot-volc", text: "Stratovulkaan (Mount Fuji)", world: new THREE.Vector3(BACK_VOLC_X, backTopY + 0.1, BACK_VOLC_Z) },
           { id: "city", side: "top", dot: "dot-city", text: "Kustplaats (tsunami)", world: new THREE.Vector3(2.85, cityY + 0.3, -0.35) },
-          { id: "epi", side: "top", dot: "dot-epi", text: "Epicentrum", world: new THREE.Vector3(TRENCH_X + 2.65, Y_SEA + 0.12, HALF_D - 0.1) },
+          { id: "epi", side: "top", dot: "dot-epi", text: "Epicentrum", world: new THREE.Vector3(hypoX, Y_SEA + 0.12, HALF_D - 0.1) },
           // Linkerrand
           { id: "pacific_plate", side: "left", dot: "dot-plate", text: "Pacifische plaat (oceanisch)", world: new THREE.Vector3(-8.2, Y_OCEAN_FLOOR - 0.72, HALF_D) },
-          { id: "trench", side: "left", dot: "dot-trench", text: "Japantrog", world: new THREE.Vector3(TRENCH_X, Y_OCEAN_FLOOR - 0.95 * prog.trenchProg, HALF_D - 0.2) },
+          { id: "trench", side: "left", dot: "dot-trench", text: "Japantrog", world: new THREE.Vector3(TRENCH_X, slabTopY(TRENCH_X, prog.trenchProg) + 0.04, HALF_D - 0.1) },
           { id: "asthenosfeer", side: "left", dot: "dot-astheno", text: "Asthenosfeer", world: new THREE.Vector3(-7.2, -5.8, HALF_D) },
           // Onderrand
-          { id: "hypo", side: "bottom", dot: "dot-hypo", text: "Hypocentrum", world: new THREE.Vector3(TRENCH_X + 2.65, hypoYCur, HALF_D + 0.08) },
-          { id: "subduction", side: "bottom", dot: "dot-sub", text: "Subductiezone", world: new THREE.Vector3(1.6, slabTopY(1.6, Math.max(0.4, prog.slabProg)) - 0.55, HALF_D) },
-          { id: "melting_slab", side: "bottom", dot: "dot-water", text: "Smeltende plaat (magma)", world: new THREE.Vector3(5.7, -5.1, HALF_D + 0.06) },
+          { id: "hypo", side: "bottom", dot: "dot-hypo", text: "Hypocentrum", world: new THREE.Vector3(hypoX, hypoYCur, HALF_D + 0.08) },
+          { id: "subduction", side: "bottom", dot: "dot-sub", text: "Subductiezone", world: new THREE.Vector3(2.2, slabTopY(2.2, prog.trenchProg) - 0.55, HALF_D) },
+          { id: "melting_slab", side: "bottom", dot: "dot-water", text: "Smeltende plaat (magma)", world: new THREE.Vector3(MELT_X, MELT_Y - 0.15, HALF_D + 0.06) },
           // Rechterrand
           { id: "eurasian_plate", side: "right", dot: "dot-cont", text: "Euraziatische plaat (Japan)", world: new THREE.Vector3(9.8, -0.65, HALF_D) },
           { id: "magma", side: "right", dot: "dot-magma", text: "Magmakamer", world: new THREE.Vector3(FRONT_VOLC_X + 0.35, CHAMBER_Y, HALF_D + 0.05) }
@@ -3230,13 +3647,14 @@
           if (kind === "section") {
             const { x, y } = h.point;
             if (h.object.userData.face === "front") {
-              if (Math.hypot(x - (TRENCH_X + 2.65), y - (slabTopY(TRENCH_X + 2.65, 1) - 0.08)) < 0.7) return "hypo";
+              const progCur = getProgressValues();
+              if (Math.hypot(x - hypoX, y - (slabTopY(hypoX, progCur.trenchProg) - 0.06)) < 0.7) return "hypo";
               if (Math.hypot((x - FRONT_VOLC_X) / 1.05, (y - CHAMBER_Y) / 0.55) < 1.0) return "magma";
               if (Math.hypot((x - MELT_X) / 2.35, (y - MELT_Y) / 1.35) < 1.0) return "melting_slab";
               if (y > 0.6 && Math.abs(x - FRONT_VOLC_X) < 2.4) return "volcano";
-              const st = slabTopY(x, getProgressValues().slabProg);
+              const st = slabTopY(x, progCur.trenchProg);
               if (x < TRENCH_X - 0.5 && y <= st + 0.15 && y >= st - 1.55) return "pacific_plate";
-              if (Math.abs(x - TRENCH_X) < 1.0 && y > -2.5) return "trench";
+              if (Math.abs(x - TRENCH_X) < 1.0 && y > -2.8) return "trench";
               if (y <= st + 0.15 && y >= st - 1.55 && x < 5.2) return "subduction";
               if (y < -2.85) return "asthenosfeer";
               return x > TRENCH_X ? "eurasian_plate" : "pacific_plate";
@@ -3619,8 +4037,87 @@
         renderQuiz();
       });
 
+      // Uitklapbare dwarsdoorsnede van de aarde
+      const EARTH_LAYERS = {
+        korst: {
+          title: "Aardkorst",
+          thick: "5–70 km dik",
+          temp: "~0–400 °C",
+          state: "Vast gesteente",
+          desc: "De flinterdunne buitenste laag van de aarde. Zij bestaat uit zware oceanische platen (onder de zee) en dikkere, lichtere continentale platen (land).",
+          japan: "Koppeling met Japan: op deze dunne korst botsen de Pacifische en Euraziatische plaat bij Japan."
+        },
+        mantel: {
+          title: "Mantel (incl. asthenosfeer)",
+          thick: "~2.900 km dik",
+          temp: "~1.000–3.700 °C",
+          state: "Heet & stroperig",
+          desc: "De dikste laag van de aarde onder de aardkorst. Helemaal bovenin ligt de hete, stroperige asthenosfeer waar de aardplaten langzaam overheen schuiven.",
+          japan: "Koppeling met Japan: hier duikt de Pacifische plaat in weg en smelt tot magma voor de vulkanen in Japan."
+        },
+        buitenkern: {
+          title: "Aardkern — Buitenkern",
+          thick: "~2.200 km dik",
+          temp: "~4.000–5.000 °C",
+          state: "Vloeibaar metaal",
+          desc: "De buitenste laag van de aardkern bestaat uit gloeiend heet, vloeibaar ijzer en nikkel. Door stromingen in dit metaal heeft de aarde een magnetisch veld.",
+          japan: "Koppeling met Japan: de enorme hitte uit de aardkern verwarmt de mantel erboven en houdt de aardplaten in beweging."
+        },
+        binnenkern: {
+          title: "Aardkern — Binnenkern",
+          thick: "~1.220 km straal",
+          temp: "~5.500 °C",
+          state: "Vast metaal",
+          desc: "Het allerheetste middelpunt van de aarde (ongeveer zo heet als het oppervlak van de zon). Ondanks de hitte is de binnenkern toch keihard vast door de enorme druk van alle lagen erboven.",
+          japan: "Koppeling met Japan: samen met de buitenkern vormt dit de warmtebron diep in de aarde die platentektoniek op gang houdt."
+        }
+      };
+
+      const btnEarthLayers = document.getElementById("btnEarthLayers");
+      const earthDrawer = document.getElementById("earthDrawer");
+      const btnCloseEarth = document.getElementById("btnCloseEarth");
+      const earthDetailTitle = document.getElementById("earthDetailTitle");
+      const earthStatThick = document.getElementById("earthStatThick");
+      const earthStatTemp = document.getElementById("earthStatTemp");
+      const earthStatState = document.getElementById("earthStatState");
+      const earthDetailDesc = document.getElementById("earthDetailDesc");
+      const earthJapanNote = document.getElementById("earthJapanNote");
+      const earthLayerControls = Array.from(document.querySelectorAll("[data-earth-layer]"));
+
+      function selectEarthLayer(id) {
+        const d = EARTH_LAYERS[id];
+        if (!d) return;
+        earthDetailTitle.textContent = d.title;
+        earthStatThick.textContent = d.thick;
+        earthStatTemp.textContent = d.temp;
+        earthStatState.textContent = d.state;
+        earthDetailDesc.textContent = d.desc;
+        earthJapanNote.innerHTML = `<strong>${d.japan.split(":")[0]}:</strong>${d.japan.slice(d.japan.indexOf(":") + 1)}`;
+        earthLayerControls.forEach((el) => {
+          const isMatch = el.dataset.earthLayer === id;
+          if (el.classList.contains("earth-pill")) el.classList.toggle("active", isMatch);
+          else el.classList.toggle("is-selected", isMatch);
+        });
+      }
+
+      function setEarthDrawerOpen(open) {
+        earthDrawer.hidden = !open;
+        btnEarthLayers.classList.toggle("active", open);
+        btnEarthLayers.setAttribute("aria-expanded", String(open));
+      }
+
+      btnEarthLayers.addEventListener("click", () => {
+        setEarthDrawerOpen(earthDrawer.hidden);
+      });
+      btnCloseEarth.addEventListener("click", () => setEarthDrawerOpen(false));
+      earthLayerControls.forEach((el) => {
+        el.addEventListener("click", () => selectEarthLayer(el.dataset.earthLayer));
+      });
+      selectEarthLayer("korst");
+
       // Sneltoetsen
       window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !earthDrawer.hidden) { setEarthDrawerOpen(false); return; }
         if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
         if (e.code === "Space") { e.preventDefault(); btnPlayPause.click(); }
         else if (e.key === "l" || e.key === "L") btnToggleLabels.click();

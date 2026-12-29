@@ -462,14 +462,6 @@
       opacity: 0.58 !important;
     }
 
-    .strip-btn.is-locked-strip {
-      opacity: 0.42;
-      background: var(--chip) !important;
-      border-color: var(--line) !important;
-      color: var(--muted) !important;
-      cursor: not-allowed;
-    }
-
     .predict-card {
       background: #fdf8ec;
       border: 1.5px solid rgba(217, 119, 6, 0.42);
@@ -765,82 +757,6 @@
       flex-shrink: 0;
     }
 
-    .cycle-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 3px 4px;
-      overflow-x: visible;
-      padding-bottom: 1px;
-    }
-
-    .strip-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: 8px;
-      padding: 3px 5px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      line-height: 1.15;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .strip-btn.is-node {
-      background: #ffffff;
-      border-color: var(--line);
-      color: var(--fg);
-    }
-
-    .strip-btn.is-node:hover { border-color: var(--accent); }
-
-    .strip-btn.is-node.is-active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .strip-num {
-      display: inline-grid;
-      place-items: center;
-      width: 15px;
-      height: 15px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.65rem;
-    }
-
-    .strip-btn.is-node.is-active .strip-num {
-      background: rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-    }
-
-    .strip-btn.is-arrow {
-      color: var(--amber-ink);
-      background: var(--amber-soft);
-      border-color: rgba(217, 119, 6, 0.35);
-      border-radius: 999px;
-      padding: 2px 5px;
-      font-size: 0.65rem;
-    }
-
-    .strip-btn.is-arrow.is-active {
-      background: var(--amber-deep);
-      border-color: var(--amber-deep);
-      color: #ffffff;
-    }
-
-    .strip-btn.is-quiz-hidden {
-      color: var(--muted);
-      background: var(--chip);
-      border-color: var(--line);
-    }
-
     .strip-meta-row {
       display: flex;
       align-items: center;
@@ -881,7 +797,7 @@
     .info-popover {
       position: absolute;
       right: 12px;
-      bottom: 72px;
+      bottom: 44px;
       max-width: 430px;
       background: #ffffff;
       border: 1px solid var(--line-strong);
@@ -1324,10 +1240,6 @@
       border-bottom: 1px solid var(--line);
       background: #f5f1e7;
       flex-shrink: 0;
-    }
-
-    .strip-btn.is-upcoming {
-      opacity: 0.58;
     }
 
     .predict-current-card {
@@ -1957,8 +1869,8 @@
                 <path d="M492 294 Q540 282 586 296 T656 288" />
               </g>
             </g>
-            <text class="schema-node-title" x="572" y="328" font-size="18">Metamorf</text>
-            <text class="schema-node-title" x="572" y="348" font-size="18">gesteente</text>
+            <text class="schema-node-title" x="572" y="325" font-size="18">Metamorf</text>
+            <text class="schema-node-title" x="572" y="344" font-size="18">gesteente</text>
           </g>
         </svg>
 
@@ -2128,7 +2040,6 @@
 
       <!-- Altijd zichtbaar stappenbalkje + Leerdoelen & Basismodel -->
       <div class="cycle-strip-wrap">
-        <div class="cycle-strip" id="cycleStrip" role="navigation" aria-label="Stappen van de gesteentekringloop"></div>
         <div class="strip-meta-row">
           <span id="stageHintText">Klik op een gesteente, een pijl of schakel hierboven tussen Basisschema en Dwarsdoorsnede.</span>
           <div class="popover-triggers">
@@ -2590,7 +2501,7 @@
           animKey: 'stollen',
           schemaD: 'M 284 106 Q 214 132 162 194',
           schemaLabel: 'afkoelen / stollen',
-          lx: 190, ly: 120, rotate: 0
+          lx: 172, ly: 114, rotate: 0
         },
         {
           id: 'stollingsgesteente',
@@ -2694,9 +2605,9 @@
           d: 'M 702 430 Q 626 480 532 492',
           pillX: 632, pillY: 478, pillW: 108, pillH: 28,
           animKey: 'druk',
-          schemaD: 'M 556 426 Q 574 384 576 348',
+          schemaD: 'M 556 428 Q 570 402 574 374',
           schemaLabel: 'druk & hitte',
-          lx: 626, ly: 394, rotate: 0
+          lx: 626, ly: 402, rotate: 0
         },
         {
           id: 'metamorfgesteente',
@@ -2947,7 +2858,6 @@
         cycleSvg: document.getElementById('cycleSvg'),
         cycleArrows: document.getElementById('cycleArrows'),
         cycleNodes: document.getElementById('cycleNodes'),
-        cycleStrip: document.getElementById('cycleStrip'),
         stageHintText: document.getElementById('stageHintText'),
 
         goalsBtn: document.getElementById('goalsBtn'),
@@ -3069,7 +2979,6 @@
       const schemaNodeEls = {};
       const schemaArrowEls = {};
       const crossEls = {};
-      const stripBtnEls = {};
 
       function makeSvgEl(tag, attrs) {
         const node = document.createElementNS(SVG_NS, tag);
@@ -3165,7 +3074,6 @@
       function buildCrossDiagram() {
         el.cycleArrows.innerHTML = '';
         el.cycleNodes.innerHTML = '';
-        el.cycleStrip.innerHTML = '';
 
         STEPS.forEach(step => {
           if (step.kind === 'arrow') {
@@ -3213,23 +3121,7 @@
             el.cycleNodes.appendChild(g);
             crossEls[step.id] = { group: g, haloEl: halo, boxEl: box, labelEl: label, exampleEl: example, badgeCircle, badgeNum };
           }
-
-          // Bottom compact strip button
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `strip-btn ${step.kind === 'node' ? 'is-node' : 'is-arrow'}`;
-          btn.innerHTML = step.kind === 'node'
-            ? `<span class="strip-num">${step.number}</span><span class="strip-lbl">${step.shortLabel}</span>`
-            : `<span class="strip-lbl">→ ${step.shortLabel} →</span>`;
-          btn.addEventListener('click', () => handleStepSelect(step.id));
-          el.cycleStrip.appendChild(btn);
-          stripBtnEls[step.id] = btn;
         });
-
-        const loopHint = document.createElement('span');
-        loopHint.textContent = '↺';
-        loopHint.style.cssText = 'color:#8a3b08;font-weight:700;font-size:0.9rem;padding:0 3px;';
-        el.cycleStrip.appendChild(loopHint);
       }
 
       function bindCrossInteraction(g, step) {
@@ -3277,21 +3169,6 @@
             renderFill();
             syncVisuals();
           }
-        }
-      }
-
-      function handleStepSelect(id) {
-        const st = stepById(id);
-        if (!st) return;
-        if (state.mode === 'explore') {
-          stopPlay();
-          state.selectedId = id;
-          render();
-        } else if (state.practiceTab === 'predict' && st.index <= state.predictUnlockedUpTo) {
-          state.predictIndex = st.index;
-          render();
-        } else if (state.practiceTab === 'fill') {
-          handleCrossClick(st);
         }
       }
 
@@ -3455,21 +3332,19 @@
         Object.entries(schemaNodeEls).forEach(([id, node]) => {
           const st = stepById(id);
           const unreached = st && !isStepVisibleInDiagram(st.index);
-          const locked = Boolean(unreached && isPredict);
-          const preview = Boolean(unreached && state.mode === 'explore');
+          const locked = Boolean(unreached && (isPredict || state.mode === 'explore'));
           node.classList.toggle('is-locked', locked);
-          node.classList.toggle('is-preview', preview);
+          node.classList.remove('is-preview');
           node.classList.toggle('is-active', !unreached && id === schemaActive);
           node.classList.toggle('is-quiz-highlight', id === schemaQuizRock);
         });
         Object.entries(schemaArrowEls).forEach(([id, refs]) => {
           const st = stepById(id);
           const unreached = st && !isStepVisibleInDiagram(st.index);
-          const locked = Boolean(unreached && isPredict);
-          const preview = Boolean(unreached && state.mode === 'explore');
+          const locked = Boolean(unreached && (isPredict || state.mode === 'explore'));
           const act = !unreached && id === schemaActive;
           refs.group.classList.toggle('is-locked', locked);
-          refs.group.classList.toggle('is-preview', preview);
+          refs.group.classList.remove('is-preview');
           refs.group.classList.toggle('is-active', act);
           refs.line.setAttribute('marker-end', act ? 'url(#s_headActive)' : 'url(#s_headOuter)');
         });
@@ -3487,37 +3362,25 @@
 
         STEPS.forEach(step => {
           const refs = crossEls[step.id];
-          const stripBtn = stripBtnEls[step.id];
           refs.group.classList.remove('is-active', 'is-blank', 'is-solved', 'is-hidden-quiz', 'is-target-selected', 'is-locked', 'is-preview');
-          stripBtn.classList.remove('is-active', 'is-quiz-hidden', 'is-locked-strip', 'is-upcoming');
-          stripBtn.disabled = false;
           if (step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHead)');
 
           if (state.mode === 'explore') {
             const visible = isStepVisibleInDiagram(step.index);
             const act = step.id === state.selectedId;
-            refs.group.classList.toggle('is-preview', !visible);
+            refs.group.classList.toggle('is-locked', !visible);
             refs.group.classList.toggle('is-active', visible && act);
-            stripBtn.classList.toggle('is-active', act);
-            stripBtn.classList.toggle('is-upcoming', !visible);
             if (visible && act && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
             refs.labelEl.textContent = step.label;
             updateNodeSizing(step, refs, showEx);
-            stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel}`;
           } else if (isPredict) {
             const unlocked = step.index <= state.predictUnlockedUpTo;
             const act = unlocked && step.index === state.predictIndex;
             refs.group.classList.toggle('is-locked', !unlocked);
             refs.group.classList.toggle('is-active', act);
-            stripBtn.classList.toggle('is-active', act);
-            stripBtn.classList.toggle('is-locked-strip', !unlocked);
-            stripBtn.disabled = !unlocked;
             if (act && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
             refs.labelEl.textContent = step.label;
             updateNodeSizing(step, refs, false);
-            stripBtn.querySelector('.strip-lbl').textContent = unlocked
-              ? (step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel}`)
-              : (step.kind === 'node' ? '?' : '→ ?');
           } else if (isFill) {
             const inRound = round.blanks.includes(step.id);
             const solved = Boolean(state.fillSolved[step.id]);
@@ -3525,39 +3388,29 @@
               refs.group.classList.add('is-blank');
               if (state.selectedSlotId === step.id) refs.group.classList.add('is-target-selected');
               refs.labelEl.textContent = '?';
-              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? '?' : '→ ?';
-              stripBtn.classList.add('is-quiz-hidden');
             } else if (inRound && solved) {
               refs.group.classList.add('is-solved');
               refs.labelEl.textContent = step.label;
-              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? `✓ ${step.shortLabel}` : `→ ✓ ${step.shortLabel}`;
             } else {
               refs.labelEl.textContent = step.label;
-              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel}`;
             }
             updateNodeSizing(step, refs, false);
           } else if (isQuiz) {
             if (!state.quizDone && !qAnswered) {
               refs.group.classList.add('is-hidden-quiz');
               refs.labelEl.textContent = step.kind === 'node' ? `Stap ${step.number}` : '• • •';
-              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? `Stap ${step.number}` : '→ ?';
-              stripBtn.classList.add('is-quiz-hidden');
             } else {
               const rev = step.id === quizRevealId;
               refs.group.classList.toggle('is-active', rev);
-              stripBtn.classList.toggle('is-active', rev);
               if (rev && step.kind === 'arrow') refs.mainEl.setAttribute('marker-end', 'url(#c_arrowHeadActive)');
               refs.labelEl.textContent = step.label;
-              stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel}`;
             }
             updateNodeSizing(step, refs, false);
           } else {
             const hl = schemaQuizRock === step.id;
             refs.group.classList.toggle('is-active', hl);
-            stripBtn.classList.toggle('is-active', hl);
             refs.labelEl.textContent = step.label;
             updateNodeSizing(step, refs, false);
-            stripBtn.querySelector('.strip-lbl').textContent = step.kind === 'node' ? step.shortLabel : `→ ${step.shortLabel}`;
           }
         });
       }

@@ -323,6 +323,7 @@ svg.kaartsvg{width:100%;height:auto;max-height:76vh;display:block;background:#bf
 .hotspot:focus-visible circle.kern{stroke:#ff8a00;stroke-width:6}
 .kleurbalk{height:10px;border-radius:99px;background:linear-gradient(90deg,#1565a8,#5aa7e0 45%,#ecd9ad);border:1px solid var(--line)}
 .kleurbalk-tekst{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:var(--muted)}
+.neutraal-blok{display:inline-block;width:16px;height:10px;border-radius:3px;background:#d5d8dc;border:1px solid #6c737c;flex:none}
 .locatie-foto{width:100%;max-width:340px;border-radius:9px;border:1px solid var(--line);display:block;margin:8px 0}
 .locatie-foto-credit{margin:-4px 0 10px;font-size:.76rem;color:var(--muted)}
 .locatie-foto-credit a{color:var(--accent)}
@@ -643,6 +644,7 @@ footer{
           <span class="legend-title">Neerslag op de kaart (schematisch)</span>
           <div class="kleurbalk" aria-hidden="true"></div>
           <div class="kleurbalk-tekst"><span>veel neerslag</span><span>weinig neerslag</span></div>
+          <div class="legend-row" style="margin-top:2px"><span class="neutraal-blok" aria-hidden="true"></span><span>doet niet mee (buiten voorbeeld)</span></div>
           <p class="hint" style="margin:0">De kleuren laten alleen zien waar het nat of droog is; het zijn geen echte neerslagcijfers.</p>
         </div>
       </div>
@@ -1631,7 +1633,6 @@ let gekozenLocatie = null, antwoordZichtbaar = false;
 function bouwKaart() {
   const ox = proj(-35, 0)[0], rx = proj(-68.6, 0)[0], wx = proj(-76, 0)[0], rw = proj(-72, 0)[0];
   const rugPunten = pts(RUG);
-  const by0 = proj(...RUG[0])[1], by1 = proj(...RUG[RUG.length - 1])[1];
   const yN0 = proj(0, -8)[1], yN1 = proj(0, -37)[1], yS1 = proj(0, -56)[1];
   // Windpijlen (overheersende windrichtingen)
   const [n1x, n1y] = proj(-38, -18.5), [n2x, n2y] = proj(-68.2, -21.5), [nc1x, nc1y] = proj(-50, -17), [nc2x, nc2y] = proj(-60, -20);
@@ -1648,11 +1649,13 @@ function bouwKaart() {
   const lab = (lon, lat, t, kl = '', anker = 'middle', extra = '') => { const [x, y] = proj(lon, lat); return `<text class="kaartlabel ${kl}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anker}" ${extra}>${t}</text>`; };
   const nd = (lon, lat, t, anker) => { const [x, y] = proj(lon, lat); return `<text class="natdroog" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anker}">${t}</text>`; };
   const [ax, ay] = proj(-74.6, -9);
+  const [rtX, rtY] = proj(-71.5, 14), [rbX, rbY] = proj(-72, -58);
+  const divPunten = `${rtX.toFixed(1)},${rtY.toFixed(1)} ${rugPunten} ${rbX.toFixed(1)},${rbY.toFixed(1)}`;
   kaartRoot.innerHTML = `
   <defs>
     <clipPath id="landClip"><polygon points="${pts(LAND)}"/></clipPath>
-    <clipPath id="oostClip"><polygon points="${rugPunten} ${ox + 200},${by1} ${ox + 200},${by0}"/></clipPath>
-    <clipPath id="westClip"><polygon points="${rugPunten} -100,${by1} -100,${by0}"/></clipPath>
+    <clipPath id="oostClip"><polygon points="${divPunten} ${ox + 200},720 ${ox + 200},-20"/></clipPath>
+    <clipPath id="westClip"><polygon points="${divPunten} -100,720 -100,-20"/></clipPath>
     <linearGradient id="vNoord" gradientUnits="userSpaceOnUse" x1="0" y1="${yN0}" x2="0" y2="${yN1}">
       <stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
     <linearGradient id="vZuid" gradientUnits="userSpaceOnUse" x1="0" y1="${yN1}" x2="0" y2="${yS1}">
@@ -1667,11 +1670,18 @@ function bouwKaart() {
       <path d="M0 0 L10 5 L0 10 Z" fill="#c4151c"/></marker>
   </defs>
   <rect width="520" height="710" fill="#bfe0f5"/>
-  <polygon points="${pts(LAND)}" fill="#ecd9ad" stroke="#8a6b3a" stroke-width="1.5"/>
+  <polygon points="${pts(LAND)}" fill="#d5d8dc"/>
   <g clip-path="url(#landClip)">
-    <g mask="url(#mNoord)"><g clip-path="url(#oostClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natOost)"/></g></g>
-    <g mask="url(#mZuid)"><g clip-path="url(#westClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natWest)"/></g></g>
+    <g mask="url(#mNoord)">
+      <g clip-path="url(#oostClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natOost)"/></g>
+      <g clip-path="url(#westClip)"><rect x="0" y="0" width="520" height="710" fill="#ecd9ad"/></g>
+    </g>
+    <g mask="url(#mZuid)">
+      <g clip-path="url(#westClip)"><rect x="0" y="0" width="520" height="710" fill="url(#natWest)"/></g>
+      <g clip-path="url(#oostClip)"><rect x="0" y="0" width="520" height="710" fill="#ecd9ad"/></g>
+    </g>
   </g>
+  <polygon points="${pts(LAND)}" fill="none" stroke="#6c737c" stroke-width="1.5"/>
   <line x1="${l40a}" x2="${l40b}" y1="${l40y}" y2="${l40y}" stroke="#14283a" stroke-width="1.5" stroke-dasharray="6 5"/>
   <text class="kaartlabel" x="${l40b - 4}" y="${l40y - 6}" text-anchor="end">40° Z.B.</text>
   <polyline points="${rugPunten}" fill="none" stroke="#7a4b22" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
