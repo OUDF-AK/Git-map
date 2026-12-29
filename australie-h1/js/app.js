@@ -2296,7 +2296,10 @@
                 .map(
                   (item) => `
                   <article class="sort-item-card" draggable="true" data-drag-id="${item.id}">
-                    <div class="sort-item-illus">${getLandscapeSvg(item.illus)}</div>
+                    <div class="sort-item-illus">
+                      <img src="${item.photo}" alt="${escapeHtml(item.photoAlt || item.title)}" loading="lazy" draggable="false" />
+                      ${item.photoCredit ? `<span class="sort-item-credit">${escapeHtml(item.photoCredit)}</span>` : ''}
+                    </div>
                     <h4 class="sort-item-title">${escapeHtml(item.title)}</h4>
                     <p class="sort-item-desc">${escapeHtml(item.desc)}</p>
                     <div class="sort-quick-btns">

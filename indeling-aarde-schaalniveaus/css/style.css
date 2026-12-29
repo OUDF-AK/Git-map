@@ -667,20 +667,40 @@ select {
 }
 
 .globe-hemi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.78rem;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(10, 22, 34, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(10, 22, 34, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
   color: #ffffff;
   letter-spacing: 0.02em;
   z-index: 4;
 }
 
-.globe-hemi-label.hemi-north { border-color: #7dd3fc; color: #e0f2fe; }
-.globe-hemi-label.hemi-south { border-color: #fdba74; color: #ffedd5; }
-.globe-hemi-label.hemi-east  { border-color: #86efac; color: #dcfce7; }
-.globe-hemi-label.hemi-west  { border-color: #c4b5fd; color: #ede9fe; }
+.globe-hemi-label::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.globe-hemi-label.hemi-north { border-color: #facc15; color: #fef9c3; }
+.globe-hemi-label.hemi-south { border-color: #f472b6; color: #fce7f3; }
+.globe-hemi-label.hemi-east  { border-color: #fb923c; color: #ffedd5; }
+.globe-hemi-label.hemi-west  { border-color: #c084fc; color: #f3e8ff; }
+
+.globe-hemi-label.hemi-north::before { background: #facc15; }
+.globe-hemi-label.hemi-south::before { background: #ec4899; }
+.globe-hemi-label.hemi-east::before  { background: #f97316; }
+.globe-hemi-label.hemi-west::before  { background: #a855f7; }
 
 .globe-grid-label {
   font-family: var(--font-mono);
@@ -690,6 +710,15 @@ select {
   padding: 1px 5px;
   border-radius: 4px;
   z-index: 3;
+}
+
+.globe-pole-label {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  background: rgba(10, 22, 34, 0.84);
+  border: 1px solid rgba(230, 242, 255, 0.55);
+  color: #ffffff;
+  z-index: 4;
 }
 
 .globe-line-label {
@@ -973,7 +1002,7 @@ select {
 
 .swatch-equator { background: var(--orange); }
 .swatch-prime { background: var(--blue); }
-.swatch-hemi { background: linear-gradient(135deg, #38bdf8 50%, #fb923c 50%); }
+.swatch-hemi { background: linear-gradient(135deg, #facc15 50%, #ec4899 50%); }
 .swatch-tropics { background: var(--amber); }
 .swatch-grid { background: #5a737a; }
 

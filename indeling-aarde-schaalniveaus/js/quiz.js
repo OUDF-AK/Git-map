@@ -199,7 +199,7 @@ window.GEO_QUIZ = (function () {
     },
     explainGood: 'Heel goed! De <strong>evenaar (0° breedte)</strong> is het startpunt: alles ten noorden ervan is Noorderbreedte (Nederland: 52° NB), alles ten zuiden is Zuiderbreedte (Australië: 25° ZB).',
     explainBad: 'Noorder- en Zuiderbreedte meten we altijd vanaf de <strong>evenaar</strong>. Nederland ligt ten noorden van de evenaar (NB) en Australië ten zuiden ervan (ZB).',
-    modelNote: 'De 3D-bol laat nu het Noordelijk (blauw) en Zuidelijk halfrond (oranje) met de evenaar ertussen zien.'
+    modelNote: 'De 3D-bol laat nu het Noordelijk (geel) en Zuidelijk halfrond (roze-magenta) met de evenaar ertussen zien.'
   },
   {
     id: 'q4',

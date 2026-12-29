@@ -1382,117 +1382,528 @@
   ];
 
   // --------------------------------------------------------------------------
-  // TAB 2: VERBANDEN-LEGGER (Canada, Australië & Nederland NAP/bevolking)
   // --------------------------------------------------------------------------
-  function buildCanadaLayer(kind) {
-    const wp = getWorldPaths();
-    const na = (wp['noord-amerika'] || []).map(function (d) {
-      return '<path d="' + d + '" fill="' + (kind === 'temp' ? '#d9e6ee' : '#eef1e4') + '" stroke="#5b6f68" stroke-width="0.6" vector-effect="non-scaling-stroke"/>';
-    }).join('');
-    const clip = (wp['noord-amerika'] || []).map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+  // TAB 2: VERBANDEN-LEGGER — Schoolatlas-kwaliteit (Canada, Australië, Oostenrijk)
+  // --------------------------------------------------------------------------
+  function reprojectEquirectPath(rawD, projFn) {
+    if (!rawD) return '';
+    const tokens = rawD.match(/[MLZmlz]|-?\d+(?:\.\d+)?/g) || [];
+    let out = '';
+    for (let i = 0; i < tokens.length; i++) {
+      const tk = tokens[i];
+      if (tk === 'M' || tk === 'L') {
+        const ex = parseFloat(tokens[++i]);
+        const ey = parseFloat(tokens[++i]);
+        const lon = (ex / 1000) * 360 - 180;
+        const lat = 90 - (ey / 500) * 180;
+        const xy = projFn(lon, lat);
+        if (xy && isFinite(xy[0]) && isFinite(xy[1])) {
+          out += tk + xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
+        }
+      } else if (tk === 'Z' || tk === 'z') {
+        out += 'Z';
+      }
+    }
+    return out;
+  }
 
-    let bands = '';
-    if (kind === 'temp') {
-      bands =
-        '<rect x="90" y="25" width="290" height="45" fill="#77a6cc"/>' +
-        '<rect x="90" y="70" width="290" height="19" fill="#a8cce2"/>' +
-        '<rect x="90" y="89" width="290" height="20" fill="#d8e7b8"/>' +
-        '<rect x="90" y="109" width="290" height="36" fill="#f0c878"/>';
+  function smoothLine(coords, projFn) {
+    if (!coords || coords.length < 2) return '';
+    const pts = coords.map(function (c) { return projFn(c[0], c[1]); });
+    let d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ' Q' + pts[i][0].toFixed(1) + ',' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1);
+    }
+    const last = pts[pts.length - 1];
+    return d + ' L' + last[0].toFixed(1) + ',' + last[1].toFixed(1);
+  }
+
+  function smoothRing(coords, projFn) {
+    if (!coords || coords.length < 3) return '';
+    const pts = coords.map(function (c) { return projFn(c[0], c[1]); });
+    const n = pts.length;
+    const startX = (pts[n - 1][0] + pts[0][0]) / 2;
+    const startY = (pts[n - 1][1] + pts[0][1]) / 2;
+    let d = 'M' + startX.toFixed(1) + ',' + startY.toFixed(1);
+    for (let i = 0; i < n; i++) {
+      const cur = pts[i];
+      const nxt = pts[(i + 1) % n];
+      const mx = (cur[0] + nxt[0]) / 2;
+      const my = (cur[1] + nxt[1]) / 2;
+      d += ' Q' + cur[0].toFixed(1) + ',' + cur[1].toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1);
+    }
+    return d + 'Z';
+  }
+
+  function measureScalePx(projFn, lonA, latA, lonB, latB, targetKm) {
+    const a = projFn(lonA, latA);
+    const b = projFn(lonB, latB);
+    const km = haversineKm(lonA, latA, lonB, latB);
+    if (!a || !b || km <= 0) return 96;
+    const px = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return Math.round((px / km) * targetKm);
+  }
+
+  function renderCompareCartoChrome(W, H, scalePx, scaleMaxLabel, scaleMidLabel, scaleX, scaleY, northX, northY) {
+    const half = scalePx / 2;
+    const boxW = scalePx + 60;
+    const boxH = 34;
+    const startX = scaleX + 20;
+    const barY = scaleY + 11;
+    const scaleBar =
+      '<g pointer-events="none">' +
+      '<rect x="' + scaleX + '" y="' + scaleY + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="#fcfaf5" fill-opacity="0.90" stroke="#1f4539" stroke-opacity="0.28" stroke-width="0.9"/>' +
+      '<rect x="' + startX.toFixed(1) + '" y="' + barY + '" width="' + half.toFixed(1) + '" height="5.5" fill="#1f4539" stroke="#162521" stroke-width="0.6"/>' +
+      '<rect x="' + (startX + half).toFixed(1) + '" y="' + barY + '" width="' + half.toFixed(1) + '" height="5.5" fill="#fcfaf5" stroke="#162521" stroke-width="0.6"/>' +
+      '<text x="' + startX.toFixed(1) + '" y="' + (barY + 15.5) + '" text-anchor="middle" font-size="8.0" fill="#162521" font-family="IBM Plex Mono, monospace">0</text>' +
+      '<text x="' + (startX + half).toFixed(1) + '" y="' + (barY + 15.5) + '" text-anchor="middle" font-size="8.0" fill="#162521" font-family="IBM Plex Mono, monospace">' + scaleMidLabel + '</text>' +
+      '<text x="' + (startX + scalePx).toFixed(1) + '" y="' + (barY + 15.5) + '" text-anchor="middle" font-size="8.0" fill="#162521" font-family="IBM Plex Mono, monospace">' + scaleMaxLabel + '</text>' +
+      '</g>';
+
+    const north =
+      '<g pointer-events="none" transform="translate(' + northX + ',' + northY + ')">' +
+      '<rect x="-15" y="-19" width="30" height="38" rx="6" fill="#fcfaf5" fill-opacity="0.90" stroke="#1f4539" stroke-opacity="0.28" stroke-width="0.9"/>' +
+      '<polygon points="0,-13 4.8,3 0,0.4 -4.8,3" fill="#1f4539"/>' +
+      '<polygon points="0,-13 4.8,3 0,0.4" fill="#d97706"/>' +
+      '<text x="0" y="14.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#162521" font-family="Atkinson Hyperlegible, sans-serif">N</text>' +
+      '</g>';
+
+    return scaleBar + north;
+  }
+
+  function renderCountryContextLabel(text, x, y, size) {
+    return (
+      '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" ' +
+      'font-size="' + (size || 9.0) + '" font-weight="600" letter-spacing="1.4" fill="#7c7b72" ' +
+      'font-family="Atkinson Hyperlegible, sans-serif" pointer-events="none">' + text + '</text>'
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. CANADA: Gemiddelde jaartemperatuur vs. Bevolkingsdichtheid
+  // --------------------------------------------------------------------------
+  const CA_GREAT_LAKES = [
+    // Superior
+    [[-92.1, 46.8], [-90.8, 47.7], [-88.3, 48.7], [-86.0, 48.5], [-84.8, 47.0], [-85.2, 46.5], [-88.0, 46.5], [-90.9, 46.7]],
+    // Huron + Georgian Bay
+    [[-84.4, 46.0], [-83.2, 46.1], [-81.6, 46.1], [-80.0, 45.4], [-80.2, 44.5], [-81.5, 44.7], [-81.9, 43.0], [-82.5, 43.3], [-83.6, 44.2], [-83.9, 45.5]],
+    // Erie
+    [[-83.4, 41.7], [-81.8, 42.3], [-79.2, 42.8], [-78.9, 42.4], [-80.8, 41.8], [-82.8, 41.5]],
+    // Ontario
+    [[-79.8, 43.3], [-78.8, 43.9], [-76.5, 44.1], [-76.2, 43.6], [-78.2, 43.2]],
+    // Great Bear Lake
+    [[-125.0, 65.8], [-122.4, 66.8], [-118.4, 66.3], [-118.0, 65.5], [-121.0, 64.9], [-124.2, 65.1]],
+    // Great Slave Lake
+    [[-117.2, 61.1], [-115.6, 62.5], [-112.4, 62.8], [-109.2, 62.6], [-111.5, 61.7], [-115.8, 60.8]],
+    // Lake Winnipeg
+    [[-99.1, 53.7], [-97.8, 53.6], [-96.5, 51.6], [-96.8, 50.4], [-97.4, 51.2], [-98.6, 52.8]]
+  ];
+
+  const CA_RIVERS = [
+    // Mackenzie River
+    [[-116.5, 61.3], [-121.4, 61.9], [-123.7, 63.3], [-126.2, 65.0], [-128.9, 66.4], [-131.2, 67.5], [-134.5, 68.8]],
+    // St. Lawrence River
+    [[-76.4, 44.2], [-73.6, 45.5], [-71.2, 46.8], [-68.8, 48.2], [-66.5, 49.6], [-64.2, 50.0]]
+  ];
+
+  function getCanadaProjection() {
+    if (hasD3()) {
+      return window.d3.geoConicConformal()
+        .parallels([49, 77])
+        .rotate([95, 0])
+        .center([0, 60.2])
+        .scale(485)
+        .translate([376, 268]);
+    }
+    return null;
+  }
+
+  function caProject(lon, lat) {
+    const p = getCanadaProjection();
+    if (p) {
+      const xy = p([lon, lat]);
+      if (xy) return xy;
+    }
+    const cosMid = Math.cos((60 * Math.PI) / 180);
+    return [376 + (lon + 95) * 9.0 * cosMid, 268 - (lat - 60.2) * 8.6];
+  }
+
+  function buildCanadaLayer(kind) {
+    const W = 760;
+    const H = 475;
+    const proj = getCanadaProjection();
+    const pathGen = proj && hasD3() ? window.d3.geoPath(proj) : null;
+    const cid = 'clipCanada_' + kind;
+    const blurId = 'caBlur_' + kind;
+    const oceanId = 'caOcean_' + kind;
+
+    let neighborsSvg = '';
+    let caClipPath = '';
+    let caBorderPath = '';
+    let caFillFallback = '';
+
+    if (geoCache.worldCountries && pathGen) {
+      geoCache.worldCountries.forEach(function (f) {
+        const idStr = String(f.id || '').padStart(3, '0');
+        const d = pathGen(f);
+        if (!d) return;
+        if (idStr === '124') {
+          caClipPath = '<path d="' + d + '"/>';
+          caBorderPath = '<path d="' + d + '" fill="none" stroke="#2c3f39" stroke-width="1.3" stroke-linejoin="round"/>';
+        } else if (idStr === '840' || idStr === '304' || idStr === '484') {
+          neighborsSvg += '<path d="' + d + '" fill="#e8e4da" stroke="#b3b0a6" stroke-width="0.75" stroke-linejoin="round"/>';
+        }
+      });
     } else {
-      bands =
-        '<rect x="90" y="25" width="290" height="120" fill="#f4f1d0"/>' +
-        '<ellipse cx="160" cy="112" rx="18" ry="8" fill="#ea9e4e" opacity="0.9"/>' +
-        '<ellipse cx="192" cy="108" rx="16" ry="7" fill="#f5d282" opacity="0.88"/>' +
-        '<ellipse cx="232" cy="113" rx="13" ry="6" fill="#f5d282" opacity="0.88"/>' +
-        '<ellipse cx="288" cy="119" rx="22" ry="9" fill="#8f2d24" opacity="0.92"/>' +
-        '<ellipse cx="315" cy="113" rx="18" ry="8" fill="#cf6336" opacity="0.9"/>';
+      const wp = getWorldPaths();
+      (wp['noord-amerika'] || []).forEach(function (rawD) {
+        const d = reprojectEquirectPath(rawD, caProject);
+        if (!d) return;
+        caClipPath += '<path d="' + d + '"/>';
+        caFillFallback += '<path d="' + d + '" fill="#eef1e4" stroke="#5b6f68" stroke-width="0.9"/>';
+      });
     }
 
-    const lat60 = projEquirect(-130, 60)[1].toFixed(1);
-    const lat49 = projEquirect(-120, 49)[1].toFixed(1);
-    const cities = [
-      { name: 'Vancouver', lon: -123.1, lat: 49.3 },
-      { name: 'Calgary', lon: -114.1, lat: 51.0 },
-      { name: 'Winnipeg', lon: -97.1, lat: 49.9 },
-      { name: 'Toronto', lon: -79.4, lat: 43.7 },
-      { name: 'Montreal', lon: -73.6, lat: 45.5 }
+    // Graticule (curved conic parallels & meridians)
+    let gratSvg = '';
+    if (pathGen) {
+      const grat = window.d3.geoGraticule().step([15, 10]).extent([[-160, 35], [-30, 84]]);
+      gratSvg = '<path d="' + pathGen(grat()) + '" fill="none" stroke="rgba(31,69,57,0.13)" stroke-width="0.65" stroke-dasharray="2.5 2.5"/>';
+    } else {
+      [50, 60, 70].forEach(function (lat) {
+        const pts = [];
+        for (let lon = -145; lon <= -50; lon += 5) pts.push([lon, lat]);
+        gratSvg += '<path d="' + smoothLine(pts, caProject) + '" fill="none" stroke="rgba(31,69,57,0.13)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>';
+      });
+    }
+
+    // Curved 60° NB & 49° NB reference lines
+    const lat60Coords = [];
+    for (let lon = -145; lon <= -55; lon += 4) lat60Coords.push([lon, 60]);
+    const lat49Coords = [];
+    for (let lon = -132; lon <= -64; lon += 4) lat49Coords.push([lon, 49]);
+
+    let themeContent = '';
+    let isolinesSvg = '';
+    if (kind === 'temp') {
+      // Curved realistic annual mean temperature isotherms for Canada
+      const zMinus5 = [[-144, 62.5], [-130, 63.0], [-115, 60.2], [-101, 57.6], [-89, 55.2], [-77, 54.0], [-64, 55.4], [-52, 57.2], [-50, 82], [-145, 82]];
+      const zMinus10 = [[-144, 68.2], [-125, 68.0], [-108, 65.5], [-92, 62.8], [-76, 61.5], [-60, 63.0], [-50, 66.0], [-50, 84], [-145, 84]];
+      const zZero = [[-142, 56.5], [-130, 56.8], [-118, 53.8], [-104, 51.8], [-91, 50.0], [-79, 49.0], [-68, 49.6], [-54, 51.2], [-50, 64], [-144, 64]];
+      const zPlus5 = [[-136, 52.8], [-124, 51.6], [-115, 50.4], [-103, 49.5], [-88, 47.4], [-78, 45.6], [-69, 46.6], [-59, 46.8], [-54, 42], [-138, 42]];
+
+      themeContent =
+        '<rect width="' + W + '" height="' + H + '" fill="#f0c878"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        '<path d="' + smoothRing(zZero, caProject) + '" fill="#d8e7b8"/>' +
+        '<path d="' + smoothRing(zMinus5, caProject) + '" fill="#a8cce2"/>' +
+        '<path d="' + smoothRing(zMinus10, caProject) + '" fill="#77a6cc"/>' +
+        '<path d="' + smoothRing(zPlus5, caProject) + '" fill="#f0c878"/>' +
+        '</g>';
+
+      const iso0 = [[-135, 56.8], [-118, 53.9], [-104, 51.8], [-90, 50.1], [-78, 49.2], [-66, 49.8], [-55, 51.4]];
+      const isoM5 = [[-140, 62.6], [-124, 62.2], [-110, 59.5], [-96, 56.7], [-82, 54.4], [-68, 54.7], [-56, 56.5]];
+      const isoP5 = [[-129, 51.4], [-120, 50.6], [-106, 49.4], [-86, 46.4], [-76, 45.2], [-66, 45.8], [-60, 45.3]];
+      isolinesSvg =
+        '<path d="' + smoothLine(isoM5, caProject) + '" fill="none" stroke="rgba(26,64,96,0.42)" stroke-width="0.9"/>' +
+        '<path d="' + smoothLine(iso0, caProject) + '" fill="none" stroke="rgba(31,69,57,0.45)" stroke-width="0.95"/>' +
+        '<path d="' + smoothLine(isoP5, caProject) + '" fill="none" stroke="rgba(148,92,20,0.42)" stroke-width="0.9"/>';
+    } else {
+      // Feathered realistic settlement corridors hug southern border, St. Lawrence & Prairies
+      const popBands = [
+        // BC coast / Lower Mainland & Okanagan
+        { pts: [[-125.6, 49.8], [-122.4, 50.0], [-119.2, 49.6], [-122.0, 48.2], [-125.2, 48.6]], fill: '#f5d282' },
+        { pts: [[-123.9, 49.5], [-122.2, 49.5], [-122.2, 48.9], [-123.8, 48.9]], fill: '#cf6336' },
+        { pts: [[-123.4, 49.4], [-122.7, 49.4], [-122.7, 49.0], [-123.4, 49.0]], fill: '#8f2d24' },
+        // Prairies (Edmonton–Calgary–Saskatoon–Winnipeg)
+        { pts: [[-116.2, 54.4], [-112.0, 54.2], [-105.0, 52.8], [-95.5, 51.4], [-96.5, 49.1], [-108.0, 49.1], [-114.8, 49.4]], fill: '#f5d282' },
+        { pts: [[-114.5, 53.9], [-112.9, 53.8], [-113.2, 50.6], [-114.8, 50.7]], fill: '#ea9e4e' },
+        { pts: [[-114.6, 51.4], [-113.5, 51.4], [-113.5, 50.7], [-114.6, 50.7]], fill: '#cf6336' },
+        { pts: [[-98.0, 50.4], [-96.4, 50.4], [-96.5, 49.5], [-98.0, 49.5]], fill: '#cf6336' },
+        // Quebec City–Montreal–Ottawa–Toronto–Windsor corridor
+        { pts: [[-83.4, 42.1], [-80.6, 44.6], [-74.8, 46.2], [-69.6, 48.0], [-69.2, 46.5], [-74.2, 44.7], [-79.2, 42.4]], fill: '#f5d282' },
+        { pts: [[-82.8, 42.6], [-80.2, 44.1], [-75.0, 45.9], [-70.7, 47.1], [-71.4, 46.2], [-75.8, 44.8], [-79.7, 42.9]], fill: '#ea9e4e' },
+        { pts: [[-80.2, 44.0], [-78.4, 44.0], [-78.6, 43.0], [-80.2, 43.1]], fill: '#8f2d24' },
+        { pts: [[-76.2, 45.7], [-75.2, 45.7], [-75.3, 45.1], [-76.2, 45.1]], fill: '#cf6336' },
+        { pts: [[-74.3, 45.9], [-73.0, 45.9], [-73.1, 45.1], [-74.3, 45.1]], fill: '#8f2d24' },
+        // Maritimes (NB / Nova Scotia / PEI)
+        { pts: [[-67.4, 46.4], [-63.2, 46.6], [-62.4, 44.8], [-64.8, 44.2], [-67.2, 45.0]], fill: '#f5d282' },
+        { pts: [[-64.2, 45.0], [-63.1, 45.0], [-63.1, 44.3], [-64.2, 44.3]], fill: '#cf6336' }
+      ];
+      themeContent =
+        '<rect width="' + W + '" height="' + H + '" fill="#f4f1d0"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        popBands.map(function (b) { return '<path d="' + smoothRing(b.pts, caProject) + '" fill="' + b.fill + '"/>'; }).join('') +
+        '</g>';
+    }
+
+    const lakesSvg = CA_GREAT_LAKES.map(function (r) {
+      return '<path d="' + smoothRing(r, caProject) + '" fill="#a8cfe4" stroke="#4f8fb8" stroke-width="0.65"/>';
+    }).join('');
+    const riversSvg = CA_RIVERS.map(function (r) {
+      return '<path d="' + smoothLine(r, caProject) + '" fill="none" stroke="#4f8fb8" stroke-width="1.2" stroke-linecap="round" opacity="0.88"/>';
+    }).join('');
+
+    const caCities = [
+      { name: 'Vancouver', lon: -123.1, lat: 49.3, dx: -6, dy: -5, anchor: 'end' },
+      { name: 'Edmonton', lon: -113.5, lat: 53.5, dx: 5, dy: -6, anchor: 'start' },
+      { name: 'Calgary', lon: -114.1, lat: 51.0, dx: 6, dy: 4, anchor: 'start' },
+      { name: 'Winnipeg', lon: -97.1, lat: 49.9, dx: 0, dy: 12, anchor: 'middle' },
+      { name: 'Toronto', lon: -79.4, lat: 43.7, dx: -6, dy: 11, anchor: 'end' },
+      { name: 'Ottawa', lon: -75.7, lat: 45.4, dx: -5, dy: -7, anchor: 'end' },
+      { name: 'Montreal', lon: -73.6, lat: 45.5, dx: 7, dy: 4, anchor: 'start' },
+      { name: 'Halifax', lon: -63.6, lat: 44.6, dx: 6, dy: 4, anchor: 'start' }
     ].map(function (c) {
-      const pt = projEquirect(c.lon, c.lat);
+      const p = caProject(c.lon, c.lat);
       return (
-        '<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="1.8" fill="#162521" stroke="#ffffff" stroke-width="0.6"/>' +
-        '<text x="' + pt[0].toFixed(1) + '" y="' + (pt[1] + 5.2).toFixed(1) + '" text-anchor="middle" font-size="3.9" font-weight="700" fill="#162521" font-family="Atkinson Hyperlegible, sans-serif">' + c.name + '</text>'
+        '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.1" fill="#162521" stroke="#ffffff" stroke-width="1.1"/>' +
+        '<text class="map-city-label" x="' + (p[0] + c.dx).toFixed(1) + '" y="' + (p[1] + c.dy).toFixed(1) + '" text-anchor="' + c.anchor + '" font-size="9.6">' + c.name + '</text>'
       );
     }).join('');
 
-    const cid = 'clipCanada_' + kind;
+    const p60Lbl = caProject(-126, 60);
+    const pUs = caProject(-99, 44.2);
+    const pAk = caProject(-147, 64.5);
+    const pGl = caProject(-46, 70.5);
+    const pPac = caProject(-137, 49.5);
+    const pHud = caProject(-85, 59.5);
+    const pAtl = caProject(-50, 49.0);
+    const pArc = caProject(-138, 72.5);
+    const caScalePx = Math.min(130, measureScalePx(caProject, -105, 55, -89.4, 55, 1000));
+
     return (
-      '<svg viewBox="104 34 252 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs><clipPath id="' + cid + '">' + clip + '</clipPath></defs>' +
-      '<rect x="104" y="34" width="252" height="104" fill="#c5dfee"/>' +
-      na +
-      '<g clip-path="url(#' + cid + ')">' + bands + '</g>' +
-      '<line x1="104" y1="' + lat60 + '" x2="356" y2="' + lat60 + '" stroke="#1f4539" stroke-width="0.6" stroke-dasharray="3 2"/>' +
-      '<text x="112" y="' + (parseFloat(lat60) - 2) + '" font-size="3.6" font-weight="700" fill="#1f4539" font-family="IBM Plex Mono, monospace">60° NB</text>' +
-      '<line x1="104" y1="' + lat49 + '" x2="356" y2="' + lat49 + '" stroke="#485c56" stroke-width="0.45" stroke-dasharray="2 2" opacity="0.7"/>' +
-      '<g>' + na.replace(/fill="[^"]*"/g, 'fill="none"') + '</g>' +
-      cities +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="' + oceanId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b8d9ec"/><stop offset="100%" stop-color="#cee6f3"/></linearGradient>' +
+      '<clipPath id="' + cid + '">' + caClipPath + '</clipPath>' +
+      '<filter id="' + blurId + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>' +
+      '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#' + oceanId + ')"/>' +
+      gratSvg +
+      neighborsSvg +
+      caFillFallback +
+      '<g clip-path="url(#' + cid + ')">' + themeContent + isolinesSvg + '</g>' +
+      lakesSvg + riversSvg +
+      caBorderPath +
+      '<path d="' + smoothLine(lat60Coords, caProject) + '" fill="none" stroke="#1f4539" stroke-width="1.25" stroke-dasharray="6 4"/>' +
+      '<path d="' + smoothLine(lat49Coords, caProject) + '" fill="none" stroke="#485c56" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.65"/>' +
+      '<text x="' + p60Lbl[0].toFixed(1) + '" y="' + (p60Lbl[1] - 5).toFixed(1) + '" font-size="8.8" font-weight="700" fill="#1f4539" stroke="rgba(252,250,245,0.88)" stroke-width="2.6" paint-order="stroke" font-family="IBM Plex Mono, monospace">60° NB</text>' +
+      renderCountryContextLabel('VERENIGDE STATEN', pUs[0], pUs[1], 9.4) +
+      renderCountryContextLabel('ALASKA (VS)', pAk[0], pAk[1], 7.8) +
+      renderCountryContextLabel('GROENLAND', pGl[0], pGl[1], 8.2) +
+      '<text class="map-sea-label" x="' + pPac[0].toFixed(1) + '" y="' + pPac[1].toFixed(1) + '" text-anchor="middle" font-size="9.4">Grote Oceaan</text>' +
+      '<text class="map-sea-label" x="' + pHud[0].toFixed(1) + '" y="' + pHud[1].toFixed(1) + '" text-anchor="middle" font-size="8.6">Hudsonbaai</text>' +
+      '<text class="map-sea-label" x="' + pAtl[0].toFixed(1) + '" y="' + pAtl[1].toFixed(1) + '" text-anchor="middle" font-size="8.8">Atlantische<tspan x="' + pAtl[0].toFixed(1) + '" dy="10">Oceaan</tspan></text>' +
+      '<text class="map-sea-label" x="' + pArc[0].toFixed(1) + '" y="' + pArc[1].toFixed(1) + '" text-anchor="middle" font-size="8.2">Noordelijke IJszee</text>' +
+      caCities +
+      renderCompareCartoChrome(W, H, caScalePx, '1.000 km', '500', 18, H - 50, W - 32, H - 36) +
       '</svg>'
     );
   }
 
-  function buildAustraliaLayer(kind) {
-    const wp = getWorldPaths();
-    const oc = (wp.oceanie || []).map(function (d) {
-      return '<path d="' + d + '" fill="#eef1e4" stroke="#5b6f68" stroke-width="0.6" vector-effect="non-scaling-stroke"/>';
-    }).join('');
-    const clip = (wp.oceanie || []).map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+  // --------------------------------------------------------------------------
+  // 2. AUSTRALIË: Jaarlijkse neerslag vs. Bevolkingsdichtheid
+  // --------------------------------------------------------------------------
+  const AU_MURRAY_DARLING = [
+    [[148.5, -36.5], [146.9, -36.1], [144.8, -36.0], [142.1, -34.2], [139.6, -34.0], [139.0, -35.5]],
+    [[150.2, -29.0], [146.5, -29.9], [144.2, -31.0], [142.6, -32.6], [141.9, -34.1]]
+  ];
+  const AU_LAKE_EYRE = [
+    [136.9, -28.0], [137.7, -28.2], [137.9, -29.2], [137.2, -29.5], [136.8, -28.9]
+  ];
 
-    let bands = '';
-    if (kind === 'rain') {
-      bands =
-        '<rect x="790" y="265" width="170" height="120" fill="#edd89a"/>' +
-        '<ellipse cx="860" cy="316" rx="34" ry="18" fill="#dfb368"/>' +
-        '<ellipse cx="872" cy="292" rx="46" ry="12" fill="#9bc79d" opacity="0.92"/>' +
-        '<ellipse cx="922" cy="322" rx="16" ry="34" fill="#5e9c8d" opacity="0.9"/>' +
-        '<ellipse cx="826" cy="336" rx="12" ry="12" fill="#7cb099" opacity="0.88"/>' +
-        '<ellipse cx="892" cy="348" rx="22" ry="10" fill="#9bc79d" opacity="0.85"/>';
-    } else {
-      bands =
-        '<rect x="790" y="265" width="170" height="120" fill="#f4f1d0"/>' +
-        '<ellipse cx="922" cy="338" rx="8" ry="13" fill="#8f2d24" opacity="0.92"/>' +
-        '<ellipse cx="905" cy="352" rx="9" ry="7" fill="#cf6336" opacity="0.9"/>' +
-        '<ellipse cx="925" cy="320" rx="7" ry="10" fill="#ea9e4e" opacity="0.88"/>' +
-        '<ellipse cx="888" cy="345" rx="7" ry="6" fill="#f5d282" opacity="0.9"/>' +
-        '<ellipse cx="822" cy="338" rx="7" ry="7" fill="#ea9e4e" opacity="0.9"/>';
+  function getAustraliaProjection() {
+    if (hasD3()) {
+      return window.d3.geoConicConformal()
+        .parallels([-18, -36])
+        .rotate([-134, 0])
+        .center([0, -27.5])
+        .scale(760)
+        .translate([382, 248]);
+    }
+    return null;
+  }
+
+  function auProject(lon, lat) {
+    const p = getAustraliaProjection();
+    if (p) {
+      const xy = p([lon, lat]);
+      if (xy) return xy;
+    }
+    const cosMid = Math.cos((-27.5 * Math.PI) / 180);
+    return [382 + (lon - 134) * 12.6 * cosMid, 248 - (lat + 27.5) * 13.0];
+  }
+
+  function buildAustraliaLayer(kind) {
+    const W = 760;
+    const H = 475;
+    const proj = getAustraliaProjection();
+    const pathGen = proj && hasD3() ? window.d3.geoPath(proj) : null;
+    const cid = 'clipAus_' + kind;
+    const blurId = 'auBlur_' + kind;
+    const oceanId = 'auOcean_' + kind;
+
+    let neighborsSvg = '';
+    let auClipPath = '';
+    let auBorderPath = '';
+    let auFillFallback = '';
+
+    if (geoCache.worldCountries && Array.isArray(geoCache.worldCountries)) {
+      geoCache.worldCountries.forEach(function (f) {
+        const idStr = String(f.id || '').padStart(3, '0');
+        if (idStr !== '036' && idStr !== '598' && idStr !== '360' && idStr !== '626' && idStr !== '554') return;
+        const d = nlGeoFeatureToPath(f, auProject);
+        if (!d) return;
+        if (idStr === '036') {
+          auClipPath += '<path d="' + d + '" clip-rule="evenodd"/>';
+          auBorderPath += '<path d="' + d + '" fill="none" fill-rule="evenodd" stroke="#2c3f39" stroke-width="1.35" stroke-linejoin="round"/>';
+        } else {
+          neighborsSvg += '<path d="' + d + '" fill="#e8e4da" fill-rule="evenodd" stroke="#b3b0a6" stroke-width="0.75" stroke-linejoin="round"/>';
+        }
+      });
+    }
+    if (!auClipPath) {
+      const wp = getWorldPaths();
+      (wp.oceanie || []).forEach(function (rawD) {
+        const d = reprojectEquirectPath(rawD, auProject);
+        if (!d) return;
+        auClipPath += '<path d="' + d + '" clip-rule="evenodd"/>';
+        auFillFallback += '<path d="' + d + '" fill="#eef1e4" fill-rule="evenodd" stroke="#5b6f68" stroke-width="0.9"/>';
+      });
     }
 
-    const tropicY = projEquirect(130, -23.5)[1].toFixed(1);
-    const cities = [
-      { name: 'Perth', lon: 115.9, lat: -32.0 },
-      { name: 'Alice Springs', lon: 133.9, lat: -23.7 },
-      { name: 'Adelaide', lon: 138.6, lat: -34.9 },
-      { name: 'Melbourne', lon: 144.9, lat: -37.8 },
-      { name: 'Sydney', lon: 151.2, lat: -33.9 },
-      { name: 'Brisbane', lon: 153.0, lat: -27.5 }
+    // Graticule
+    let gratSvg = '';
+    if (pathGen) {
+      const grat = window.d3.geoGraticule().step([10, 10]).extent([[100, -50], [170, -5]]);
+      gratSvg = '<path d="' + pathGen(grat()) + '" fill="none" stroke="rgba(31,69,57,0.13)" stroke-width="0.65" stroke-dasharray="2.5 2.5"/>';
+    } else {
+      [-15, -25, -35].forEach(function (lat) {
+        const pts = [];
+        for (let lon = 108; lon <= 160; lon += 4) pts.push([lon, lat]);
+        gratSvg += '<path d="' + smoothLine(pts, auProject) + '" fill="none" stroke="rgba(31,69,57,0.13)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>';
+      });
+    }
+
+    // Steenbokskeerkring (23,5° ZB)
+    const tropicPts = [];
+    for (let lon = 104; lon <= 166; lon += 4) tropicPts.push([lon, -23.5]);
+
+    let themeContent = '';
+    let isolinesSvg = '';
+    if (kind === 'rain') {
+      // Realistic concentric Australian annual precipitation zones (mm/yr)
+      const arid250 = [[113.2, -23.0], [119.5, -21.5], [128.0, -21.8], [137.0, -23.8], [142.2, -26.2], [141.6, -30.5], [138.2, -31.8], [131.5, -31.6], [123.5, -30.8], [116.8, -28.0], [113.2, -25.4]];
+      const semi500N = [[121.0, -17.0], [132.5, -16.8], [141.8, -17.8], [146.2, -20.5], [148.6, -24.8], [147.6, -31.0], [144.2, -34.2], [139.6, -34.4], [135.8, -34.2], [125.0, -33.2], [116.2, -31.4], [114.6, -27.5], [118.0, -19.8]];
+      const humidN = [[123.5, -17.2], [130.5, -16.2], [136.8, -15.6], [142.6, -15.2], [146.6, -16.2], [145.6, -10.0], [127.0, -10.0]];
+      const humidE = [[144.8, -15.2], [149.4, -20.8], [151.6, -25.5], [151.2, -31.2], [149.4, -34.8], [147.0, -37.2], [142.2, -38.8], [156.0, -40.0], [156.0, -13.0]];
+      const humidSW = [[113.8, -31.4], [117.4, -33.6], [120.2, -34.8], [113.8, -36.2]];
+      const wetTop = [[129.0, -13.6], [133.2, -13.6], [136.6, -12.6], [136.2, -10.4], [129.0, -10.4]];
+      const wetFNQ = [[144.8, -18.2], [146.8, -18.5], [146.2, -10.2], [143.6, -10.2]];
+      const wetEC = [[151.6, -24.8], [152.2, -28.6], [150.6, -33.4], [148.9, -37.6], [155.5, -38.5], [155.5, -23.5]];
+      const wetTas = [[143.8, -40.4], [146.6, -40.6], [146.6, -44.2], [143.8, -44.2]];
+
+      themeContent =
+        '<rect width="' + W + '" height="' + H + '" fill="#edd89a"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        '<path d="' + smoothRing(arid250, auProject) + '" fill="#dfb368"/>' +
+        '<path d="' + smoothRing(semi500N, auProject) + '" fill="#9bc79d"/>' +
+        '<path d="' + smoothRing(humidN, auProject) + '" fill="#9bc79d"/>' +
+        '<path d="' + smoothRing(humidE, auProject) + '" fill="#9bc79d"/>' +
+        '<path d="' + smoothRing(humidSW, auProject) + '" fill="#9bc79d"/>' +
+        '<path d="' + smoothRing(wetTop, auProject) + '" fill="#5e9c8d"/>' +
+        '<path d="' + smoothRing(wetFNQ, auProject) + '" fill="#5e9c8d"/>' +
+        '<path d="' + smoothRing(wetEC, auProject) + '" fill="#5e9c8d"/>' +
+        '<path d="' + smoothRing(wetTas, auProject) + '" fill="#5e9c8d"/>' +
+        '</g>';
+
+      isolinesSvg =
+        '<path d="' + smoothRing(arid250, auProject) + '" fill="none" stroke="rgba(138,78,20,0.34)" stroke-width="0.85"/>' +
+        '<path d="' + smoothLine([[123.5, -17.2], [130.5, -16.2], [136.8, -15.6], [142.6, -15.2], [146.4, -18.0], [149.2, -23.0], [148.6, -30.5], [145.6, -36.5]], auProject) + '" fill="none" stroke="rgba(31,69,57,0.36)" stroke-width="0.85"/>';
+    } else {
+      const popBands = [
+        // Southeast boomerang (Brisbane -> Sydney -> Canberra -> Melbourne -> Adelaide)
+        { pts: [[154.0, -25.2], [151.4, -25.6], [149.0, -32.2], [144.6, -36.2], [137.8, -34.2], [137.5, -36.4], [144.2, -39.0], [151.0, -38.4], [154.2, -31.8]], fill: '#f5d282' },
+        { pts: [[153.6, -26.4], [152.1, -26.8], [151.8, -28.9], [153.6, -28.6]], fill: '#ea9e4e' },
+        { pts: [[153.3, -27.0], [152.6, -27.1], [152.6, -28.0], [153.3, -28.0]], fill: '#8f2d24' },
+        { pts: [[151.9, -32.6], [150.4, -33.2], [150.5, -35.2], [151.7, -34.9]], fill: '#ea9e4e' },
+        { pts: [[151.5, -33.4], [150.8, -33.5], [150.8, -34.2], [151.5, -34.2]], fill: '#8f2d24' },
+        { pts: [[149.5, -35.0], [148.7, -35.0], [148.7, -35.6], [149.5, -35.6]], fill: '#ea9e4e' },
+        { pts: [[146.2, -37.2], [143.8, -37.2], [143.8, -38.6], [146.2, -38.6]], fill: '#ea9e4e' },
+        { pts: [[145.4, -37.5], [144.5, -37.5], [144.5, -38.2], [145.4, -38.2]], fill: '#8f2d24' },
+        { pts: [[139.2, -34.4], [138.0, -34.4], [138.0, -35.5], [139.2, -35.5]], fill: '#ea9e4e' },
+        { pts: [[138.8, -34.7], [138.4, -34.7], [138.4, -35.2], [138.8, -35.2]], fill: '#8f2d24' },
+        // Southwest WA (Perth + Wheatbelt)
+        { pts: [[114.6, -30.5], [118.4, -31.8], [118.2, -35.2], [114.6, -34.8]], fill: '#f5d282' },
+        { pts: [[116.4, -31.4], [115.3, -31.4], [115.3, -32.6], [116.4, -32.6]], fill: '#8f2d24' },
+        // Tropical coastal pockets (Cairns, Darwin, Hobart)
+        { pts: [[146.3, -16.4], [145.2, -16.4], [145.2, -17.5], [146.3, -17.5]], fill: '#ea9e4e' },
+        { pts: [[131.3, -12.1], [130.5, -12.1], [130.5, -12.8], [131.3, -12.8]], fill: '#ea9e4e' },
+        { pts: [[148.4, -40.8], [146.4, -40.8], [146.6, -43.5], [148.2, -43.2]], fill: '#f5d282' },
+        { pts: [[147.6, -42.5], [147.0, -42.5], [147.0, -43.1], [147.6, -43.1]], fill: '#ea9e4e' }
+      ];
+      themeContent =
+        '<rect width="' + W + '" height="' + H + '" fill="#f4f1d0"/>' +
+        '<g filter="url(#' + blurId + ')">' +
+        popBands.map(function (b) { return '<path d="' + smoothRing(b.pts, auProject) + '" fill="' + b.fill + '"/>'; }).join('') +
+        '</g>';
+    }
+
+    const riversSvg = AU_MURRAY_DARLING.map(function (r) {
+      return '<path d="' + smoothLine(r, auProject) + '" fill="none" stroke="#4f8fb8" stroke-width="1.25" stroke-linecap="round" opacity="0.88"/>';
+    }).join('') +
+    '<path d="' + smoothRing(AU_LAKE_EYRE, auProject) + '" fill="#a8cfe4" stroke="#4f8fb8" stroke-width="0.65"/>';
+
+    const auCities = [
+      { name: 'Perth', lon: 115.86, lat: -31.95, dx: 6, dy: 3, anchor: 'start' },
+      { name: 'Darwin', lon: 130.84, lat: -12.46, dx: 6, dy: 3, anchor: 'start' },
+      { name: 'Cairns', lon: 145.77, lat: -16.92, dx: 6, dy: 3, anchor: 'start' },
+      { name: 'Alice Springs', lon: 133.88, lat: -23.70, dx: 0, dy: 12, anchor: 'middle' },
+      { name: 'Brisbane', lon: 153.03, lat: -27.47, dx: 6, dy: 2, anchor: 'start' },
+      { name: 'Sydney', lon: 151.21, lat: -33.87, dx: 6, dy: 2, anchor: 'start' },
+      { name: 'Canberra', lon: 149.13, lat: -35.28, dx: -6, dy: -5, anchor: 'end' },
+      { name: 'Adelaide', lon: 138.60, lat: -34.93, dx: -6, dy: 10, anchor: 'end' },
+      { name: 'Melbourne', lon: 144.96, lat: -37.81, dx: -6, dy: 11, anchor: 'end' },
+      { name: 'Hobart', lon: 147.33, lat: -42.88, dx: 6, dy: 3, anchor: 'start' }
     ].map(function (c) {
-      const pt = projEquirect(c.lon, c.lat);
+      const p = auProject(c.lon, c.lat);
       return (
-        '<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="1.4" fill="#162521" stroke="#ffffff" stroke-width="0.45"/>' +
-        '<text x="' + (pt[0] + (c.name === 'Perth' ? 2 : -1)).toFixed(1) + '" y="' + (pt[1] - 2.3).toFixed(1) + '" text-anchor="' + (c.name === 'Perth' ? 'start' : 'end') + '" font-size="3.1" font-weight="700" fill="#162521" font-family="Atkinson Hyperlegible, sans-serif">' + c.name + '</text>'
+        '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.0" fill="#162521" stroke="#ffffff" stroke-width="1.1"/>' +
+        '<text class="map-city-label" x="' + (p[0] + c.dx).toFixed(1) + '" y="' + (p[1] + c.dy).toFixed(1) + '" text-anchor="' + c.anchor + '" font-size="9.3">' + c.name + '</text>'
       );
     }).join('');
 
-    const cid = 'clipAus_' + kind;
+    const pTropicLbl = auProject(110.2, -23.5);
+    const pInd = auProject(108.5, -28.5);
+    const pCoral = auProject(155.5, -18.5);
+    const pTas = auProject(156.5, -36.5);
+    const pGab = auProject(129.0, -35.8);
+    const auScalePx = Math.min(138, measureScalePx(auProject, 128, -28, 138.2, -28, 1000));
+
     return (
-      '<svg viewBox="804 274 148 98" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs><clipPath id="' + cid + '">' + clip + '</clipPath></defs>' +
-      '<rect x="804" y="274" width="148" height="98" fill="#c5dfee"/>' +
-      oc +
-      '<g clip-path="url(#' + cid + ')">' + bands + '</g>' +
-      '<line x1="804" y1="' + tropicY + '" x2="952" y2="' + tropicY + '" stroke="#b45309" stroke-width="0.55" stroke-dasharray="3 2"/>' +
-      '<text x="812" y="' + (parseFloat(tropicY) - 1.8) + '" font-size="2.9" font-weight="700" fill="#8a3b08" font-family="IBM Plex Mono, monospace">23,5° ZB Steenbokskeerkring</text>' +
-      '<g>' + oc.replace(/fill="[^"]*"/g, 'fill="none"') + '</g>' +
-      cities +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="' + oceanId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b8d9ec"/><stop offset="100%" stop-color="#cee6f3"/></linearGradient>' +
+      '<clipPath id="' + cid + '">' + auClipPath + '</clipPath>' +
+      '<filter id="' + blurId + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>' +
+      '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#' + oceanId + ')"/>' +
+      gratSvg +
+      neighborsSvg +
+      auFillFallback +
+      '<g clip-path="url(#' + cid + ')">' + themeContent + isolinesSvg + '</g>' +
+      riversSvg +
+      auBorderPath +
+      '<path d="' + smoothLine(tropicPts, auProject) + '" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+      '<text x="' + pTropicLbl[0].toFixed(1) + '" y="' + (pTropicLbl[1] - 5).toFixed(1) + '" font-size="8.0" font-weight="700" fill="#8a3b08" stroke="rgba(252,250,245,0.88)" stroke-width="2.5" paint-order="stroke" font-family="IBM Plex Mono, monospace">23,5° ZB Steenbokskeerkring</text>' +
+      '<text class="map-sea-label" x="' + pInd[0].toFixed(1) + '" y="' + pInd[1].toFixed(1) + '" text-anchor="middle" font-size="9.0">Indische<tspan x="' + pInd[0].toFixed(1) + '" dy="10">Oceaan</tspan></text>' +
+      '<text class="map-sea-label" x="' + pCoral[0].toFixed(1) + '" y="' + pCoral[1].toFixed(1) + '" text-anchor="middle" font-size="9.0">Koraalzee</text>' +
+      '<text class="map-sea-label" x="' + pTas[0].toFixed(1) + '" y="' + pTas[1].toFixed(1) + '" text-anchor="middle" font-size="9.0">Tasmanzee</text>' +
+      '<text class="map-sea-label" x="' + pGab[0].toFixed(1) + '" y="' + pGab[1].toFixed(1) + '" text-anchor="middle" font-size="8.1">Grote Australische Bocht</text>' +
+      auCities +
+      renderCompareCartoChrome(W, H, auScalePx, '1.000 km', '500', 18, H - 50, W - 32, H - 36) +
       '</svg>'
     );
   }
@@ -1603,45 +2014,59 @@
     let content = '';
     if (kind === 'relief') {
       const h400_800 = [
-        [[12.6, 48.6], [15.4, 48.8], [15.6, 47.9], [14.7, 47.0], [15.2, 46.6], [13.2, 46.6], [11.9, 47.1], [9.5, 47.0], [9.6, 47.7], [12.6, 47.9]]
+        [[12.5, 48.62], [15.5, 48.88], [15.9, 48.05], [15.3, 47.42], [14.95, 46.82], [15.5, 46.60], [13.5, 46.52], [12.1, 46.96], [10.6, 46.88], [9.52, 47.06], [9.62, 47.54], [12.4, 47.82]]
       ];
       const h800_1500 = [
-        [[10.0, 47.4], [12.8, 47.6], [14.9, 47.8], [15.8, 47.6], [15.2, 47.1], [14.6, 46.6], [13.0, 46.5], [10.4, 46.8], [9.8, 47.1]]
+        [[9.75, 47.34], [10.5, 47.50], [12.4, 47.62], [14.2, 47.80], [15.4, 47.76], [15.9, 47.52], [15.1, 47.06], [14.65, 46.60], [13.2, 46.52], [12.0, 46.88], [10.45, 46.82], [9.85, 47.05]]
       ];
       const h1500 = [
-        [[10.1, 47.25], [11.2, 47.18], [12.3, 47.22], [13.4, 47.18], [14.0, 47.05], [13.4, 46.78], [12.2, 46.85], [10.8, 46.88], [10.1, 47.02]],
-        [[13.4, 47.55], [14.2, 47.58], [14.4, 47.35], [13.6, 47.35]] // Dachstein / Tauern
+        [[10.05, 47.18], [10.95, 47.12], [11.95, 47.22], [13.05, 47.18], [13.85, 47.08], [13.45, 46.82], [12.35, 46.86], [11.25, 46.88], [10.25, 46.94]],
+        [[13.45, 47.56], [14.22, 47.60], [14.35, 47.34], [13.58, 47.34]], // Dachstein & Tauern
+        [[10.02, 47.36], [10.52, 47.42], [10.60, 47.22], [10.06, 47.20]]  // Arlberg / Lechtal
       ];
-      // Laag Inndal als groene/geelgroene snede in de westelijke Alpen
-      const innValley = [[10.7, 47.19], [11.4, 47.27], [12.15, 47.52]];
+      const highPeaks = [
+        [[12.22, 47.12], [13.04, 47.14], [13.08, 46.96], [12.28, 46.96]], // Hohe Tauern / Großglockner
+        [[10.58, 46.98], [11.18, 47.00], [11.16, 46.86], [10.60, 46.86]]  // Ötztaler Alpen
+      ];
+      const carvedValleys = [
+        [[10.52, 47.16], [11.08, 47.28], [11.40, 47.27], [11.88, 47.41], [12.18, 47.58]], // Inndal
+        [[12.78, 47.28], [13.18, 47.38], [13.16, 47.62], [13.06, 47.82]],                 // Salzachdal
+        [[13.46, 47.38], [14.12, 47.56], [14.62, 47.58]],                                 // Ennsdal
+        [[14.08, 47.12], [14.88, 47.22], [15.32, 47.28], [15.44, 47.06]],                 // Murdal
+        [[12.76, 46.82], [13.56, 46.76], [14.32, 46.63], [14.92, 46.64]]                  // Draudal
+      ];
 
       content =
         '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#7ab856"/>' +
         '<g filter="url(#' + blurId + ')">' +
-        h400_800.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#c2d583"/>'; }).join('') +
-        h800_1500.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#d8a359"/>'; }).join('') +
-        h1500.map(function (z) { return '<path d="' + atPoly(z, atProj) + '" fill="#9e512d"/>'; }).join('') +
-        '<path d="' + atSmoothPath(innValley, atProj) + '" fill="none" stroke="#c2d583" stroke-width="11" stroke-linecap="round"/>' +
-        '</g>';
+        h400_800.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="#c2d583"/>'; }).join('') +
+        h800_1500.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="#d8a359"/>'; }).join('') +
+        h1500.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="#9e512d"/>'; }).join('') +
+        highPeaks.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="#f2ece0" opacity="0.52"/>'; }).join('') +
+        carvedValleys.map(function (v) { return '<path d="' + smoothLine(v, atProj) + '" fill="none" stroke="#c2d583" stroke-width="8.5" stroke-linecap="round"/>'; }).join('') +
+        '</g>' +
+        h800_1500.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="none" stroke="rgba(76,44,18,0.22)" stroke-width="0.7"/>'; }).join('') +
+        h1500.map(function (z) { return '<path d="' + smoothRing(z, atProj) + '" fill="none" stroke="rgba(60,32,14,0.26)" stroke-width="0.7"/>'; }).join('');
     } else {
       const popBands = [
         // Donaucorridor Linz–St. Pölten–Wenen & Burgenland
-        { d: atPoly([[13.2, 48.55], [16.9, 48.55], [16.9, 47.65], [15.4, 47.95], [13.3, 47.85]], atProj), fill: '#f5d282' },
-        { d: atPoly([[13.8, 48.45], [16.8, 48.42], [16.8, 47.98], [15.0, 48.10], [13.9, 48.18]], atProj), fill: '#ea9e4e' },
+        { d: smoothRing([[13.15, 48.52], [16.92, 48.52], [16.92, 47.62], [15.55, 47.92], [13.25, 47.82]], atProj), fill: '#f5d282' },
+        { d: smoothRing([[13.85, 48.42], [16.82, 48.38], [16.80, 47.96], [15.05, 48.08], [13.95, 48.18]], atProj), fill: '#ea9e4e' },
         // Graz & Zuidoost-Stiermarken
-        { d: atPoly([[14.9, 47.30], [16.1, 47.25], [16.1, 46.68], [15.0, 46.68]], atProj), fill: '#f5d282' },
-        { d: atPoly([[15.18, 47.22], [15.72, 47.22], [15.72, 46.88], [15.18, 46.88]], atProj), fill: '#cf6336' },
+        { d: smoothRing([[14.95, 47.34], [16.08, 47.24], [16.08, 46.66], [15.02, 46.68]], atProj), fill: '#f5d282' },
+        { d: smoothRing([[15.16, 47.22], [15.72, 47.20], [15.72, 46.88], [15.16, 46.90]], atProj), fill: '#cf6336' },
         // Klagenfurter Bekken (Karinthië)
-        { d: atPoly([[13.6, 46.82], [14.8, 46.82], [14.8, 46.50], [13.6, 46.50]], atProj), fill: '#f5d282' },
+        { d: smoothRing([[13.65, 46.84], [14.78, 46.82], [14.78, 46.50], [13.65, 46.52]], atProj), fill: '#f5d282' },
         // Salzburg & Vorarlberg (Rijndal)
-        { d: atPoly([[12.85, 48.00], [13.32, 48.00], [13.32, 47.65], [12.85, 47.65]], atProj), fill: '#cf6336' },
-        { d: atPoly([[9.50, 47.58], [9.95, 47.58], [9.95, 47.18], [9.50, 47.18]], atProj), fill: '#ea9e4e' },
+        { d: smoothRing([[12.82, 47.98], [13.34, 47.98], [13.34, 47.66], [12.82, 47.68]], atProj), fill: '#cf6336' },
+        { d: smoothRing([[9.50, 47.58], [9.92, 47.56], [9.92, 47.18], [9.50, 47.20]], atProj), fill: '#ea9e4e' },
         // Smalle bevolkte strook in het Inndal (Innsbruck)
-        { d: atSmoothPath([[10.65, 47.18], [11.40, 47.27], [12.16, 47.56]], atProj), stroke: '#ea9e4e', sw: 14 },
+        { d: smoothLine([[10.65, 47.18], [11.40, 47.27], [12.16, 47.56]], atProj), stroke: '#ea9e4e', sw: 12 },
+        { d: smoothLine([[11.24, 47.26], [11.54, 47.28]], atProj), stroke: '#cf6336', sw: 10 },
         // Stedelijke kerngebieden: Linz & metropoolregio Wenen
-        { d: atPoly([[14.05, 48.42], [14.52, 48.42], [14.52, 48.18], [14.05, 48.18]], atProj), fill: '#cf6336' },
-        { d: atPoly([[16.02, 48.42], [16.72, 48.42], [16.72, 47.96], [16.02, 47.96]], atProj), fill: '#cf6336' },
-        { d: atPoly([[16.18, 48.32], [16.56, 48.32], [16.56, 48.09], [16.18, 48.09]], atProj), fill: '#8f2d24' }
+        { d: smoothRing([[14.06, 48.42], [14.52, 48.42], [14.52, 48.18], [14.06, 48.18]], atProj), fill: '#cf6336' },
+        { d: smoothRing([[16.02, 48.42], [16.72, 48.40], [16.72, 47.94], [16.02, 47.96]], atProj), fill: '#cf6336' },
+        { d: smoothRing([[16.18, 48.32], [16.56, 48.31], [16.56, 48.09], [16.18, 48.10]], atProj), fill: '#8f2d24' }
       ];
 
       content =
@@ -1655,15 +2080,54 @@
         '</g>';
     }
 
+    const atExtraRivers = [
+      [[12.78, 47.28], [13.18, 47.38], [13.14, 47.62], [13.05, 47.82], [12.92, 48.04]], // Salzach
+      [[13.46, 47.38], [14.12, 47.56], [14.58, 47.58], [14.42, 48.04], [14.52, 48.22]], // Enns
+      [[14.08, 47.12], [14.88, 47.22], [15.32, 47.28], [15.44, 47.06], [15.58, 46.72]], // Mur
+      [[12.42, 46.75], [13.56, 46.76], [14.32, 46.63], [14.98, 46.64]]                  // Drau
+    ];
+    const atLakes = [
+      [[9.44, 47.56], [9.74, 47.52], [9.62, 47.46], [9.38, 47.52]],   // Bodensee
+      [[16.68, 47.92], [16.84, 47.90], [16.80, 47.68], [16.64, 47.70]] // Neusiedler See
+    ];
+
     const riversSvg =
-      '<path d="' + atSmoothPath(AT_DONAU, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>' +
-      '<path d="' + atSmoothPath(AT_INN, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="1.35" stroke-linecap="round" opacity="0.88"/>';
+      '<path d="' + atSmoothPath(AT_DONAU, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>' +
+      '<path d="' + atSmoothPath(AT_INN, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>' +
+      atExtraRivers.map(function (r) {
+        return '<path d="' + smoothLine(r, atProj) + '" fill="none" stroke="#3c84b5" stroke-width="1.15" stroke-linecap="round" opacity="0.82"/>';
+      }).join('') +
+      atLakes.map(function (lk) {
+        return '<path d="' + smoothRing(lk, atProj) + '" fill="#a8cfe4" stroke="#4f8fb8" stroke-width="0.65"/>';
+      }).join('');
+
+    // Subtle graticule
+    let atGrat = '';
+    [47, 48, 49].forEach(function (lat) {
+      atGrat += '<path d="' + smoothLine([[8.8, lat], [17.7, lat]], atProj) + '" fill="none" stroke="rgba(31,69,57,0.10)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>';
+    });
+    [10, 12, 14, 16].forEach(function (lon) {
+      atGrat += '<path d="' + smoothLine([[lon, 45.8], [lon, 49.6]], atProj) + '" fill="none" stroke="rgba(31,69,57,0.10)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>';
+    });
 
     const mtnCurveId = 'atMtn_' + kind;
     const mtnCurve = kind === 'relief'
-      ? '<defs><path id="' + mtnCurveId + '" d="' + atSmoothPath([[10.4, 47.03], [12.3, 47.05], [14.1, 46.96]], atProj) + '"/></defs>' +
-        '<text class="map-mtn-label" font-size="11.5"><textPath href="#' + mtnCurveId + '" startOffset="50%" text-anchor="middle">ALPEN</textPath></text>'
+      ? '<defs><path id="' + mtnCurveId + '" d="' + atSmoothPath([[10.4, 47.02], [12.3, 47.04], [14.1, 46.96]], atProj) + '"/></defs>' +
+        '<text font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" letter-spacing="2.4" font-size="11.5" fill="#fcfaf5" stroke="#4f2f16" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#' + mtnCurveId + '" startOffset="50%" text-anchor="middle">ALPEN</textPath></text>'
       : '';
+
+    const neighborLabels = [
+      ['DUITSLAND', 11.4, 48.35],
+      ['TSJECHIË', 14.5, 49.18],
+      ['SLOWAKIJE', 17.25, 48.36],
+      ['HONGARIJE', 17.15, 47.20],
+      ['SLOVENIË', 15.1, 46.22],
+      ['ITALIË', 12.1, 46.24],
+      ['ZWITSERLAND', 9.45, 46.55]
+    ].map(function (n) {
+      const p = atProj(n[1], n[2]);
+      return renderCountryContextLabel(n[0], p[0], p[1], 7.8);
+    }).join('');
 
     const citiesSvg = AT_CITIES.map(function (c) {
       const p = atProj(c.lon, c.lat);
@@ -1673,19 +2137,24 @@
       );
     }).join('');
 
+    const atScalePx = Math.min(130, measureScalePx(atProj, 13.0, 47.5, 14.32, 47.5, 100));
+
     return (
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs>' +
       '<clipPath id="' + cid + '">' + austriaClipPath + '</clipPath>' +
-      '<filter id="' + blurId + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="11"/></filter>' +
+      '<filter id="' + blurId + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
       '</defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="#eceae2"/>' +
+      atGrat +
       neighborsSvg +
       '<g clip-path="url(#' + cid + ')">' + content + '</g>' +
       riversSvg +
       austriaBorderPath +
+      neighborLabels +
       mtnCurve +
       citiesSvg +
+      renderCompareCartoChrome(W, H, atScalePx, '100 km', '50', 18, H - 50, W - 32, H - 36) +
       '</svg>'
     );
   }
@@ -1694,7 +2163,7 @@
     {
       id: 'canada',
       tabLabel: 'Canada · Temperatuur & Bevolking',
-      meta: 'Gelijke schaal · gelijke uitsnede · Natural Earth',
+      meta: 'Gelijke schaal · gelijke uitsnede · Natural Earth 50m',
       leftTitle: 'Gemiddelde jaartemperatuur (°C)',
       rightTitle: 'Bevolkingsdichtheid (inw./km²)',
       leftLegend: [
@@ -1728,7 +2197,7 @@
     {
       id: 'australie',
       tabLabel: 'Australië · Neerslag & Bevolking',
-      meta: 'Gelijke schaal · gelijke uitsnede · Natural Earth',
+      meta: 'Gelijke schaal · gelijke uitsnede · Natural Earth 50m',
       leftTitle: 'Jaarlijkse neerslag (mm/jaar)',
       rightTitle: 'Bevolkingsdichtheid (inw./km²)',
       leftLegend: [

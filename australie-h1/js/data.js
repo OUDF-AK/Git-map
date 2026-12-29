@@ -675,6 +675,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Een enorme rode zandsteenrots midden in de droge woestijn van Centraal-Australië.',
       category: 'natuur',
       illus: 'uluru',
+      photo: 'assets/photos/uluru.jpg',
+      photoAlt: 'De grote rode zandsteenrots Uluru midden in de droge woestijn van de Australische Outback',
+      photoCredit: 'Open foto',
       explain: 'Uluru is een <strong>natuurlandschap</strong>: de rots en de omringende woestijn zijn door natuurlijke processen (verwering en erosie) ontstaan.'
     },
     {
@@ -684,6 +687,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Een drukke havenstad met stalen boogbrug, wolkenkrabbers, snelwegen en woonwijken.',
       category: 'ingericht',
       illus: 'bridge',
+      photo: 'assets/photos/sydney.jpg',
+      photoAlt: 'Luchtfoto van Sydney Harbour met de Harbour Bridge, het Opera House en de skyline',
+      photoCredit: 'Open foto',
       explain: 'De haven van Sydney is een <strong>ingericht landschap</strong>: mensen hebben hier bruggen, gebouwen, wegen en havens aangelegd.'
     },
     {
@@ -693,6 +699,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Dicht, vochtig oerwoud in het noordoosten van Queensland vol varens, lianen en wilde dieren.',
       category: 'natuur',
       illus: 'rainforest',
+      photo: 'assets/photos/daintree.jpg',
+      photoAlt: 'Dicht tropisch regenwoud in Daintree National Park met varens, bemoste rotsen en een kreek',
+      photoCredit: 'Diliff · Wikimedia Commons · CC BY-SA 2.5',
       explain: 'Het tropisch regenwoud is een <strong>natuurlandschap</strong>: dit bos groeit hier van nature door het warme, natte klimaat, zonder dat mensen het hebben aangeplant.'
     },
     {
@@ -702,6 +711,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Diepe, trapsgewijze groeves met grote graafmachines en spoorlijnen voor het winnen van ijzererts.',
       category: 'ingericht',
       illus: 'mine',
+      photo: 'assets/photos/mijnbouw.jpg',
+      photoAlt: 'Diepe trapsgewijze dagbouwmijn (Super Pit bij Kalgoorlie) in West-Australië',
+      photoCredit: 'Wikimedia Commons · CC BY-SA 3.0',
       explain: 'Mijnbouw vormt een <strong>ingericht landschap</strong>: de mens verandert het aardoppervlak ingrijpend om grondstoffen te winnen en te vervoeren.'
     },
     {
@@ -711,6 +723,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Rechte percelen landbouwgrond, omheiningen, waterputten en boerderijen voor wol en tarwe.',
       category: 'ingericht',
       illus: 'farm',
+      photo: 'assets/photos/landbouw.jpg',
+      photoAlt: 'Luchtfoto van rechte landbouwpercelen in de Australische Wheatbelt (West-Australië)',
+      photoCredit: 'JarrahTree · Wikimedia Commons · CC BY 2.5 AU',
       explain: 'Akkers en veeteeltstations zijn een <strong>ingericht landschap</strong>: mensen hebben de oorspronkelijke natuur omgevormd voor landbouw en veeteelt.'
     },
     {
@@ -720,6 +735,9 @@ window.AUSTRALIE_H1_DATA = (function () {
       desc: 'Duizenden kilometers levend koraal in de warme kustzee voor het noordoosten van Australië.',
       category: 'natuur',
       illus: 'reef',
+      photo: 'assets/photos/great-barrier-reef.jpg',
+      photoAlt: 'Luchtfoto van het Great Barrier Reef met turkooizen lagunes en koraalriffen',
+      photoCredit: 'Open foto',
       explain: 'Het Great Barrier Reef is een <strong>natuurlandschap</strong>: het koraalrif is over duizenden jaren volledig door de natuur gevormd.'
     }
   ];
