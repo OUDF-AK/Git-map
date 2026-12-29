@@ -73,7 +73,7 @@ window.GEO_QUIZ = (function () {
     demo: (ctrl) => {
       ctrl.switchTab('scales');
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Bekijk de 5 schaalniveaus naast de kaart!');
+      ctrl.scales.pulseHint('scales', 'Bekijk de 5 schaalniveaus naast de kaart!');
     }
   },
   {
@@ -295,7 +295,7 @@ window.GEO_QUIZ = (function () {
     hintText: 'Kijk in het overzicht Schaalniveaus rechts van de kaart: plaats = lokaal, streek/landsdeel = regionaal, land = nationaal!',
     onHint: (ctrl, stepObj) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', `Hint: Zoek "${stepObj.targetLabel}" — is dat een plaats, streek of land?`);
+      ctrl.scales.pulseHint('scales', `Hint: Zoek "${stepObj.targetLabel}" — is dat een plaats, streek of land?`);
     },
     onFeedback: (ctrl) => {
       ctrl.scales.setSubView('australia');
@@ -419,7 +419,7 @@ window.GEO_QUIZ = (function () {
   {
     id: 'q10',
     tab: 'scales',
-    type: 'sort-bron11',
+    type: 'sort-scales',
     badge: 'Sorteeropdracht · Schaalniveaus',
     prompt: 'Koppel elk praktijkvoorbeeld aan het juiste geografische schaalniveau:',
     sub: 'Kies bij elke zin tussen lokaal, regionaal, nationaal, continentaal of mondiaal. Het model links springt mee!',
@@ -443,11 +443,11 @@ window.GEO_QUIZ = (function () {
     hintText: 'Gebruik het overzicht Schaalniveaus als spiekbriefje: plaats = lokaal · streek/landsdeel = regionaal · land = nationaal · werelddeel = continentaal · hele wereld = mondiaal.',
     onHint: (ctrl) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Hint: Kijk naar de 5 rijen bij Schaalniveaus naast de kaart!');
+      ctrl.scales.pulseHint('scales', 'Hint: Kijk naar de 5 rijen bij Schaalniveaus naast de kaart!');
     },
     onFeedback: (ctrl) => {
       ctrl.scales.setSubView('australia');
-      ctrl.scales.pulseHint('bron11', 'Alle 5 de geografische schaalniveaus op een rij!');
+      ctrl.scales.pulseHint('scales', 'Alle 5 de geografische schaalniveaus op een rij!');
     },
     explainGood: 'Geweldig gedaan! Je kunt praktijkvoorbeelden moeiteloos plaatsen op alle 5 geografische schaalniveaus van <strong>lokaal</strong> tot <strong>mondiaal</strong>.',
     explainBad: 'Kijk nog eens naar de verbeterde rijen hierboven: Sydney = lokaal (plaats), Outback = regionaal (streek), Australië = nationaal (land), Oceanië = continentaal (werelddeel), hele aarde = mondiaal (wereld).',
@@ -563,7 +563,7 @@ window.GEO_QUIZ = (function () {
       if (q.type === 'multi') draftState[q.id] = new Set();
       else if (q.type === 'single') draftState[q.id] = null;
       else if (q.type === 'slider-steps') draftState[q.id] = { stepIdx: 0, doneSteps: [], stepMsg: '' };
-      else if (q.type === 'match-select' || q.type === 'sort-bron11') draftState[q.id] = {};
+      else if (q.type === 'match-select' || q.type === 'sort-scales') draftState[q.id] = {};
     }
     return draftState[q.id];
   }
@@ -692,8 +692,8 @@ window.GEO_QUIZ = (function () {
       html += `</div>`;
     }
 
-    // VRAAGTYPE 5: BRON 11 SORTEEROPDRACHT (Vraag 10)
-    if (q.type === 'sort-bron11') {
+    // VRAAGTYPE 5: SCHAALNIVEAUS SORTEEROPDRACHT (Vraag 10)
+    if (q.type === 'sort-scales') {
       html += `<div class="match-list">`;
       q.items.forEach((item) => {
         const picked = draft[item.id] || '';
@@ -774,7 +774,7 @@ window.GEO_QUIZ = (function () {
     if (q.type === 'multi') return draft.size === q.requiredCount;
     if (q.type === 'slider-steps') return true;
     if (q.type === 'match-select') return q.rows.every((r) => Boolean(draft[r.id]));
-    if (q.type === 'sort-bron11') return q.items.every((it) => Boolean(draft[it.id]));
+    if (q.type === 'sort-scales') return q.items.every((it) => Boolean(draft[it.id]));
     return false;
   }
 
@@ -822,8 +822,8 @@ window.GEO_QUIZ = (function () {
       });
     }
 
-    // Bron 11 sorteerknoppen (Vraag 10)
-    if (!locked && q.type === 'sort-bron11') {
+    // Schaalniveaus sorteerknoppen (Vraag 10)
+    if (!locked && q.type === 'sort-scales') {
       bodyEl.querySelectorAll('.match-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
           draft[pill.dataset.sortItem] = pill.dataset.sortLv;
@@ -898,7 +898,7 @@ window.GEO_QUIZ = (function () {
           ? 'Je moet verder <strong>inzoomen</strong> (schuif naar rechts, richting lokaal)!'
           : 'Je moet verder <strong>uitzoomen</strong> (schuif naar links, richting mondiaal)!';
         draft.stepMsg = `Bijna! De slider staat nu op <strong>${AUS_LEVELS[curIdx].shortName}</strong>. ${directionAdvice}`;
-        ctrl.scales.pulseHint('bron11', curIdx < curStep.expectedLevel ? 'Schuif verder naar rechts (inzoomen)!' : 'Schuif verder naar links (uitzoomen)!');
+        ctrl.scales.pulseHint('scales', curIdx < curStep.expectedLevel ? 'Schuif verder naar rechts (inzoomen)!' : 'Schuif verder naar links (uitzoomen)!');
         renderQuestion();
         return;
       }
@@ -913,7 +913,7 @@ window.GEO_QUIZ = (function () {
       isCorrect = expectedIds.length === draft.size && expectedIds.every((id) => draft.has(id));
     } else if (q.type === 'match-select') {
       isCorrect = q.rows.every((r) => draft[r.id] === r.expected);
-    } else if (q.type === 'sort-bron11') {
+    } else if (q.type === 'sort-scales') {
       isCorrect = q.items.every((it) => draft[it.id] === it.expected);
     }
 

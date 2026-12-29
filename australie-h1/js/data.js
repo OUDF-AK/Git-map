@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * DATA — De Geo · 1 havo/vwo · Hoofdstuk 1: Australië
+ * DATA — 1 havo/vwo · Hoofdstuk 1: Australië
  * ============================================================================
- * Bevat 1-op-1 alle plaatsen, coördinaten en vraagvormen uit:
- *  - Bron W20 (Coördinaten, landen en hoofdsteden — nr. 1 t/m 16)
+ * Bevat alle plaatsen, coördinaten en vraagvormen voor:
+ *  - Wereldsteden (coördinaten, landen en hoofdsteden — nr. 1 t/m 16)
  *  - Coördinaten oefenen (vragen 1 t/m 9)
  * Plus de Australië-opdrachten voor Ronde 2 (schaal/liniaal, kaartonderdelen,
  * schaalniveaus) en Ronde 3 (natuur- vs. ingericht landschap & bevolking).
@@ -12,9 +12,9 @@ window.AUSTRALIE_H1_DATA = (function () {
   'use strict';
 
   // --------------------------------------------------------------------------
-  // 1. VOLLEDIGE BRON W20 TABEL (exact 16 rijen uit het screenshot)
+  // 1. WERELDSTEDEN TABEL (16 rijen)
   // --------------------------------------------------------------------------
-  const BRON_W20 = [
+  const WERELDSTEDEN = [
     { nr: 1,  coordText: '13° N.B. 100° O.L.', lat: 13,  lon: 100, land: 'Thailand',            hoofdstad: 'Bangkok' },
     { nr: 2,  coordText: '19° N.B. 99° W.L.',  lat: 19,  lon: -99, land: 'Mexico',              hoofdstad: 'Mexico-Stad' },
     { nr: 3,  coordText: '12° Z.B. 77° W.L.',  lat: -12, lon: -77, land: 'Peru',                hoofdstad: 'Lima' },
@@ -34,19 +34,19 @@ window.AUSTRALIE_H1_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 2. RONDE 1: COÖRDINATEN-JACHT (21 opgaven = ALLE 16 uit Bron W20 +
-  //    ALLE 9 uit "Coördinaten oefenen", zonder overlap en afwisselend)
+  // 2. RONDE 1: COÖRDINATEN-JACHT (21 opgaven = 16 wereldsteden +
+  //    9 vragen uit "Coördinaten oefenen", zonder overlap en afwisselend)
   //
   //    Soorten:
   //      'concept-input' -> Begrip invullen bij opgelichte lijn op wereldkaart
   //      'concept-mc'    -> Begrip meerkeuze bij opgelichte lijnen op wereldkaart
   //      'map-click'     -> "Klik op de kaart": toon coördinaat, klik op gradennet
-  //      'map-find-city' -> "Zoek de plaats": toon coördinaat + 4 steden (Forms V3-6)
+  //      'map-find-city' -> "Zoek de plaats": toon coördinaat + 4 steden
   //      'read-input'    -> "Lees de coördinaten af": pin op kaart, zelf NB/ZB & OL/WL invullen
   //      'read-mc'       -> "Lees de coördinaten af": pin op kaart, kies uit opties met instinkers
   // --------------------------------------------------------------------------
   const ROUND1_TASKS = [
-    // 1. Forms Vraag 1 (begrip)
+    // 1. Begrip
     {
       id: 'r1-nulmeridiaan',
       kind: 'concept-input',
@@ -62,13 +62,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       explain: 'De lijn op 0° lengte die van de noordpool over Greenwich (Londen) naar de zuidpool loopt, heet de <strong>nulmeridiaan</strong>.'
     },
 
-    // 2. Klik op de kaart — Australië / Canberra (Bron W20 nr. 15)
+    // 2. Klik op de kaart — Australië / Canberra
     {
       id: 'r1-canberra',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 15',
+      source: 'Wereldsteden · Nr. 15',
       place: 'Canberra',
       country: 'Australië',
       coordDisplay: '36° Z.B. 149° O.L.',
@@ -81,7 +81,7 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Zoek ten zuiden van de evenaar (36° Z.B.) en ver ten oosten van de nulmeridiaan (149° O.L.) — je komt uit in het zuidoosten van Australië!'
     },
 
-    // 3. Forms Vraag 2 (begrip)
+    // 3. Begrip
     {
       id: 'r1-parallel',
       kind: 'concept-mc',
@@ -101,13 +101,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       explain: 'Een ander woord voor breedtecirkel is <strong>parallel</strong>, omdat alle breedtecirkels evenwijdig (parallel) aan de evenaar lopen.'
     },
 
-    // 4. Zoek de plaats — Bangkok (Forms Vraag 3 & Bron W20 nr. 1)
+    // 4. Zoek de plaats — Bangkok
     {
       id: 'r1-bangkok',
       kind: 'map-find-city',
-      sets: ['all', 'toets', 'w20'],
+      sets: ['all', 'toets', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Coördinaten oefenen · Vraag 3 & Bron W20 · Nr. 1',
+      source: 'Coördinaten oefenen · Vraag 3',
       coordDisplay: '13° N.B. 100° O.L.',
       lat: 13,
       lon: 100,
@@ -125,13 +125,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '13° N.B. ligt net boven de evenaar, en 100° O.L. ligt ver naar rechts in Zuidoost-Azië (Thailand).'
     },
 
-    // 5. Lees de coördinaten af (zelf invullen) — Mexico-Stad (Forms Vraag 7 & Bron W20 nr. 2)
+    // 5. Lees de coördinaten af (zelf invullen) — Mexico-Stad
     {
       id: 'r1-mexico',
       kind: 'read-input',
-      sets: ['all', 'toets', 'w20'],
+      sets: ['all', 'toets', 'steden'],
       concept: 'Coördinaten aflezen',
-      source: 'Coördinaten oefenen · Vraag 7 & Bron W20 · Nr. 2',
+      source: 'Coördinaten oefenen · Vraag 7',
       place: 'Mexico-Stad',
       country: 'Mexico',
       lat: 19.43,
@@ -146,13 +146,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Mexico-Stad ligt boven de evenaar (N.B., net onder 20°) en links van de nulmeridiaan (W.L., vlak bij 100°).'
     },
 
-    // 6. Klik op de kaart — Amsterdam (Bron W20 nr. 16)
+    // 6. Klik op de kaart — Amsterdam
     {
       id: 'r1-amsterdam',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 16',
+      source: 'Wereldsteden · Nr. 16',
       place: 'Amsterdam',
       country: 'Nederland',
       coordDisplay: '52° N.B. 5° O.L.',
@@ -165,13 +165,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Gebruik gerust de zoomknop "Europa"! 52° N.B. ligt in West-Europa, net rechts (oostelijk) van de nulmeridiaan (5° O.L.).'
     },
 
-    // 7. Zoek de plaats — Brasília (Forms Vraag 4 & Bron W20 nr. 12)
+    // 7. Zoek de plaats — Brasília
     {
       id: 'r1-brasilia',
       kind: 'map-find-city',
-      sets: ['all', 'toets', 'w20'],
+      sets: ['all', 'toets', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Coördinaten oefenen · Vraag 4 & Bron W20 · Nr. 12',
+      source: 'Coördinaten oefenen · Vraag 4',
       coordDisplay: '15° Z.B. 48° W.L.',
       lat: -15,
       lon: -48,
@@ -189,7 +189,7 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '15° Z.B. ligt onder de evenaar, en 48° W.L. ligt links van de nulmeridiaan — midden in Zuid-Amerika (Brazilië).'
     },
 
-    // 8. Lees de coördinaten af (zelf invullen) — Qaanaaq (Forms Vraag 8)
+    // 8. Lees de coördinaten af (zelf invullen) — Qaanaaq
     {
       id: 'r1-qaanaaq',
       kind: 'read-input',
@@ -210,13 +210,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Kijk helemaal bovenaan de kaart: vlak onder de 80° N.B.-lijn (78° N.B.) en tussen 60° W.L. en 80° W.L. (70° W.L.).'
     },
 
-    // 9. Klik op de kaart — Lima (Bron W20 nr. 3)
+    // 9. Klik op de kaart — Lima
     {
       id: 'r1-lima',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 3',
+      source: 'Wereldsteden · Nr. 3',
       place: 'Lima',
       country: 'Peru',
       coordDisplay: '12° Z.B. 77° W.L.',
@@ -229,13 +229,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '12° Z.B. ligt iets onder de evenaar; 77° W.L. brengt je naar de westkust van Zuid-Amerika (Peru).'
     },
 
-    // 10. Lees de coördinaten af (meerkeuze met instinkers) — Ankara (Bron W20 nr. 4)
+    // 10. Lees de coördinaten af (meerkeuze met instinkers) — Ankara
     {
       id: 'r1-ankara',
       kind: 'read-mc',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Coördinaten aflezen',
-      source: 'Bron W20 · Nr. 4',
+      source: 'Wereldsteden · Nr. 4',
       place: 'Ankara',
       country: 'Turkije',
       lat: 39,
@@ -252,7 +252,7 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Ankara ligt boven de evenaar (vlak onder 40° N.B.) en rechts van de nulmeridiaan (iets voorbij 30° O.L.).'
     },
 
-    // 11. Zoek de plaats — Cairo (Forms Vraag 5)
+    // 11. Zoek de plaats — Cairo
     {
       id: 'r1-cairo',
       kind: 'map-find-city',
@@ -276,13 +276,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Volg de lijn van 30° N.B. naar rechts tot je 30° O.L. kruist in het noordoosten van Afrika (Egypte).'
     },
 
-    // 12. Klik op de kaart — Londen (Bron W20 nr. 5)
+    // 12. Klik op de kaart — Londen
     {
       id: 'r1-londen',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 5',
+      source: 'Wereldsteden · Nr. 5',
       place: 'Londen',
       country: 'Verenigd Koninkrijk',
       coordDisplay: '51° N.B. 0° W.L.',
@@ -295,7 +295,7 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '0° W.L. ligt precies op de nulmeridiaan! Volg die lijn omhoog tot iets boven de 50° N.B. (Verenigd Koninkrijk).'
     },
 
-    // 13. Lees de coördinaten af (zelf invullen) — Miami (Forms Vraag 9)
+    // 13. Lees de coördinaten af (zelf invullen) — Miami
     {
       id: 'r1-miami',
       kind: 'read-input',
@@ -316,13 +316,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Miami ligt boven de evenaar tussen 20° en 30° N.B. (25° N.B.) en precies op de 80° W.L.-lijn!'
     },
 
-    // 14. Zoek de plaats — Parijs (Forms Vraag 6 & Bron W20 nr. 11)
+    // 14. Zoek de plaats — Parijs
     {
       id: 'r1-parijs',
       kind: 'map-find-city',
-      sets: ['all', 'toets', 'w20'],
+      sets: ['all', 'toets', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Coördinaten oefenen · Vraag 6 & Bron W20 · Nr. 11',
+      source: 'Coördinaten oefenen · Vraag 6',
       coordDisplay: '49° N.B. 2° O.L.',
       lat: 49,
       lon: 2,
@@ -340,13 +340,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '49° N.B. ligt net onder 50° N.B. in West-Europa, en 2° O.L. ligt net een klein stukje rechts van de nulmeridiaan.'
     },
 
-    // 15. Lees de coördinaten af (zelf invullen) — Buenos Aires (Bron W20 nr. 6)
+    // 15. Lees de coördinaten af (zelf invullen) — Buenos Aires
     {
       id: 'r1-buenos-aires',
       kind: 'read-input',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Coördinaten aflezen',
-      source: 'Bron W20 · Nr. 6',
+      source: 'Wereldsteden · Nr. 6',
       place: 'Buenos Aires',
       country: 'Argentinië',
       lat: -34.60,
@@ -361,13 +361,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Buenos Aires ligt onder de evenaar (dus Z.B., tussen 30° en 40° Z.B.) en links van de nulmeridiaan (vlak bij 60° W.L.).'
     },
 
-    // 16. Klik op de kaart — Tokyo (Bron W20 nr. 7)
+    // 16. Klik op de kaart — Tokyo
     {
       id: 'r1-tokyo',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 7',
+      source: 'Wereldsteden · Nr. 7',
       place: 'Tokyo',
       country: 'Japan',
       coordDisplay: '35° N.B. 139° O.L.',
@@ -380,13 +380,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Zoek op het noordelijk halfrond (tussen 30° en 40° N.B.) en helemaal rechts op 139° O.L. — op de eilanden van Japan!'
     },
 
-    // 17. Lees de coördinaten af (meerkeuze met instinkers) — Washington (Bron W20 nr. 9)
+    // 17. Lees de coördinaten af (meerkeuze met instinkers) — Washington
     {
       id: 'r1-washington',
       kind: 'read-mc',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Coördinaten aflezen',
-      source: 'Bron W20 · Nr. 9',
+      source: 'Wereldsteden · Nr. 9',
       place: 'Washington',
       country: 'Verenigde Staten',
       lat: 39,
@@ -403,13 +403,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Washington ligt aan de oostkust van de VS: boven de evenaar (vlak onder 40° N.B.) en links van de nulmeridiaan (bij 77° W.L.).'
     },
 
-    // 18. Klik op de kaart — Pretoria (Bron W20 nr. 10)
+    // 18. Klik op de kaart — Pretoria
     {
       id: 'r1-pretoria',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 10',
+      source: 'Wereldsteden · Nr. 10',
       place: 'Pretoria',
       country: 'Zuid-Afrika',
       coordDisplay: '25° Z.B. 28° O.L.',
@@ -422,13 +422,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Ga ten zuiden van de evenaar naar 25° Z.B. en rechts van de nulmeridiaan naar 28° O.L. — in het zuiden van Afrika!'
     },
 
-    // 19. Klik op de kaart — Moskou (Bron W20 nr. 8)
+    // 19. Klik op de kaart — Moskou
     {
       id: 'r1-moskou',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 8',
+      source: 'Wereldsteden · Nr. 8',
       place: 'Moskou',
       country: 'Rusland',
       coordDisplay: '55° N.B. 37° O.L.',
@@ -441,13 +441,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: '55° N.B. ligt iets noordelijker dan Nederland, en 37° O.L. ligt een stuk verder naar het oosten in het Europese deel van Rusland.'
     },
 
-    // 20. Lees de coördinaten af (meerkeuze met instinkers) — Beijing (Bron W20 nr. 13)
+    // 20. Lees de coördinaten af (meerkeuze met instinkers) — Beijing
     {
       id: 'r1-beijing',
       kind: 'read-mc',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Coördinaten aflezen',
-      source: 'Bron W20 · Nr. 13',
+      source: 'Wereldsteden · Nr. 13',
       place: 'Beijing',
       country: 'China',
       lat: 40,
@@ -464,13 +464,13 @@ window.AUSTRALIE_H1_DATA = (function () {
       hint: 'Beijing ligt precies op de 40° N.B.-lijn in Oost-Azië, net links van 120° O.L.'
     },
 
-    // 21. Klik op de kaart — Ottawa (Bron W20 nr. 14)
+    // 21. Klik op de kaart — Ottawa
     {
       id: 'r1-ottawa',
       kind: 'map-click',
-      sets: ['all', 'w20'],
+      sets: ['all', 'steden'],
       concept: 'Plaats zoeken op coördinaten',
-      source: 'Bron W20 · Nr. 14',
+      source: 'Wereldsteden · Nr. 14',
       place: 'Ottawa',
       country: 'Canada',
       coordDisplay: '45° N.B. 75° W.L.',
@@ -781,7 +781,7 @@ window.AUSTRALIE_H1_DATA = (function () {
   ];
 
   return {
-    BRON_W20,
+    WERELDSTEDEN,
     ROUND1_TASKS,
     AUS_MAP,
     AUS_CITIES,

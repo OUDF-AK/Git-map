@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Indeling van de aarde (3D) & Schaalniveaus — De Geo 1 havo/vwo H1 Australië
+   Indeling van de aarde (3D) & Schaalniveaus — 1 havo/vwo H1 Australië
    Rustige, heldere leerstijl (lichte achtergrond, witte kaarten, subtiele
    groene accenten, duidelijke oranje/blauwe kaart- en globemarkeringen)
    ========================================================================== */
@@ -20,7 +20,7 @@
   --accent-soft: #e5f0eb;
   --accent-border: #bdd4c9;
 
-  /* Bron 11 oranje & Nulmeridiaan blauw */
+  /* Oranje accent & Nulmeridiaan blauw */
   --orange: #e85b22;
   --orange-soft: #fff2eb;
   --orange-border: #f6bfa7;
@@ -1573,10 +1573,10 @@ select {
 }
 
 /* ==========================================================================
-   6. BRON 11 INTERACTIEVE SCHAALINDICATOR
+   6. INTERACTIEVE SCHAALINDICATOR
    ========================================================================== */
 
-.bron11-panel {
+.scale-ind-panel {
   background: #fbfdfb;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -1584,19 +1584,19 @@ select {
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.bron11-panel.hint-glow {
+.scale-ind-panel.hint-glow {
   border-color: var(--orange);
   box-shadow: 0 0 0 3px rgba(232, 91, 34, 0.25);
 }
 
-.bron11-head {
+.scale-ind-head {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
 }
 
-.bron11-tag {
+.scale-ind-tag {
   background: var(--orange);
   color: #ffffff;
   font-size: 0.73rem;
@@ -1606,20 +1606,20 @@ select {
   letter-spacing: 0.02em;
 }
 
-.bron11-title {
+.scale-ind-title {
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink-primary);
 }
 
-.bron11-body {
+.scale-ind-body {
   display: grid;
   grid-template-columns: 1fr 48px;
   gap: 8px;
   align-items: stretch;
 }
 
-.bron11-table {
+.scale-ind-table {
   display: flex;
   flex-direction: column;
   border: 1px solid #3f4f4b;
@@ -1628,7 +1628,7 @@ select {
   background: #ffffff;
 }
 
-.bron11-row {
+.scale-ind-row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1641,24 +1641,24 @@ select {
   transition: background var(--transition), color var(--transition);
 }
 
-.bron11-row:last-child {
+.scale-ind-row:last-child {
   border-bottom: none;
 }
 
-.bron11-row:hover {
+.scale-ind-row:hover {
   background: var(--orange-soft);
 }
 
-.bron11-row.active {
+.scale-ind-row.active {
   background: var(--accent);
   color: #ffffff;
 }
 
-.bron11-row.active .b11-desc {
+.scale-ind-row.active .scale-ind-desc {
   color: rgba(255, 255, 255, 0.88);
 }
 
-.bron11-row.hint-pulse {
+.scale-ind-row.hint-pulse {
   animation: rowPulse 0.8s ease-in-out infinite;
 }
 
@@ -1667,21 +1667,21 @@ select {
   50% { background: #ffd8c4; }
 }
 
-.b11-name {
+.scale-ind-name {
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.15;
 }
 
-.b11-desc {
+.scale-ind-desc {
   font-size: 0.71rem;
   color: var(--ink-muted);
   line-height: 1.25;
   margin-top: 1px;
 }
 
-/* Verticale oranje dubbele pijl zoals in Bron 11 */
-.bron11-arrow-col {
+/* Verticale oranje dubbele pijl */
+.scale-ind-arrow-col {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1734,7 +1734,7 @@ select {
   border-top: 11px solid var(--orange);
 }
 
-.bron11-tip {
+.scale-ind-tip {
   margin: 9px 0 0;
   font-size: 0.73rem;
   color: var(--ink-muted);
@@ -2223,7 +2223,7 @@ select {
 }
 
 /* ==========================================================================
-   8. MODALS (BEGRIPPENOVERZICHT & ORIGINELE BRON 11)
+   8. MODALS (BEGRIPPENOVERZICHT)
    ========================================================================== */
 
 .modal-backdrop {
@@ -2388,7 +2388,7 @@ select {
   color: var(--ink-muted);
 }
 
-.bron11-original-img {
+.scale-ind-original-img {
   width: 100%;
   height: auto;
   border-radius: 8px;
@@ -2396,7 +2396,7 @@ select {
   display: block;
 }
 
-.bron11-modal-note {
+.scale-ind-modal-note {
   margin: 12px 0 0;
   font-size: 0.86rem;
   color: var(--ink-secondary);
@@ -2460,27 +2460,27 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .bron11-body {
+  .scale-ind-body {
     grid-template-columns: 1fr;
   }
 
-  .bron11-table {
+  .scale-ind-table {
     flex-direction: row;
     overflow-x: auto;
   }
 
-  .bron11-row {
+  .scale-ind-row {
     flex: 1 0 auto;
     border-bottom: none;
     border-right: 1px solid #c9d5d0;
     min-width: 108px;
   }
 
-  .bron11-row:last-child {
+  .scale-ind-row:last-child {
     border-right: none;
   }
 
-  .bron11-arrow-col {
+  .scale-ind-arrow-col {
     flex-direction: row;
     gap: 8px;
   }

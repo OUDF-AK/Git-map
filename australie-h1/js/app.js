@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * INTERACTIEVE OEFEN- & QUIZMODULE — De Geo · 1 havo/vwo · H1 Australië
+ * INTERACTIEVE OEFEN- & QUIZMODULE — 1 havo/vwo · H1 Australië
  * ============================================================================
- * Ronde 1: Coördinaten-jacht (1-op-1 Bron W20 & Coördinaten oefenen)
+ * Ronde 1: Coördinaten-jacht (wereldsteden & Coördinaten oefenen)
  * Ronde 2: Schaal & interactieve liniaal, kaartonderdelen & schaalniveaus
  * Ronde 3: Landschap sorteren (natuur vs. ingericht) & bevolking in Australië
  */
@@ -162,7 +162,7 @@
     results: {},  // taskId -> { points, maxPoints, correct, partial, concept, label, feedbackHtml, userChoice... }
 
     // Ronde 1 status
-    r1Preset: 'all', // 'all' | 'toets' | 'w20'
+    r1Preset: 'all', // 'all' | 'toets' | 'steden'
     r1Index: 0,
     r1Zoom: 'world',
     r1Hints: {},     // taskId -> hint level (0, 1, 2)
@@ -352,7 +352,7 @@
     appRoot.innerHTML = `
       <section class="hero-card">
         <div class="hero-copy">
-          <span class="kicker">De Geo · 1 havo/vwo · Hoofdstuk 1</span>
+          <span class="kicker">1 havo/vwo · Hoofdstuk 1</span>
           <h2 class="hero-title">Ontdek Australië &amp; word meester in kaartvaardigheden</h2>
           <p class="hero-desc">
             Oefen in drie afwisselende spelrondes met echte coördinaten op de wereldkaart, een interactieve liniaal op Australië, kaartonderdelen, schaalniveaus, landschappen en bevolking. Je kunt alle rondes achter elkaar spelen of direct kiezen waar je mee wilt oefenen.
@@ -383,12 +383,12 @@
             </div>
             <h3 class="round-card-title">Coördinaten-jacht</h3>
             <p class="round-card-text">
-              Gebaseerd op Bron W20 en de oefentoets: klik op de juiste plek op de wereldkaart, lees coördinaten af van vlaggen en herken de nulmeridiaan &amp; parallellen.
+              Oefen met wereldsteden en coördinatenvragen: klik op de juiste plek op de wereldkaart, lees coördinaten af van vlaggen en herken de nulmeridiaan &amp; parallellen.
             </p>
             <div class="round-tags">
               <span class="mini-tag">Klik op de kaart</span>
               <span class="mini-tag">Lees coördinaten af</span>
-              <span class="mini-tag">Alle 19 bronplaatsen</span>
+              <span class="mini-tag">19 wereldsteden</span>
             </div>
           </div>
           <button type="button" class="btn btn-primary" data-go="round1">
@@ -871,12 +871,12 @@
       <div class="round-topbar">
         <div>
           <h2 class="round-heading">Ronde 1: Coördinaten-jacht</h2>
-          <p class="round-subtitle">Oefen alle plaatsen en vragen uit Bron W20 en Coördinaten oefenen (${doneInList}/${list.length} gemaakt).</p>
+          <p class="round-subtitle">Oefen met alle wereldsteden en coördinatenvragen (${doneInList}/${list.length} gemaakt).</p>
         </div>
         <div class="preset-bar" role="group" aria-label="Kies vragenset">
           <button type="button" class="preset-btn ${state.r1Preset === 'all' ? 'active' : ''}" data-preset="all">Volledige set (21)</button>
           <button type="button" class="preset-btn ${state.r1Preset === 'toets' ? 'active' : ''}" data-preset="toets">Oefentoets (9)</button>
-          <button type="button" class="preset-btn ${state.r1Preset === 'w20' ? 'active' : ''}" data-preset="w20">Bron W20 (16)</button>
+          <button type="button" class="preset-btn ${state.r1Preset === 'steden' ? 'active' : ''}" data-preset="steden">Wereldsteden (16)</button>
         </div>
       </div>
 
@@ -2690,7 +2690,7 @@
           ].join('')
         : `<li class="mastery-item good"><div><div class="mastery-name">Geweldig gedaan!</div><div class="mastery-tip">Je hebt alle onderdelen geoefend en beheerst elk begrip op hoog niveau.</div></div></li>`;
 
-    const bronRows = DATA.BRON_W20.map(
+    const bronRows = DATA.WERELDSTEDEN.map(
       (r) => `
         <tr>
           <td>${r.nr}</td>
@@ -2733,7 +2733,7 @@
       <section class="card card-pad" style="margin-bottom:18px;">
         <details>
           <summary style="cursor:pointer;font-weight:700;color:var(--accent);font-size:0.98rem;">
-            Bekijk naslagtabel: Bron W20 (alle 16 coördinaten, landen en hoofdsteden)
+            Bekijk naslagtabel: Wereldsteden (alle 16 coördinaten, landen en hoofdsteden)
           </summary>
           <div class="ref-table-wrap">
             <table class="ref-table">

@@ -164,7 +164,7 @@ window.RheinfallSim = window.RheinfallSim || {};
     return pts;
   }
 
-  // Bovenstroomse rivierhoogte (volgt licht holle boog bovenop Laag A, zoals in het boekdiagram)
+  // Bovenstroomse rivierhoogte (volgt licht holle boog bovenop Laag A)
   function getUpperChannelRise(x, state) {
     const span = Math.max(4, state.xLip - X_MIN);
     const u = clamp((state.xLip - x) / span, 0, 1);

@@ -1,5 +1,5 @@
 /**
- * Meneer vd Oudenaller — Aardrijkskunde (Methode De Geo)
+ * Meneer vd Oudenaller — Aardrijkskunde
  * Beheert klasfilter (standaard "Alles", URL-parameter ?klas=),
  * topbalk-navigatie, inklapbare hoofdstukken en de optionele 2D-modelstudio.
  */

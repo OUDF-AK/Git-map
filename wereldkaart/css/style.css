@@ -392,7 +392,7 @@ button {
 }
 
 /* ==========================================================================
-   4. BOSATLAS WERELDKAART SVG & KAARTLAGEN
+   4. WERELDKAART SVG & KAARTLAGEN
    ========================================================================== */
 
 .map-canvas-wrap {
@@ -432,7 +432,7 @@ button {
   opacity: 0.52;
 }
 
-.bosatlas-ocean-label {
+.atlas-ocean-label {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 9.2px;
@@ -444,11 +444,11 @@ button {
   transition: opacity 220ms ease;
 }
 
-.world-svg.has-plates-active .bosatlas-ocean-label {
+.world-svg.has-plates-active .atlas-ocean-label {
   opacity: 0.24;
 }
 
-.bosatlas-plate-label {
+.atlas-plate-label {
   font-family: var(--font-sans);
   font-weight: 600;
   fill: #24211f;
@@ -459,34 +459,34 @@ button {
   pointer-events: none;
 }
 
-.bosatlas-plate-label.size-lg {
+.atlas-plate-label.size-lg {
   font-size: 8.6px;
 }
 
-.bosatlas-plate-label.size-md {
+.atlas-plate-label.size-md {
   font-size: 7.4px;
 }
 
-.bosatlas-plate-label.size-sm {
+.atlas-plate-label.size-sm {
   font-size: 6.2px;
 }
 
-.world-svg.is-zoomed .bosatlas-plate-label.size-lg {
+.world-svg.is-zoomed .atlas-plate-label.size-lg {
   font-size: 4.8px;
   stroke-width: 1.1px;
 }
 
-.world-svg.is-zoomed .bosatlas-plate-label.size-md {
+.world-svg.is-zoomed .atlas-plate-label.size-md {
   font-size: 4.2px;
   stroke-width: 1.0px;
 }
 
-.world-svg.is-zoomed .bosatlas-plate-label.size-sm {
+.world-svg.is-zoomed .atlas-plate-label.size-sm {
   font-size: 3.6px;
   stroke-width: 0.9px;
 }
 
-.bosatlas-degree-label {
+.atlas-degree-label {
   font-family: var(--font-mono);
   font-size: 6.5px;
   fill: #2f6587;
@@ -494,7 +494,7 @@ button {
   pointer-events: none;
 }
 
-.bosatlas-peak-label {
+.atlas-peak-label {
   font-family: var(--font-sans);
   font-size: 5.5px;
   font-weight: 600;
@@ -505,11 +505,11 @@ button {
   pointer-events: none;
 }
 
-.world-svg.is-zoomed .bosatlas-ocean-label {
+.world-svg.is-zoomed .atlas-ocean-label {
   font-size: 5px;
 }
 
-.world-svg.is-zoomed .bosatlas-peak-label {
+.world-svg.is-zoomed .atlas-peak-label {
   font-size: 3.4px;
   stroke-width: 0.9px;
 }

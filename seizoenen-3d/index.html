@@ -1162,7 +1162,7 @@
       </div>
       <div class="brand-text">
         <h1>Zon, Aarde &amp; Seizoenen</h1>
-        <div class="sub">Basisboek § 2.2 &amp; § 2.3 · 3D-simulatie</div>
+        <div class="sub">Zonnestand, aardas &amp; breedteligging · 3D-simulatie</div>
       </div>
     </div>
 
@@ -1263,7 +1263,7 @@
           </div>
         </div>
 
-        <!-- Radio-keuzes & § 2.3 toggles tussen rechtsboven en rechtsonder -->
+        <!-- Radio-keuzes & extra toggles tussen rechtsboven en rechtsonder -->
         <div class="right-controls-stack">
           <div class="dual-radio-cards">
             <div class="mini-radio-card" role="radiogroup" aria-label="Weergave zonlichtpaneel">
@@ -1299,7 +1299,7 @@
             </div>
           </div>
 
-          <!-- Breedte snelknoppen + § 2.3 extra toggles -->
+          <!-- Breedte snelknoppen + extra toggles -->
           <div class="earth-extras-bar">
             <div class="lat-presets" aria-label="Snelkeuze breedtegraad">
               <span class="lat-presets-label">Breedte:</span>
@@ -1403,7 +1403,7 @@
     <section class="explain-section" aria-label="Uitleg bij de simulatie">
       <div class="explain-head">
         <h2>Uitleg</h2>
-        <span>Basisboek § 2.2 Zon en aarde · § 2.3 Temperatuurfactoren: breedteligging</span>
+        <span>Zon en aarde · Temperatuurfactor: breedteligging</span>
       </div>
 
       <div class="explain-grid">
@@ -1430,7 +1430,7 @@
         <article class="explain-card warm-accent">
           <h3><span class="explain-badge">3</span> Zonlicht (Hoek &amp; Spreiding)</h3>
           <p>
-            <strong>Zonlichthoek &amp; spreiding (§ 2.3):</strong> hoe hoger de zon staat, hoe kleiner het gebied waarop een zonnestraalbundel valt en hoe <strong>meer warmte per m²</strong>. Bij een lage zonnestand wordt dezelfde bundel over een veel groter oppervlak uitgespreid.
+            <strong>Zonlichthoek &amp; spreiding:</strong> hoe hoger de zon staat, hoe kleiner het gebied waarop een zonnestraalbundel valt en hoe <strong>meer warmte per m²</strong>. Bij een lage zonnestand wordt dezelfde bundel over een veel groter oppervlak uitgespreid.
           </p>
           <p>
             Zet <strong>Invalshoek (Bundel A vs. B)</strong> aan om te zien dat schuin invallend licht op hoge breedte ook een langere weg door de <strong>dampkring</strong> aflegt. Samen met de <strong>daglengte</strong> verklaart dit zowel de seizoenen als het verschil in <strong>vegetatie</strong>: van tropisch regenwoud (zonder echte winter/zomer) via loof- en naaldbos tot toendra en poolijs.
@@ -1464,7 +1464,7 @@
       showSubsolar: true,
       showOrbitLabels: true,
       earthView: 'side',       // 'side' | 'sun'
-      showBeams: false,        // § 2.3 Bundel A vs. B
+      showBeams: false,        // Bundel A vs. B
       showAtmosphere: true,
       showEarthLabels: true,
       surfaceMode: 'angle',    // 'angle' | 'spread'
@@ -2419,7 +2419,7 @@
     const closeObsRing = createObserverRedRing(EARTH_R_CLOSE + 0.010, 0.015);
     earthScene.add(closeObsRing);
 
-    // ---- 5B. § 2.3 INVALSHOEK BUNDEL A VS. B + OPPERVLAKTESPREIDING SHADER ----
+    // ---- 5B. INVALSHOEK BUNDEL A VS. B + OPPERVLAKTESPREIDING SHADER ----
     const beamsGroup = new THREE.Group();
     beamsGroup.visible = false;
     earthScene.add(beamsGroup);
@@ -4483,7 +4483,7 @@
       }
       earthCamera.updateMatrixWorld(true);
 
-      // § 2.3 Invalshoek Bundel A (subsolair) vs. Bundel B (60° op gekozen halfrond)
+      // Invalshoek Bundel A (subsolair) vs. Bundel B (60° op gekozen halfrond)
       beamsGroup.visible = state.showBeams;
       ui.beamsCompareBadge.classList.toggle('visible', state.showBeams);
       if (state.showBeams) {

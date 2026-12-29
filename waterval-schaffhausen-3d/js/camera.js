@@ -9,7 +9,7 @@ window.RheinfallSim = window.RheinfallSim || {};
   function createCameraController(camera, domElement) {
     const target = new THREE.Vector3(0, 7.2, 0);
     const desiredTarget = new THREE.Vector3(0, 7.2, 0);
-    // Standaard standpunt: klassiek 3/4 blokdiagram (zoals in het aardrijkskundeboek!)
+    // Standaard standpunt: klassiek 3/4 blokdiagram
     const spherical = new THREE.Spherical(56, 1.12, 0.56);
     const desiredSpherical = new THREE.Spherical(56, 1.12, 0.56);
 

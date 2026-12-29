@@ -40,7 +40,7 @@ window.RheinfallSim = window.RheinfallSim || {};
     const ctx = c.getContext('2d');
     const rand = seededRand(104729);
 
-    // Base warm terracotta-limestone gradient (herkenbaar als laag A uit het boek)
+    // Base warm terracotta-limestone gradient (laag A)
     const base = ctx.createLinearGradient(0, 0, 0, h);
     base.addColorStop(0, '#C7856D');
     base.addColorStop(0.45, '#B9735B');

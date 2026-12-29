@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indeling van de aarde (3D) &amp; Schaalniveaus · De Geo H1 Australië</title>
-  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (De Geo Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animaties voor Australië en Nederland en gekoppelde onderzoeksvragen." />
+  <title>Indeling van de aarde (3D) &amp; Schaalniveaus · H1 Australië</title>
+  <meta name="description" content="Interactieve leermodule voor aardrijkskunde 1 havo/vwo (Hoofdstuk 1: Australië) met 3D-wereldbol, vloeiende schaalniveaus-animaties voor Australië en Nederland en gekoppelde onderzoeksvragen." />
   <link rel="icon" type="image/png" href="../images/wereldbol.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
           <img src="../images/wereldbol.png" alt="Wereldbol" class="brand-globe" width="34" height="34" />
           <div>
             <h1 class="brand-title">Indeling van de aarde &amp; Schaalniveaus</h1>
-            <span class="brand-sub">1 havo/vwo · Methode De Geo · H1 Australië</span>
+            <span class="brand-sub">1 havo/vwo · H1 Australië</span>
           </div>
         </div>
       </div>
@@ -262,7 +262,7 @@
               </div>
             </div>
 
-            <!-- Hoofdgebied Deel 2: Vloeiende zoom-animatie + Interactieve Bron 11 balk -->
+            <!-- Hoofdgebied Deel 2: Vloeiende zoom-animatie + Interactieve schaalniveaus-balk -->
             <div class="scales-stage-grid">
               <div class="scales-visual-col">
 
@@ -372,38 +372,38 @@
               </div>
 
               <!-- INTERACTIEVE SCHAALINDICATOR (Altijd gekoppeld!) -->
-              <aside class="bron11-panel" id="bron11Panel" aria-label="De geografische schaalniveaus">
-                <div class="bron11-head">
-                  <span class="bron11-title">Schaalniveaus</span>
+              <aside class="scale-ind-panel" id="scaleIndPanel" aria-label="De geografische schaalniveaus">
+                <div class="scale-ind-head">
+                  <span class="scale-ind-title">Schaalniveaus</span>
                 </div>
 
-                <div class="bron11-body">
-                  <!-- 5 Niveaus van boven (lokaal) naar beneden (mondiaal), exact zoals Bron 11 -->
-                  <div class="bron11-table" id="bron11List" role="list">
-                    <button type="button" class="bron11-row" data-scale-level="4" role="listitem">
-                      <span class="b11-name">lokaal</span>
-                      <span class="b11-desc">plaats</span>
+                <div class="scale-ind-body">
+                  <!-- 5 Niveaus van boven (lokaal) naar beneden (mondiaal) -->
+                  <div class="scale-ind-table" id="scaleIndList" role="list">
+                    <button type="button" class="scale-ind-row" data-scale-level="4" role="listitem">
+                      <span class="scale-ind-name">lokaal</span>
+                      <span class="scale-ind-desc">plaats</span>
                     </button>
-                    <button type="button" class="bron11-row" data-scale-level="3" role="listitem">
-                      <span class="b11-name">regionaal</span>
-                      <span class="b11-desc">streek, provincie, landsdeel</span>
+                    <button type="button" class="scale-ind-row" data-scale-level="3" role="listitem">
+                      <span class="scale-ind-name">regionaal</span>
+                      <span class="scale-ind-desc">streek, provincie, landsdeel</span>
                     </button>
-                    <button type="button" class="bron11-row" data-scale-level="2" role="listitem">
-                      <span class="b11-name">nationaal</span>
-                      <span class="b11-desc">land</span>
+                    <button type="button" class="scale-ind-row" data-scale-level="2" role="listitem">
+                      <span class="scale-ind-name">nationaal</span>
+                      <span class="scale-ind-desc">land</span>
                     </button>
-                    <button type="button" class="bron11-row" data-scale-level="1" role="listitem">
-                      <span class="b11-name">continentaal</span>
-                      <span class="b11-desc">landen, werelddeel</span>
+                    <button type="button" class="scale-ind-row" data-scale-level="1" role="listitem">
+                      <span class="scale-ind-name">continentaal</span>
+                      <span class="scale-ind-desc">landen, werelddeel</span>
                     </button>
-                    <button type="button" class="bron11-row active" data-scale-level="0" role="listitem">
-                      <span class="b11-name">mondiaal</span>
-                      <span class="b11-desc">wereld</span>
+                    <button type="button" class="scale-ind-row active" data-scale-level="0" role="listitem">
+                      <span class="scale-ind-name">mondiaal</span>
+                      <span class="scale-ind-desc">wereld</span>
                     </button>
                   </div>
 
                   <!-- Verticale oranje dubbele pijl: inzoomen <-> uitzoomen -->
-                  <div class="bron11-arrow-col" id="bron11ArrowCol" aria-hidden="true">
+                  <div class="scale-ind-arrow-col" id="scaleIndArrowCol" aria-hidden="true">
                     <span class="arrow-label arrow-label-top" id="arrowLabelIn">inzoomen</span>
                     <div class="orange-double-arrow">
                       <span class="arrow-head-up"></span>
@@ -414,7 +414,7 @@
                   </div>
                 </div>
 
-                <p class="bron11-tip" id="bron11Tip">
+                <p class="scale-ind-tip" id="scaleIndTip">
                   Klik op een schaalniveau om het model direct in of uit te zoomen.
                 </p>
               </aside>
@@ -454,7 +454,7 @@
     <div class="modal-dialog modal-concepts">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker">Jouw voortgang · De Geo H1</span>
+          <span class="modal-kicker">Jouw voortgang · H1 Australië</span>
           <h2 id="conceptsModalTitle">Beheerste begrippen &amp; eindoverzicht</h2>
         </div>
         <button type="button" class="modal-close" id="closeConceptsModal" aria-label="Sluiten">&times;</button>
@@ -465,7 +465,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Meneer vd Oudenaller · Aardrijkskunde 1 havo/vwo · Methode De Geo H1 Australië</span>
+      <span>Meneer vd Oudenaller · Aardrijkskunde 1 havo/vwo · H1 Australië</span>
       <span>Geschikt voor Chromebook, laptop &amp; tablet</span>
     </div>
   </footer>

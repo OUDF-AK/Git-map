@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * INHOUD VAN DE WEBSITE — Aardrijkskunde (Methode De Geo)
+ * INHOUD VAN DE WEBSITE — Aardrijkskunde
  * ============================================================================
  *
  * Zelf een nieuw model, opdracht of uitleg toevoegen?
@@ -61,7 +61,7 @@ window.CURRICULUM_DATA = [
             title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
             url: 'australie-h1/index.html',
             type: 'Opdracht',
-            note: '3 speelse rondes: coördinaten-jacht (Bron W20 & toets), interactieve liniaal, kaartonderdelen, schaalniveaus, landschap & bevolking'
+            note: '3 speelse rondes: coördinaten-jacht (wereldsteden & oefentoets), interactieve liniaal, kaartonderdelen, schaalniveaus, landschap & bevolking'
           }
         ]
       },

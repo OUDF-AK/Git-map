@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * DEEL 1: INTERACTIEVE 3D-WERELDBOL "INDELING VAN DE AARDE"
- * Three.js (r147 UMD) + vloeiende touch/muis orbit + Bosatlas CanvasTexture
+ * Three.js (r147 UMD) + vloeiende touch/muis orbit + natuurkundige CanvasTexture
  * Werkt zowel direct lokaal (file://) als op GitHub Pages (https://)!
  * ============================================================================
  */
@@ -105,10 +105,10 @@ window.GEO_GLOBE = (function () {
   };
 
   /**
-   * Scherpe 2048x1024 Bosatlas-wereldtextuur getekend uit echte Natural Earth
+   * Scherpe 2048x1024 natuurkundige wereldtextuur (atlas-stijl) getekend uit echte Natural Earth
    * kustlijnen (GEO_WORLD_PATHS) + exacte Australië GeoJSON (AUS_THEMATIC_DATA).
    */
-  function buildBosatlasEarthTexture(oceanImg, reliefImg) {
+  function buildAtlasEarthTexture(oceanImg, reliefImg) {
     const W = 2048;
     const H = 1024;
     const canvas = document.createElement('canvas');
@@ -521,7 +521,7 @@ window.GEO_GLOBE = (function () {
     scene.add(globeGroup);
 
     const earthMat = new THREE.MeshStandardMaterial({
-      map: buildBosatlasEarthTexture(null),
+      map: buildAtlasEarthTexture(null),
       roughness: 0.72,
       metalness: 0.04
     });
@@ -532,7 +532,7 @@ window.GEO_GLOBE = (function () {
       const reliefImg = new Image();
       const refreshTex = () => {
         const oldMap = earthMat.map;
-        earthMat.map = buildBosatlasEarthTexture(oceanImg, reliefImg);
+        earthMat.map = buildAtlasEarthTexture(oceanImg, reliefImg);
         earthMat.needsUpdate = true;
         if (oldMap) oldMap.dispose();
       };

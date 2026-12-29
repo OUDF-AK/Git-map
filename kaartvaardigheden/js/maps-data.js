@@ -417,7 +417,7 @@
     ]
   };
 
-  // Bosatlas 6-kleuren pastelpalet met expliciete toewijzing per land-ID (ISO 3166-1 numeric)
+  // Klassiek 6-kleuren pastelpalet met expliciete toewijzing per land-ID (ISO 3166-1 numeric)
   // zodat buurlanden in Europa nooit dezelfde kleur delen.
   const EU_PASTEL = ['#f2dbc8', '#d6e6cf', '#f2e7b9', '#d9e0f0', '#ebd4dc', '#cfe2dc'];
   const EU_COUNTRY_COLOR_IDX = {
@@ -532,7 +532,7 @@
         const borders = geoCache.worldBordersMesh ? pathGen(geoCache.worldBordersMesh) : '';
         return { clipPaths: clipPaths, landFill: '', coastPath: coast, bordersPath: borders };
       }
-      // Staatkundig: Bosatlas 6-kleuren pastelpalet
+      // Staatkundig: klassiek 6-kleuren pastelpalet
       let fills = '';
       geoCache.worldCountries.forEach(function (f, idx) {
         const d = pathGen(f);

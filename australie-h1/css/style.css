@@ -1,5 +1,5 @@
 /* ==========================================================================
-   De Geo · Klas 1 HAVO/VWO · Hoofdstuk 1: Australië
+   Klas 1 HAVO/VWO · Hoofdstuk 1: Australië
    Interactieve oefen- en quizmodule (Coördinaten, Schaal, Landschap & Bevolking)
    Rustige, moderne leeromgeving — aansluitend op Meneer vd Oudenaller
    ========================================================================== */
@@ -1615,7 +1615,7 @@ select {
   white-space: nowrap;
 }
 
-/* Referentietabel Bron W20 op resultatenscherm */
+/* Referentietabel wereldsteden op resultatenscherm */
 .ref-table-wrap {
   overflow-x: auto;
   margin-top: 12px;
