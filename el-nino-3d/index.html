@@ -242,48 +242,23 @@
       flex-shrink: 0;
     }
 
-    /* ---------------- Main Workspace Grid ---------------- */
+    /* ---------------- Main Full-Viewport Workspace ---------------- */
     .workspace {
-      height: calc(100vh - var(--topbar-h));
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 368px;
-      gap: 8px;
-      padding: 8px;
-      background:
-        radial-gradient(ellipse 90% 60% at 38% 18%, rgba(28, 72, 110, 0.30) 0%, transparent 65%),
-        linear-gradient(180deg, #07121e 0%, #091727 100%);
-    }
-
-    body.digibord-mode .workspace {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    body.digibord-mode .sidebar,
-    body.digibord-mode .bottom-dock,
-    body.digibord-mode .stage-dock {
-      display: none;
-    }
-
-    /* ---------------- Left Column (3D + Bottom Map/Table) ---------------- */
-    .left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-      min-height: 0;
-    }
-
-    /* ---------------- 3D Stage ---------------- */
-    .stage-3d {
       position: relative;
-      flex: 1 1 0;
-      min-height: 290px;
-      border-radius: var(--radius);
+      height: calc(100vh - var(--topbar-h));
+      width: 100%;
       overflow: hidden;
       background:
         radial-gradient(ellipse 85% 75% at 50% 44%, #0c2b36 0%, #071b24 58%, #041118 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: var(--shadow-md);
+    }
+
+    /* ---------------- 3D Stage (fills entire viewport) ---------------- */
+    .stage-3d {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 44%, #0c2b36 0%, #071b24 58%, #041118 100%);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -566,13 +541,13 @@
     /* Compact floating ocean filter legend chip inside 3D stage */
     .hud-filter-legend {
       position: absolute;
-      right: 10px;
-      bottom: 78px;
+      top: 46px;
+      right: 12px;
       z-index: 9;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(6, 16, 27, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -582,6 +557,11 @@
       pointer-events: none;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.16s ease;
+    }
+
+    body.right-drawer-open .hud-filter-legend {
+      opacity: 0;
     }
 
     .hud-leg-bar {
@@ -902,9 +882,9 @@
     /* Clicked 3D region tooltip card */
     .region-toast {
       position: absolute;
-      top: 46px;
-      right: 10px;
-      width: min(295px, calc(100% - 20px));
+      top: 50px;
+      left: 12px;
+      width: min(305px, calc(100% - 24px));
       z-index: 22;
       background: rgba(250, 247, 240, 0.97);
       border: 1px solid var(--line-strong);
@@ -936,17 +916,106 @@
       line-height: 1.38;
     }
 
-    /* Bottom Floating Slider Dock inside 3D stage */
-    .stage-dock {
+    /* Bottom Floating Control & Drawer-Toggle Bar */
+    .stage-bottom-bar {
       position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 8px;
-      z-index: 12;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 16;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .drawer-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-shrink: 0;
+      margin-bottom: 4px;
+    }
+
+    .drawer-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      background: rgba(250, 247, 240, 0.96);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .drawer-toggle-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .drawer-toggle-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .drawer-toggle-btn.is-quiz {
+      color: var(--amber-ink);
+    }
+
+    .drawer-toggle-btn.is-quiz.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    .drawer-toggle-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .drawer-toggle-btn .chev {
+      font-size: 9px;
+      opacity: 0.72;
+      transition: transform 0.16s ease;
+    }
+
+    .drawer-toggle-btn.active .chev {
+      transform: rotate(180deg);
+    }
+
+    .drawer-badge {
+      background: rgba(217, 119, 6, 0.16);
+      color: var(--amber-ink);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .drawer-toggle-btn.active .drawer-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .slider-center-wrap {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      min-width: 0;
       pointer-events: none;
     }
 
@@ -954,12 +1023,12 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 10px;
-      width: min(640px, 100%);
-      padding: 6px 12px;
+      gap: 9px;
+      width: min(500px, 100%);
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(250, 247, 240, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(250, 247, 240, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.58);
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -1073,26 +1142,67 @@
       box-shadow: var(--shadow-md);
     }
 
-    /* ---------------- Bottom Dock (2D Map + Comparison Table) ---------------- */
-    .bottom-dock {
-      height: 266px;
-      flex-shrink: 0;
+    /* ---------------- Floating Left Drawers (Kaart & Voorspeltabel) ---------------- */
+    .floating-drawer-left {
+      position: absolute;
+      left: 12px;
+      bottom: 72px;
+      z-index: 20;
+      animation: drawerPopIn 0.16s ease-out;
+    }
+
+    .drawer-map-card {
+      width: min(580px, calc(100vw - 24px));
+      height: min(322px, calc(100vh - 180px));
+    }
+
+    .drawer-table-card {
+      width: min(440px, calc(100vw - 24px));
+      max-height: calc(100vh - 180px);
+    }
+
+    .drawer-table-card .table-body {
+      flex: 0 1 auto;
+      min-height: auto;
+    }
+
+    @keyframes drawerPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drawer-close-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
       display: grid;
-      grid-template-columns: minmax(0, 57%) minmax(0, 43%);
-      gap: 8px;
-      min-height: 0;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-close-btn:hover {
+      background: var(--chip-hover);
+      color: var(--ink);
     }
 
     .cream-card {
-      background: var(--cream);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(250, 247, 240, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 18px 46px rgba(2, 9, 16, 0.48);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       min-width: 0;
       min-height: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .card-head {
@@ -1417,25 +1527,35 @@
       font-weight: 700;
     }
 
-    /* ---------------- Right Sidebar ---------------- */
+    /* ---------------- Floating Right Drawer (Bediening & Quiz) ---------------- */
     .sidebar {
-      background: var(--cream);
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      position: absolute;
+      top: 50px;
+      right: 12px;
+      bottom: 72px;
+      width: min(374px, calc(100vw - 24px));
+      z-index: 21;
+      background: rgba(250, 247, 240, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 18px 46px rgba(2, 9, 16, 0.5);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       min-height: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: drawerPopIn 0.16s ease-out;
     }
 
     .side-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr auto;
+      align-items: center;
       gap: 4px;
       padding: 7px 8px;
       border-bottom: 1px solid var(--line);
-      background: rgba(242, 237, 226, 0.8);
+      background: rgba(242, 237, 226, 0.85);
       flex-shrink: 0;
     }
 
@@ -2021,9 +2141,6 @@
 
     /* ---------------- Responsive ---------------- */
     @media (max-width: 1220px) {
-      .workspace {
-        grid-template-columns: minmax(0, 1fr) 338px;
-      }
       .brand-sub {
         display: none;
       }
@@ -2031,39 +2148,31 @@
         padding: 4px 9px;
         font-size: 11.4px;
       }
+      .drawer-toggle-btn {
+        padding: 0 10px;
+        font-size: 11.4px;
+      }
     }
 
-    @media (max-width: 1060px) {
-      html, body {
-        overflow: auto;
-        height: auto;
-      }
-      .topbar {
-        height: auto;
+    @media (max-width: 1120px) {
+      .stage-bottom-bar {
         flex-wrap: wrap;
-        padding: 7px 12px;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
       }
-      .workspace {
-        height: auto;
-        grid-template-columns: 1fr;
+      .slider-center-wrap {
+        order: -1;
+        flex: 1 0 100%;
       }
-      .stage-3d {
-        height: 440px;
-        flex: none;
+      .drawer-toggle-group {
+        margin-bottom: 0;
       }
-      .bottom-dock {
-        height: auto;
-        grid-template-columns: 1fr;
-      }
-      .map-stage {
-        height: 240px;
-        flex: none;
+      .floating-drawer-left {
+        bottom: 114px;
       }
       .sidebar {
-        max-height: none;
-      }
-      .side-scroll {
-        overflow: visible;
+        bottom: 114px;
       }
       .modal-impacts-grid {
         grid-template-columns: 1fr 1fr;
@@ -2071,11 +2180,22 @@
     }
 
     @media (max-width: 640px) {
-      .stage-3d {
-        height: 360px;
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 7px 10px;
+      }
+      .workspace {
+        height: calc(100vh - 96px);
+        min-height: 480px;
       }
       .slider-end-label {
         display: none;
+      }
+      .drawer-toggle-btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
       }
       .modal-impacts-grid {
         grid-template-columns: 1fr;
@@ -2121,71 +2241,92 @@
   </header>
 
   <!-- =====================================================================
-       HOOFDWERKRUIMTE
+       HOOFDWERKRUIMTE: FULL-VIEWPORT 3D + UITKLAPBARE PANELEN
        ===================================================================== -->
   <main class="workspace">
-    <!-- LINKERKOLOM: 3D-BLOKDIAGRAM + ONDERBALK (2D-KAART & TABEL) -->
-    <section class="left-col" aria-label="3D-simulatie en gekoppelde kaart">
-      <!-- HOOFDONDERDEEL A: 3D-BLOKDIAGRAM -->
-      <div class="stage-3d" id="stage3d">
-        <div id="webgl-container" aria-label="Interactief 3D-blokdiagram van de Grote Oceaan rond de evenaar"></div>
-        <div id="labels-layer" aria-hidden="false"></div>
+    <!-- HOOFDONDERDEEL A: SCHERMVULLEND 3D-BLOKDIAGRAM -->
+    <section class="stage-3d" id="stage3d" aria-label="3D-simulatie en uitklapbare panelen">
+      <div id="webgl-container" aria-label="Interactief 3D-blokdiagram van de Grote Oceaan rond de evenaar"></div>
+      <div id="labels-layer" aria-hidden="false"></div>
 
-        <!-- Zwevende badges linksboven & rechtsboven -->
-        <div class="stage-hud-top">
-          <div class="hud-group">
-            <div class="state-badge" id="stateBadge">
-              <span class="state-dot" id="stateDot"></span>
-              <span id="stateBadgeText">Normaal jaar (0%)</span>
-            </div>
-            <button type="button" class="info-pill-btn" id="btnScaleNote" aria-expanded="false">
-              &#9432; Schaalnotitie
-            </button>
-            <button type="button" class="info-pill-btn" id="btnBgInfo" aria-haspopup="dialog">
-              &#9432; Achtergrond &amp; Video&rsquo;s
-            </button>
+      <!-- Zwevende badges linksboven & rechtsboven -->
+      <div class="stage-hud-top">
+        <div class="hud-group">
+          <div class="state-badge" id="stateBadge">
+            <span class="state-dot" id="stateDot"></span>
+            <span id="stateBadgeText">Normaal jaar (0%)</span>
           </div>
-          <div class="hud-group">
-            <div class="filter-pill-group" role="group" aria-label="Oceaanfilter">
-              <button type="button" class="filter-pill" data-overlay="0" aria-pressed="false">Oceaan</button>
-              <button type="button" class="filter-pill active" data-overlay="55" aria-pressed="true">Mix</button>
-              <button type="button" class="filter-pill" data-overlay="100" aria-pressed="false">Temp</button>
-            </div>
-            <button type="button" class="info-pill-btn" id="btnQuickLabels" aria-pressed="true">
-              Labels aan
-            </button>
+          <button type="button" class="info-pill-btn" id="btnScaleNote" aria-expanded="false">
+            &#9432; Schaalnotitie
+          </button>
+          <button type="button" class="info-pill-btn" id="btnBgInfo" aria-haspopup="dialog">
+            &#9432; Achtergrond &amp; Video&rsquo;s
+          </button>
+        </div>
+        <div class="hud-group">
+          <div class="filter-pill-group" role="group" aria-label="Oceaanfilter">
+            <button type="button" class="filter-pill" data-overlay="0" aria-pressed="false">Oceaan</button>
+            <button type="button" class="filter-pill active" data-overlay="55" aria-pressed="true">Mix</button>
+            <button type="button" class="filter-pill" data-overlay="100" aria-pressed="false">Temp</button>
           </div>
+          <button type="button" class="info-pill-btn" id="btnQuickLabels" aria-pressed="true">
+            Labels aan
+          </button>
+        </div>
+      </div>
+
+      <!-- Compacte waterfilter-legenda -->
+      <div class="hud-filter-legend" id="hudFilterLegend">
+        <span id="hudLegText">Mix (55%)</span>
+        <span class="hud-leg-bar" id="hudLegBar"></span>
+      </div>
+
+      <!-- Popover: Schaalnotitie -->
+      <div class="stage-popover" id="popScaleNote" hidden>
+        <div class="popover-head">
+          <strong>&#9432; Schaalnotitie (eerlijke weergave)</strong>
+          <button type="button" class="popover-close" data-close-pop="popScaleNote" aria-label="Sluit">&times;</button>
+        </div>
+        <p>
+          De Grote Oceaan is rond de evenaar ruim <strong>15.000 km breed</strong>, terwijl de warme bovenlaag slechts ca. <strong>200 m diep</strong> is en het zeespiegelverschil maar <strong>50 cm</strong> bedraagt. In dit 3D-blok zijn die diepte en dat hoogteverschil dus sterk uitvergroot om ze goed zichtbaar te maken.
+        </p>
+      </div>
+
+      <!-- Klik-uitleg voor gebieden in 3D -->
+      <div class="region-toast" id="regionToast" hidden>
+        <div class="popover-head">
+          <span class="region-toast-kicker" id="regionToastKicker">Gebied</span>
+          <button type="button" class="popover-close" id="btnCloseRegion" aria-label="Sluit uitleg">&times;</button>
+        </div>
+        <h3 id="regionToastTitle">Peru &amp; Chili</h3>
+        <p id="regionToastText"></p>
+      </div>
+
+      <!-- Onderaan zwevende bedieningsbalk + uitklapknoppen -->
+      <div class="stage-bottom-bar">
+        <div class="drawer-toggle-group drawer-toggles-left" role="group" aria-label="Kaart en voorspeltabel openen">
+          <button type="button" class="drawer-toggle-btn" id="btnDrawerMap" aria-expanded="false" aria-controls="drawerMap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+              <line x1="8" y1="2" x2="8" y2="18" />
+              <line x1="16" y1="6" x2="16" y2="22" />
+            </svg>
+            <span>Kaart</span>
+            <span class="chev" aria-hidden="true">&#9650;</span>
+          </button>
+          <button type="button" class="drawer-toggle-btn" id="btnDrawerTable" aria-expanded="false" aria-controls="drawerTable">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+              <line x1="12" y1="3" x2="12" y2="21" />
+            </svg>
+            <span>Voorspeltabel</span>
+            <span class="chev" aria-hidden="true">&#9650;</span>
+          </button>
         </div>
 
-        <!-- Compacte waterfilter-legenda -->
-        <div class="hud-filter-legend" id="hudFilterLegend">
-          <span id="hudLegText">Mix (55%)</span>
-          <span class="hud-leg-bar" id="hudLegBar"></span>
-        </div>
-
-        <!-- Popover: Schaalnotitie -->
-        <div class="stage-popover" id="popScaleNote" hidden>
-          <div class="popover-head">
-            <strong>&#9432; Schaalnotitie (eerlijke weergave)</strong>
-            <button type="button" class="popover-close" data-close-pop="popScaleNote" aria-label="Sluit">&times;</button>
-          </div>
-          <p>
-            De Grote Oceaan is rond de evenaar ruim <strong>15.000 km breed</strong>, terwijl de warme bovenlaag slechts ca. <strong>200 m diep</strong> is en het zeespiegelverschil maar <strong>50 cm</strong> bedraagt. In dit 3D-blok zijn die diepte en dat hoogteverschil dus sterk uitvergroot om ze goed zichtbaar te maken.
-          </p>
-        </div>
-
-        <!-- Klik-uitleg voor gebieden in 3D -->
-        <div class="region-toast" id="regionToast" hidden>
-          <div class="popover-head">
-            <span class="region-toast-kicker" id="regionToastKicker">Gebied</span>
-            <button type="button" class="popover-close" id="btnCloseRegion" aria-label="Sluit uitleg">&times;</button>
-          </div>
-          <h3 id="regionToastTitle">Peru &amp; Chili</h3>
-          <p id="regionToastText"></p>
-        </div>
-
-        <!-- Onderaan zwevende schuifregelaar + bedieningshint -->
-        <div class="stage-dock">
+        <div class="slider-center-wrap">
           <div class="slider-bar">
             <button type="button" class="play-btn" id="btnPlayPause" title="Vloeiende overgang afspelen of pauzeren" aria-label="Afspelen">
               <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2200,98 +2341,120 @@
           <div class="canvas-hint">Sleep = draaien &bull; Scroll = zoomen &bull; Klik op een gebied voor uitleg</div>
         </div>
 
-        <!-- WebGL fallback -->
-        <div class="webgl-fallback" id="webglFallback" hidden>
-          <div class="webgl-fallback-card">
-            <h2 style="font-family:var(--font-display);font-size:17px;margin-bottom:6px;">3D-weergave niet beschikbaar</h2>
-            <p style="font-size:12.5px;color:var(--muted);">
-              Three.js of WebGL kon niet worden gestart (controleer internetverbinding of browserinstellingen). De gekoppelde 2D-zeewatertemperatuurkaart, vergelijkingstabel en quiz werken wel gewoon verder!
-            </p>
-          </div>
+        <div class="drawer-toggle-group drawer-toggles-right" role="group" aria-label="Bediening en opdrachten openen">
+          <button type="button" class="drawer-toggle-btn" id="btnDrawerControls" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
+            <span>Bediening</span>
+            <span class="chev" aria-hidden="true">&#9650;</span>
+          </button>
+          <button type="button" class="drawer-toggle-btn is-quiz" id="btnDrawerQuiz" aria-expanded="false" aria-controls="sidebar">
+            <span>Opdrachten &amp; Quiz</span>
+            <span class="drawer-badge" id="btnDrawerQuizBadge">0/4</span>
+            <span class="chev" aria-hidden="true">&#9650;</span>
+          </button>
         </div>
       </div>
 
-      <!-- ONDERSTE RIJ: 2D-KAART + VERGELIJKINGSTABEL -->
-      <div class="bottom-dock">
-        <!-- HOOFDONDERDEEL B: 2D ZEEWATERTEMPERATUURKAART -->
-        <article class="cream-card" aria-label="Gekoppelde 2D-zeewatertemperatuurkaart">
-          <div class="card-head">
-            <div class="card-title-group">
-              <h2 class="card-title" id="mapTitle">Grote Oceaan — Normaal jaar</h2>
-              <span class="card-sub">Natural Earth (open data) &bull; Zeewater &amp; stroming</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="mini-pill" id="btnToggleImpacts" aria-pressed="false">Wereldwijde gevolgen</button>
-              <button type="button" class="mini-pill" id="btnExpandMap" title="Kaart vergroot bekijken">&#10530; Vergroot</button>
-            </div>
-          </div>
-
-          <div class="map-stage" id="inlineMapStage">
-            <svg class="map-svg" id="sstMapInline" viewBox="0 42 1000 395" role="img" aria-label="Wereldkaart gecentreerd op de Grote Oceaan met zeewatertemperatuur en zeestromingen"></svg>
-            <div class="map-impact-popup" id="inlineImpactPopup" hidden>
-              <div class="map-impact-head">
-                <strong id="impactTitle">Peru &amp; Noord-Chili</strong>
-                <button type="button" class="popover-close" id="btnCloseImpact" aria-label="Sluit gevolg">&times;</button>
-              </div>
-              <div id="impactBody"></div>
-            </div>
-          </div>
-
-          <div class="map-legend-strip">
-            <div class="legend-bar-wrap">
-              <strong>18 °C</strong>
-              <span class="legend-gradient" aria-hidden="true"></span>
-              <strong>30 °C</strong>
-              <span>(koud &rarr; warm)</span>
-            </div>
-            <div class="legend-arrows">
-              <span class="leg-dot"><span style="color:#c2410c;">&#10140;</span> Warme stroom</span>
-              <span class="leg-dot"><span style="color:#1e40af;">&#10140;</span> Koude Humboldtstroom</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- HOOFDONDERDEEL C: LIVE VERGELIJKINGSTABEL -->
-        <article class="cream-card" aria-label="Vergelijkingstabel Zuid-Amerika versus Australië en Indonesië">
-          <div class="card-head">
-            <div class="card-title-group">
-              <h2 class="card-title">Vergelijkingstabel</h2>
-              <span class="card-sub" id="tableSub">Live mee-volgen met de schuifregelaar</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="mini-pill active" id="btnTableLive" aria-pressed="true">Live</button>
-              <button type="button" class="mini-pill" id="btnTablePredict" aria-pressed="false">Zelf voorspellen</button>
-            </div>
-          </div>
-
-          <div class="table-body">
-            <table class="comp-table" aria-label="Oorzaak-gevolgketen">
-              <thead>
-                <tr>
-                  <th>Onderdeel</th>
-                  <th>Zuid-Amerika<br /><span style="font-weight:400;">(Peru / Chili)</span></th>
-                  <th>Australië /<br /><span style="font-weight:400;">Indonesië</span></th>
-                </tr>
-              </thead>
-              <tbody id="compTableBody"></tbody>
-            </table>
-
-            <div class="chain-banner" id="chainBanner" hidden>
-              El Niño-keten: passaatwinden verzwakken &rarr; warm water naar oost &rarr; thermocline vlakt af &rarr; L &amp; stijgende lucht bij Peru &rarr; veel regen!
-            </div>
-
-            <div class="table-footer">
-              <span class="table-check-msg" id="tableCheckMsg">Schuif tussen 0% en 100% om de omkering te volgen.</span>
-              <button type="button" class="action-btn small" id="btnCheckTable" hidden>Controleer voorspelling</button>
-              <button type="button" class="mini-pill" id="btnResetTable" hidden>Opnieuw</button>
-            </div>
-          </div>
-        </article>
+      <!-- WebGL fallback -->
+      <div class="webgl-fallback" id="webglFallback" hidden>
+        <div class="webgl-fallback-card">
+          <h2 style="font-family:var(--font-display);font-size:17px;margin-bottom:6px;">3D-weergave niet beschikbaar</h2>
+          <p style="font-size:12.5px;color:var(--muted);">
+            Three.js of WebGL kon niet worden gestart (controleer internetverbinding of browserinstellingen). De gekoppelde 2D-zeewatertemperatuurkaart, vergelijkingstabel en quiz werken wel gewoon verder!
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- RECHTER ZIJPANEEL: BEDIENING & UITLEG / OPDRACHTEN & QUIZ -->
-    <aside class="sidebar" id="sidebar" aria-label="Bediening, uitleg, opdrachten en quiz">
+    <!-- UITKLAPBAAR PANEEL LINKS: 2D-KAART -->
+    <article class="cream-card floating-drawer-left drawer-map-card" id="drawerMap" hidden aria-label="Gekoppelde 2D-zeewatertemperatuurkaart">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title" id="mapTitle">Grote Oceaan — Normaal jaar</h2>
+          <span class="card-sub">Natural Earth (open data) &bull; Zeewater &amp; stroming</span>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="mini-pill" id="btnToggleImpacts" aria-pressed="false">Wereldwijde gevolgen</button>
+          <button type="button" class="mini-pill" id="btnExpandMap" title="Kaart vergroot bekijken">&#10530; Vergroot</button>
+          <button type="button" class="drawer-close-btn" id="btnCloseMapDrawer" aria-label="Klap kaart in">&times;</button>
+        </div>
+      </div>
+
+      <div class="map-stage" id="inlineMapStage">
+        <svg class="map-svg" id="sstMapInline" viewBox="0 42 1000 395" role="img" aria-label="Wereldkaart gecentreerd op de Grote Oceaan met zeewatertemperatuur en zeestromingen"></svg>
+        <div class="map-impact-popup" id="inlineImpactPopup" hidden>
+          <div class="map-impact-head">
+            <strong id="impactTitle">Peru &amp; Noord-Chili</strong>
+            <button type="button" class="popover-close" id="btnCloseImpact" aria-label="Sluit gevolg">&times;</button>
+          </div>
+          <div id="impactBody"></div>
+        </div>
+      </div>
+
+      <div class="map-legend-strip">
+        <div class="legend-bar-wrap">
+          <strong>18 °C</strong>
+          <span class="legend-gradient" aria-hidden="true"></span>
+          <strong>30 °C</strong>
+          <span>(koud &rarr; warm)</span>
+        </div>
+        <div class="legend-arrows">
+          <span class="leg-dot"><span style="color:#c2410c;">&#10140;</span> Warme stroom</span>
+          <span class="leg-dot"><span style="color:#1e40af;">&#10140;</span> Koude Humboldtstroom</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- UITKLAPBAAR PANEEL LINKS: VERGELIJKS- / VOORSPELTABEL -->
+    <article class="cream-card floating-drawer-left drawer-table-card" id="drawerTable" hidden aria-label="Vergelijkingstabel Zuid-Amerika versus Australië en Indonesië">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">Vergelijkingstabel</h2>
+          <span class="card-sub" id="tableSub">Live mee-volgen met de schuifregelaar</span>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="mini-pill active" id="btnTableLive" aria-pressed="true">Live</button>
+          <button type="button" class="mini-pill" id="btnTablePredict" aria-pressed="false">Zelf voorspellen</button>
+          <button type="button" class="drawer-close-btn" id="btnCloseTableDrawer" aria-label="Klap voorspeltabel in">&times;</button>
+        </div>
+      </div>
+
+      <div class="table-body">
+        <table class="comp-table" aria-label="Oorzaak-gevolgketen">
+          <thead>
+            <tr>
+              <th>Onderdeel</th>
+              <th>Zuid-Amerika<br /><span style="font-weight:400;">(Peru / Chili)</span></th>
+              <th>Australië /<br /><span style="font-weight:400;">Indonesië</span></th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody"></tbody>
+        </table>
+
+        <div class="chain-banner" id="chainBanner" hidden>
+          El Niño-keten: passaatwinden verzwakken &rarr; warm water naar oost &rarr; thermocline vlakt af &rarr; L &amp; stijgende lucht bij Peru &rarr; veel regen!
+        </div>
+
+        <div class="table-footer">
+          <span class="table-check-msg" id="tableCheckMsg">Schuif tussen 0% en 100% om de omkering te volgen.</span>
+          <button type="button" class="action-btn small" id="btnCheckTable" hidden>Controleer voorspelling</button>
+          <button type="button" class="mini-pill" id="btnResetTable" hidden>Opnieuw</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- UITKLAPBAAR PANEEL RECHTS: BEDIENING & UITLEG / OPDRACHTEN & QUIZ -->
+    <aside class="sidebar" id="sidebar" hidden aria-label="Bediening, uitleg, opdrachten en quiz">
       <div class="side-tabs" role="tablist">
         <button type="button" class="side-tab active" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls">
           Bediening &amp; Uitleg
@@ -2300,6 +2463,7 @@
           Opdrachten &amp; Quiz
           <span class="side-badge" id="quizProgressBadge">0/4</span>
         </button>
+        <button type="button" class="drawer-close-btn" id="btnCloseRightDrawer" aria-label="Klap zijpaneel in">&times;</button>
       </div>
 
       <!-- TAB 1: BEDIENING & UITLEG -->
@@ -2629,6 +2793,8 @@
         tablePred: {},     // key: `${rowId}_${side}` -> valueId
         tableGraded: false,
         activeSideTab: "controls",
+        leftDrawer: null,  // null | 'map' | 'table'
+        rightDrawer: null, // null | 'controls' | 'quiz'
         currentStep: 1,
         completedSteps: new Set(),
         stepAnswers: {},   // answers for step 1 & step 3 checks
@@ -3232,8 +3398,11 @@
          5. OPDRACHTEN & QUIZ (Klas 3 HAVO/VWO)
          ===================================================================== */
       function updateQuizBadge() {
+        const txt = `${state.completedSteps.size}/4`;
         const badge = document.getElementById("quizProgressBadge");
-        if (badge) badge.textContent = `${state.completedSteps.size}/4`;
+        if (badge) badge.textContent = txt;
+        const dBadge = document.getElementById("btnDrawerQuizBadge");
+        if (dBadge) dBadge.textContent = txt;
       }
 
       function renderQuizStep() {
@@ -3328,8 +3497,8 @@
           document.getElementById("s2OpenPredict").addEventListener("click", () => {
             state.tableMode = "predict";
             state.tableGraded = false;
+            setLeftDrawer("table");
             renderComparisonTable();
-            document.getElementById("compTableBody").scrollIntoView({ behavior: "smooth", block: "center" });
           });
         } else if (state.currentStep === 3) {
           const a1 = state.stepAnswers.s3_fish;
@@ -3473,17 +3642,67 @@
       /* =====================================================================
          6. UI SYNCHRONISATIE (SCHUIFREGELAAR, READOUTS, TABBLADEN, MODES)
          ===================================================================== */
+      function setLeftDrawer(kind) {
+        state.leftDrawer = kind;
+        const showMap = kind === "map";
+        const showTable = kind === "table";
+        document.getElementById("drawerMap").hidden = !showMap;
+        document.getElementById("drawerTable").hidden = !showTable;
+        const btnMap = document.getElementById("btnDrawerMap");
+        const btnTable = document.getElementById("btnDrawerTable");
+        btnMap.classList.toggle("active", showMap);
+        btnMap.setAttribute("aria-expanded", String(showMap));
+        btnTable.classList.toggle("active", showTable);
+        btnTable.setAttribute("aria-expanded", String(showTable));
+        if (showMap) {
+          updateMapVisuals("i", state.t, state.showImpacts);
+        }
+        if (showTable) {
+          renderComparisonTable();
+        }
+      }
+
+      function setRightDrawer(kind) {
+        state.rightDrawer = kind;
+        const isOpen = kind === "controls" || kind === "quiz";
+        const isQuiz = kind === "quiz";
+        document.getElementById("sidebar").hidden = !isOpen;
+        document.body.classList.toggle("right-drawer-open", isOpen);
+
+        const btnCtrl = document.getElementById("btnDrawerControls");
+        const btnQuiz = document.getElementById("btnDrawerQuiz");
+        const btnTopQuiz = document.getElementById("btnTopQuiz");
+        btnCtrl.classList.toggle("active", kind === "controls");
+        btnCtrl.setAttribute("aria-expanded", String(kind === "controls"));
+        btnQuiz.classList.toggle("active", isQuiz);
+        btnQuiz.setAttribute("aria-expanded", String(isQuiz));
+        btnTopQuiz.classList.toggle("active", isQuiz);
+        btnTopQuiz.setAttribute("aria-pressed", String(isQuiz));
+
+        if (isOpen) {
+          setSideTab(kind);
+        }
+      }
+
       function setSideTab(tab) {
         state.activeSideTab = tab;
         const isQuiz = tab === "quiz";
+        if (state.rightDrawer !== null) {
+          state.rightDrawer = tab;
+          document.body.classList.add("right-drawer-open");
+          document.getElementById("btnDrawerControls").classList.toggle("active", !isQuiz);
+          document.getElementById("btnDrawerControls").setAttribute("aria-expanded", String(!isQuiz));
+          document.getElementById("btnDrawerQuiz").classList.toggle("active", isQuiz);
+          document.getElementById("btnDrawerQuiz").setAttribute("aria-expanded", String(isQuiz));
+        }
         document.getElementById("tabControls").classList.toggle("active", !isQuiz);
         document.getElementById("tabControls").setAttribute("aria-selected", String(!isQuiz));
         document.getElementById("tabQuiz").classList.toggle("active", isQuiz);
         document.getElementById("tabQuiz").setAttribute("aria-selected", String(isQuiz));
         document.getElementById("panelControls").hidden = isQuiz;
         document.getElementById("panelQuiz").hidden = !isQuiz;
-        document.getElementById("btnTopQuiz").classList.toggle("active", isQuiz);
-        document.getElementById("btnTopQuiz").setAttribute("aria-pressed", String(isQuiz));
+        document.getElementById("btnTopQuiz").classList.toggle("active", isQuiz && state.rightDrawer !== null);
+        document.getElementById("btnTopQuiz").setAttribute("aria-pressed", String(isQuiz && state.rightDrawer !== null));
         if (isQuiz) renderQuizStep();
       }
 
@@ -3577,12 +3796,12 @@
       };
 
       const camState = {
-        theta: 0.04,
-        phi: 0.36,
-        radius: 24.2,
+        theta: 0.03,
+        phi: 0.35,
+        radius: 20.4,
         tx: 0,
-        ty: 0.18,
-        tz: 0.15,
+        ty: 0.14,
+        tz: 0.12,
         target: null
       };
 
@@ -5030,7 +5249,7 @@
 
             visibleNodes.forEach((n) => {
               const fx = clamp(n.sx, n.w * 0.5 + 8, cw - n.w * 0.5 - 8);
-              const fy = clamp(n.sy, 40, ch - 52);
+              const fy = clamp(n.sy, 46, ch - 82);
               n.el.style.left = `${fx.toFixed(1)}px`;
               n.el.style.top = `${fy.toFixed(1)}px`;
             });
@@ -5065,8 +5284,26 @@
           updatePlayIcons();
         });
         document.getElementById("btnTopQuiz").addEventListener("click", () => {
-          setSideTab(state.activeSideTab === "quiz" ? "controls" : "quiz");
+          setRightDrawer(state.rightDrawer === "quiz" ? null : "quiz");
         });
+
+        // Uitklapknoppen onderaan
+        document.getElementById("btnDrawerMap").addEventListener("click", () => {
+          setLeftDrawer(state.leftDrawer === "map" ? null : "map");
+        });
+        document.getElementById("btnDrawerTable").addEventListener("click", () => {
+          setLeftDrawer(state.leftDrawer === "table" ? null : "table");
+        });
+        document.getElementById("btnCloseMapDrawer").addEventListener("click", () => setLeftDrawer(null));
+        document.getElementById("btnCloseTableDrawer").addEventListener("click", () => setLeftDrawer(null));
+
+        document.getElementById("btnDrawerControls").addEventListener("click", () => {
+          setRightDrawer(state.rightDrawer === "controls" ? null : "controls");
+        });
+        document.getElementById("btnDrawerQuiz").addEventListener("click", () => {
+          setRightDrawer(state.rightDrawer === "quiz" ? null : "quiz");
+        });
+        document.getElementById("btnCloseRightDrawer").addEventListener("click", () => setRightDrawer(null));
 
         // Play/pause & sliders
         const togglePlay = () => {
@@ -5239,13 +5476,22 @@
           });
         });
 
-        // Escape closes popovers & modals
+        // Escape closes modals/popovers first, otherwise open drawers
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
-            document.getElementById("mapModal").hidden = true;
-            document.getElementById("bgModal").hidden = true;
-            document.getElementById("popScaleNote").hidden = true;
-            document.getElementById("regionToast").hidden = true;
+            const modalMap = document.getElementById("mapModal");
+            const bgModal = document.getElementById("bgModal");
+            const popScale = document.getElementById("popScaleNote");
+            const toast = document.getElementById("regionToast");
+            if (!modalMap.hidden || !bgModal.hidden || !popScale.hidden || !toast.hidden) {
+              modalMap.hidden = true;
+              bgModal.hidden = true;
+              popScale.hidden = true;
+              toast.hidden = true;
+            } else {
+              setLeftDrawer(null);
+              setRightDrawer(null);
+            }
           }
         });
       }
