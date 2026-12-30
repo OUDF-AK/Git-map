@@ -152,28 +152,24 @@
     const b = this.terrain.bounds;
     const self = this;
 
-    function buildDividerLine(xPos) {
-      const pts = [];
-      const zStart = self.terrain.getWatershedZ(xPos, -1);
-      const zEnd = self.terrain.getWatershedZ(xPos, +1);
-      for (let i = 0; i <= 40; i++) {
-        const z = N.lerp(zStart, zEnd, i / 40);
-        const y = self.terrain.getElevationAt(xPos, z) + 0.65;
-        pts.push(new THREE.Vector3(xPos, y, z));
-      }
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const tubeGeom = new THREE.TubeGeometry(curve, 64, 0.38, 5, false);
-      const mat = new THREE.MeshBasicMaterial({
-        color: 0xfaf9f5,
+    // Alleen subtiele verticale scheidingsstreepjes op de voorste dwarsdoorsnede-wand
+    // (geen kunstmatige witte lijnen dwars door rivieren, bossen en dorpen).
+    function buildFrontEdgeTick(xPos) {
+      const topY = self.terrain.getElevationAt(xPos, b.Z_MAX, false);
+      const tickH = Math.max(2.0, topY - b.BASE_Y);
+      const tickGeom = new THREE.BoxGeometry(0.45, tickH, 0.45);
+      const tickMat = new THREE.MeshBasicMaterial({
+        color: 0xf6f3ea,
         transparent: true,
-        opacity: 0.72
+        opacity: 0.62
       });
-      const mesh = new THREE.Mesh(tubeGeom, mat);
-      self.zonesGroup.add(mesh);
+      const tick = new THREE.Mesh(tickGeom, tickMat);
+      tick.position.set(xPos, b.BASE_Y + tickH * 0.5, b.Z_MAX + 0.45);
+      self.zonesGroup.add(tick);
     }
 
-    buildDividerLine(b.X_BOVEN_END);
-    buildDividerLine(b.X_MIDDEN_END);
+    buildFrontEdgeTick(b.X_BOVEN_END);
+    buildFrontEdgeTick(b.X_MIDDEN_END);
 
     this.zoneStrips = {};
     const strips = [
@@ -185,14 +181,14 @@
     for (let i = 0; i < strips.length; i++) {
       const st = strips[i];
       const w = st.x1 - st.x0 - 0.8;
-      const geom = new THREE.BoxGeometry(w, 1.35, 0.55);
+      const geom = new THREE.BoxGeometry(w, 1.25, 0.45);
       const mat = new THREE.MeshBasicMaterial({
         color: st.color,
         transparent: true,
-        opacity: 0.92
+        opacity: 0.94
       });
       const mesh = new THREE.Mesh(geom, mat);
-      mesh.position.set((st.x0 + st.x1) * 0.5, b.BASE_Y - 1.7, b.Z_MAX + 2.35);
+      mesh.position.set((st.x0 + st.x1) * 0.5, b.BASE_Y - 1.6, b.Z_MAX + 0.55);
       this.zonesGroup.add(mesh);
       this.zoneStrips[st.key] = mesh;
     }

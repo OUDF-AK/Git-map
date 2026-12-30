@@ -228,10 +228,17 @@ html, body {
   border-color: var(--border-hairline);
 }
 
-.sec-pill.active {
-  color: var(--bg-paper-elevated);
+.sec-pill.active,
+.sec-pill.active:hover,
+.sec-pill.active:focus-visible {
+  color: #fcfaf5;
   background: var(--green-deep);
   border-color: var(--green-deep);
+}
+
+.sec-pill.active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 .sec-pill.active .sec-num {
@@ -271,16 +278,30 @@ html, body {
   border-color: var(--green-deep);
 }
 
-.icon-btn.active {
+.icon-btn.active,
+.icon-btn.active:hover,
+.icon-btn.active:focus-visible {
   background: var(--ink-ocean);
   border-color: var(--ink-ocean);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
 }
 
-.icon-btn.playing {
+.icon-btn.active:hover {
+  background: var(--ink-ocean-deep);
+  border-color: var(--ink-ocean-deep);
+}
+
+.icon-btn.playing,
+.icon-btn.playing:hover,
+.icon-btn.playing:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
+}
+
+.icon-btn.playing:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 .quiz-trigger-btn {
@@ -480,7 +501,7 @@ html, body {
 }
 
 .control-label {
-  font-size: 11.6px;
+  font-size: 11.4px;
   font-weight: 600;
   color: var(--ink-ocean);
 }
@@ -491,6 +512,8 @@ html, body {
   font-weight: 500;
   color: var(--green-deep);
   text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .profile-mini-wrap {
@@ -569,9 +592,15 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   color: var(--ink-ocean);
 }
 
-.tick-btn.active {
+.tick-btn.active,
+.tick-btn.active:hover,
+.tick-btn.active:focus-visible {
   background: var(--green-deep);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
+}
+
+.tick-btn.active:hover {
+  background: var(--green-hover);
 }
 
 .speed-row {
@@ -602,10 +631,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   border-color: var(--ink-ocean);
 }
 
-.seg-btn.active {
+.seg-btn.active,
+.seg-btn.active:hover,
+.seg-btn.active:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
+}
+
+.seg-btn.active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 /* Benedenloop Natuurlijk vs. Gekanaliseerd Switcher & Effects */
@@ -1326,10 +1362,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   border-color: var(--ink-ocean);
 }
 
-.glossary-level-btn.is-active {
+.glossary-level-btn.is-active,
+.glossary-level-btn.is-active:hover,
+.glossary-level-btn.is-active:focus-visible {
   background: var(--ink-ocean);
   border-color: var(--ink-ocean);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
+}
+
+.glossary-level-btn.is-active:hover {
+  background: var(--ink-ocean-deep);
+  border-color: var(--ink-ocean-deep);
 }
 
 .glossary-filters {
@@ -1355,10 +1398,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   color: var(--ink-ocean);
 }
 
-.glossary-filter-btn.is-active {
+.glossary-filter-btn.is-active,
+.glossary-filter-btn.is-active:hover,
+.glossary-filter-btn.is-active:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
+}
+
+.glossary-filter-btn.is-active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 .glossary-list {
@@ -1676,10 +1726,30 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   border-color: var(--border-hairline);
 }
 
-.cam-btn.active {
+.cam-btn.active,
+.cam-btn.active:hover,
+.cam-btn.active:focus-visible {
   background: var(--green-deep);
-  color: var(--bg-paper-elevated);
+  color: #fcfaf5;
   border-color: var(--green-deep);
+}
+
+.cam-btn.active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+
+#btn-bar-channelized.active,
+#btn-bar-channelized.active:hover,
+#btn-bar-channelized.active:focus-visible {
+  background: var(--sand-deep);
+  border-color: var(--sand-deep);
+  color: #fcfaf5;
+}
+
+#btn-bar-channelized.active:hover {
+  background: #92400e;
+  border-color: #92400e;
 }
 
 .cam-divider {
@@ -1883,10 +1953,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   color: var(--green-deep);
 }
 
-.lab-subtab-btn.is-active {
+.lab-subtab-btn.is-active,
+.lab-subtab-btn.is-active:hover,
+.lab-subtab-btn.is-active:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
   color: #fcfaf5;
+}
+
+.lab-subtab-btn.is-active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 .lab-stage-card {
@@ -2063,10 +2140,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   color: var(--green-deep);
 }
 
-.quiz-tab-btn.is-active {
+.quiz-tab-btn.is-active,
+.quiz-tab-btn.is-active:hover,
+.quiz-tab-btn.is-active:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
   color: #fcfaf5;
+}
+
+.quiz-tab-btn.is-active:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 /* Verval & Verhang interactive SVG hoogteprofiel */
@@ -2109,10 +2193,17 @@ input[type="range"].sim-slider::-webkit-slider-thumb:hover {
   border-color: var(--green-deep);
 }
 
-.calc-chip-btn.is-open {
+.calc-chip-btn.is-open,
+.calc-chip-btn.is-open:hover,
+.calc-chip-btn.is-open:focus-visible {
   background: var(--green-deep);
   border-color: var(--green-deep);
   color: #fcfaf5;
+}
+
+.calc-chip-btn.is-open:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
 }
 
 .calc-formula-box {

@@ -196,10 +196,10 @@
     const xNeckL = dm ? dm.xL : 11.0;
     const xNeckR = dm ? dm.xR : 41.0;
 
-    const cAlpine = new THREE.Color(0x4ea2c4);
-    const cMid = new THREE.Color(0x297499);
-    const cLow = new THREE.Color(0x2a6d82);
-    const cCanal = new THREE.Color(0x205d7a);
+    const cAlpine = new THREE.Color(0x3692ba);
+    const cMid = new THREE.Color(0x1c668d);
+    const cLow = new THREE.Color(0x1e607c);
+    const cCanal = new THREE.Color(0x174f6b);
 
     function colorAt(x, useCh) {
       const u = N.clamp((x - xStart) / (xEnd - xStart), 0, 1);
@@ -245,12 +245,12 @@
 
     this.riverMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.22,
-      metalness: 0.14,
+      roughness: 0.16,
+      metalness: 0.24,
       bumpMap: this.flowBump,
-      bumpScale: 0.18,
+      bumpScale: 0.20,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
       side: THREE.DoubleSide
     });
 
@@ -279,8 +279,8 @@
     const dm = this.terrain.dynamicMeander;
     if (!dm) return;
 
-    const cFlow = new THREE.Color(0x2a7699);
-    const cStill = new THREE.Color(0x296876);
+    const cFlow = new THREE.Color(0x1c668d);
+    const cStill = new THREE.Color(0x1e585f);
 
     // 1. Volle stromende Ω-lus (fase 0 -> 1)
     const loopSamples = [];
@@ -296,12 +296,12 @@
     }
     this.meanderLoopMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.22,
-      metalness: 0.14,
+      roughness: 0.16,
+      metalness: 0.24,
       bumpMap: this.flowBump,
-      bumpScale: 0.18,
+      bumpScale: 0.20,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
       side: THREE.DoubleSide
     });
     this.meanderLoopMesh = new THREE.Mesh(buildRibbonGeometry(loopSamples), this.meanderLoopMat);
@@ -320,10 +320,10 @@
     }
     this.meanderShortcutMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.22,
-      metalness: 0.14,
+      roughness: 0.16,
+      metalness: 0.24,
       bumpMap: this.flowBump,
-      bumpScale: 0.18,
+      bumpScale: 0.20,
       transparent: true,
       opacity: 0.0,
       side: THREE.DoubleSide
@@ -349,8 +349,8 @@
     }
     this.oxbowMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.16,
-      metalness: 0.18,
+      roughness: 0.14,
+      metalness: 0.22,
       transparent: true,
       opacity: 0.0,
       side: THREE.DoubleSide
@@ -393,53 +393,123 @@
 
     const grp = new THREE.Group();
     const drop = Math.max(3.6, wf.topY - wf.botY);
-    const ledgeW = 13.5;
 
-    // 1. Overhangende harde kalksteen-laag (bovenste laag)
     const hardRockMat = new THREE.MeshStandardMaterial({
-      color: 0xb7afa1,
-      roughness: 0.88,
+      color: 0xa8a194,
+      roughness: 0.89,
       flatShading: true
     });
-    const hardSlab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.75, ledgeW), hardRockMat);
-    hardSlab.position.set(wf.x - 2.2, wf.topY - 0.95, wf.z);
-    hardSlab.castShadow = true;
-    hardSlab.receiveShadow = true;
-    grp.add(hardSlab);
-
-    // 2. Zachter zandsteen eronder + donkere ondermijningsholte
+    const darkRockMat = new THREE.MeshStandardMaterial({
+      color: 0x8c8579,
+      roughness: 0.92,
+      flatShading: true
+    });
+    const mossyRockMat = new THREE.MeshStandardMaterial({
+      color: 0x5b6b50,
+      roughness: 0.93,
+      flatShading: true
+    });
     const softRockMat = new THREE.MeshStandardMaterial({
-      color: 0x9b7952,
-      roughness: 0.94,
+      color: 0x7d6143,
+      roughness: 0.95,
       flatShading: true
     });
-    const softBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, drop * 0.85, ledgeW * 0.96), softRockMat);
-    softBase.position.set(wf.x - 3.3, wf.botY + drop * 0.25, wf.z);
-    softBase.castShadow = true;
-    softBase.receiveShadow = true;
-    grp.add(softBase);
+    const wetCaveMat = new THREE.MeshStandardMaterial({
+      color: 0x2d2621,
+      roughness: 0.98,
+      flatShading: true
+    });
 
-    const caveMat = new THREE.MeshStandardMaterial({ color: 0x3b3129, roughness: 0.96 });
-    const cave = new THREE.Mesh(new THREE.BoxGeometry(2.2, drop * 0.58, ledgeW * 0.62), caveMat);
-    cave.position.set(wf.x - 0.85, wf.botY + drop * 0.28, wf.z);
-    grp.add(cave);
+    const rockGeom = new THREE.DodecahedronGeometry(1.0, 0);
+    const softGeom = new THREE.DodecahedronGeometry(1.0, 0);
+
+    function addRock(geom, mat, px, py, pz, sx, sy, sz, rx, ry, rz, cast) {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.set(px, py, pz);
+      m.scale.set(sx, sy, sz);
+      m.rotation.set(rx, ry, rz);
+      m.castShadow = cast !== false;
+      m.receiveShadow = true;
+      grp.add(m);
+      return m;
+    }
+
+    // 1. Natuurlijke getrapte kalksteen-rotsrichels & flanken (i.p.v. betonnen U-dam)
+    const ledgeRocks = [
+      { dx: -1.6, dy: -0.95, dz: -5.8, sx: 3.1, sy: 1.5, sz: 2.6, mat: hardRockMat },
+      { dx: -1.8, dy: -0.85, dz: -3.4, sx: 2.8, sy: 1.2, sz: 2.0, mat: darkRockMat },
+      { dx: -1.5, dy: -0.92, dz: -1.2, sx: 2.6, sy: 1.05, sz: 1.8, mat: hardRockMat },
+      { dx: -1.4, dy: -0.90, dz: 1.1, sx: 2.7, sy: 1.1, sz: 1.9, mat: darkRockMat },
+      { dx: -1.7, dy: -0.88, dz: 3.5, sx: 2.8, sy: 1.25, sz: 2.0, mat: hardRockMat },
+      { dx: -1.5, dy: -0.98, dz: 5.9, sx: 3.2, sy: 1.55, sz: 2.5, mat: hardRockMat },
+      // Middenrotsje net als de beroemde rots in de Rheinfall
+      { dx: 0.7, dy: -0.45, dz: -0.3, sx: 1.15, sy: 1.55, sz: 0.95, mat: darkRockMat },
+      // Bemosste oeverrotsen aan beide flanken
+      { dx: -2.4, dy: 0.35, dz: -6.8, sx: 2.9, sy: 1.75, sz: 2.6, mat: mossyRockMat },
+      { dx: -2.2, dy: 0.40, dz: 6.9, sx: 3.0, sy: 1.85, sz: 2.7, mat: mossyRockMat },
+      { dx: 0.4, dy: -drop * 0.55, dz: -5.6, sx: 2.6, sy: 1.8, sz: 2.2, mat: mossyRockMat },
+      { dx: 0.5, dy: -drop * 0.52, dz: 5.7, sx: 2.7, sy: 1.9, sz: 2.3, mat: mossyRockMat },
+      { dx: 2.2, dy: -drop * 0.72, dz: -5.2, sx: 2.1, sy: 1.35, sz: 1.9, mat: darkRockMat },
+      { dx: 2.4, dy: -drop * 0.70, dz: 5.1, sx: 2.2, sy: 1.4, sz: 2.0, mat: darkRockMat }
+    ];
+    for (let i = 0; i < ledgeRocks.length; i++) {
+      const r = ledgeRocks[i];
+      addRock(
+        rockGeom,
+        r.mat,
+        wf.x + r.dx,
+        wf.topY + r.dy,
+        wf.z + r.dz,
+        r.sx,
+        r.sy,
+        r.sz,
+        i * 0.37,
+        i * 1.13,
+        (i % 3) * 0.22
+      );
+    }
+
+    // 2. Terugliggende zachte zandsteen-laag & donkere natte ondermijningsholte
+    const softClusters = [
+      { dx: -2.8, dz: -3.2, sx: 2.6, sy: drop * 0.48, sz: 2.8 },
+      { dx: -2.9, dz: 0.0, sx: 2.7, sy: drop * 0.52, sz: 3.1 },
+      { dx: -2.7, dz: 3.2, sx: 2.6, sy: drop * 0.46, sz: 2.7 }
+    ];
+    for (let i = 0; i < softClusters.length; i++) {
+      const s = softClusters[i];
+      addRock(
+        softGeom,
+        softRockMat,
+        wf.x + s.dx,
+        wf.botY + drop * 0.30,
+        wf.z + s.dz,
+        s.sx,
+        s.sy,
+        s.sz,
+        0.2 + i * 0.4,
+        i * 0.9,
+        0.15
+      );
+    }
+    addRock(rockGeom, wetCaveMat, wf.x - 1.1, wf.botY + drop * 0.28, wf.z - 1.6, 1.5, drop * 0.32, 2.2, 0.1, 0.4, 0.0, false);
+    addRock(rockGeom, wetCaveMat, wf.x - 1.1, wf.botY + drop * 0.28, wf.z + 1.6, 1.5, drop * 0.32, 2.2, 0.2, 1.2, 0.0, false);
 
     // 3. Gebogen waterval-gordijn (parabolische boog van rand tot kolkgat)
-    const segU = 12;
+    const segU = 14;
     const segV = 12;
     const positions = [];
     const uvs = [];
     const indices = [];
-    const sheetHalfW = 3.5;
+    const sheetHalfW = 3.6;
 
     for (let iv = 0; iv <= segV; iv++) {
-      const v = iv / segV; // 0 = bovenrand, 1 = onder in kolkgat
-      const wx = wf.x + 0.1 + Math.pow(v, 0.72) * 2.55;
-      const wy = N.lerp(wf.topY + 0.08, wf.botY - 0.25, v * v * 0.7 + v * 0.3);
+      const v = iv / segV;
+      const wx = wf.x + 0.1 + Math.pow(v, 0.72) * 2.65;
+      const wy = N.lerp(wf.topY + 0.08, wf.botY - 0.25, v * v * 0.68 + v * 0.32);
       for (let iu = 0; iu <= segU; iu++) {
         const u = iu / segU;
         const wz = wf.z + (u - 0.5) * sheetHalfW * 2.0;
-        const ripple = Math.sin(u * Math.PI * 5.0) * 0.14 * v;
+        const ripple = Math.sin(u * Math.PI * 5.5) * 0.22 * v + Math.cos(u * Math.PI * 3.0) * 0.16;
         positions.push(wx + ripple, wy, wz);
         uvs.push(u, 1.0 - v);
       }
@@ -464,8 +534,8 @@
 
     const sheetMat = new THREE.MeshStandardMaterial({
       map: this.cascadeTex,
-      roughness: 0.20,
-      metalness: 0.08,
+      roughness: 0.18,
+      metalness: 0.12,
       transparent: true,
       opacity: 0.94,
       side: THREE.DoubleSide
@@ -473,8 +543,28 @@
     this.waterfallSheet = new THREE.Mesh(sheetGeom, sheetMat);
     grp.add(this.waterfallSheet);
 
-    // 4. Schuimende kolkgat-ring op het wateroppervlak onderaan
-    const foamGeom = new THREE.RingGeometry(1.1, 4.4, 24);
+    // 4. Organische schuimkopjes op de valrand (i.p.v. een rechte witte balk)
+    const crestFoamMat = new THREE.MeshBasicMaterial({
+      color: 0xf4fcff,
+      transparent: true,
+      opacity: 0.86
+    });
+    const puffGeom = new THREE.IcosahedronGeometry(0.55, 0);
+    for (let i = 0; i < 11; i++) {
+      const f = i / 10;
+      const puff = new THREE.Mesh(puffGeom, crestFoamMat);
+      puff.position.set(
+        wf.x + 0.15 + Math.sin(i * 1.9) * 0.18,
+        wf.topY + 0.08 + (i % 2) * 0.06,
+        wf.z + (f - 0.5) * sheetHalfW * 1.92
+      );
+      puff.scale.set(0.85 + (i % 3) * 0.25, 0.36, 1.05 + (i % 2) * 0.32);
+      puff.rotation.set(i * 0.5, i * 1.1, 0);
+      grp.add(puff);
+    }
+
+    // 5. Dubbele pulserende schuimring in het kolkgat
+    const foamGeom = new THREE.RingGeometry(0.9, 4.3, 28);
     foamGeom.rotateX(-Math.PI / 2);
     const foamMat = new THREE.MeshBasicMaterial({
       color: 0xeefaff,
@@ -486,31 +576,68 @@
     this.waterfallFoamRing.position.set(wf.poolX + 0.15, wf.botY + 0.16, wf.z);
     grp.add(this.waterfallFoamRing);
 
-    // Schuimkop-balk op de valrand
-    const lipFoam = new THREE.Mesh(
-      new THREE.BoxGeometry(0.85, 0.28, sheetHalfW * 1.98),
-      new THREE.MeshBasicMaterial({ color: 0xf4fcff, transparent: true, opacity: 0.85 })
-    );
-    lipFoam.position.set(wf.x + 0.2, wf.topY + 0.12, wf.z);
-    grp.add(lipFoam);
+    const outerFoamGeom = new THREE.RingGeometry(2.6, 5.2, 28);
+    outerFoamGeom.rotateX(-Math.PI / 2);
+    const outerFoamMat = new THREE.MeshBasicMaterial({
+      color: 0xdff4fc,
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false
+    });
+    this.waterfallFoamOuter = new THREE.Mesh(outerFoamGeom, outerFoamMat);
+    this.waterfallFoamOuter.position.set(wf.poolX + 0.35, wf.botY + 0.13, wf.z);
+    grp.add(this.waterfallFoamOuter);
 
-    // 5. Afgevallen rotsblokken in het kolkgat (door instorting van de overhang!)
-    const blockGeom = new THREE.DodecahedronGeometry(0.75, 0);
+    // 6. Zachte opstijgende nevelwolkjes (sprites) in het kolkgat
+    this.waterfallMist = [];
+    if (this.textures && this.textures.softParticle) {
+      for (let i = 0; i < 6; i++) {
+        const spMat = new THREE.SpriteMaterial({
+          map: this.textures.softParticle,
+          color: 0xf4fbff,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(spMat);
+        const baseZ = wf.z + ((i / 5) - 0.5) * 6.2;
+        const baseY = wf.botY + 1.0 + (i % 3) * 0.6;
+        sp.position.set(wf.poolX + 0.15 + (i % 2) * 0.65, baseY, baseZ);
+        const baseScale = 3.2 + (i % 3) * 0.9;
+        sp.scale.set(baseScale, baseScale * 0.8, 1);
+        grp.add(sp);
+        this.waterfallMist.push({
+          sprite: sp,
+          baseY: baseY,
+          baseScale: baseScale,
+          phase: i * 1.15
+        });
+      }
+    }
+
+    // 7. Afgevallen rotsblokken in het kolkgat (door instorting van de overhang!)
     const blockCoords = [
-      { dx: -1.1, dz: -2.2, sc: 0.95 },
-      { dx: -0.4, dz: 1.9, sc: 1.1 },
-      { dx: 1.6, dz: -2.8, sc: 0.75 },
-      { dx: 1.4, dz: 2.9, sc: 0.8 },
-      { dx: -0.8, dz: 0.3, sc: 0.7 }
+      { dx: -1.1, dz: -2.5, sc: 0.95 },
+      { dx: -0.3, dz: 2.1, sc: 1.1 },
+      { dx: 1.7, dz: -3.1, sc: 0.78 },
+      { dx: 1.5, dz: 3.1, sc: 0.85 },
+      { dx: -0.9, dz: 0.4, sc: 0.72 }
     ];
     for (let i = 0; i < blockCoords.length; i++) {
       const bc = blockCoords[i];
-      const rock = new THREE.Mesh(blockGeom, hardRockMat);
-      rock.position.set(wf.poolX + bc.dx, wf.botY - 0.1, wf.z + bc.dz);
-      rock.scale.set(bc.sc * 1.25, bc.sc * 0.7, bc.sc);
-      rock.rotation.set(i * 0.9, i * 1.4, 0.3);
-      rock.castShadow = true;
-      grp.add(rock);
+      addRock(
+        rockGeom,
+        i % 2 === 0 ? hardRockMat : darkRockMat,
+        wf.poolX + bc.dx,
+        wf.botY - 0.08,
+        wf.z + bc.dz,
+        bc.sc * 1.25,
+        bc.sc * 0.72,
+        bc.sc,
+        i * 0.9,
+        i * 1.4,
+        0.3
+      );
     }
 
     this.waterfallGroup = grp;
@@ -586,9 +713,9 @@
 
     const pos = topGeom.attributes.position;
     const cols = new Float32Array(pos.count * 3);
-    const cShallow = new THREE.Color(0x458b99);
-    const cDeep = new THREE.Color(0x16445f);
-    const cSilt = new THREE.Color(0x7c8e7c);
+    const cShallow = new THREE.Color(0x337b91);
+    const cDeep = new THREE.Color(0x103a57);
+    const cSilt = new THREE.Color(0x748978);
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -609,12 +736,12 @@
 
     const seaMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.18,
-      metalness: 0.16,
+      roughness: 0.15,
+      metalness: 0.24,
       bumpMap: this.seaBump,
       bumpScale: 0.14,
       transparent: true,
-      opacity: 0.84
+      opacity: 0.86
     });
 
     this.seaSurface = new THREE.Mesh(topGeom, seaMat);
@@ -719,8 +846,8 @@
     const colors = [];
     const indices = [];
 
-    const cDeep = new THREE.Color(0x1f6e94);
-    const cShallow = new THREE.Color(0x46a2c2);
+    const cDeep = new THREE.Color(0x165e85);
+    const cShallow = new THREE.Color(0x3795bb);
     colors.push(cDeep.r, cDeep.g, cDeep.b);
 
     const tmp = new THREE.Color();
@@ -762,12 +889,12 @@
 
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.16,
-      metalness: 0.18,
+      roughness: 0.14,
+      metalness: 0.24,
       bumpMap: this.flowBump,
       bumpScale: 0.08,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
       side: THREE.DoubleSide
     });
 
@@ -780,20 +907,22 @@
   RhineWaterSystem.prototype._buildIjsselmeer = function () {
     const lk = this.terrain.ijsselmeer;
     if (!lk || !this.deltaGroup) return;
-    const geom = new THREE.CircleGeometry(1, 32);
+    const geom = new THREE.CircleGeometry(1, 36);
     geom.rotateX(-Math.PI / 2);
     const pos = geom.attributes.position;
     const cols = new Float32Array(pos.count * 3);
-    const cDeep = new THREE.Color(0x266d87);
-    const cShallow = new THREE.Color(0x3b869e);
+    const cDeep = new THREE.Color(0x1e617d);
+    const cShallow = new THREE.Color(0x317b96);
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
       const lx = pos.getX(i);
       const lz = pos.getZ(i);
       const r = Math.min(1, Math.hypot(lx, lz));
-      pos.setX(i, lx * lk.rx);
-      pos.setZ(i, lz * lk.rz);
+      const ang = Math.atan2(lz, lx);
+      const coastWobble = r > 0.01 ? 1.0 + 0.12 * Math.sin(ang * 3.0) + 0.08 * Math.cos(ang * 5.0) : 1.0;
+      pos.setX(i, lx * lk.rx * coastWobble);
+      pos.setZ(i, lz * lk.rz * coastWobble);
       tmp.copy(cDeep).lerp(cShallow, Math.pow(r, 1.3));
       cols[i * 3] = tmp.r;
       cols[i * 3 + 1] = tmp.g;
@@ -804,12 +933,12 @@
 
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.19,
-      metalness: 0.15,
+      roughness: 0.16,
+      metalness: 0.22,
       bumpMap: this.seaBump,
       bumpScale: 0.09,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.90,
       side: THREE.DoubleSide
     });
 
@@ -899,6 +1028,21 @@
       const s = 1.0 + Math.sin(this.time * 4.5) * 0.08;
       this.waterfallFoamRing.scale.set(s, s, 1);
       this.waterfallFoamRing.rotation.z += dt * 0.4;
+    }
+    if (this.waterfallFoamOuter) {
+      const so = 1.0 + Math.cos(this.time * 3.1) * 0.10;
+      this.waterfallFoamOuter.scale.set(so, so, 1);
+      this.waterfallFoamOuter.rotation.z -= dt * 0.25;
+    }
+    if (this.waterfallMist) {
+      for (let i = 0; i < this.waterfallMist.length; i++) {
+        const ms = this.waterfallMist[i];
+        const wave = Math.sin(this.time * 1.45 + ms.phase);
+        ms.sprite.position.y = ms.baseY + (wave * 0.5 + 0.5) * 1.15;
+        const sc = ms.baseScale * (0.92 + 0.18 * (wave * 0.5 + 0.5));
+        ms.sprite.scale.set(sc, sc * 0.82, 1);
+        ms.sprite.material.opacity = 0.24 + 0.14 * (0.5 - wave * 0.5);
+      }
     }
 
     // Seizoensafhankelijk waterpeil in de benedenloop

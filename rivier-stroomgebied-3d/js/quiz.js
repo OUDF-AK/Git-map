@@ -539,10 +539,10 @@
   // =========================================================================
   function buildProfileSvg(fromId, toId) {
     const W = 640;
-    const H = 220;
+    const H = 232;
     const padL = 56;
     const padR = 26;
-    const padT = 26;
+    const padT = 34;
     const padB = 38;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -576,7 +576,7 @@
 
     // X-ticks
     let xTicksHtml = '';
-    [0, 380, 900, 1233].forEach(function (km) {
+    [0, 380, 600, 900, 1233].forEach(function (km) {
       const x = xOf(km).toFixed(1);
       xTicksHtml +=
         '<line x1="' + x + '" y1="' + (padT + plotH) + '" x2="' + x + '" y2="' + (padT + plotH + 5) + '" stroke="rgba(22,39,34,0.35)" stroke-width="1" />' +
@@ -624,8 +624,8 @@
       let tx = cx;
       let ty = cy - 11;
       let anchor = 'middle';
-      if (p.id === 'bron') { tx = cx + 6; ty = cy - 9; anchor = 'start'; }
-      else if (p.id === 'chur') { tx = cx + 8; ty = cy - 11; anchor = 'start'; }
+      if (p.id === 'bron') { tx = cx + 8; ty = cy + 3; anchor = 'start'; }
+      else if (p.id === 'chur') { tx = cx + 10; ty = cy - 6; anchor = 'start'; }
       else if (p.id === 'bazel') { tx = cx; ty = cy - 13; anchor = 'middle'; }
       else if (p.id === 'bonn') { tx = cx - 4; ty = cy - 14; anchor = 'middle'; }
       else if (p.id === 'lobith') { tx = cx + 4; ty = cy - 30; anchor = 'middle'; }
@@ -660,10 +660,10 @@
         '<rect x="' + padL + '" y="' + padT + '" width="' + (xBovenEnd - padL).toFixed(1) + '" height="' + plotH + '" fill="rgba(46,100,133,0.09)" />' +
         '<rect x="' + xBovenEnd.toFixed(1) + '" y="' + padT + '" width="' + (xMiddenEnd - xBovenEnd).toFixed(1) + '" height="' + plotH + '" fill="rgba(31,69,57,0.08)" />' +
         '<rect x="' + xMiddenEnd.toFixed(1) + '" y="' + padT + '" width="' + (xEnd - xMiddenEnd).toFixed(1) + '" height="' + plotH + '" fill="rgba(217,119,6,0.09)" />' +
-        // Zone-koppen
-        '<text x="' + ((padL + xBovenEnd) * 0.5).toFixed(1) + '" y="' + (padT + 12) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="500" fill="#2e6485">BOVENLOOP</text>' +
-        '<text x="' + ((xBovenEnd + xMiddenEnd) * 0.5).toFixed(1) + '" y="' + (padT + 12) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="500" fill="#1f4539">MIDDENLOOP</text>' +
-        '<text x="' + ((xMiddenEnd + xEnd) * 0.5).toFixed(1) + '" y="' + (padT + 12) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="500" fill="#b45309">BENEDENLOOP</text>' +
+        // Zone-koppen (boven de bovenrand van de grafiek zodat ze nooit met labels botsen)
+        '<text x="' + ((padL + xBovenEnd) * 0.5).toFixed(1) + '" y="' + (padT - 11) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="500" fill="#2e6485">BOVENLOOP</text>' +
+        '<text x="' + ((xBovenEnd + xMiddenEnd) * 0.5).toFixed(1) + '" y="' + (padT - 11) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="500" fill="#1f4539">MIDDENLOOP</text>' +
+        '<text x="' + ((xMiddenEnd + xEnd) * 0.5).toFixed(1) + '" y="' + (padT - 11) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="500" fill="#b45309">BENEDENLOOP</text>' +
         // Scheidingslijnen
         '<line x1="' + xBovenEnd.toFixed(1) + '" y1="' + padT + '" x2="' + xBovenEnd.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="rgba(22,39,34,0.22)" stroke-dasharray="3 3" />' +
         '<line x1="' + xMiddenEnd.toFixed(1) + '" y1="' + padT + '" x2="' + xMiddenEnd.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="rgba(22,39,34,0.22)" stroke-dasharray="3 3" />' +
@@ -1330,7 +1330,7 @@
       labelsHtml +=
         '<line x1="' + cx + '" y1="' + (topY - 15).toFixed(1) + '" x2="' + cx + '" y2="' + (topY + 23).toFixed(1) + '" stroke="#162521" stroke-width="1.5" stroke-dasharray="3.5 2.5" />' +
         '<text x="' + cx + '" y="' + (topY - 21).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#92400e">A · buitenbocht (erosie)</text>' +
-        '<text x="' + cx + '" y="' + (topY + 34).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" font-weight="700" fill="#7a5b00">B · binnenbocht (sedimentatie)</text>';
+        '<text x="' + cx + '" y="' + (topY + 41).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" font-weight="700" fill="#7a5b00" paint-order="stroke" stroke="#e5eccb" stroke-width="3.2" stroke-linejoin="round">B · binnenbocht (sedimentatie)</text>';
       if (g >= 0.66) {
         labelsHtml +=
           '<line x1="' + (xL + 10).toFixed(1) + '" y1="145" x2="' + (xR - 10).toFixed(1) + '" y2="145" stroke="#991b1b" stroke-width="1.6" />' +
@@ -1427,11 +1427,11 @@
     const badgeText = diff > 12 ? '#991b1b' : (diff < -12 ? '#92400e' : '#1f4539');
 
     return (
-      '<svg class="lab-svg" viewBox="0 0 640 196" role="img" aria-label="Rivierbalans tussen waterenergie en sedimentaanvoer">' +
-        '<rect x="0" y="0" width="640" height="196" rx="8" fill="#f7f4ec" />' +
+      '<svg class="lab-svg" viewBox="0 0 640 228" role="img" aria-label="Rivierbalans tussen waterenergie en sedimentaanvoer">' +
+        '<rect x="0" y="0" width="640" height="228" rx="8" fill="#f7f4ec" />' +
         // Voetstuk & draaipunt
-        '<polygon points="320,96 292,162 348,162" fill="#374a44" />' +
-        '<rect x="256" y="162" width="128" height="12" rx="4" fill="#1f4539" />' +
+        '<polygon points="320,96 292,172 348,172" fill="#374a44" />' +
+        '<rect x="256" y="172" width="128" height="12" rx="4" fill="#1f4539" />' +
         // Statusbadge bovenin
         '<rect x="195" y="10" width="250" height="24" rx="12" fill="' + badgeFill + '" stroke="' + badgeStroke + '" stroke-width="1.4" />' +
         '<text x="320" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.2" font-weight="500" fill="' + badgeText + '">' + beamState + '</text>' +
@@ -1439,16 +1439,16 @@
         '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + ry.toFixed(1) + '" stroke="#162521" stroke-width="7" stroke-linecap="round" />' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#d97706" stroke="#fcfaf5" stroke-width="2" />' +
         // Linkerschaal: Waterenergie (Afvoer x Verhang)
-        '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (ly + 30).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
-        '<rect x="' + (lx - 66).toFixed(1) + '" y="' + (ly + 30).toFixed(1) + '" width="132" height="36" rx="7" fill="' + leftColor + '" />' +
-        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 45).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Waterenergie</text>' +
-        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 59).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#e0f2fe">afvoer × verhang = ' + Math.round(energyScore) + '</text>' +
+        '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (ly + 24).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
+        '<rect x="' + (lx - 66).toFixed(1) + '" y="' + (ly + 24).toFixed(1) + '" width="132" height="36" rx="7" fill="' + leftColor + '" />' +
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 39).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Waterenergie</text>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 53).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#e0f2fe">afvoer × verhang = ' + Math.round(energyScore) + '</text>' +
         // Rechterschaal: Sedimentlading (Sediment x Korrelgrootte)
-        '<line x1="' + rx.toFixed(1) + '" y1="' + ry.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + (ry + 30).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
-        '<rect x="' + (rx - 66).toFixed(1) + '" y="' + (ry + 30).toFixed(1) + '" width="132" height="36" rx="7" fill="' + rightColor + '" />' +
-        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 45).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Sedimentlading</text>' +
-        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 59).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#fef3e2">aanvoer × grootte = ' + Math.round(loadScore) + '</text>' +
-        '<text x="320" y="188" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" fill="#485c56">Geïnspireerd op Lane’s Balance (Practical Engineering): een rivier zoekt steeds opnieuw evenwicht</text>' +
+        '<line x1="' + rx.toFixed(1) + '" y1="' + ry.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + (ry + 24).toFixed(1) + '" stroke="#485c56" stroke-width="2" />' +
+        '<rect x="' + (rx - 66).toFixed(1) + '" y="' + (ry + 24).toFixed(1) + '" width="132" height="36" rx="7" fill="' + rightColor + '" />' +
+        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 39).toFixed(1) + '" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.4" font-weight="700" fill="#ffffff">Sedimentlading</text>' +
+        '<text x="' + rx.toFixed(1) + '" y="' + (ry + 53).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#fef3e2">aanvoer × grootte = ' + Math.round(loadScore) + '</text>' +
+        '<text x="320" y="217" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.8" fill="#485c56">Geïnspireerd op Lane’s Balance (Practical Engineering): een rivier zoekt steeds opnieuw evenwicht</text>' +
       '</svg>'
     );
   }
