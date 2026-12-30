@@ -96,6 +96,13 @@ body.geo-draw-active #zone-banners-layer {
   color: #fcfaf5;
 }
 
+.geo-draw-tool-btn.is-active:hover,
+.geo-draw-tool-btn.is-active:focus-visible {
+  background: #16332a;
+  border-color: #16332a;
+  color: #fcfaf5;
+}
+
 .geo-draw-tool-btn:disabled {
   opacity: 0.4;
   cursor: default;

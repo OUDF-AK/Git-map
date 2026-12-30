@@ -140,7 +140,7 @@
       summary: 'De Rijn is een gemengde rivier: in de winter zorgt regenwater voor hoge afvoer, terwijl in de zomer Alpiene sneeuw- en gletsjersmelt de rivier voedt.',
       detail: 'Verplaats de seizoensschuif hieronder om te zien hoe de Rijn verandert door het jaar heen. In de winter ligt de sneeuwgrens laag in de Alpen en zorgen regenbuien in Duitsland voor volle uiterwaarden. In de zomer trekt de sneeuw terug en houdt smeltwater het waterpeil op peil voor scheepvaart en drinkwater.',
       points: [
-        'Winter / voorjaar: veel regen en lagere verdamping in het heuvelland -> hoogwater in de uiterwaarden.',
+        'Winter / voorjaar: veel regen en lagere verdamping in het heuvelland → hoogwater in de uiterwaarden.',
         'Zomer: minder neerslag in het laagland, maar extra smeltwater uit de Alpen voorkomt droogvallen.',
         'Gemiddelde afvoer bij Lobith: ca. 2.200 m³/s (piek bij extreem hoogwater > 12.000 m³/s).'
       ],
@@ -188,7 +188,7 @@
       title: 'Puinwaaier',
       zone: 'bovenloop',
       sectionIdx: 1,
-      locationLabel: 'Overgang Alpen -> Voorland',
+      locationLabel: 'Overgang Alpen → Voorland',
       explanation: 'Aan de voet van het gebergte neemt het verhang abrupt af, waardoor grof grind en keien waaiervormig bezinken.',
       detail: 'Zodra de snelstromende bergrivier een breder, vlakker dal bereikt, verliest het water transportkracht. Het zwaarste gesteente blijft als eerste liggen.',
       termKey: 'Puinwaaier',
@@ -304,9 +304,21 @@
       sectionIdx: 4,
       locationLabel: 'Noordzee · Kustzone',
       explanation: 'Het allerfijnste slib zweeft het verst mee en bezinkt pas op de ondiepe bodem van de Noordzee.',
-      detail: 'Zo zie je langs de hele rivier een perfecte sortering van groot naar klein: keien in de Alpen -> grind/zand in Duitsland -> klei en slib bij de Noordzee.',
+      detail: 'Zo zie je langs de hele rivier een perfecte sortering van groot naar klein: keien in de Alpen → grind/zand in Duitsland → klei en slib bij de Noordzee.',
       termKey: 'Sedimentatie (afzetting)',
       camera: { azimuth: 0.78, elevation: 0.40, distance: 112, target: { x: 222, y: 1.5, z: 0 } }
+    },
+    {
+      id: 'ijsselmeer',
+      title: 'IJsselmeer',
+      zone: 'benedenloop',
+      mode: 'natural',
+      sectionIdx: 3,
+      locationLabel: 'Noordelijke delta · Voormalige Zuiderzee',
+      explanation: 'De IJssel voert een deel van het Rijnwater noordwaarts naar het IJsselmeer, een grote afgesloten binnenzee achter de Afsluitdijk.',
+      detail: 'Dit zoetwatermeer fungeert als belangrijke zoetwaterbuffer voor Nederland in droge zomers.',
+      termKey: 'Benedenloop',
+      camera: { azimuth: 0.44, elevation: 0.50, distance: 96, target: { x: 194, y: 2.0, z: -58 } }
     },
     // Gekanaliseerde benedenloop hotspots (alleen zichtbaar in Gekanaliseerd-modus)
     {
@@ -364,10 +376,10 @@
     overzicht: {
       label: 'Overzicht',
       hint: 'Volledig 3D-stroomgebied van Alpen tot Noordzee (1)',
-      azimuth: 0.16,
+      azimuth: 0.14,
       elevation: 0.56,
-      distance: 495,
-      target: { x: -16, y: 8, z: 4 }
+      distance: 525,
+      target: { x: -44, y: 8, z: 6 }
     },
     bovenloop: {
       label: 'Bovenloop',

@@ -168,8 +168,57 @@
     renderer.toneMappingExposure = 1.04;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xebe7dc); // Warm gebroken-wit atlassfeer zoals riviersystemen-maquette
-    scene.fog = new THREE.FogExp2(0xebe7dc, 0.00085);
+    scene.background = new THREE.Color(0xdce8f2);
+    scene.fog = new THREE.FogExp2(0xe6ecf0, 0.00058);
+
+    // Subtiele museale buitenlucht-skybox (zacht lichtblauw boven -> warme horizonnevel)
+    (function buildSkyDome() {
+      const c = document.createElement('canvas');
+      c.width = 16;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#b7d4ea');
+      g.addColorStop(0.32, '#dce8f2');
+      g.addColorStop(0.50, '#efeae0');
+      g.addColorStop(0.62, '#e6e0d4');
+      g.addColorStop(1.0, '#ddd6c8');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 16, 256);
+      const skyTex = new THREE.CanvasTexture(c);
+      skyTex.encoding = THREE.sRGBEncoding;
+
+      const domeGeom = new THREE.SphereGeometry(1200, 32, 20);
+      const domeMat = new THREE.MeshBasicMaterial({
+        map: skyTex,
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false
+      });
+      const skyDome = new THREE.Mesh(domeGeom, domeMat);
+      scene.add(skyDome);
+
+      // Lichtgewicht PMREM-omgeving voor natuurlijke luchtreflecties op water en gletsjerijs
+      if (THREE.PMREMGenerator) {
+        try {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          pmrem.compileEquirectangularShader();
+          const envScene = new THREE.Scene();
+          const envDome = new THREE.Mesh(
+            new THREE.SphereGeometry(40, 16, 12),
+            new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide })
+          );
+          envScene.add(envDome);
+          const envRT = pmrem.fromScene(envScene, 0.04);
+          scene.environment = envRT.texture;
+          envDome.geometry.dispose();
+          envDome.material.dispose();
+          pmrem.dispose();
+        } catch (err) {
+          console.warn('PMREM environment overgeslagen:', err);
+        }
+      }
+    })();
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 2000);
 
@@ -232,12 +281,29 @@
       }
     };
 
+    function updateControlsHint() {
+      if (!dom.controlsHintText) return;
+      if (document.body.classList.contains('geo-draw-active')) {
+        dom.controlsHintText.textContent =
+          'Tekenmodus actief • Sleep om op het 3D-model te tekenen • Klik op Klaar of druk op T om te stoppen';
+      } else if (camCtrl.flyMode) {
+        dom.controlsHintText.textContent =
+          'Vliegmodus actief • Sleep om rond te kijken • WASD/Pijltjes om te vliegen • Q/E voor hoogte';
+      } else {
+        dom.controlsHintText.textContent =
+          'Sleep om te draaien • Scroll om te zoomen • Rechtermuisknop om te pannen • WASD om te vliegen';
+      }
+    }
+
     camCtrl.onFlyModeChange = function (isFly) {
       dom.btnFlyMode.classList.toggle('active', isFly);
-      dom.controlsHintText.textContent = isFly
-        ? 'Vliegmodus actief • Sleep om rond te kijken • WASD/Pijltjes om te vliegen • Q/E voor hoogte'
-        : 'Sleep om te draaien • Scroll om te zoomen • Rechtermuisknop om te pannen • WASD om te vliegen';
+      updateControlsHint();
     };
+
+    if (window.MutationObserver) {
+      const bodyClassObs = new MutationObserver(updateControlsHint);
+      bodyClassObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
 
     if (window.GeoDraw3D) {
       window.GeoDraw3D.create({
@@ -365,6 +431,7 @@
       }
       if (dom.btnBarChannelized) {
         dom.btnBarChannelized.classList.toggle('active', next);
+        dom.btnBarChannelized.setAttribute('aria-pressed', String(next));
       }
       if (dom.channelEffectsCard) {
         dom.channelEffectsCard.classList.toggle('hidden', !next);

@@ -33,22 +33,22 @@
     const t = this.terrain;
     if (id === 'brongebied') {
       const x = -192;
-      const z = t.getMainRiverZ(x, false) - 2;
-      outVec.set(x, t.getElevationAt(x, z, false) + 5.5, z);
+      const z = t.getMainRiverZ(x, false) - 5;
+      outVec.set(x, t.getElevationAt(x, z, false) + 6.5, z);
     } else if (id === 'vdal') {
       const x = -158;
-      const z = t.getMainRiverZ(x, false);
-      outVec.set(x, t.getRiverWaterY(x, false) + 6.0, z);
+      const z = t.getMainRiverZ(x, false) + 5;
+      outVec.set(x, t.getRiverWaterY(x, false) + 4.8, z);
     } else if (id === 'puinwaaier') {
       const x = -132;
-      const z = t.getMainRiverZ(x, false) + 6;
-      outVec.set(x, t.getElevationAt(x, z, false) + 3.8, z);
+      const z = t.getMainRiverZ(x, false) + 10;
+      outVec.set(x, t.getElevationAt(x, z, false) + 3.6, z);
     } else if (id === 'bodensee') {
       const lk = t.bodensee;
-      outVec.set(lk.cx, lk.waterY + 4.4, lk.cz);
+      outVec.set(lk.cx, lk.waterY + 4.8, lk.cz - 3);
     } else if (id === 'waterval') {
       const wf = t.waterfall;
-      outVec.set(wf.x, wf.topY + 5.2, wf.z);
+      outVec.set(wf.x, wf.topY + 4.4, wf.z + 5);
     } else if (id === 'zijrivier-moezel') {
       const x = -56;
       const z = -58;
@@ -81,6 +81,9 @@
       const x = 226;
       const z = 12;
       outVec.set(x, 2.2, z);
+    } else if (id === 'ijsselmeer') {
+      const lk = t.ijsselmeer;
+      outVec.set(lk.cx, lk.waterY + 3.6, lk.cz);
     } else if (id === 'kanalisatie-geul') {
       const x = 148;
       outVec.set(x, t.getRiverWaterY(x, true) + 4.8, 2.0);

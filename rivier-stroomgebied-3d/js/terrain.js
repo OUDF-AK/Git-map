@@ -366,8 +366,8 @@
     this.bodensee = {
       cx: -116.0,
       cz: self.getMainRiverZ(-116.0, false) - 4.0,
-      rx: 13.0,
-      rz: 8.2,
+      rx: 15.2,
+      rz: 9.6,
       waterY: self.getRiverWaterY(-116.0, false) + 0.08
     };
 
@@ -422,9 +422,9 @@
     // 5d. IJsselmeer (afgeschermde binnenzee in de noordelijke delta, alleen in natuurlijke modus)
     this.ijsselmeer = {
       cx: 196.0,
-      cz: -62.0,
-      rx: 15.0,
-      rz: 15.0,
+      cz: -60.0,
+      rx: 16.5,
+      rz: 18.0,
       waterY: SEA_Y + 0.04
     };
 
@@ -678,12 +678,17 @@
           y = N.lerp(y, dm.waterY - 1.85, cT);
           inChannel = Math.max(inChannel, cT);
         }
-        // Binnenbocht-zandbank in het hart van de lus (glij-oever)
+        // Binnenbocht-zandbank als smalle sikkel langs de waterkant (glij-oever);
+        // het midden van het eiland blijft groen grasland i.p.v. een witte schijf.
         const dIn = Math.hypot((x - dm.cx) / 14.5, (z + 25.0) / 14.0);
-        if (dIn < 1.15 && inChannel < 0.35) {
-          const barT = (1.0 - N.smoothstep(0.35, 1.12, dIn)) * N.smoothstep(hw * 0.55, hw + 1.6, mRes.dist);
-          isPointBar = Math.max(isPointBar, barT * 0.92);
-          y = N.lerp(y, dm.waterY + 0.32, barT * 0.68);
+        if (dIn < 1.08 && inChannel < 0.35) {
+          const edgeBand =
+            N.smoothstep(hw * 0.55, hw + 1.2, mRes.dist) *
+            (1.0 - N.smoothstep(hw + 2.2, hw + 5.6, mRes.dist));
+          const innerMask = 1.0 - N.smoothstep(0.75, 1.08, dIn);
+          const barT = edgeBand * innerMask;
+          isPointBar = Math.max(isPointBar, barT * 0.90);
+          y = N.lerp(y, dm.waterY + 0.28, barT * 0.62);
         }
         // Steile buitenbocht-rand (stootoever) aan de noord-/buitenzijde van de lus
         const dOut = Math.hypot((x - dm.cx) / 21.0, (z + 30.0) / 20.5);
@@ -715,8 +720,8 @@
         const plugR = Math.exp(-Math.pow((x - 40.5) / 4.8, 2) - Math.pow((z - (dm.zR - 7.8)) / 5.2, 2));
         const plug = Math.max(plugL, plugR);
         if (plug > 0.08 && inChannel < 0.25 && inOxbow < 0.25) {
-          y = N.lerp(y, dm.waterY + 0.92, plug * 0.92);
-          isPointBar = Math.max(isPointBar, plug * 0.95);
+          y = N.lerp(y, dm.waterY + 1.12, plug * 0.95);
+          isPointBar = Math.max(isPointBar, plug * 0.62);
         }
       }
     }
@@ -974,24 +979,24 @@
   // Gedeeld palet zodat volledige herkleuring en snelle meander-herkleuring identiek ogen
   const PALETTE = {
     snow: new THREE.Color(0xf6f9fc),
-    alpineRock: new THREE.Color(0x6f6052),
-    alpineDark: new THREE.Color(0x4b423b),
-    alpineGrass: new THREE.Color(0x4c6e3d),
-    hillForest: new THREE.Color(0x315935),
-    hillMeadow: new THREE.Color(0x567d43),
-    lowlandGrass: new THREE.Color(0x4f7842),
-    komgrond: new THREE.Color(0x365b37),
-    sand: new THREE.Color(0xd9b979),
-    gravel: new THREE.Color(0x8e897d),
-    riverBed: new THREE.Color(0x4d5f60),
-    lakeBed: new THREE.Color(0x355c66),
-    seaBed: new THREE.Color(0x1f4b63),
-    polderDry: new THREE.Color(0x8d9556),
-    polderCrop: new THREE.Color(0x6c8044),
-    polderSoil: new THREE.Color(0x877656),
-    dikeGrass: new THREE.Color(0x5a7445),
-    ditch: new THREE.Color(0x325b6e),
-    concrete: new THREE.Color(0x8e9191),
+    alpineRock: new THREE.Color(0x67584a),
+    alpineDark: new THREE.Color(0x433b34),
+    alpineGrass: new THREE.Color(0x456b38),
+    hillForest: new THREE.Color(0x2c5531),
+    hillMeadow: new THREE.Color(0x4f7a3d),
+    lowlandGrass: new THREE.Color(0x49743d),
+    komgrond: new THREE.Color(0x315633),
+    sand: new THREE.Color(0xd6b676),
+    gravel: new THREE.Color(0x888377),
+    riverBed: new THREE.Color(0x465859),
+    lakeBed: new THREE.Color(0x2c535e),
+    seaBed: new THREE.Color(0x18435b),
+    polderDry: new THREE.Color(0x868f50),
+    polderCrop: new THREE.Color(0x65793e),
+    polderSoil: new THREE.Color(0x816f50),
+    dikeGrass: new THREE.Color(0x526e3f),
+    ditch: new THREE.Color(0x295367),
+    concrete: new THREE.Color(0x8a8e8f),
     tmp: new THREE.Color()
   };
 
@@ -1222,29 +1227,29 @@
     const blockD = Z_MAX - Z_MIN;
 
     const plinthMat = new THREE.MeshStandardMaterial({
-      color: 0x262d34,
-      roughness: 0.86,
-      metalness: 0.06
+      color: 0x1e252b,
+      roughness: 0.94,
+      metalness: 0.02
     });
     const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(blockW + 4.4, 3.4, blockD + 4.4),
+      new THREE.BoxGeometry(blockW + 0.8, 3.2, blockD + 0.8),
       plinthMat
     );
-    plinth.position.set(CENTER_X, BASE_Y - 1.7, CENTER_Z);
+    plinth.position.set(CENTER_X, BASE_Y - 1.6, CENTER_Z);
     plinth.receiveShadow = true;
     plinth.castShadow = true;
     skirtGroup.add(plinth);
 
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x9b8259,
-      roughness: 0.55,
-      metalness: 0.18
+      color: 0x5d5649,
+      roughness: 0.78,
+      metalness: 0.08
     });
     const trim = new THREE.Mesh(
-      new THREE.BoxGeometry(blockW + 1.4, 0.42, blockD + 1.4),
+      new THREE.BoxGeometry(blockW + 0.2, 0.28, blockD + 0.2),
       trimMat
     );
-    trim.position.set(CENTER_X, BASE_Y + 0.08, CENTER_Z);
+    trim.position.set(CENTER_X, BASE_Y + 0.04, CENTER_Z);
     skirtGroup.add(trim);
 
     const shadowCanvas = document.createElement('canvas');

@@ -306,12 +306,12 @@
   RhineCamera.prototype.followRiverPoint = function (x, y, z) {
     if (this.flyMode) this.setFlyMode(false);
     this.goalTarget.set(x, y + 3.0, z);
-    this.goalDistance = 108;
-    this.goalElevation = 0.48;
-    // Zachte kijkhoek die meedraait van Alpen richting delta
     const b = this.terrain.bounds;
     const t = N.clamp((x - b.X_SOURCE) / (b.X_MOUTH - b.X_SOURCE), 0, 1);
-    this.goalAzimuth = N.lerp(-0.35, 0.42, t);
+    this.goalDistance = N.lerp(134, 108, N.smoothstep(0, 0.25, t));
+    this.goalElevation = N.lerp(0.52, 0.46, t);
+    // Zachte kijkhoek die van de Alpenvallei vloeiend meedraait richting delta
+    this.goalAzimuth = N.lerp(0.85, 0.36, t);
   };
 
   RhineCamera.prototype._clampAboveTerrain = function (vec) {

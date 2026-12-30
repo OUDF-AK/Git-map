@@ -260,6 +260,7 @@
         hub.add(arm);
       }
       mill.add(hub);
+      mill.scale.setScalar(1.42);
       this.windmillBlades.push(hub);
       this.naturalLowlandGroup.add(mill);
     }
@@ -473,13 +474,13 @@
     }
 
     const urbanBlocks = [
-      { x: 122, z: 16, w: 5.2, h: 1.8, d: 3.4, mat: brickMat },
-      { x: 142, z: -15, w: 6.2, h: 2.0, d: 3.8, mat: wallMat },
-      { x: 162, z: -17, w: 6.5, h: 2.2, d: 4.0, mat: concreteMat },
-      { x: 178, z: -22, w: 6.0, h: 1.9, d: 3.8, mat: wallMat },
-      { x: 168, z: 16, w: 7.2, h: 2.4, d: 4.2, mat: wallMat },
-      { x: 188, z: 17, w: 6.2, h: 2.0, d: 3.6, mat: brickMat },
-      { x: 192, z: -16, w: 5.8, h: 1.8, d: 3.6, mat: concreteMat }
+      { x: 122, z: 16, w: 4.4, h: 1.55, d: 2.9, mat: brickMat },
+      { x: 142, z: -15, w: 4.8, h: 1.7, d: 3.1, mat: wallMat },
+      { x: 162, z: -17, w: 5.2, h: 1.85, d: 3.2, mat: brickMat },
+      { x: 178, z: -22, w: 4.6, h: 1.6, d: 3.0, mat: wallMat },
+      { x: 168, z: 16, w: 5.4, h: 1.95, d: 3.4, mat: wallMat },
+      { x: 188, z: 17, w: 4.8, h: 1.65, d: 3.0, mat: brickMat },
+      { x: 192, z: -16, w: 4.2, h: 1.5, d: 2.8, mat: wallMat }
     ];
     for (let i = 0; i < urbanBlocks.length; i++) {
       const ub = urbanBlocks[i];
@@ -487,10 +488,18 @@
       const bMesh = new THREE.Mesh(new THREE.BoxGeometry(ub.w, ub.h, ub.d), ub.mat);
       bMesh.position.set(ub.x, uy + ub.h * 0.5, ub.z);
       bMesh.castShadow = true;
+      bMesh.receiveShadow = true;
       grp.add(bMesh);
 
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(ub.w + 0.2, 0.25, ub.d + 0.2), roofSlateMat);
-      roof.position.set(ub.x, uy + ub.h + 0.12, ub.z);
+      // Zadeldak (3-zijdige prisma-kap met nok omhoog) i.p.v. plat grijs blok
+      const roofR = ub.d * 0.61;
+      const roofGeom = new THREE.CylinderGeometry(roofR, roofR, ub.w + 0.25, 3);
+      roofGeom.rotateZ(Math.PI / 2);
+      roofGeom.rotateX(-Math.PI / 2);
+      roofGeom.scale(1, 0.62, 1);
+      const roof = new THREE.Mesh(roofGeom, roofSlateMat);
+      roof.position.set(ub.x, uy + ub.h + roofR * 0.5 * 0.62 - 0.02, ub.z);
+      roof.castShadow = true;
       grp.add(roof);
     }
 
