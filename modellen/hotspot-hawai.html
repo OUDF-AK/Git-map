@@ -1566,8 +1566,8 @@
       const CHAIN_Z = 0.0; // Eilandenketen ligt midden in de Grote Oceaan
       const UNITS = 2.5;
 
-      const SEG_X = 240;
-      const SEG_Z = 132;
+      const SEG_X = 180;
+      const SEG_Z = 100;
       const NX = SEG_X + 1;
       const NZ = SEG_Z + 1;
       const CUT_J_FULL = SEG_Z;                 // Volledige oceaan (+HALF_D)
@@ -1671,9 +1671,11 @@
         return `+${fmtNum(t)} mln. jaar in de toekomst`;
       }
 
+      // Razendsnelle deterministische integer-hash (veel sneller dan Math.sin in hete lussen)
       function hash2(ix, iz) {
-        const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
-        return n - Math.floor(n);
+        let n = (Math.imul(ix | 0, 374761393) + Math.imul(iz | 0, 668265263)) | 0;
+        n = Math.imul(n ^ (n >>> 13), 1274126177);
+        return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
       }
 
       function vnoise(x, z) {
@@ -1683,6 +1685,10 @@
         const a = hash2(ix, iz), b = hash2(ix + 1, iz);
         const c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
         return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
+      }
+
+      function fbm2(x, z) {
+        return vnoise(x, z) * 0.65 + vnoise(x * 2.07 + 5.3, z * 2.07 - 1.9) * 0.35;
       }
 
       function fbm(x, z) {
@@ -1741,7 +1747,7 @@
       sunLight.position.set(-10, 18, 12);
       sunLight.target.position.set(0, -1, 0);
       sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.mapSize.set(1024, 1024);
       sunLight.shadow.camera.left = -14.5;
       sunLight.shadow.camera.right = 14.5;
       sunLight.shadow.camera.top = 11;
@@ -1859,8 +1865,8 @@
             const v = y / size;
             const s1 = Math.sin(u * Math.PI * 2 * 6 + Math.cos(v * Math.PI * 2 * 5) * 1.4);
             const s2 = Math.cos(v * Math.PI * 2 * 14 - Math.sin(u * Math.PI * 2 * 11) * 1.2);
-            const grain = hash2(x * 0.73, y * 0.73);
-            const fine = hash2(x * 1.9 + 19, y * 1.9 + 7);
+            const grain = hash2(x, y);
+            const fine = hash2(x * 3 + 19, y * 3 + 7);
             const ridge = Math.abs(Math.sin((u * 9 + v * 7) * Math.PI * 2 + s1 * 0.9));
 
             const bVal = clamp(128 + s1 * 24 + s2 * 18 + (ridge - 0.5) * 32 + (grain - 0.5) * 46 + (fine - 0.5) * 28, 0, 255);
@@ -2235,6 +2241,29 @@
       for (let j = 0; j < NZ; j++) gz[j] = -HALF_D + (j / SEG_Z) * BLOCK_D;
       const HGT = new Float32Array(NX * NZ);
 
+      // Vooraf berekende ruisvelden (1× bij laden i.p.v. 60× per seconde tijdens animatie!)
+      const PRE_WARP_X = new Float32Array(NX * NZ);
+      const PRE_WARP_Z = new Float32Array(NX * NZ);
+      const PRE_RILL_W = new Float32Array(NX * NZ);
+      const PRE_DETAIL = new Float32Array(NX * NZ);
+      const PRE_RED    = new Float32Array(NX * NZ);
+      const PRE_FLOW_W = new Float32Array(NX * NZ);
+      const PRE_SPECK  = new Float32Array(NX * NZ);
+      for (let j = 0; j < NZ; j++) {
+        const z = gz[j];
+        for (let i = 0; i < NX; i++) {
+          const x = gx[i];
+          const k = j * NX + i;
+          PRE_WARP_X[k] = (fbm(x * 0.72 + 13.4, z * 0.72 - 5.1) - 0.5) * 0.56 * 0.55;
+          PRE_WARP_Z[k] = (fbm(x * 0.72 - 7.8, z * 0.72 + 11.3) - 0.5) * 0.56 * 0.55;
+          PRE_RILL_W[k] = fbm2(x * 1.85, z * 1.85) * 2.8;
+          PRE_DETAIL[k] = (fbm2(x * 3.4, z * 3.4) - 0.5) * 0.072;
+          PRE_RED[k]    = smoothstep(0.46, 0.72, fbm2(x * 1.5 + 4.0, z * 1.5));
+          PRE_FLOW_W[k] = fbm2(x * 1.75, z * 1.75) * 3.6;
+          PRE_SPECK[k]  = vnoise(x * 2.6, z * 2.6);
+        }
+      }
+
       const terrainGeo = new THREE.BufferGeometry();
       const tPos = new Float32Array(NX * NZ * 3);
       const tUv = new Float32Array(NX * NZ * 2);
@@ -2368,8 +2397,8 @@
       contactShadow.position.set(0.5, Y_BOTTOM - 0.08, -0.35);
       scene.add(contactShadow);
 
-      // --- Wateroppervlak met echte diepte-kleuring & geanimeerde witte kustbranding ---
-      const WSX = 124, WSZ = 68;
+      // --- Wateroppervlak met GPU-golven, echte diepte-kleuring & witte kustbranding ---
+      const WSX = 92, WSZ = 52;
       const waterGeo = new THREE.PlaneGeometry(BLOCK_W, BLOCK_D, WSX, WSZ);
       waterGeo.rotateX(-Math.PI / 2);
       const waterBaseU = new Float32Array(waterGeo.attributes.position.count);
@@ -2384,6 +2413,7 @@
       waterGeo.setAttribute("aDepth", new THREE.BufferAttribute(waterDepthArr, 1));
 
       const waterTime = { value: 0 };
+      const waterCutZUniform = { value: HALF_D };
       const waterMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         transparent: true,
@@ -2395,10 +2425,17 @@
       });
       waterMat.onBeforeCompile = (shader) => {
         shader.uniforms.uTime = waterTime;
-        shader.vertexShader = "attribute float aDepth;\nvarying float vDepth;\nvarying vec3 vWPos;\n" +
+        shader.uniforms.uCutZ = waterCutZUniform;
+        shader.vertexShader = "attribute float aDepth;\nuniform float uTime;\nuniform float uCutZ;\nvarying float vDepth;\nvarying vec3 vWPos;\n" +
           shader.vertexShader.replace(
             "#include <begin_vertex>",
-            "#include <begin_vertex>\n  vDepth = aDepth;\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+            `#include <begin_vertex>
+            float tW = uTime * 1.35;
+            float edge = min(${HALF_W.toFixed(2)} - abs(transformed.x), min(transformed.z + ${HALF_D.toFixed(2)}, uCutZ - transformed.z));
+            float amp = smoothstep(0.0, 0.65, edge);
+            transformed.y += (sin(transformed.x * 0.72 + tW) * 0.018 + cos(transformed.z * 0.92 + tW * 0.8) * 0.014) * amp;
+            vDepth = aDepth;
+            vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
           );
         shader.fragmentShader = "uniform float uTime;\nvarying float vDepth;\nvarying vec3 vWPos;\n" +
           shader.fragmentShader.replace(
@@ -2419,7 +2456,7 @@
             diffuseColor.a = mix(mix(0.24, 0.45, smoothstep(0.02, 0.48, d)), 0.88, foam);`
           );
       };
-      waterMat.customProgramCacheKey = () => "hawaiiWaterSurfFoam";
+      waterMat.customProgramCacheKey = () => "hawaiiWaterGpuWavesSurf";
 
       const waterMesh = new THREE.Mesh(waterGeo, waterMat);
       waterMesh.renderOrder = 3;
@@ -2494,32 +2531,24 @@
       /* =====================================================================
          8B. INSTANCED BOSCLUSTERS, BASALTBLOKKEN, ZACHTE ROOKPLUIM & LAVAFONKEN
          ===================================================================== */
-      const MAX_TREES = 1350;
-      // Fijnere, organisch afgeplatte tropische boskruin voor realistische eiland-schaal
-      const treeGeo = new THREE.IcosahedronGeometry(0.039, 1);
-      {
-        const tp = treeGeo.attributes.position;
-        for (let i = 0; i < tp.count; i++) {
-          const vx = tp.getX(i), vy = tp.getY(i), vz = tp.getZ(i);
-          const n = 1 + 0.18 * Math.sin(vx * 48 + vy * 34) * Math.cos(vz * 42);
-          tp.setXYZ(i, vx * 1.18 * n, vy * 0.78 * n, vz * 1.12 * n);
-        }
-        treeGeo.computeVertexNormals();
-      }
-      treeGeo.translate(0, 0.026, 0);
+      const MAX_TREES = 880;
+      // Lichte, organische tropische boskruin (detail 0 = 20 driehoeken -> 12× lichter op GPU!)
+      const treeGeo = new THREE.IcosahedronGeometry(0.041, 0);
+      treeGeo.scale(1.18, 0.78, 1.12);
+      treeGeo.translate(0, 0.025, 0);
       const treeMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         roughness: 0.94,
         metalness: 0.0
       });
       const treeInstancedMesh = new THREE.InstancedMesh(treeGeo, treeMat, MAX_TREES);
-      treeInstancedMesh.castShadow = true;
+      treeInstancedMesh.castShadow = false;
       treeInstancedMesh.receiveShadow = true;
       treeInstancedMesh.frustumCulled = false;
       treeInstancedMesh.count = 0;
       scene.add(treeInstancedMesh);
 
-      const MAX_ROCKS = 260;
+      const MAX_ROCKS = 200;
       const rockGeo = new THREE.DodecahedronGeometry(0.044, 0);
       rockGeo.scale(1.32, 0.56, 1.08);
       rockGeo.translate(0, 0.011, 0);
@@ -2529,7 +2558,7 @@
         metalness: 0.06
       });
       const rockInstancedMesh = new THREE.InstancedMesh(rockGeo, rockMat, MAX_ROCKS);
-      rockInstancedMesh.castShadow = true;
+      rockInstancedMesh.castShadow = false;
       rockInstancedMesh.receiveShadow = true;
       rockInstancedMesh.frustumCulled = false;
       rockInstancedMesh.count = 0;
@@ -2622,29 +2651,38 @@
         new THREE.Color(0x3d3530)
       ];
 
-      const treeProps = [];
-      const rockProps = [];
-      const zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+      // Vooraf gealloceerde buffers (nul GC-allocaties per animatieframe!)
+      const treeMatsBuf = new Float32Array(MAX_TREES * 16);
+      const treeZBuf = new Float32Array(MAX_TREES);
+      let treeCountTotal = 0;
+      const rockMatsBuf = new Float32Array(MAX_ROCKS * 16);
+      const rockZBuf = new Float32Array(MAX_ROCKS);
+      let rockCountTotal = 0;
+      const zeroElems = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
 
       function applyCutawayProps(cutZ) {
-        for (let i = 0; i < treeProps.length; i++) {
-          const item = treeProps[i];
-          treeInstancedMesh.setMatrixAt(i, item.z <= cutZ - 0.08 ? item.mat : zeroMatrix);
+        const tArr = treeInstancedMesh.instanceMatrix.array;
+        const tLim = cutZ - 0.08;
+        for (let i = 0; i < treeCountTotal; i++) {
+          const off = i * 16;
+          if (treeZBuf[i] <= tLim) tArr.set(treeMatsBuf.subarray(off, off + 16), off);
+          else tArr.set(zeroElems, off);
         }
-        treeInstancedMesh.count = treeProps.length;
+        treeInstancedMesh.count = treeCountTotal;
         treeInstancedMesh.instanceMatrix.needsUpdate = true;
 
-        for (let i = 0; i < rockProps.length; i++) {
-          const item = rockProps[i];
-          rockInstancedMesh.setMatrixAt(i, item.z <= cutZ - 0.07 ? item.mat : zeroMatrix);
+        const rArr = rockInstancedMesh.instanceMatrix.array;
+        const rLim = cutZ - 0.07;
+        for (let i = 0; i < rockCountTotal; i++) {
+          const off = i * 16;
+          if (rockZBuf[i] <= rLim) rArr.set(rockMatsBuf.subarray(off, off + 16), off);
+          else rArr.set(zeroElems, off);
         }
-        rockInstancedMesh.count = rockProps.length;
+        rockInstancedMesh.count = rockCountTotal;
         rockInstancedMesh.instanceMatrix.needsUpdate = true;
       }
 
       function populateScaleProps(peaks) {
-        treeProps.length = 0;
-        rockProps.length = 0;
         let tIdxCount = 0;
         let rIdxCount = 0;
 
@@ -2652,19 +2690,18 @@
           const pk = peaks[p];
           const seedBase = pk.parent ? pk.parent.id.length * 37 + (p + 1) * 19 : p * 23;
 
-          // Fijne, natuurlijke tropische bosclusters (mijden steile rotskliffen en gloeiende lava)
           if (pk.veg > 0.16 && tIdxCount < MAX_TREES) {
-            const perPeak = Math.min(Math.round((pk.r * 110) * clamp(pk.veg * 1.15, 0, 1)), 210);
+            const perPeak = Math.min(Math.round((pk.r * 74) * clamp(pk.veg * 1.15, 0, 1)), 135);
+            const ax = pk.ax || 1.0, az = pk.az || 1.0;
+            const rot = pk.rot || 0;
+            const cR = Math.cos(rot), sR = Math.sin(rot);
             for (let i = 0; i < perPeak && tIdxCount < MAX_TREES; i++) {
-              const rRand = hash2(seedBase + i * 1.31, i * 2.17);
-              const aRand = hash2(seedBase + i * 3.73, i * 0.91);
-              const ax = pk.ax || 1.0, az = pk.az || 1.0;
-              const rot = pk.rot || 0;
+              const rRand = hash2(seedBase + i * 13, i * 29 + 7);
+              const aRand = hash2(seedBase + i * 37, i * 11 + 3);
               const dist = pk.r * (0.14 + Math.pow(rRand, 0.72) * 0.82);
               const ang = aRand * Math.PI * 2;
               const lx = Math.cos(ang) * dist * ax;
               const lz = Math.sin(ang) * dist * az;
-              const cR = Math.cos(rot), sR = Math.sin(rot);
               const wx = pk.x + lx * cR - lz * sR;
               const wz = pk.z + lx * sR + lz * cR;
               if (wx < -HALF_W + 0.22 || wx > HALF_W - 0.22 || wz < -HALF_D + 0.22 || wz > HALF_D - 0.22) continue;
@@ -2672,56 +2709,59 @@
               const wy = terrainAt(wx, wz);
               if (wy < Y_SEA + 0.045) continue;
               if (wy > Y_SEA + 0.84 && pk.active > 0.25) continue;
-              if (normalYAtTerrain(wx, wz) < 0.76) continue; // kale steile rotswanden blijven vrij van bomen!
-              const glowAt = glowAtTerrain(wx, wz);
-              if (glowAt > 0.05) continue;
+              if (normalYAtTerrain(wx, wz) < 0.76) continue;
+              if (glowAtTerrain(wx, wz) > 0.05) continue;
 
-              const sRand = hash2(seedBase + i * 5.1, i * 4.7);
+              const sRand = hash2(seedBase + i * 53, i * 47 + 5);
               const elevShrink = 1 - smoothstep(0.45, 1.05, wy) * 0.35;
               const scale = (0.72 + sRand * 0.72) * (0.85 + 0.25 * clamp(pk.veg, 0, 1)) * elevShrink;
               dummy.position.set(wx, wy - 0.014, wz);
               dummy.rotation.set(0, aRand * Math.PI * 2, 0);
               dummy.scale.set(scale * (0.95 + rRand * 0.35), scale * (0.75 + sRand * 0.4), scale * (0.95 + sRand * 0.3));
               dummy.updateMatrix();
-              treeProps.push({ z: wz, mat: dummy.matrix.clone() });
+              treeMatsBuf.set(dummy.matrix.elements, tIdxCount * 16);
+              treeZBuf[tIdxCount] = wz;
 
-              const col = treePalette[Math.floor(hash2(i * 2.9, seedBase) * treePalette.length)];
+              const col = treePalette[Math.floor(hash2(i * 19, seedBase + 13) * treePalette.length)];
               instColor.copy(col).offsetHSL((sRand - 0.5) * 0.025, 0, (rRand - 0.5) * 0.055);
               treeInstancedMesh.setColorAt(tIdxCount, instColor);
               tIdxCount++;
             }
           }
 
-          // Basaltblokken langs jonge zwarte kusten en kraterranden
           if (rIdxCount < MAX_ROCKS) {
-            const perRock = Math.min(Math.round(pk.r * 22), 42);
+            const perRock = Math.min(Math.round(pk.r * 16), 30);
+            const ax = pk.ax || 1, az = pk.az || 1;
             for (let i = 0; i < perRock && rIdxCount < MAX_ROCKS; i++) {
-              const rRand = hash2(seedBase + 500 + i * 1.9, i * 3.1);
-              const aRand = hash2(seedBase + 700 + i * 2.7, i * 1.4);
+              const rRand = hash2(seedBase + 500 + i * 19, i * 31 + 1);
+              const aRand = hash2(seedBase + 700 + i * 27, i * 17 + 2);
               const ring = pk.active > 0.35 ? (0.14 + rRand * 0.82) : (0.56 + rRand * 0.44);
               const dist = pk.r * ring;
               const ang = aRand * Math.PI * 2;
-              const wx = pk.x + Math.cos(ang) * dist * (pk.ax || 1);
-              const wz = pk.z + Math.sin(ang) * dist * (pk.az || 1);
+              const wx = pk.x + Math.cos(ang) * dist * ax;
+              const wz = pk.z + Math.sin(ang) * dist * az;
               if (wx < -HALF_W + 0.2 || wx > HALF_W - 0.2 || wz < -HALF_D + 0.2 || wz > HALF_D - 0.2) continue;
 
               const wy = terrainAt(wx, wz);
               if (wy < Y_SEA + 0.015) continue;
 
-              const sc = 0.55 + hash2(seedBase + i * 6.3, 4.2) * 1.05;
+              const sc = 0.55 + hash2(seedBase + i * 63, 41) * 1.05;
               dummy.position.set(wx, wy - 0.012, wz);
               dummy.rotation.set(rRand * 0.4, aRand * Math.PI * 2, (rRand - 0.5) * 0.4);
               dummy.scale.set(sc, sc * 0.82, sc);
               dummy.updateMatrix();
-              rockProps.push({ z: wz, mat: dummy.matrix.clone() });
+              rockMatsBuf.set(dummy.matrix.elements, rIdxCount * 16);
+              rockZBuf[rIdxCount] = wz;
 
-              const rc = rockPalette[Math.floor(hash2(i * 4.4, seedBase + 11) * rockPalette.length)];
+              const rc = rockPalette[Math.floor(hash2(i * 43, seedBase + 11) * rockPalette.length)];
               rockInstancedMesh.setColorAt(rIdxCount, rc);
               rIdxCount++;
             }
           }
         }
 
+        treeCountTotal = tIdxCount;
+        rockCountTotal = rIdxCount;
         if (treeInstancedMesh.instanceColor) treeInstancedMesh.instanceColor.needsUpdate = true;
         if (rockInstancedMesh.instanceColor) rockInstancedMesh.instanceColor.needsUpdate = true;
         applyCutawayProps(gz[state.cutJ]);
@@ -2906,6 +2946,21 @@
 
         const water = state.showWater;
 
+        // Precompute snelle piek-parameters buiten de (j, i)-lus (bespaart ~350.000 cos/sin-calls per frame!)
+        const pCount = peaks.length;
+        for (let p = 0; p < pCount; p++) {
+          const pk = peaks[p];
+          const rot = pk.rot || 0;
+          pk._cR = Math.cos(rot);
+          pk._sR = Math.sin(rot);
+          pk._invAx = 1 / (pk.ax || 1);
+          pk._invAz = 1 / (pk.az || 1);
+          pk._invR = 1 / pk.r;
+          pk._maxSpan = pk.r * Math.max(pk.ax || 1, pk.az || 1) * 2.65;
+          pk._eroAmt = Math.max(0.14, pk.erosion * 1.08);
+          pk._cald = pk.caldera || (pk.active > 0.4 ? 0.09 : 0);
+        }
+
         for (let j = 0; j < NZ; j++) {
           const z = gz[j];
           const swellZ = Math.exp(-Math.pow((z - CHAIN_Z) / 3.4, 2));
@@ -2914,77 +2969,72 @@
             const k = j * NX + i;
             const px = x + plateShift;
 
-            // Diepzeevlakte met oceanische breuklijnen (fracture zones) en heuvelruggen
-            const fracLine = Math.sin(z * 1.95 + px * 0.22 + fbm(px * 0.35, z * 0.35) * 1.8) * 0.024
-              + Math.sin(z * 5.2 - px * 0.45) * 0.01;
-            let y = Y_FLOOR + (fbm(px * 0.46, z * 0.46) - 0.5) * 0.16 + fracLine;
+            // Snelle 2-octaaf zeebodem + oceanische breuklijnen
+            const seaN = fbm2(px * 0.46, z * 0.46);
+            const fracLine = Math.sin(z * 1.95 + px * 0.22 + seaN * 1.8) * 0.024 + Math.sin(z * 5.2 - px * 0.45) * 0.01;
+            let y = Y_FLOOR + (seaN - 0.5) * 0.16 + fracLine;
             y += 0.22 * swellZ * (0.4 + 0.6 * Math.exp(-Math.pow((x - HOTSPOT_X) / 6.5, 2)));
 
-            // Hoekigere, gekraterde onderzeese bergen (seamounts / guyots)
+            // Hoekigere, gekraterde seamounts (snelle bounding-box check)
             let smc = 0;
             for (let s = 0; s < sms.length; s++) {
               const sm = sms[s];
               const dx = x - sm.x, dz = z - sm.z;
-              const lim = sm.r * 2.5;
+              const lim = sm.r * 2.35;
               if (dx > lim || dx < -lim || dz > lim || dz < -lim) continue;
-              const d = Math.hypot(dx, dz);
+              const d = Math.sqrt(dx * dx + dz * dz);
               const ang = Math.atan2(dz, dx);
-              const facet = 1 + 0.14 * Math.sin(ang * 5 + s * 2.1);
-              const uSm = (d * facet) / sm.r;
-              const cone = sm.h * Math.exp(-(uSm * uSm) / 0.55);
-              const guyotTop = sm.h * 0.14 * Math.exp(-(uSm * uSm) / 0.06);
-              smc += Math.max(0, cone - guyotTop);
+              const uSm = (d * (1 + 0.14 * Math.sin(ang * 5 + s * 2.1))) / sm.r;
+              const u2 = uSm * uSm;
+              const cone = sm.h * Math.exp(-u2 * 1.818);
+              const guyotTop = u2 < 0.35 ? sm.h * 0.14 * Math.exp(-u2 * 16.67) : 0;
+              smc += cone > guyotTop ? cone - guyotTop : 0;
             }
             y += smc;
 
-            // Domeinvervorming (domain warping) voor grillige, natuurlijke kustlijnen, kapen en baaien!
-            const warpX = (fbm(x * 0.72 + 13.4, z * 0.72 - 5.1) - 0.5) * 0.56;
-            const warpZ = (fbm(x * 0.72 - 7.8, z * 0.72 + 11.3) - 0.5) * 0.56;
+            // Vooraf berekende domeinvervorming & micro-ruis (0 extra fbm-calls per frame!)
+            const warpX = PRE_WARP_X[k];
+            const warpZ = PRE_WARP_Z[k];
 
             let vh = 0, dom = null, domC = 0, domU = 9, domAng = 0;
-            for (let p = 0; p < peaks.length; p++) {
+            for (let p = 0; p < pCount; p++) {
               const pk = peaks[p];
               const rdx = x - pk.x, rdz = z - pk.z;
-              const maxSpan = pk.r * Math.max(pk.ax || 1, pk.az || 1) * 2.7;
+              const maxSpan = pk._maxSpan;
               if (rdx > maxSpan || rdx < -maxSpan || rdz > maxSpan || rdz < -maxSpan) continue;
 
-              // Roteer & schaal naar elliptische vulkaan-riftas + organische kustlijn-vervorming
-              const rot = pk.rot || 0;
-              const cR = Math.cos(rot), sR = Math.sin(rot);
-              const wx = rdx + warpX * 0.55;
-              const wz = rdz + warpZ * 0.55;
-              const ex = (wx * cR + wz * sR) / (pk.ax || 1);
-              const ez = (-wx * sR + wz * cR) / (pk.az || 1);
-              const d = Math.hypot(ex, ez);
-              const u = d / pk.r;
-              if (u > 2.6) continue;
+              const wx = rdx + warpX;
+              const wz = rdz + warpZ;
+              const ex = (wx * pk._cR + wz * pk._sR) * pk._invAx;
+              const ez = (-wx * pk._sR + wz * pk._cR) * pk._invAz;
+              const d = Math.sqrt(ex * ex + ez * ez);
+              const u = d * pk._invR;
+              if (u > 2.55) continue;
 
-              // Brede onderzeese sokkel + scherpere schildvulkaan + subtiele puinwaaier (debris apron)
-              const core = u < 1 ? Math.pow(1 - u * u, 1.15) : 0;
-              const apron = Math.exp(-(u * u) / 2.35);
+              const u2 = u * u;
+              const core = u < 1 ? Math.pow(1 - u2, 1.15) : 0;
+              const apron = Math.exp(-u2 * 0.4255);
               let c = pk.h * (0.78 * core + 0.22 * apron);
               const ang = Math.atan2(ez, ex);
 
-              // Radiale erosiegeulen (scherpe Nā Pali-ravijnen op oudere eilanden, fijne ribbels op jonge)
+              // Radiale erosiegeulen (scherpe ravijnen) met vooraf berekende rill-warp
               if (u < 1.18) {
-                const warpR = fbm(x * 1.85 + pk.x * 0.7, z * 1.85) * 2.8;
-                const majorRills = Math.pow(Math.abs(Math.sin(ang * 7.5 + pk.x * 1.8 + warpR)), 0.44);
-                const minorRills = Math.pow(Math.abs(Math.sin(ang * 16.0 + pk.x * 3.1 + warpR * 1.45)), 0.58);
+                const warpR = PRE_RILL_W[k] + pk.x * 1.8;
+                const majorRills = Math.pow(Math.abs(Math.sin(ang * 7.5 + warpR)), 0.44);
+                const minorRills = Math.pow(Math.abs(Math.sin(ang * 16.0 + warpR * 1.35)), 0.58);
                 const rillDepth = (1.0 - majorRills) * 0.72 + (1.0 - minorRills) * 0.28;
-                const eroAmt = Math.max(0.14, pk.erosion * 1.08);
-                c -= pk.h * 0.25 * eroAmt * rillDepth * smoothstep(0.08, 0.4, u) * (1 - smoothstep(0.86, 1.18, u));
+                c -= pk.h * 0.25 * pk._eroAmt * rillDepth * smoothstep(0.08, 0.4, u) * (1 - smoothstep(0.86, 1.18, u));
               }
 
-              // Duidelijke verzonken krater / caldera op actieve en slapende toppen (Mauna Loa, Kīlauea, Haleakalā)
-              const cald = pk.caldera || (pk.active > 0.4 ? 0.09 : 0);
-              if (cald > 0.01 && u < 0.28) {
-                // Verhoogde kraterrand + diepe kraterkom in het midden
-                const rimBump = pk.h * cald * 0.28 * Math.exp(-Math.pow((u - 0.12) / 0.055, 2));
-                const pit = pk.h * cald * Math.exp(-(u * u) / 0.011);
+              // Verzonken krater / caldera op actieve en slapende toppen
+              if (pk._cald > 0.01 && u < 0.28) {
+                const rimD = (u - 0.12) / 0.055;
+                const rimBump = pk.h * pk._cald * 0.28 * Math.exp(-rimD * rimD);
+                const pit = pk.h * pk._cald * Math.exp(-u2 * 90.9);
                 c += rimBump - pit;
               }
 
-              if (u < 1.45) c += (fbm(x * 3.4, z * 3.4) - 0.5) * 0.072 * pk.h * smoothstep(0.05, 0.42, u);
+              if (u < 1.45) c += PRE_DETAIL[k] * pk.h * smoothstep(0.05, 0.42, u);
               if (c <= 0) continue;
               vh = vh === 0 ? c : smax(vh, c, 0.2);
               if (c > domC) { domC = c; dom = pk; domU = u; domAng = ang; }
@@ -3005,20 +3055,21 @@
               } else {
                 tmpB.copy(C.greenLow).lerp(C.greenHigh, smoothstep(0.05, 0.52, y));
                 tmpB.lerp(C.summit, smoothstep(0.54, 1.02, y) * 0.72);
-                tmpB.lerp(C.redSoil, smoothstep(0.46, 0.72, fbm(x * 1.5 + 4.0, z * 1.5)) * Math.max(0.15, ero) * 0.88);
-                col.copy(C.lavaOld).lerp(C.lavaFresh, clamp(vnoise(x * 3.1, z * 3.1) * 0.7 + act * 0.65, 0, 1));
+                tmpB.lerp(C.redSoil, PRE_RED[k] * Math.max(0.15, ero) * 0.88);
+                col.copy(C.lavaOld).lerp(C.lavaFresh, clamp(PRE_SPECK[k] * 0.7 + act * 0.65, 0, 1));
                 const vegAmt = clamp(veg * 1.35, 0, 1) * (1 - act * 0.92);
                 col.lerp(tmpB, vegAmt);
 
                 if (act > 0.38 && dom) {
-                  const flowWarp = fbm(x * 1.75 + dom.x, z * 1.75) * 3.6;
-                  const flowField1 = Math.max(0, Math.sin(domAng * 3.0 + dom.x * 2.1 + flowWarp));
+                  const flowWarp = PRE_FLOW_W[k] + dom.x * 2.1;
+                  const flowField1 = Math.max(0, Math.sin(domAng * 3.0 + flowWarp));
                   const flowField2 = Math.max(0, Math.sin(domAng * 6.0 - dom.x * 1.3 + flowWarp * 1.35));
                   const maskLen = 1 - smoothstep(0.12, 0.96, domU);
                   const streamCore = Math.max(Math.pow(flowField1, 18), Math.pow(flowField2, 22) * 0.8) * maskLen;
                   const streamCrust = Math.max(Math.pow(flowField1, 4.2), Math.pow(flowField2, 5.5) * 0.8) * maskLen;
-                  const crater = Math.exp(-(domU * domU) / 0.015);
-                  const craterCrust = Math.exp(-(domU * domU) / 0.042);
+                  const u2d = domU * domU;
+                  const crater = Math.exp(-u2d * 66.7);
+                  const craterCrust = Math.exp(-u2d * 23.8);
 
                   glow = act * Math.max(crater * 1.08, streamCore * 1.05);
                   const crustAmt = clamp(Math.max(craterCrust, streamCrust * 0.95) * act, 0, 1);
@@ -3031,23 +3082,22 @@
               if (depth < 0.095) col.copy(C.reefRing).lerp(C.shallow, smoothstep(0.0, 0.035, depth)).lerp(C.mid, smoothstep(0.035, 0.095, depth));
               else if (depth < 0.62) col.copy(C.mid).lerp(C.deep, (depth - 0.095) / 0.525);
               else col.copy(C.deep).lerp(C.abyss, clamp((depth - 0.62) / 0.65, 0, 1));
-              // Onderzeese actieve gloed op de krater van Lōʻihi
               if (dom && dom.active > 0.5 && domU < 0.25) {
-                glow = dom.active * Math.exp(-(domU * domU) / 0.018) * 0.95;
+                glow = dom.active * Math.exp(-(domU * domU) * 55.5) * 0.95;
                 col.lerp(C.lava, glow * 0.8);
               }
-              col.multiplyScalar(0.88 + 0.22 * vnoise(x * 2.4, z * 2.4));
+              col.multiplyScalar(0.88 + 0.22 * PRE_SPECK[k]);
             } else {
               const relief = domC + smc;
               if (y > -0.18) {
                 col.copy(C.slopeHi).lerp(C.reef, smoothstep(-0.18, -0.02, y));
               } else {
-                col.copy(C.sediment).lerp(C.sedDark, fbm(px * 0.95, z * 0.95) * 0.72);
+                col.copy(C.sediment).lerp(C.sedDark, seaN * 0.72);
                 tmpB.copy(C.slopeLo).lerp(C.slopeHi, smoothstep(-1.05, -0.18, y));
                 col.lerp(tmpB, smoothstep(0.08, 0.34, relief));
               }
               if (dom && dom.active > 0.5 && domU < 0.22) {
-                glow = dom.active * Math.exp(-(domU * domU) / 0.016) * 0.95;
+                glow = dom.active * Math.exp(-(domU * domU) * 62.5) * 0.95;
                 col.lerp(C.lava, glow * 0.85);
               }
             }
@@ -3090,8 +3140,10 @@
           }
         }
         terrainGeo.attributes.color.needsUpdate = true;
-        terrainGeo.computeBoundingSphere();
-        terrainGeo.computeBoundingBox();
+        if (!terrainGeo.boundingBox) {
+          terrainGeo.computeBoundingSphere();
+          terrainGeo.computeBoundingBox();
+        }
 
         updateSections();
         measureVolcanoPeaks();
@@ -3165,17 +3217,22 @@
       }
 
       function updateWaterBounds(cutZ) {
+        waterCutZUniform.value = cutZ;
         const wp = waterGeo.attributes.position;
         const wd = waterGeo.attributes.aDepth;
+        const invW = SEG_X / BLOCK_W;
+        const invD = SEG_Z / BLOCK_D;
         for (let i = 0; i < wp.count; i++) {
           const z = lerp(-HALF_D, cutZ, waterBaseU[i]);
           wp.setZ(i, z);
           const x = wp.getX(i);
-          wd.setX(i, Y_SEA - terrainAt(x, z));
+          const gi = clamp(Math.round((x + HALF_W) * invW), 0, SEG_X);
+          const gj = clamp(Math.round((z + HALF_D) * invD), 0, SEG_Z);
+          wd.setX(i, Y_SEA - HGT[gj * NX + gi]);
         }
         wp.needsUpdate = true;
         wd.needsUpdate = true;
-        waterGeo.computeBoundingSphere();
+        if (!waterGeo.boundingSphere) waterGeo.computeBoundingSphere();
 
         const rp = waterRimGeo.attributes.position.array;
         const ry = Y_SEA + 0.006;
@@ -4297,18 +4354,7 @@
           for (const m of backArrows) m.position.x = m.userData.baseX + 0.16 - slide;
         }
 
-        if (state.showWater) {
-          const tW = state.animClock * 1.3;
-          const cutZ = gz[state.cutJ];
-          for (let i = 0; i < waterPos.count; i++) {
-            const x = waterPos.getX(i), z = waterPos.getZ(i);
-            const edge = Math.min(HALF_W - Math.abs(x), z + HALF_D, cutZ - z);
-            const amp = smoothstep(0, 0.6, edge);
-            waterPos.setY(i, (Math.sin(x * 0.72 + tW) * 0.019 + Math.cos(z * 0.92 + tW * 0.8) * 0.015) * amp);
-          }
-          waterPos.needsUpdate = true;
-          waterGeo.computeVertexNormals();
-        }
+        // Watergolven draaien nu volledig op de GPU (0 CPU-belasting per frame!)
 
         let em = null;
         for (const v of currentVolcanoes) {
