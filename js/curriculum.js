@@ -46,22 +46,22 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Indeling van de aarde (3D) & Schaalniveaus',
+            title: 'Indeling van de aarde & Schaalniveaus',
             url: 'indeling-aarde-schaalniveaus/index.html',
             type: '3D-model',
-            note: 'Draaibare 3D-wereldbol (evenaar, nulmeridiaan, halfronden, keerkringen & gradennet), vloeiende schaalniveaus-animaties (Wereldbol → Australië → Outback → Sydney én Wereldbol → Europa → Nederland → Utrecht) & 10 gekoppelde onderzoeksvragen'
+            note: 'Draai de 3D-wereldbol met evenaar, halfronden en keerkringen en zoom in van wereld naar stad'
           },
           {
-            title: 'Interactieve thematische kaart van Australië',
+            title: 'Kaart van Australië',
             url: 'australie-kaart/index.html',
             type: 'Interactieve kaart',
-            note: '6 kaartlagen (landschap & reliëf, vegetatie & natuurzones, neerslag, bevolkingsdichtheid, oorspronkelijke bevolking, coördinatenraster), schaalvergelijking NL/Europa, 11 plekken met landschapsfoto & 4 analysevragen'
+            note: 'Ontdek landschap, klimaat, neerslag en bevolking van Australië op 6 kaartlagen'
           },
           {
-            title: 'Oefenmodule H1 Australië: Coördinaten, Schaal, Landschap & Bevolking',
+            title: 'Oefenmodule Australië',
             url: 'australie-h1/index.html',
             type: 'Opdracht',
-            note: '3 speelse rondes: coördinaten-jacht (wereldsteden & oefentoets), interactieve liniaal, kaartonderdelen, schaalniveaus, landschap & bevolking'
+            note: 'Oefen met coördinaten, schaal, kaartonderdelen, landschap en bevolking'
           }
         ]
       },
@@ -77,10 +77,10 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Subductiezone & Natuurrampen in Japan (3D)',
+            title: 'Subductie & Natuurrampen in Japan',
             url: 'subductie-japan-3d/index.html',
             type: '3D-model',
-            note: 'Interactieve 3D-maquette van de Pacifische plaat onder Japan in 6 fasen: Japantrog, subductie, grote asthenosfeer, smeltende oceanische plaat & magma, doorgesneden stratovulkaan, aardbeving (hypo-/epicentrum), tsunami-simulatie, opbouw van de aarde, begrippen & 6 oefenvragen'
+            note: 'Bekijk hoe subductie bij Japan leidt tot vulkanisme, aardbevingen en een tsunami'
           }
         ]
       },
@@ -114,46 +114,46 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Ontstaan van de Alpen (plooiingsgebergte & platentektoniek)',
+            title: 'Ontstaan van de Alpen',
             url: 'alpen-ontstaan/index.html',
             type: 'Animatie',
-            note: 'Vloeiende tijdlijn in 4 fasen (150 mln j.g. → heden): Tethysoceaan, subductie, plooiing & dekbladen, opheffing vs. erosie, fossiel-spoor, Zoek & Klik en quiz (6 vragen)'
+            note: 'Volg hoe botsende aardplaten een zeebodem opplooien tot een hoog gebergte'
           },
           {
             title: 'De gesteentekringloop',
             url: 'gesteentekringloop/index.html',
             type: 'Animatie & schema',
-            note: 'Basisschema én 2D-dwarsdoorsnede, animatie per proces, voorbeeldfoto’s per gesteente, sorteerspel en denkvragen'
+            note: 'Ontdek hoe stollings-, sediment- en metamorf gesteente in elkaar overgaan'
           },
           {
-            title: 'Soorten verwering (3D)',
+            title: 'Soorten verwering',
             url: 'verwering/index.html',
             type: '3D-model',
-            note: 'Mechanische (vorst & insolatie), chemische (oplossing & oxidatie) en biologische verwering, klimaatvergelijker, verschil met erosie, 6 casussen en quiz (7 vragen)'
+            note: 'Vergelijk mechanische, chemische en biologische verwering en het verschil met erosie'
           },
           {
-            title: 'Grand Canyon: Ontstaan van een V-dal',
+            title: 'Grand Canyon: ontstaan van een V-dal',
             url: 'modellen/grand-canyon-vdal.html',
             type: 'Animatie',
-            note: 'Riviererosie, verwering, sedimentatie, opheffing, V-dal vs. U-dal & quiz'
+            note: 'Zie hoe riviererosie, verwering en opheffing een diep V-dal uitslijten'
           },
           {
-            title: 'Gletsjer 3D',
+            title: 'Gletsjer',
             url: 'gletsjer-3d/index.html',
             type: '3D-model',
             note: 'Van V-dal naar U-dal, firnbekken, morenen en terugtrekking'
           },
           {
-            title: 'Loop van de rivier 3D (Stroomgebied van de Rijn)',
+            title: 'Loop van de rivier (de Rijn)',
             url: 'rivier-stroomgebied-3d/index.html',
             type: '3D-model',
-            note: 'Verlengde Rijn (Alpen → Noordzee): waterscheiding, Bodensee, waterval bij Schaffhausen (+ doorsnede-lab), interactieve 3D meander → hoefijzermeer animatie, delta vs. gekanaliseerd, verval & verhang en 9 oefenvragen'
+            note: 'Volg de Rijn van bron tot delta met waterval, meanders, hoefijzermeer en verhang'
           },
           {
-            title: 'Soorten kusten 3D (Aanslibbingskust & Afbraakkust)',
+            title: 'Soorten kusten',
             url: 'modellen/soorten-kusten-3d.html',
             type: '3D-model',
-            note: 'Aanslibbingskust, klifkust, waddenkust, opdrachten in 3D en eindquiz'
+            note: 'Vergelijk aanslibbingskust, klifkust en waddenkust in 3D'
           },
           {
             title: 'Een reis langs de Rijn',
@@ -208,19 +208,19 @@ window.CURRICULUM_DATA = [
             title: 'Ontstaan van een agglomeratie',
             url: 'agglomeratie-ontstaan/index.html',
             type: 'Animatie & kaart',
-            note: '4-fasen groei-animatie (CBD, suburbanisatie, agglomeratie, edge city & stadsgewest), echte kaarten/satellietbeelden (Chicago, LA, BosWash & Randstad), Zoek & Klik, Oorzaak → Gevolg en quiz (6 vragen)'
+            note: 'Volg in 4 fasen hoe steden uitgroeien tot een agglomeratie en stadsgewest'
           },
           {
-            title: 'Temperatuurverschillen & Factoren (VS)',
+            title: 'Temperatuurfactoren in de VS',
             url: 'vs-temperatuurfactoren/index.html',
             type: 'Interactieve kaart',
-            note: 'Vergelijk echte 1991–2020 klimaatgrafieken op een Natural Earth-kaart (reliëf, zeestromen & breedtecirkels), bereken de jaaramplitude, verklaar verschillen in 3 stappen met de 5 temperatuurfactoren en oefen met 4 mystery-cases & 8 quizvragen'
+            note: 'Vergelijk klimaatgrafieken op de kaart en verklaar verschillen met de 5 temperatuurfactoren'
           },
           {
-            title: 'Binnenlandse migratie & Demografisch zwaartepunt (VS)',
+            title: 'Binnenlandse migratie in de VS',
             url: 'vs-migratie-zwaartepunt/index.html',
             type: 'Interactieve kaart',
-            note: 'Snowbelt/Rustbelt vs. Sunbelt, geanimeerde migratiestromen, historisch US Census-zwaartepunt (1790–2020 met knikpunt 1950), 6 voorbeeldsteden, Push & Pull-sorteerder, kaartonderzoek en quiz (6 vragen)'
+            note: 'Verken de trek van Snowbelt naar Sunbelt, push- en pullfactoren en het zwaartepunt'
           }
         ]
       },
@@ -230,22 +230,22 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'El Niño & de Grote Oceaan (3D & kaart)',
+            title: 'El Niño & de Grote Oceaan',
             url: 'el-nino-3d/index.html',
             type: '3D-model',
-            note: 'Interactief 3D-blokdiagram (thermocline, passaatwinden, Walker-circulatie & visserij), gekoppelde 2D-zeewatertemperatuurkaart, vergelijkingstabel met voorspelstand en 4-stappen quiz'
+            note: 'Zie hoe passaatwinden, zeewatertemperaturen en neerslag omslaan tijdens El Niño'
           },
           {
             title: 'Hoe ontstaat stuwingsneerslag?',
             url: 'stuwingsneerslag/index.html',
             type: 'Animatie',
-            note: 'Doorsnede (schematisch & realistisch), loefzijde, lijzijde, regenschaduw, kaart & controlevragen'
+            note: 'Volg stijgende lucht aan de loefzijde en de droge regenschaduw aan de lijzijde'
           },
           {
-            title: 'Hotspotvulkanisme: Hawaï 3D',
+            title: 'Hotspotvulkanisme: Hawaï',
             url: 'modellen/hotspot-hawai.html',
             type: '3D-model',
-            note: 'Draaibare 3D-bathymetrie, mantelpluim, hotspot en plaatbeweging'
+            note: 'Zie hoe een bewegende oceaanplaat boven een hotspot een eilandenketen vormt'
           }
         ]
       },
@@ -255,7 +255,7 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Zon, Aarde & Seizoenen 3D',
+            title: 'Zon, Aarde & Seizoenen',
             url: 'seizoenen-3d/index.html',
             type: '3D-model',
             note: 'Aardas, zonnestand, daglengte en invalshoek per breedtegraad'
@@ -264,7 +264,7 @@ window.CURRICULUM_DATA = [
             title: 'ITCZ & Moesson in India',
             url: 'moesson-itcz-3d/index.html',
             type: '3D-model',
-            note: 'Hadleycel, luchtdruk, verschuiving van de ITCZ en zomer-/wintermoesson'
+            note: 'Hadleycel, luchtdruk, verschuiving van de ITCZ en zomer- en wintermoesson'
           }
         ]
       },
@@ -290,13 +290,13 @@ window.CURRICULUM_DATA = [
             title: 'Verken de wereldkaart',
             url: 'wereldkaart/index.html',
             type: 'Interactieve kaart',
-            note: 'Volle-breedte interactieve wereldatlas met reliëf (OSM/DEM), Köppen-Geiger klimaatzones, bevolking & welvaart (dichtheid, aantal, verstedelijking, levensverwachting, groei, kindertal), zeestromen, vulkanen & aardbevingen, plaatgrenzen, topografie en tijdzones'
+            note: 'Interactieve wereldatlas met reliëf, klimaat, bevolking, plaatgrenzen en zeestromen'
           },
           {
-            title: 'Kaartvaardigheden: Kaartlezen, Schaal & Kaartanalyse',
+            title: 'Kaartvaardigheden',
             url: 'kaartvaardigheden/index.html',
             type: 'Interactieve kaart',
-            note: 'Algemene kaarttrainer (klas 1–3): Kaart-Inspector (4 kaartelementen & open-data kaarten o.a. Europa, NL en Amersfoort), Verbanden-Legger, Schaal & Liniaal met traptabel, Atlas-zoekvaktrainer, 12 begrippenkaarten & Kaart-Challenge'
+            note: 'Oefen kaartelementen, schaal berekenen, kaartanalyse en verbanden leggen'
           }
         ]
       },
@@ -306,10 +306,10 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'Demografische cijfers per land vergelijken (1960–heden)',
+            title: 'Landen vergelijken',
             url: 'landen-vergelijken/index.html',
             type: 'Interactieve data',
-            note: 'Vergelijk twee landen op bevolkingsgroei, geboorte- en sterftecijfer (demografisch transitiemodel), levensverwachting, vruchtbaarheid, verstedelijking, bevolkingsdichtheid en bevolkingsdiagram (leeftijdsopbouw) — met live Wereldbank-cijfers en een doorzoekbare tabel van ~217 landen'
+            note: 'Vergelijk twee landen op bevolkingsgroei, geboorte- en sterftecijfer en leeftijdsopbouw'
           }
         ]
       },
@@ -322,7 +322,7 @@ window.CURRICULUM_DATA = [
             title: 'Klimaatsysteem van Köppen',
             url: 'koppen-klimaat/index.html',
             type: 'Uitleg & Oefening',
-            note: 'Klimaatgrafieken lezen (De Bilt & 26 echte weerstations 1991–2020), interactief stappenplan, oefenquiz met wereldkaart-onthulling en spiekkaart'
+            note: 'Leer klimaatgrafieken lezen en bepaal het juiste Köppen-klimaat met het stappenplan'
           }
         ]
       },
@@ -332,16 +332,16 @@ window.CURRICULUM_DATA = [
         description: '',
         links: [
           {
-            title: 'HAVO Aardrijkskunde Eindexamentrainer',
+            title: 'HAVO Eindexamentrainer',
             url: 'havo-examentrainer/index.html',
             type: 'Open examentrainer',
-            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1 & TV2, 2026 TV1 & TV2 — 132 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
+            note: 'Oefen officiële havo-examenvragen (2025–2026) met stappenplan, bronnen en AI-feedback'
           },
           {
-            title: 'VWO Aardrijkskunde Eindexamentrainer',
+            title: 'VWO Eindexamentrainer',
             url: 'vwo-examentrainer/index.html',
             type: 'Open examentrainer',
-            note: 'Oefen in 4 stappen met formuleren, AI-coach en AI-nakijken van officiële CE-vragen (2025 TV1 & TV2, 2026 TV1 & TV2 — 134 vragen, incl. bronnen, kaarten, spiekkaart & eigen voortgang)'
+            note: 'Oefen officiële vwo-examenvragen (2025–2026) met stappenplan, bronnen en AI-feedback'
           }
         ]
       }
