@@ -552,12 +552,181 @@ window.ITCZ_MOESSON_DATA = (function () {
   const SUMMARY_TEXT =
     'De Indiase moesson is het directe gevolg van het snellere opwarmen en afkoelen van het Aziatische vasteland ten opzichte van de Indische Oceaan, gecombineerd met de jaarlijkse verschuiving van de ITCZ en het Corioliseffect. Reliëf (West-Ghats en Himalaya) versterkt de zomerneerslag via stuwingsregen, terwijl het Hoogland van Dekan in de regenschaduw ligt.';
 
+  // Formatieve oefenvragen (8 vragen, 3 opties: Kennis - Inzicht - Toepassing, alle 5 onderdelen)
+  const PRACTICE_QUESTIONS = [
+    {
+      id: 'pq1',
+      phaseId: 1,
+      phaseLabel: '01 Wereldbol',
+      levelTag: 'Kennis',
+      question: 'Welke luchtdrukgordel ligt rond de evenaar en welke winden stromen daar vanuit 30° NB en 30° ZB naartoe?',
+      options: [
+        'Een lagedrukgordel (L / ITCZ), waar de noordoost- en zuidoostpassaat samenkomen.',
+        'Een hogedrukgordel (H), waar de westenwinden vandaan waaien.',
+        'Een subtropische gordel met dalende, droge lucht zonder enige oppervlaktewind.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Goed! Sterke zoninstraling bij de evenaar laat lucht opstijgen (L = ITCZ). Vanuit de subtropische H-gebieden (30°) stromen de NO- en ZO-passaat daarheen.',
+      feedbackWrong: 'Let op: bij de evenaar stijgt warme lucht op, wat juist een lagedrukgebied (L) geeft. Wind waait altijd van H (30°) naar L (0°): dat zijn de passaten.',
+      jumpConfig: { phaseId: 1 }
+    },
+    {
+      id: 'pq2',
+      phaseId: 2,
+      phaseLabel: '02 Hadleycel',
+      levelTag: 'Inzicht',
+      question: 'Waarom liggen grote subtropische woestijnen zoals de Sahara en de Kalahari juist rond 30° NB en 30° ZB?',
+      options: [
+        'Omdat het op 30° breedte het hele jaar warmer is dan op de evenaar.',
+        'Omdat de lucht uit de Hadleycel daar daalt, opwarmt en uitdroogt, waardoor wolken oplossen.',
+        'Omdat bergketens rond 30° breedte alle regenwolken tegenhouden.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Precies! De lucht heeft rond de evenaar haar vocht al verloren. Wanneer die droge lucht rond 30° breedte daalt en opwarmt, ontstaan nauwelijks wolken (H-gebied).',
+      feedbackWrong: 'De temperatuur is niet de hoofdoorzaak, en ook over vlak land en zee is 30° droog. Het sleutelproces is dalende, opwarmende lucht in de Hadleycel.',
+      jumpConfig: { phaseId: 2 }
+    },
+    {
+      id: 'pq3',
+      phaseId: 3,
+      phaseLabel: '03 ITCZ-verschuiving',
+      levelTag: 'Inzicht',
+      question: 'Wat valt op aan de ligging van de ITCZ boven Noord-India in juli vergeleken met de Kreeftskeerkring (23,5° NB)?',
+      options: [
+        'De ITCZ blijft altijd onder de Kreeftskeerkring, rond ongeveer 10° NB.',
+        'De ITCZ schiet boven het sterk opgewarmde Aziatische land voorbij de Kreeftskeerkring (~28° NB).',
+        'De ITCZ beweegt in juli juist naar het zuidelijk halfrond tot over de Steenbokskeerkring.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Heel goed gezien! Doordat het Aziatische vasteland sneller opwarmt dan zeewater, trekt het thermische laag de ITCZ tot ongeveer 28° NB — voorbij 23,5° NB.',
+      feedbackWrong: 'Kijk op de wereldbol in Onderdeel 03 naar de gele stippellijn (Kreeftskeerkring) en de rode juli-ITCZ: boven India buigt de rode lijn duidelijk verder naar het noorden.',
+      jumpConfig: { phaseId: 3, month: 6 }
+    },
+    {
+      id: 'pq4',
+      phaseId: 3,
+      phaseLabel: '03 ITCZ-verschuiving',
+      levelTag: 'Inzicht',
+      question: 'Welke verandering ondergaat de ZO-passaat zodra hij in juli over de Indische Oceaan de evenaar oversteekt?',
+      options: [
+        'Door het Corioliseffect op het noordelijk halfrond buigt hij naar rechts af en wordt de ZW-moesson.',
+        'Door de hitte van India verandert hij in een koude noordoostenwind.',
+        'Hij blijft recht naar het noordwesten waaien tot in Oost-Afrika.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Top! Op het noordelijk halfrond wijkt wind naar rechts af. Daardoor draait de ZO-passaat na de evenaar om naar een vochtige zuidwestelijke wind: de ZW-moesson.',
+      feedbackWrong: 'Herinner je de afwijkingsregel door aardrotatie: links op het zuidelijk halfrond, rechts op het noordelijk halfrond. Na 0° wordt ZO daardoor ZW!',
+      jumpConfig: { phaseId: 3, month: 6 }
+    },
+    {
+      id: 'pq5',
+      phaseId: 4,
+      phaseLabel: '04 Moesson India',
+      levelTag: 'Kennis',
+      question: 'Welke combinatie hoort bij de droge wintermoesson (januari) in Zuid-Azië?',
+      options: [
+        'Lagedruk boven India, hogedruk boven de Indische Oceaan, aanlandige ZW-wind.',
+        'Hogedruk boven Azië, lagedruk ten zuiden van de evenaar, aflandige NO-wind.',
+        'Hogedruk boven Australië, lagedruk boven de Himalaya, vochtige NW-wind.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Helemaal juist! In januari is het Aziatische vasteland koud (H). De wind waait aflandig (van land naar zee) als de droge NO-moesson richting de zuidelijke ITCZ.',
+      feedbackWrong: 'Draai zomer en winter niet om: in januari is het koude Aziatische binnenland juist een hogedrukgebied (H) met aflandige, droge NO-wind.',
+      jumpConfig: { phaseId: 4, season: 'winter' }
+    },
+    {
+      id: 'pq6',
+      phaseId: 4,
+      phaseLabel: '04 Moesson India',
+      levelTag: 'Inzicht',
+      question: 'Waarom valt er in de zomer extreme regen langs de steile westhelling van de West-Ghats en aan de voet van de Himalaya?',
+      options: [
+        'De vochtige zeewind wordt gedwongen op te stijgen tegen het gebergte, koelt af en condenseert (stuwingsregen).',
+        'Op grote hoogte is de lucht veel droger, waardoor regendruppels daar ontstaan.',
+        'Het zeewater bij de West-Ghats verdampt in de winter sneller dan in de zomer.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Exact! Dat heet stuwingsregen. Hoe hoger de vochtige aanlandige moessonlucht tegen de berghelling wordt geduwd, hoe sterker ze afkoelt en uitregent.',
+      feedbackWrong: 'Let op het reliëf in de 3D-maquette van India: de warme, vochtige lucht botst op een bergmuur, stijgt op en koelt af. Dat veroorzaakt zware stuwingsregen.',
+      jumpConfig: { phaseId: 4, season: 'summer' }
+    },
+    {
+      id: 'pq7',
+      phaseId: 4,
+      phaseLabel: '04 Moesson India',
+      levelTag: 'Toepassing',
+      question: 'Een boer op het Hoogland van Dekan (oostelijk van de West-Ghats) klaagt dat zijn akkers veel droger zijn dan de kuststrook bij Mumbai. Welke verklaring klopt?',
+      options: [
+        'Het Hoogland van Dekan ligt op de evenaar in een tropische woestijn.',
+        'Het Hoogland van Dekan ligt aan de lijzijde van de West-Ghats in de regenschaduw.',
+        'Tijdens de zomermoesson waait de wind in het Dekan-plateau vanaf het noorden.'
+      ],
+      correctIndex: 1,
+      feedbackCorrect: 'Uitstekend toegepast! Nadat de ZW-moesson aan de loefzijde van de West-Ghats is uitgeregend, daalt de drogere lucht achter de bergen weer en warmt op: regenschaduw.',
+      feedbackWrong: 'De ZW-moesson raakt het meeste vocht al kwijt tegen de westkust. Het gebied direct achter de West-Ghats (lijzijde) heet de regenschaduw.',
+      jumpConfig: { phaseId: 4, season: 'summer' }
+    },
+    {
+      id: 'pq8',
+      phaseId: 5,
+      phaseLabel: '05 ITCZ-kaart',
+      levelTag: 'Toepassing',
+      question: 'Vergelijk op de 2D-kaart het regenseizoen van Darwin (Noord-Australië) met dat van India. Wat is het juiste verband?',
+      options: [
+        'Darwin heeft juist zijn natte moesson in december–maart, wanneer de ITCZ boven het warme noorden van Australië ligt.',
+        'Darwin en India hebben allebei hun natte tijd in juli–augustus.',
+        'In Darwin regent het het hele jaar evenveel omdat het pal op 0° ligt.'
+      ],
+      correctIndex: 0,
+      feedbackCorrect: 'Knappe transfer! In januari is het zomer op het zuidelijk halfrond. De ITCZ zakt naar Noord-Australië en de overstekende NO-passaat buigt naar links af tot de natte NW-moesson.',
+      feedbackWrong: 'Bekijk Darwin op 12,5° ZB in januari vs. juli op de 2D ITCZ-kaart: omdat de seizoenen omgekeerd zijn aan India, valt de regenpiek in dec–mrt.',
+      jumpConfig: { phaseId: 5, month: 0, region: 'africa-asia', station: 'darwin' }
+    }
+  ];
+
+  // Interactieve regenschaduw-vergelijker (WMO-klimaatnormalen, open databron, gelijke schaal)
+  const RAINSHADOW_COMPARE = {
+    question: 'Mumbai ligt aan de westkust (loefzijde) en Pune ligt slechts ~120 km verderop aan de andere kant van de West-Ghats (lijzijde / Hoogland van Dekan). Hoeveel zomerregen denk je dat Pune krijgt vergeleken met Mumbai?',
+    options: [
+      'Ongeveer evenveel regen, want de twee steden liggen heel dicht bij elkaar.',
+      'Ongeveer 3 keer zo weinig regen, doordat de lucht eerst tegen de West-Ghats uitregent.',
+      'Meer regen dan Mumbai, omdat Pune hoger in de bergen ligt (560 m).'
+    ],
+    correctIndex: 1,
+    feedbackCorrect: 'Goed voorspeld! Mumbai vangt zo’n 2.306 mm per jaar, terwijl Pune in de regenschaduw blijft steken op ongeveer 759 mm — ruim drie keer zo weinig op amper 120 km afstand.',
+    feedbackWrong: 'Verrassend hè? Hoewel Pune dichtbij en hoger ligt (560 m), houdt de steile bergrug van de West-Ghats het meeste vocht tegen. Mumbai vangt ~2.306 mm/jaar en Pune slechts ~759 mm/jaar!',
+    scaleMaxMm: 800,
+    explanation: 'De warme, vochtige ZW-moesson vanaf de Arabische Zee botst op de West-Ghats. Aan de loefzijde (Mumbai) stijgt de lucht, koelt af en verliest het grootste deel van haar vocht in zware stuwingsregen. Zodra de lucht over de kam trekt richting het Hoogland van Dekan (Pune, lijzijde), daalt ze iets, warmt op en valt er merkbaar minder regen: het regenschaduw-effect.',
+    stations: [
+      {
+        id: 'mumbai',
+        name: 'Mumbai',
+        role: 'Loefzijde · Westkust (14 m)',
+        coords: '19,1° NB · 72,9° OL',
+        annualMm: 2306,
+        color: '#0369a1',
+        rainMm: [1, 1, 1, 2, 18, 520, 790, 560, 310, 85, 14, 4]
+      },
+      {
+        id: 'pune',
+        name: 'Pune',
+        role: 'Lijzijde · Hoogland van Dekan (560 m)',
+        coords: '18,5° NB · 73,9° OL',
+        annualMm: 759,
+        color: '#d97706',
+        rainMm: [1, 1, 3, 15, 36, 138, 190, 135, 132, 78, 25, 5]
+      }
+    ]
+  };
+
   return {
     MONTHS_NL,
     PHASES,
     GLOSSARY,
     MAP_STATIONS,
     MAP_QUIZ,
+    PRACTICE_QUESTIONS,
+    RAINSHADOW_COMPARE,
     SUMMARY_COMPARE,
     SUMMARY_TEXT,
     getItczLatJuly,

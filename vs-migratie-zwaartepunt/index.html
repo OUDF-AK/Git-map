@@ -219,6 +219,12 @@
       box-shadow: 0 2px 6px rgba(31, 69, 57, 0.24);
     }
 
+    .mode-btn[aria-selected="true"]:hover,
+    .mode-btn[aria-selected="true"]:focus-visible {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
     .topbar-right {
       display: flex;
       align-items: center;
@@ -251,6 +257,13 @@
 
     .pill-btn[aria-pressed="true"] {
       background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill-btn[aria-pressed="true"]:hover,
+    .pill-btn[aria-pressed="true"]:focus-visible {
+      background: #d5e7df;
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -346,6 +359,13 @@
     .layer-chip[aria-pressed="true"] {
       background: var(--accent);
       border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .layer-chip[aria-pressed="true"]:hover,
+    .layer-chip[aria-pressed="true"]:focus-visible {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
       color: #ffffff;
     }
 
@@ -510,20 +530,6 @@
       color: #fbd38d;
     }
 
-    .map-status-pill {
-      position: absolute;
-      right: 10px;
-      bottom: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--muted);
-      background: rgba(252, 250, 245, 0.88);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-
     /* Migratiestromen animatie */
     @keyframes flowDash {
       from { stroke-dashoffset: 32; }
@@ -558,11 +564,55 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 8px 12px 9px;
+      padding: 7px 11px 8px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
+      gap: 5px;
+    }
+
+    .phase-badge {
+      display: flex;
+      align-items: center;
       gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.25;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phase-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .phase-badge.phase-1 {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .phase-badge.phase-kink {
+      background: #e9f2ed;
+      border-color: #9ec0b1;
+      color: #16332a;
+    }
+
+    .phase-badge.phase-2 {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
     }
 
     .timeline-top {
@@ -873,6 +923,13 @@
       color: #ffffff;
     }
 
+    .dir-btn[aria-pressed="true"]:hover,
+    .dir-btn[aria-pressed="true"]:focus-visible {
+      background: var(--amber-deep);
+      border-color: var(--amber-deep);
+      color: #ffffff;
+    }
+
     .btn-primary {
       appearance: none;
       border: 0;
@@ -987,10 +1044,72 @@
       color: #ffffff;
     }
 
+    .city-pill.snow[aria-pressed="true"]:hover,
+    .city-pill.snow[aria-pressed="true"]:focus-visible {
+      background: #1b3e53;
+      border-color: #1b3e53;
+      color: #ffffff;
+    }
+
     .city-pill.sun[aria-pressed="true"] {
       background: var(--amber-deep);
       border-color: var(--amber-deep);
       color: #ffffff;
+    }
+
+    .city-pill.sun[aria-pressed="true"]:hover,
+    .city-pill.sun[aria-pressed="true"]:focus-visible {
+      background: #92400e;
+      border-color: #92400e;
+      color: #ffffff;
+    }
+
+    .city-pop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px 5px;
+    }
+
+    .city-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .city-pop-title {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .city-pop-badge {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .city-pop-badge.snow {
+      background: var(--snow-fill);
+      color: var(--snow-deep);
+    }
+
+    .city-pop-badge.sun {
+      background: var(--sun-fill);
+      color: var(--amber-ink);
+    }
+
+    .city-pop-svg {
+      width: 100%;
+      height: 62px;
+      display: block;
     }
 
     .city-card {
@@ -1230,8 +1349,22 @@
     }
 
     .bin-btn:disabled {
-      opacity: 0.6;
+      opacity: 0.65;
       cursor: default;
+    }
+
+    .bin-btn.show-correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: #0e4a2d;
+      opacity: 1;
+    }
+
+    .bin-btn.picked-wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #7d1810;
+      opacity: 1;
     }
 
     .bin-summary-grid {
@@ -1299,6 +1432,13 @@
       color: #ffffff;
     }
 
+    .task-dot-btn[aria-current="true"]:hover,
+    .task-dot-btn[aria-current="true"]:focus-visible {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
     .task-dot-btn.done {
       background: var(--good-soft);
       border-color: var(--good-border);
@@ -1307,6 +1447,13 @@
 
     .task-dot-btn.done[aria-current="true"] {
       background: var(--good);
+      color: #ffffff;
+    }
+
+    .task-dot-btn.done[aria-current="true"]:hover,
+    .task-dot-btn.done[aria-current="true"]:focus-visible {
+      background: #115e3a;
+      border-color: #115e3a;
       color: #ffffff;
     }
 
@@ -1378,6 +1525,43 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-map-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-map-btn {
+      appearance: none;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .quiz-map-btn:hover,
+    .quiz-map-btn:focus-visible {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-map-confirm {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--good);
     }
 
     .level-badge {
@@ -1624,7 +1808,6 @@
             </div>
             <div id="mapModeBanner" class="map-mode-banner" role="status" hidden></div>
             <div id="mapTooltip" class="map-tooltip" hidden></div>
-            <div id="geoStatusPill" class="map-status-pill">Kaartgeometrie laden&hellip;</div>
           </div>
         </div>
 
@@ -1638,14 +1821,14 @@
             </button>
             <div class="slider-wrap">
               <span class="year-bound">1790</span>
-              <input type="range" id="yearSlider" class="timeline-slider" min="1790" max="2020" step="1" value="2020" aria-label="Jaartal tussen 1790 en 2020" />
+              <input type="range" id="yearSlider" class="timeline-slider" min="1790" max="2020" step="1" value="1790" aria-label="Jaartal tussen 1790 en 2020" />
               <span class="year-bound">2020</span>
-              <span class="year-readout" id="yearReadout">2020</span>
+              <span class="year-readout" id="yearReadout">1790</span>
             </div>
           </div>
 
           <div class="preset-row" role="group" aria-label="Snelle tijdsprongen">
-            <button type="button" class="preset-btn" data-year="1790" aria-pressed="false">
+            <button type="button" class="preset-btn" data-year="1790" aria-pressed="true">
               <span class="preset-yr">1790</span>
               <span class="preset-lbl">Start oostkust</span>
             </button>
@@ -1657,24 +1840,28 @@
               <span class="preset-yr">1950</span>
               <span class="preset-lbl">Knikpunt &amp; airco</span>
             </button>
-            <button type="button" class="preset-btn" data-year="2020" aria-pressed="true">
+            <button type="button" class="preset-btn" data-year="2020" aria-pressed="false">
               <span class="preset-yr">2020</span>
               <span class="preset-lbl">Sunbelt-groei</span>
             </button>
           </div>
 
+          <div id="phaseBadge" class="phase-badge phase-1" aria-live="polite">
+            Fase 1 · Westwaartse trek: spoorwegen, landbouwgrond &amp; groei westkust
+          </div>
+
           <div class="kpi-strip" aria-live="polite">
             <div class="kpi-box">
               <div class="kpi-label">Jaar &amp; locatie zwaartepunt</div>
-              <div class="kpi-value" id="kpiLocation">2020 · Wright County, MO (37,4°N, 92,4°W)</div>
+              <div class="kpi-value" id="kpiLocation">1790 · Kent County, MD (39,3°N, 76,2°W)</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Richting van verschuiving</div>
-              <div class="kpi-value accent" id="kpiDirection">Zuidwestwaarts &swarr;</div>
+              <div class="kpi-value accent" id="kpiDirection">Start oostkust (MD)</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Aandeel VS in Sunbelt</div>
-              <div class="kpi-value green" id="kpiSunShare">~47%</div>
+              <div class="kpi-value green" id="kpiSunShare">~28%</div>
             </div>
           </div>
         </div>
@@ -1688,7 +1875,7 @@
           <details class="card-box instap-card" id="instapDetails" open>
             <summary class="acc-summary">
               <span>Instapvraag: waar balanceert de VS?</span>
-              <span class="acc-tag">Voorspel eerst</span>
+              <span class="acc-tag" id="instapTag">Voorspel eerst</span>
               <span class="acc-chev" aria-hidden="true">&#9662;</span>
             </summary>
             <div class="acc-body">
@@ -1877,7 +2064,7 @@
       { year: 2020, lon: -92.35, lat: 37.42, loc: 'Wright County, MO',      sunShare: 47 }
     ];
 
-    // 6 klikbare voorbeeldsteden (met niet-overlappende label-offsets)
+    // 6 klikbare voorbeeldsteden (met leader lines rond de Grote Meren & US Census 1950–2020 cijfers)
     const CITIES = [
       {
         id: 'detroit',
@@ -1886,9 +2073,16 @@
         lon: -83.05,
         lat: 42.33,
         region: 'snowbelt',
-        dx: -10,
-        dy: -10,
+        dx: -24,
+        dy: -22,
         anchor: 'end',
+        leader: true,
+        popUnit: 'inwoners stad (× 1.000)',
+        popChangeLabel: '-65% sinds 1950',
+        popSeries: [
+          { y: 1950, v: 1850 }, { y: 1970, v: 1514 }, { y: 1990, v: 1028 },
+          { y: 2000, v: 951 },  { y: 2010, v: 714 },  { y: 2020, v: 639 }
+        ],
         factorType: 'Pushfactoren (Rustbelt)',
         factors: [
           'Neergang van de zware auto-industrie door automatisering en verplaatsing naar lagelonenstaten en het buitenland.',
@@ -1907,9 +2101,16 @@
         lon: -79.99,
         lat: 40.44,
         region: 'snowbelt',
-        dx: 10,
-        dy: -7,
+        dx: 28,
+        dy: -6,
         anchor: 'start',
+        leader: true,
+        popUnit: 'inwoners stad (× 1.000)',
+        popChangeLabel: '-55% sinds 1950 · stabiel na 2010',
+        popSeries: [
+          { y: 1950, v: 677 }, { y: 1970, v: 520 }, { y: 1990, v: 370 },
+          { y: 2000, v: 335 }, { y: 2010, v: 306 }, { y: 2020, v: 303 }
+        ],
         factorType: 'Pushfactoren & economische herstart',
         factors: [
           'Sluiting van grote staalfabrieken in de jaren 1970 en 1980 veroorzaakte hoge werkloosheid.',
@@ -1928,9 +2129,16 @@
         lon: -78.88,
         lat: 42.89,
         region: 'snowbelt',
-        dx: 10,
-        dy: -9,
+        dx: 22,
+        dy: -22,
         anchor: 'start',
+        leader: true,
+        popUnit: 'inwoners stad (× 1.000)',
+        popChangeLabel: '-52% sinds 1950 · +6% in 2010–2020',
+        popSeries: [
+          { y: 1950, v: 580 }, { y: 1970, v: 463 }, { y: 1990, v: 328 },
+          { y: 2000, v: 293 }, { y: 2010, v: 261 }, { y: 2020, v: 278 }
+        ],
         factorType: 'Pushfactoren (Snowbelt / Rustbelt)',
         factors: [
           'Zware sneeuwval (lake-effect snow) vanaf Lake Erie en strenge winters geven hoge stook- en infrastructuurkosten.',
@@ -1952,6 +2160,13 @@
         dx: -11,
         dy: 4,
         anchor: 'end',
+        leader: false,
+        popUnit: 'inwoners stad (× 1.000)',
+        popChangeLabel: '+1.403% sinds 1950',
+        popSeries: [
+          { y: 1950, v: 107 },  { y: 1970, v: 582 },  { y: 1990, v: 983 },
+          { y: 2000, v: 1321 }, { y: 2010, v: 1446 }, { y: 2020, v: 1608 }
+        ],
         factorType: 'Pullfactoren (Sunbelt)',
         factors: [
           'Zonnig en droog klimaat, het hele jaar door leefbaar dankzij grootschalige airconditioning.',
@@ -1973,6 +2188,13 @@
         dx: 10,
         dy: 5,
         anchor: 'start',
+        leader: false,
+        popUnit: 'inwoners stad (× 1.000)',
+        popChangeLabel: '+629% sinds 1950',
+        popSeries: [
+          { y: 1950, v: 132 }, { y: 1970, v: 252 }, { y: 1990, v: 466 },
+          { y: 2000, v: 657 }, { y: 2010, v: 790 }, { y: 2020, v: 962 }
+        ],
         factorType: 'Pullfactoren (Sunbelt)',
         factors: [
           'Gunstig vestigingsklimaat: Texas heft geen inkomstenbelasting voor inwoners en kent lagere bedrijfslasten en minder vakbondsmacht.',
@@ -1994,6 +2216,13 @@
         dx: -10,
         dy: 5,
         anchor: 'end',
+        leader: false,
+        popUnit: 'gemeenten Miami + Orlando (× 1.000)',
+        popChangeLabel: '+148% sinds 1950',
+        popSeries: [
+          { y: 1950, v: 302 }, { y: 1970, v: 434 }, { y: 1990, v: 523 },
+          { y: 2000, v: 548 }, { y: 2010, v: 638 }, { y: 2020, v: 750 }
+        ],
         factorType: 'Pullfactoren (Sunbelt)',
         factors: [
           'Subtropisch, warm winterklimaat trekt zowel gepensioneerden als miljoenen toeristen aan.',
@@ -2007,13 +2236,12 @@
       }
     ];
 
-    // Gebogen migratiestromen (Snowbelt/Grote Meren → Texas, Florida, Arizona, Californië)
+    // 4 slanke, vloeiende migratiestromen (buigen om 1950-knikpunt en stadlabels heen)
     const FLOW_ARROWS = [
-      { id: 'ny-fl', from: [-74.8, 41.2], ctrl: [-73.5, 33.8], to: [-80.6, 28.0], weight: 4.4 },
-      { id: 'mi-tx', from: [-83.2, 42.1], ctrl: [-89.5, 36.2], to: [-97.4, 30.8], weight: 4.0 },
-      { id: 'il-az', from: [-87.9, 41.5], ctrl: [-99.8, 39.2], to: [-111.7, 33.6], weight: 3.5 },
-      { id: 'oh-ca', from: [-81.8, 40.6], ctrl: [-101.5, 41.2], to: [-118.2, 34.4], weight: 3.1 },
-      { id: 'pa-fl', from: [-79.2, 40.5], ctrl: [-79.8, 34.2], to: [-81.5, 29.2], weight: 3.0 }
+      { id: 'ny-fl', from: [-74.4, 40.9], ctrl: [-73.8, 33.4], to: [-80.8, 28.5], weight: 3.1 },
+      { id: 'mi-tx', from: [-84.4, 42.4], ctrl: [-87.6, 34.4], to: [-96.9, 31.0], weight: 2.9 },
+      { id: 'il-az', from: [-88.2, 42.1], ctrl: [-101.2, 41.0], to: [-111.6, 34.0], weight: 2.6 },
+      { id: 'wi-ca', from: [-89.5, 43.4], ctrl: [-106.5, 42.4], to: [-118.4, 34.5], weight: 2.3 }
     ];
 
     // Push & Pull sorteerder (10 kaartjes)
@@ -2046,16 +2274,16 @@
         id: 't2',
         type: 'map-click',
         title: '2. Het knikpunt rond 1950',
-        prompt: 'Klik op of vlak bij de staat waar het demografische zwaartepunt rond 1950 lag en waar de koers duidelijk knikt van westwaarts naar zuidwestwaarts.',
-        year: 1950,
+        prompt: 'Het spoor is hier bewust tot 1940 getoond. Klik op of vlak bij de staat waar het demografische zwaartepunt rond 1950 lag en waar de koers knikt van westwaarts naar zuidwestwaarts.',
+        year: 1940,
         accept: (fips, st, lonLat) => {
           if (['IL', 'IN', 'MO'].includes(st.code)) return true;
           const dx = lonLat[0] - (-88.16);
           const dy = lonLat[1] - 38.84;
           return Math.hypot(dx, dy) < 3.6;
         },
-        okText: (st) => `Precies in de buurt (${st.name})! In 1950 lag het zwaartepunt in Richland County (Illinois, 38,8°N, 88,2°W). Daarna draaide het spoor scherp richting het zuidwesten.`,
-        badText: (st) => `${st.name} ligt te ver van het knikpunt van 1950. Volg het spoor vanuit de oostkust recht naar het westen tot ongeveer halverwege de VS (tussen Ohio en Missouri).`
+        okText: (st) => `Precies in de buurt (${st.name})! In 1950 lag het zwaartepunt in Richland County (Illinois, 38,8°N, 88,2°W). Het volledige spoor na 1950 is nu zichtbaar.`,
+        badText: (st) => `${st.name} ligt te ver van het knikpunt van 1950. Volg het spoor vanuit de oostkust recht naar het westen voorbij 1940.`
       },
       {
         id: 't3',
@@ -2103,7 +2331,9 @@
         correct: 1,
         ok: 'Klopt! Elke inwoner telt als een gelijk gewichtje op de kaart. Verhuizen veel mensen naar het zuidwesten, dan verschuift het evenwichtspunt die kant op.',
         wrong: 'Je haalt hier het bevolkingsevenwicht door elkaar met het landoppervlak of één grote stad. Alleen bij het evenwichtspunt telt elke inwoner in de hele VS even zwaar mee.',
-        solo: 'Volledige redenering: Inwoners spreiden zich ongelijk over de VS → weeg elke inwoner even zwaar → het balanspunt verschuift mee met bevolkingsgroei en migratie.'
+        solo: 'Volledige redenering: Inwoners spreiden zich ongelijk over de VS → weeg elke inwoner even zwaar → het balanspunt verschuift mee met bevolkingsgroei en migratie.',
+        mapBtnLabel: 'Bekijk spoor op kaart →',
+        mapView: { regions: true, flows: false, centroid: true, compare: 'none', year: 2020 }
       },
       {
         level: 'Kennis',
@@ -2116,7 +2346,9 @@
         correct: 0,
         ok: 'Helemaal goed! Koude winters, verlies van oude zware industrie en hoge kosten duwen bewoners en bedrijven weg uit het noordoosten en rond de Grote Meren.',
         wrong: 'Een pushfactor is een reden om ergens te vertrekken uit het herkomstgebied. Opties met zonnige winters, hightech of airco horen juist bij de Sunbelt.',
-        solo: 'Volledige redenering: Oude industrie krimpt + strenge winters/hoge kosten → minder banen en hogere lasten (push) → inwoners en bedrijven vertrekken.'
+        solo: 'Volledige redenering: Oude industrie krimpt + strenge winters/hoge kosten → minder banen en hogere lasten (push) → inwoners en bedrijven vertrekken.',
+        mapBtnLabel: 'Bekijk Snowbelt op kaart →',
+        mapView: { regions: true, flows: true, centroid: false, compare: 'none', year: 2020, city: 'detroit' }
       },
       {
         level: 'Inzicht',
@@ -2129,7 +2361,9 @@
         correct: 1,
         ok: 'Precies! Meerdere oorzaken versterkten elkaar tegelijk: airco maakte het zuiden leefbaar, banen verhuisden, immigranten vestigden zich in het zuiden/zuidwesten en de bevolking was daar jonger.',
         wrong: 'Let op de tijdlijn én op meervoudige oorzaken. De transcontinentale spoorwegen bestonden al rond 1869 en het klimaat veranderde in 1950 niet opeens in een poolklimaat.',
-        solo: 'Volledige redenering: Opkomst airco + gunstig vestigingsklimaat → binnenlandse migratie ↑ + immigratie ↑ + hogere natuurlijke aanwas → duidelijke knik naar het zuidwesten.'
+        solo: 'Volledige redenering: Opkomst airco + gunstig vestigingsklimaat → binnenlandse migratie ↑ + immigratie ↑ + hogere natuurlijke aanwas → duidelijke knik naar het zuidwesten.',
+        mapBtnLabel: 'Bekijk knikpunt 1950 →',
+        mapView: { regions: true, flows: true, centroid: true, compare: 'none', year: 1950 }
       },
       {
         level: 'Inzicht',
@@ -2142,7 +2376,9 @@
         correct: 1,
         ok: 'Uitstekend kaartinzicht! Samenvallende kaartpatronen bewijzen nog geen oorzakelijk verband. Je moet externe kennis over push- en pullfactoren toevoegen.',
         wrong: 'Pas op voor twee valkuilen: (1) kaarten tonen correlatie, geen oorzaak, en (2) relatieve cijfers (%) zijn juist wél geschikt om grote en kleine staten eerlijk te vergelijken.',
-        solo: 'Volledige redenering: Warme staten groeien vaak snel (patroon) → dat bewijst nog geen enkele oorzaak → combineer klimaat met banengroei, airco, belastingklimaat en immigratie.'
+        solo: 'Volledige redenering: Warme staten groeien vaak snel (patroon) → dat bewijst nog geen enkele oorzaak → combineer klimaat met banengroei, airco, belastingklimaat en immigratie.',
+        mapBtnLabel: 'Bekijk groeikaart (%) →',
+        mapView: { regions: false, flows: false, centroid: true, compare: 'growth', year: 2020 }
       },
       {
         level: 'Toepassing',
@@ -2155,7 +2391,9 @@
         correct: 1,
         ok: 'Sterk toegepast! Je verbindt het gunstige vestigingsklimaat van Texas rechtstreeks aan de aantrekkingskracht op moderne hightech-bedrijven en jong talent.',
         wrong: 'Kijk goed naar de kenmerken van beide regio’s: Cleveland ligt in de Rustbelt met hogere lasten, terwijl snelgroeiend Austin juist wél te maken heeft met files en duurdere woningen.',
-        solo: 'Volledige redenering: Oude industrieregio (hoge kosten) → verhuizing naar Sunbelt (lagere belasting, minder vakbondsmacht, universiteit & talent) → snelle groei met nieuwe knelpunten.'
+        solo: 'Volledige redenering: Oude industrieregio (hoge kosten) → verhuizing naar Sunbelt (lagere belasting, minder vakbondsmacht, universiteit & talent) → snelle groei met nieuwe knelpunten.',
+        mapBtnLabel: 'Bekijk Austin op kaart →',
+        mapView: { regions: true, flows: true, centroid: false, compare: 'none', year: 2020, city: 'austin' }
       },
       {
         level: 'Toepassing',
@@ -2168,7 +2406,9 @@
         correct: 1,
         ok: 'Heel goed! Zo pak je zowel waterschaarste, extreme hitte als urban sprawl en autoverkeer tegelijk aan.',
         wrong: 'Snelle groei in een droge Sunbelt-stad vraagt om zuinig watergebruik en beperking van eindeloze buitenwijken, niet om meer waterverbruik of bouwen in kwetsbare rivierzones.',
-        solo: 'Volledige redenering: Snelle groei + woestijnklimaat → risico op watertekort, hitte en urban sprawl → planning gericht op waterbesparing, compacte wijken en openbaar vervoer.'
+        solo: 'Volledige redenering: Snelle groei + woestijnklimaat → risico op watertekort, hitte en urban sprawl → planning gericht op waterbesparing, compacte wijken en openbaar vervoer.',
+        mapBtnLabel: 'Bekijk Phoenix & hittekaart →',
+        mapView: { regions: false, flows: false, centroid: false, compare: 'temp', year: 2020, city: 'phoenix' }
       }
     ];
 
@@ -2202,7 +2442,10 @@
       '22': [[-94.0,33.0],[-91.1,33.0],[-91.3,31.0],[-89.8,30.2],[-88.9,29.2],[-90.5,29.2],[-92.5,29.6],[-93.8,29.7],[-94.0,33.0]],
       '55': [[-92.0,46.7],[-90.6,46.6],[-87.8,45.2],[-87.0,45.0],[-87.7,42.5],[-90.6,42.5],[-91.2,43.5],[-92.8,45.0],[-92.0,46.7]],
       '17': [[-90.6,42.5],[-87.7,42.5],[-87.5,37.9],[-89.2,37.0],[-90.2,38.8],[-91.4,40.4],[-90.2,42.0],[-90.6,42.5]],
-      '26': [[-90.4,46.5],[-88.5,47.0],[-84.5,46.3],[-84.8,45.8],[-83.4,45.0],[-82.4,43.0],[-83.4,41.7],[-86.8,41.7],[-86.4,43.8],[-85.2,45.8],[-87.5,45.2],[-90.4,46.5]],
+      '26': [
+        [[-90.4,46.5],[-88.5,47.0],[-87.7,46.7],[-84.5,46.5],[-84.5,45.9],[-87.2,45.7],[-87.7,45.1],[-89.0,46.0],[-90.4,46.5]],
+        [[-84.7,45.8],[-83.4,45.0],[-82.6,44.2],[-83.8,43.7],[-82.4,43.0],[-83.4,41.7],[-86.8,41.7],[-86.4,43.2],[-86.3,44.8],[-85.2,45.6],[-84.7,45.8]]
+      ],
       '18': [[-87.5,41.7],[-84.8,41.7],[-84.8,39.1],[-86.0,38.2],[-87.5,37.9],[-87.5,41.7]],
       '21': [[-89.2,37.0],[-87.5,37.9],[-86.0,38.2],[-84.8,39.1],[-82.6,38.5],[-82.0,37.5],[-83.6,36.6],[-89.2,36.5],[-89.2,37.0]],
       '47': [[-89.7,35.9],[-89.2,36.5],[-83.6,36.6],[-81.6,36.6],[-84.3,35.0],[-90.1,35.0],[-89.7,35.9]],
@@ -2227,6 +2470,38 @@
       '50': [[-73.3,45.0],[-71.5,45.0],[-72.5,42.7],[-73.3,42.7],[-73.3,45.0]],
       '33': [[-71.5,45.0],[-71.0,45.2],[-70.8,42.9],[-72.5,42.7],[-71.5,45.0]],
       '23': [[-71.0,45.2],[-69.2,47.4],[-67.8,47.0],[-67.0,44.8],[-70.8,43.1],[-71.0,45.2]]
+    };
+
+    // Buurland-context fallback (zuidelijk Canada & noordelijk/centraal Mexico incl. Baja California)
+    const FALLBACK_NEIGHBORS = {
+      canada: [
+        [-130.0,48.0],[-124.7,48.4],[-122.7,49.0],[-95.2,49.0],[-89.5,48.0],[-84.5,46.4],[-82.4,43.0],
+        [-79.0,43.3],[-76.1,44.2],[-74.7,45.0],[-71.5,45.0],[-69.2,47.4],[-67.0,45.1],[-64.0,44.6],
+        [-60.0,46.5],[-59.0,51.0],[-64.0,55.0],[-78.0,60.0],[-95.0,62.0],[-115.0,63.0],[-130.0,62.0],[-130.0,48.0]
+      ],
+      mexico: [
+        [-117.1,32.5],[-114.7,32.7],[-111.1,31.3],[-106.6,31.8],[-103.5,29.0],[-101.2,29.6],[-99.4,27.2],
+        [-97.2,26.0],[-97.5,22.0],[-95.2,18.6],[-91.2,19.0],[-92.0,16.5],[-100.0,16.8],[-105.5,20.2],
+        [-109.2,25.0],[-112.2,29.8],[-114.5,31.6],[-112.8,28.8],[-110.2,23.2],[-112.8,24.8],[-115.5,29.0],
+        [-117.1,32.5]
+      ]
+    };
+
+    // Gecureerde posities voor 2-letterige staatsafkortingen (vrij van 6 stadspinnen en zwaartepuntspoor)
+    const STATE_LABEL_POS = {
+      'WA': [-120.4, 47.4], 'OR': [-120.6, 43.9], 'CA': [-119.7, 37.2],
+      'NV': [-116.8, 39.2], 'ID': [-114.5, 44.3], 'MT': [-109.5, 46.9],
+      'WY': [-107.6, 43.0], 'UT': [-111.6, 39.4], 'AZ': [-111.7, 35.1],
+      'CO': [-105.6, 39.0], 'NM': [-106.0, 34.4], 'ND': [-100.4, 47.5],
+      'SD': [-100.2, 44.4], 'NE': [-99.8, 41.5],  'KS': [-98.3, 38.5],
+      'OK': [-97.6, 35.5],  'TX': [-100.0, 31.8], 'MN': [-94.2, 46.2],
+      'IA': [-93.5, 42.1],  'MO': [-92.7, 39.2],  'AR': [-92.4, 34.9],
+      'LA': [-92.3, 31.1],  'WI': [-89.7, 44.1],  'IL': [-89.2, 40.3],
+      'MI': [-84.9, 44.3],  'IN': [-86.2, 40.2],  'OH': [-82.7, 40.5],
+      'KY': [-85.2, 37.5],  'TN': [-86.3, 35.8],  'MS': [-89.7, 32.8],
+      'AL': [-86.8, 32.8],  'GA': [-83.4, 32.7],  'FL': [-82.4, 29.4],
+      'SC': [-80.9, 33.9],  'NC': [-79.2, 35.5],  'VA': [-78.4, 37.5],
+      'PA': [-77.6, 41.0],  'NY': [-75.5, 43.0],  'ME': [-69.1, 45.3]
     };
 
     const GREAT_LAKES = [
@@ -2365,7 +2640,7 @@
         centroid: true
       },
       compare: 'none',         // 'none' | 'growth' | 'temp'
-      year: 2020,
+      year: 1790,
       playing: false,
       playRaf: null,
       lastTick: 0,
@@ -2377,14 +2652,16 @@
       instapGuessLonLat: null,
       instapGuessDir: null,
 
-      // GeoJSON geladen van us-atlas 10m
+      // GeoJSON geladen van us-atlas 10m & world-atlas 50m
       usFeatures: null,
+      neighborFeatures: null,
       geoSource: 'fallback',
 
       // Push & Pull sorteerder
       sortIdx: 0,
       sortAnswers: {},         // cardId -> { chosen, firstTryCorrect }
       sortLastFeedback: null,
+      sortAwaitingNext: false,
 
       // Zwaartepunt-onderzoek
       taskIdx: 0,
@@ -2397,7 +2674,8 @@
       // Quiz
       quizIdx: 0,
       quizAnswers: {},         // qIdx -> optionIdx
-      quizFinished: false
+      quizFinished: false,
+      quizMapConfirmed: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -2492,8 +2770,8 @@
       }
 
       const rowH = 15;
-      const boxW = 148;
-      const boxH = 12 + items.length * rowH;
+      const boxW = 152;
+      const boxH = 26 + items.length * rowH;
       const x0 = 14;
       const y0 = MAP_H - boxH - 12;
 
@@ -2510,8 +2788,8 @@
           inner += `<rect x="${x0 + 10}" y="${y - 8}" width="12" height="9" rx="2" fill="url(#rustHatch)" />`;
           inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
         } else if (it.kind === 'arrow') {
-          inner += `<line x1="${x0 + 9}" y1="${y - 3.5}" x2="${x0 + 22}" y2="${y - 3.5}" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" />`;
-          inner += `<polygon points="${x0 + 23},${y - 3.5} ${x0 + 19},${y - 6.3} ${x0 + 19},${y - 0.7}" fill="#b45309" />`;
+          inner += `<line x1="${x0 + 9}" y1="${y - 3.5}" x2="${x0 + 22}" y2="${y - 3.5}" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" />`;
+          inner += `<polygon points="${x0 + 23},${y - 3.5} ${x0 + 18.8},${y - 6.1} ${x0 + 18.8},${y - 0.9}" fill="#b45309" />`;
           inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
         } else if (it.kind === 'dot') {
           inner += `<circle cx="${x0 + 16}" cy="${y - 3.5}" r="4.5" fill="${it.color}" stroke="#162521" stroke-width="1.3" />`;
@@ -2521,11 +2799,14 @@
           inner += `<text x="${x0 + 27}" y="${y}" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.1" fill="#162521">${escapeHtml(it.label)}</text>`;
         }
       });
+      const srcY = y0 + boxH - 7;
+      inner += `<line x1="${x0 + 9}" y1="${srcY - 9}" x2="${x0 + boxW - 9}" y2="${srcY - 9}" stroke="rgba(22,39,34,0.12)" stroke-width="0.8" />`;
+      inner += `<text x="${x0 + 10}" y="${srcY}" font-family="Atkinson Hyperlegible, sans-serif" font-size="7.3" fill="#5a6c66">Bron: US Census &amp; Natural Earth</text>`;
       return inner;
     }
 
     function buildScaleBarSvg(proj) {
-      // Bereken exacte breedte van 1000 km op 38° NB rond -96° WL
+      // Bereken exacte breedte van 1000 km op 38° NB rond -96° WL — plaats rechtsonder in open Atlantische Oceaan
       const pA = proj.pt(-101.7, 38.0);
       const pB = proj.pt(-90.3, 38.0);
       const distKm = haversineKm(-101.7, 38.0, -90.3, 38.0);
@@ -2533,17 +2814,17 @@
       const w1000 = Math.max(85, Math.min(200, pxPerKm * 1000));
       const w500 = w1000 / 2;
 
-      const x0 = 176;
-      const y0 = MAP_H - 38;
+      const x0 = MAP_W - w1000 - 30;
+      const y0 = MAP_H - 36;
       return `
-        <g transform="translate(${x0},${y0})" aria-label="Schaalbalk 0 tot 1000 kilometer">
-          <rect x="-8" y="-13" width="${(w1000 + 28).toFixed(1)}" height="36" rx="8" fill="rgba(252,250,245,0.92)" stroke="rgba(22,39,34,0.18)" stroke-width="1" />
-          <text x="0" y="-2" font-family="IBM Plex Mono, monospace" font-size="8.4" font-weight="600" fill="#485c56">SCHAAL</text>
-          <rect x="0" y="3" width="${w500.toFixed(1)}" height="6" fill="#1f4539" stroke="#162521" stroke-width="0.7" />
-          <rect x="${w500.toFixed(1)}" y="3" width="${w500.toFixed(1)}" height="6" fill="#fcfaf5" stroke="#162521" stroke-width="0.7" />
-          <text x="0" y="18" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">0</text>
-          <text x="${w500.toFixed(1)}" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">500</text>
-          <text x="${w1000.toFixed(1)}" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#162521">1000 km</text>
+        <g transform="translate(${x0.toFixed(1)},${y0})" aria-label="Schaalbalk 0 tot 1000 kilometer">
+          <rect x="-10" y="-14" width="${(w1000 + 30).toFixed(1)}" height="37" rx="8" fill="rgba(252,250,245,0.93)" stroke="rgba(22,39,34,0.18)" stroke-width="1" />
+          <text x="0" y="-3" font-family="IBM Plex Mono, monospace" font-size="8.0" font-weight="600" fill="#485c56">SCHAAL</text>
+          <rect x="0" y="2" width="${w500.toFixed(1)}" height="6" fill="#1f4539" stroke="#162521" stroke-width="0.7" />
+          <rect x="${w500.toFixed(1)}" y="2" width="${w500.toFixed(1)}" height="6" fill="#fcfaf5" stroke="#162521" stroke-width="0.7" />
+          <text x="0" y="17" font-family="IBM Plex Mono, monospace" font-size="8.3" font-weight="600" fill="#162521">0</text>
+          <text x="${w500.toFixed(1)}" y="17" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.3" font-weight="600" fill="#162521">500</text>
+          <text x="${w1000.toFixed(1)}" y="17" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.3" font-weight="600" fill="#162521">1000 km</text>
         </g>
       `;
     }
@@ -2602,11 +2883,11 @@
           <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="rgba(22,39,34,0.28)" />
           </filter>
-          <marker id="flowHead" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M 0.5 1.5 L 11 6 L 0.5 10.5 L 2.8 6 z" fill="#b45309" />
+          <marker id="flowHead" viewBox="0 0 10 10" refX="7.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0.6 1.4 L 9.2 5 L 0.6 8.6 L 2.4 5 z" fill="#b45309" />
           </marker>
-          <marker id="flowHeadHalo" viewBox="0 0 14 14" refX="10.2" refY="7" markerWidth="15.5" markerHeight="15.5" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M 0 0.8 L 13.5 7 L 0 13.2 L 2.8 7 z" fill="#ffffff" />
+          <marker id="flowHeadHalo" viewBox="0 0 12 12" refX="8.8" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0 0.8 L 11.4 6 L 0 11.2 L 2.4 6 z" fill="#ffffff" />
           </marker>
         </defs>
       `;
@@ -2615,7 +2896,7 @@
       html += `<rect x="4" y="4" width="${MAP_W - 8}" height="${MAP_H - 8}" rx="12" fill="none" stroke="rgba(22,39,34,0.12)" stroke-width="1" />`;
 
       // Subtiele graadlijnen
-      html += `<g opacity="0.28" stroke="#6f93a3" stroke-width="0.6" stroke-dasharray="3,4" fill="none">`;
+      html += `<g opacity="0.24" stroke="#6f93a3" stroke-width="0.6" stroke-dasharray="3,4" fill="none">`;
       [30, 40].forEach((lat) => {
         const pts = [];
         for (let lon = -128; lon <= -64; lon += 4) pts.push(proj.pt(lon, lat));
@@ -2625,6 +2906,28 @@
         const pts = [];
         for (let lat = 23; lat <= 51; lat += 4) pts.push(proj.pt(lon, lat));
         html += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('')}" />`;
+      });
+      html += `</g>`;
+
+      // ---- Buurland-context: Canada & Mexico (ONDER de VS-staten) ----
+      html += `<g id="neighborsLayer" pointer-events="none">`;
+      if (state.neighborFeatures && proj.pathGen) {
+        for (const nf of state.neighborFeatures) {
+          const nd = proj.pathGen(nf);
+          if (nd) {
+            html += `<path d="${nd}" fill="#e6e1d5" stroke="#c5bfb2" stroke-width="0.9" stroke-linejoin="round" />`;
+          }
+        }
+      } else {
+        html += `<path d="${ringToPath(FALLBACK_NEIGHBORS.canada, proj)}" fill="#e6e1d5" stroke="#c5bfb2" stroke-width="0.9" stroke-linejoin="round" />`;
+        html += `<path d="${ringToPath(FALLBACK_NEIGHBORS.mexico, proj)}" fill="#e6e1d5" stroke="#c5bfb2" stroke-width="0.9" stroke-linejoin="round" />`;
+      }
+      html += `</g>`;
+
+      // ---- Grote Meren (ONDER #statesLayer zodat us-atlas 10m de kustlijn exact uitsnijdt!) ----
+      html += `<g id="lakesLayer" pointer-events="none">`;
+      GREAT_LAKES.forEach((lake) => {
+        html += `<path d="${ringToPath(lake, proj)}" fill="#cfe3ec" stroke="#84a9b9" stroke-width="0.85" />`;
       });
       html += `</g>`;
 
@@ -2650,7 +2953,9 @@
         for (const fips of Object.keys(FALLBACK_STATES)) {
           const st = STATE_DATA[fips];
           if (!st) continue;
-          const d = ringToPath(FALLBACK_STATES[fips], proj);
+          const raw = FALLBACK_STATES[fips];
+          const isMulti = Array.isArray(raw[0][0]);
+          const d = isMulti ? raw.map((r) => ringToPath(r, proj)).join('') : ringToPath(raw, proj);
           const fill = getStateFill(st);
           const stroke = getStateStroke(st);
           const cls = ['state-path'];
@@ -2663,54 +2968,70 @@
       }
       html += `</g>`;
 
-      // Grote Meren
-      html += `<g pointer-events="none">`;
-      GREAT_LAKES.forEach((lake) => {
-        html += `<path d="${ringToPath(lake, proj)}" fill="#c8dfe8" stroke="#6c96a8" stroke-width="0.9" />`;
-      });
-      html += `</g>`;
+      // ---- Subtiele buurlandlabels (Canada & Mexico) + 2-letterige staatsafkortingen ----
+      if (showLabels) {
+        const [caX, caY] = proj.pt(-101.5, 50.6);
+        const [mxX, mxY] = proj.pt(-103.8, 26.2);
+        html += `<g pointer-events="none">`;
+        html += `<text x="${caX.toFixed(1)}" y="${caY.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" letter-spacing="2.4" fill="#6f6b61" opacity="0.82">CANADA</text>`;
+        html += `<text x="${mxX.toFixed(1)}" y="${mxY.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.6" font-weight="700" letter-spacing="2.2" fill="#6f6b61" opacity="0.82">MEXICO</text>`;
+
+        // 2-letterige staatsafkortingen met automatisch contrast
+        const byCode = {};
+        Object.values(STATE_DATA).forEach((s) => { byCode[s.code] = s; });
+        Object.keys(STATE_LABEL_POS).forEach((code) => {
+          const st = byCode[code];
+          if (!st) return;
+          const [sx, sy] = proj.pt(STATE_LABEL_POS[code][0], STATE_LABEL_POS[code][1]);
+          const isDark = (state.compare === 'growth' && st.growth1970 >= 90) ||
+                         (state.compare === 'temp' && (st.janTemp <= -6 || st.janTemp >= 10));
+          const col = isDark ? 'rgba(255,255,255,0.82)' : 'rgba(22,37,33,0.48)';
+          html += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Mono, monospace" font-size="7.8" font-weight="600" fill="${col}">${code}</text>`;
+        });
+        html += `</g>`;
+      }
 
       // Oceaanlabels (subtiel, altijd binnen het kaartkader)
       if (showLabels) {
         const gOcean = [
-          { lines: ['GROTE', 'OCEAAN'], lon: -122.4, lat: 30.8, rot: 0 },
+          { lines: ['GROTE', 'OCEAAN'], lon: -123.0, lat: 30.8, rot: 0 },
           { text: 'ATLANTISCHE OCEAAN', lon: -70.6, lat: 32.8, rot: -48 },
           { text: 'GOLF VAN MEXICO', lon: -90.4, lat: 25.4, rot: 0 }
         ];
         gOcean.forEach((o) => {
           const [ox, oy] = proj.pt(o.lon, o.lat);
           if (o.lines) {
-            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.6" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" pointer-events="none">`;
+            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" pointer-events="none">`;
             html += `<tspan x="${ox.toFixed(1)}" dy="0">${o.lines[0]}</tspan>`;
-            html += `<tspan x="${ox.toFixed(1)}" dy="10.5">${o.lines[1]}</tspan>`;
+            html += `<tspan x="${ox.toFixed(1)}" dy="10">${o.lines[1]}</tspan>`;
             html += `</text>`;
           } else {
-            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.6" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" transform="rotate(${o.rot} ${ox.toFixed(1)} ${oy.toFixed(1)})" pointer-events="none">${o.text}</text>`;
+            html += `<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.9" fill="#51788a" opacity="0.76" transform="rotate(${o.rot} ${ox.toFixed(1)} ${oy.toFixed(1)})" pointer-events="none">${o.text}</text>`;
           }
         });
       }
 
-      // ---- Binnenlandse migratiestromen (schalen mee na 1950) ----
+      // ---- Binnenlandse migratiestromen (slanker, transparanter, buigen om knikpunt heen) ----
       if (state.layers.flows) {
         const flowScale = state.year <= 1940
           ? 0.22
           : Math.min(1, 0.25 + ((state.year - 1940) / 70) * 0.75);
-        const flowOpacity = state.year <= 1940 ? 0.22 : Math.min(0.95, 0.35 + ((state.year - 1940) / 60) * 0.6);
+        const flowOpacity = state.year <= 1940 ? 0.16 : Math.min(0.74, 0.26 + ((state.year - 1940) / 60) * 0.48);
 
         html += `<g opacity="${flowOpacity.toFixed(2)}" pointer-events="none">`;
         FLOW_ARROWS.forEach((f) => {
           const p0 = proj.pt(f.from[0], f.from[1]);
           const pc = proj.pt(f.ctrl[0], f.ctrl[1]);
           const p1 = proj.pt(f.to[0], f.to[1]);
-          const w = f.weight * (0.65 + 0.35 * flowScale);
+          const w = f.weight * (0.68 + 0.32 * flowScale);
           const d = `M${p0[0].toFixed(1)},${p0[1].toFixed(1)} Q${pc[0].toFixed(1)},${pc[1].toFixed(1)} ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`;
-          // Witte halo
-          html += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${(w + 3.2).toFixed(1)}" stroke-linecap="round" marker-end="url(#flowHeadHalo)" opacity="0.92" />`;
+          // Subtiele witte halo
+          html += `<path d="${d}" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="${(w + 2.4).toFixed(1)}" stroke-linecap="round" marker-end="url(#flowHeadHalo)" />`;
           // Hoofdpijl
           html += `<path d="${d}" fill="none" stroke="#b45309" stroke-width="${w.toFixed(1)}" stroke-linecap="round" marker-end="url(#flowHead)" />`;
           // Subtiele geanimeerde stroomstreepjes (vanaf 1950)
           if (state.year >= 1950) {
-            html += `<path class="flow-dash" d="${d}" fill="none" stroke="#fef3e2" stroke-width="${Math.max(1.2, w * 0.34).toFixed(1)}" stroke-dasharray="6,10" stroke-linecap="round" />`;
+            html += `<path class="flow-dash" d="${d}" fill="none" stroke="#fef3e2" stroke-width="${Math.max(0.95, w * 0.32).toFixed(1)}" stroke-dasharray="5,11" stroke-linecap="round" />`;
           }
         });
         html += `</g>`;
@@ -2718,39 +3039,50 @@
 
       // ---- Regio-labels op kaart ----
       if (showLabels && state.layers.regions && state.compare === 'none') {
-        const [sx, sy] = proj.pt(-88.2, 44.6);
-        const [ux, uy] = proj.pt(-103.5, 32.6);
-        html += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12.2" font-weight="700" fill="#24506a" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke" pointer-events="none">Snowbelt / Rustbelt</text>`;
-        html += `<text x="${ux.toFixed(1)}" y="${uy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12.8" font-weight="700" fill="#9a4208" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke" pointer-events="none">Sunbelt</text>`;
+        const [sx, sy] = proj.pt(-86.5, 46.7);
+        const [ux, uy] = proj.pt(-103.5, 32.8);
+        html += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="11.6" font-weight="700" fill="#24506a" stroke="#fcfaf5" stroke-width="3.4" paint-order="stroke" pointer-events="none">Snowbelt / Rustbelt</text>`;
+        html += `<text x="${ux.toFixed(1)}" y="${uy.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12.6" font-weight="700" fill="#9a4208" stroke="#fcfaf5" stroke-width="3.4" paint-order="stroke" pointer-events="none">Sunbelt</text>`;
       }
 
       // ---- Demografisch zwaartepuntspoor (1790–2020) ----
       const hideFullTrailForInstap = (state.mode === 'discover' && !state.instapRevealed);
+      const maskPost1940ForTask2 = (
+        state.mode === 'practice' &&
+        state.subTab === 'investigate' &&
+        INVESTIGATE_TASKS[state.taskIdx] &&
+        INVESTIGATE_TASKS[state.taskIdx].id === 't2' &&
+        !state.taskDone['t2']
+      );
+
       if (state.layers.centroid && !hideFullTrailForInstap) {
         const ptsAll = CENTROIDS.map((c) => ({ ...c, xy: proj.pt(c.lon, c.lat) }));
-        const ptsActive = ptsAll.filter((c) => c.year <= state.year);
-        const cur = interpolateCentroid(state.year);
+        const maxDisplayYear = maskPost1940ForTask2 ? 1940 : state.year;
+        const ptsActive = ptsAll.filter((c) => c.year <= maxDisplayYear);
+        const cur = interpolateCentroid(maxDisplayYear);
         const curXY = proj.pt(cur.lon, cur.lat);
 
-        // Licht achterpad voor de volledige 1790–2020 route
-        const fullWest = ptsAll.filter((c) => c.year <= 1950);
-        const fullSW = ptsAll.filter((c) => c.year >= 1950);
         html += `<g pointer-events="none">`;
-        html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
-        html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(31,69,57,0.34)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
-        html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
-        html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(180,83,9,0.36)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
+        if (!maskPost1940ForTask2) {
+          // Licht achterpad voor de volledige 1790–2020 route
+          const fullWest = ptsAll.filter((c) => c.year <= 1950);
+          const fullSW = ptsAll.filter((c) => c.year >= 1950);
+          html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
+          html += `<path d="${fullWest.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(31,69,57,0.34)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
+          html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />`;
+          html += `<path d="${fullSW.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('')}" fill="none" stroke="rgba(180,83,9,0.36)" stroke-width="2.2" stroke-dasharray="4,3" stroke-linecap="round" />`;
+        }
 
-        // Actieve spoor tot huidig jaar
+        // Actieve spoor tot huidig jaar (of 1940 tijdens Opdracht 2)
         if (ptsActive.length >= 1) {
           const wPts = ptsActive.filter((c) => c.year <= 1950);
-          if (state.year > 1790 && wPts.length >= 1) {
-            const endW = state.year <= 1950 ? curXY : ptsAll.find((c) => c.year === 1950).xy;
+          if (maxDisplayYear > 1790 && wPts.length >= 1) {
+            const endW = maxDisplayYear <= 1950 ? curXY : ptsAll.find((c) => c.year === 1950).xy;
             const dW = wPts.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('') + `L${endW[0].toFixed(1)},${endW[1].toFixed(1)}`;
             html += `<path d="${dW}" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" />`;
             html += `<path d="${dW}" fill="none" stroke="#1f4539" stroke-width="2.8" stroke-linecap="round" />`;
           }
-          if (state.year > 1950) {
+          if (!maskPost1940ForTask2 && maxDisplayYear > 1950) {
             const swPts = ptsActive.filter((c) => c.year >= 1950);
             const dSW = swPts.map((p, i) => (i ? 'L' : 'M') + p.xy[0].toFixed(1) + ',' + p.xy[1].toFixed(1)).join('') + `L${curXY[0].toFixed(1)},${curXY[1].toFixed(1)}`;
             html += `<path d="${dSW}" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round" />`;
@@ -2761,36 +3093,39 @@
         // Decenniumstipjes
         ptsAll.forEach((c) => {
           if (c.year === 1950 || c.year === 1790 || c.year === 2020) return;
-          const reached = c.year <= state.year;
+          if (maskPost1940ForTask2 && c.year > 1940) return;
+          const reached = c.year <= maxDisplayYear;
           html += `<circle cx="${c.xy[0].toFixed(1)}" cy="${c.xy[1].toFixed(1)}" r="${reached ? 2.4 : 1.7}" fill="${reached ? (c.year > 1950 ? '#d97706' : '#1f4539') : '#9aa6a2'}" stroke="#ffffff" stroke-width="0.9" />`;
         });
 
-        // 1790 startmarker + label
+        // 1790 startmarker + label (alleen als huidig jaar > 1795 zodat het niet dubbel staat!)
         const p1790 = ptsAll[0].xy;
         html += `<circle cx="${p1790[0].toFixed(1)}" cy="${p1790[1].toFixed(1)}" r="4.2" fill="#1f4539" stroke="#ffffff" stroke-width="1.4" />`;
-        if (showLabels) {
+        if (showLabels && maxDisplayYear > 1795) {
           html += `<text x="${(p1790[0] + 8).toFixed(1)}" y="${(p1790[1] + 4).toFixed(1)}" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">1790</text>`;
         }
 
-        // 1950 knikpunt (diamant)
-        const p1950 = ptsAll.find((c) => c.year === 1950).xy;
-        html += `<polygon points="${p1950[0].toFixed(1)},${(p1950[1] - 6.5).toFixed(1)} ${(p1950[0] + 6.5).toFixed(1)},${p1950[1].toFixed(1)} ${p1950[0].toFixed(1)},${(p1950[1] + 6.5).toFixed(1)} ${(p1950[0] - 6.5).toFixed(1)},${p1950[1].toFixed(1)}" fill="#1f4539" stroke="#ffffff" stroke-width="1.5" />`;
-        if (showLabels) {
-          html += `<text x="${p1950[0].toFixed(1)}" y="${(p1950[1] - 11).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3.2" paint-order="stroke">1950 knikpunt</text>`;
-        }
+        // 1950 knikpunt (diamant — verborgen tijdens Opdracht 2 vóór beantwoording!)
+        if (!maskPost1940ForTask2) {
+          const p1950 = ptsAll.find((c) => c.year === 1950).xy;
+          html += `<polygon points="${p1950[0].toFixed(1)},${(p1950[1] - 6.5).toFixed(1)} ${(p1950[0] + 6.5).toFixed(1)},${p1950[1].toFixed(1)} ${p1950[0].toFixed(1)},${(p1950[1] + 6.5).toFixed(1)} ${(p1950[0] - 6.5).toFixed(1)},${p1950[1].toFixed(1)}" fill="#1f4539" stroke="#ffffff" stroke-width="1.5" />`;
+          if (showLabels) {
+            html += `<text x="${p1950[0].toFixed(1)}" y="${(p1950[1] - 11).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#1f4539" stroke="#fcfaf5" stroke-width="3.2" paint-order="stroke">1950 knikpunt</text>`;
+          }
 
-        // 2020 eindlabel (indien huidig jaar < 2020)
-        const p2020 = ptsAll[ptsAll.length - 1].xy;
-        if (showLabels && state.year < 2015) {
-          html += `<text x="${(p2020[0] - 8).toFixed(1)}" y="${(p2020[1] + 13).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#b45309" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">2020</text>`;
+          // 2020 eindlabel (indien huidig jaar < 2015)
+          const p2020 = ptsAll[ptsAll.length - 1].xy;
+          if (showLabels && maxDisplayYear < 2015) {
+            html += `<text x="${(p2020[0] - 8).toFixed(1)}" y="${(p2020[1] + 13).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.7" font-weight="700" fill="#b45309" stroke="#fcfaf5" stroke-width="3" paint-order="stroke">2020</text>`;
+          }
         }
 
         // Gouden actieve evenwichtspunt-marker
         html += `<circle cx="${curXY[0].toFixed(1)}" cy="${curXY[1].toFixed(1)}" r="10.5" fill="rgba(217,119,6,0.22)" />`;
         html += `<circle cx="${curXY[0].toFixed(1)}" cy="${curXY[1].toFixed(1)}" r="6.2" fill="#fbbf24" stroke="#162521" stroke-width="2" filter="url(#softShadow)" />`;
         if (showLabels) {
-          const ly = state.year === 1950 ? curXY[1] + 19 : curXY[1] + 18;
-          html += `<text x="${curXY[0].toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${Math.round(state.year)}</text>`;
+          const ly = maxDisplayYear === 1950 ? curXY[1] + 19 : curXY[1] + 18;
+          html += `<text x="${curXY[0].toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${Math.round(maxDisplayYear)}</text>`;
         }
         html += `</g>`;
       }
@@ -2805,18 +3140,26 @@
         html += `</g>`;
       }
 
-      // ---- 6 klikbare voorbeeldsteden ----
+      // ---- 6 klikbare voorbeeldsteden (met subtiele 1,2 px leader lines rond de Grote Meren) ----
       html += `<g id="citiesLayer">`;
       CITIES.forEach((city) => {
         const [cx, cy] = proj.pt(city.lon, city.lat);
         const isActive = state.selectedCity === city.id;
         const fill = city.region === 'snowbelt' ? '#24506a' : '#b45309';
         const ring = city.region === 'snowbelt' ? '#3b6e8c' : '#d97706';
+        const lx = cx + city.dx;
+        const ly = cy + city.dy;
         html += `<g class="city-marker ${isActive ? 'active' : ''}" data-city="${city.id}" role="button" tabindex="0" aria-label="Stad ${escapeHtml(city.name)} (${escapeHtml(city.state)})">`;
+        if (showLabels && city.leader) {
+          const lineEndX = city.anchor === 'end' ? lx + 3 : lx - 3;
+          const lineEndY = ly - 2;
+          html += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${lineEndX.toFixed(1)}" y2="${lineEndY.toFixed(1)}" stroke="rgba(255,255,255,0.85)" stroke-width="2.6" stroke-linecap="round" pointer-events="none" />`;
+          html += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${lineEndX.toFixed(1)}" y2="${lineEndY.toFixed(1)}" stroke="${fill}" stroke-width="1.2" stroke-linecap="round" pointer-events="none" />`;
+        }
         html += `<circle class="city-dot-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isActive ? 10 : 7.5}" fill="${ring}" opacity="${isActive ? '0.32' : '0.18'}" />`;
         html += `<circle class="city-dot-core" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isActive ? 5.8 : 4.6}" fill="${fill}" stroke="#ffffff" stroke-width="1.8" />`;
         if (showLabels) {
-          html += `<text x="${(cx + city.dx).toFixed(1)}" y="${(cy + city.dy).toFixed(1)}" text-anchor="${city.anchor}" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.2" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${escapeHtml(city.name)}</text>`;
+          html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${city.anchor}" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.0" font-weight="700" fill="#162521" stroke="#fcfaf5" stroke-width="3.5" paint-order="stroke">${escapeHtml(city.name)}</text>`;
         }
         html += `</g>`;
       });
@@ -2858,9 +3201,24 @@
       const tooltip = $('mapTooltip');
       const stage = $('mapStage');
 
+      const isInvestigateClickNow = (
+        state.mode === 'practice' &&
+        state.subTab === 'investigate' &&
+        INVESTIGATE_TASKS[state.taskIdx] &&
+        INVESTIGATE_TASKS[state.taskIdx].type === 'map-click'
+      );
+      if (isInvestigateClickNow && tooltip) {
+        tooltip.hidden = true;
+      }
+
       // Hover & klik op staten
       svg.querySelectorAll('.state-path').forEach((el) => {
         el.addEventListener('pointermove', (e) => {
+          // Schakel verklappende tooltip uit tijdens actieve kaartklik-opdrachten
+          if (isInvestigateClickNow) {
+            if (tooltip) tooltip.hidden = true;
+            return;
+          }
           const fips = el.getAttribute('data-fips');
           const st = STATE_DATA[fips];
           if (!st || !tooltip) return;
@@ -2919,6 +3277,9 @@
           state.selectedCity = cid;
           if (state.mode !== 'discover') {
             setMode('discover');
+          } else if (state.instapRevealed) {
+            const d = $('instapDetails');
+            if (d) d.open = false;
           }
           renderCityCard();
           renderMap();
@@ -2934,8 +3295,47 @@
     }
 
     /* ======================================================================
-       7. TIJDLIJN & 3 INDICATOREN
+       7. TIJDLIJN, 2-FASEN BADGE & 3 INDICATOREN
        ====================================================================== */
+    function revealInstap(opts) {
+      const o = opts || {};
+      const wasRevealed = state.instapRevealed;
+      state.instapRevealed = true;
+      state.layers.centroid = true;
+      $('layerCentroidBtn').setAttribute('aria-pressed', 'true');
+
+      const tag = $('instapTag');
+      if (tag) {
+        tag.textContent = 'Onthuld';
+        tag.className = 'acc-tag green';
+      }
+
+      if (!wasRevealed) {
+        const dirText = state.instapGuessDir === 'zuidwest'
+          ? 'Je richtingsvoorspelling (<strong>zuidwest</strong>) klopte helemaal! '
+          : (state.instapGuessDir ? 'Goed geprobeerd — de echte richting na 1950 is <strong>zuidwestwaarts</strong>. ' : '');
+        const fb = $('instapFeedback');
+        fb.className = 'feedback-box good';
+        fb.innerHTML = `${dirText}In <strong>1790</strong> lag het evenwichtspunt nog aan de oostkust (<strong>Kent County, Maryland</strong>). Tot ca. 1940 schoof het vooral <strong>westwaarts</strong>; vanaf <strong>1950</strong> knikt het spoor scherp <strong>zuidwestwaarts</strong> naar Missouri (2020) door binnenlandse migratie, immigratie en hogere aanwas in het zuiden/zuidwesten. <div style="margin-top:6px;"><button type="button" class="btn-secondary" id="collapseInstapBtn" style="padding:3px 9px;font-size:0.73rem;">Inklappen &amp; verkennen</button></div>`;
+        fb.hidden = false;
+        const cBtn = $('collapseInstapBtn');
+        if (cBtn) {
+          cBtn.addEventListener('click', () => {
+            const d = $('instapDetails');
+            if (d) d.open = false;
+          });
+        }
+      }
+
+      if (o.collapseDetails) {
+        const d = $('instapDetails');
+        if (d) d.open = false;
+      }
+      if (typeof o.jumpToYear === 'number') {
+        state.year = o.jumpToYear;
+      }
+    }
+
     function updateTimelineUI() {
       const y = Math.round(state.year);
       const cur = interpolateCentroid(y);
@@ -2946,6 +3346,20 @@
         const by = Number(btn.getAttribute('data-year'));
         btn.setAttribute('aria-pressed', String(Math.abs(y - by) <= 2));
       });
+
+      const badge = $('phaseBadge');
+      if (badge) {
+        if (y < 1945) {
+          badge.className = 'phase-badge phase-1';
+          badge.textContent = 'Fase 1 · Westwaartse trek: spoorwegen, landbouwgrond & groei westkust';
+        } else if (y <= 1959) {
+          badge.className = 'phase-badge phase-kink';
+          badge.textContent = 'Knikpunt ~1950: doorbraak airconditioning, industrieverschuiving & opkomst Sunbelt';
+        } else {
+          badge.className = 'phase-badge phase-2';
+          badge.textContent = 'Fase 2 · Zuidwestwaarts: binnenlandse migratie, immigratie & hogere aanwas Sunbelt';
+        }
+      }
 
       $('kpiLocation').textContent = `${y} · ${cur.loc} (${formatCoord(cur.lon, cur.lat)})`;
       if (y <= 1795) {
@@ -3001,6 +3415,43 @@
     /* ======================================================================
        8. STADSKAART (RECHTERPANEEL ONTDEKKEN)
        ====================================================================== */
+    function buildCitySparklineSvg(city) {
+      const data = city.popSeries || [];
+      if (!data.length) return '';
+      const W = 280, H = 62, padL = 22, padR = 26, padT = 12, padB = 15;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minV = 0;
+      const maxV = Math.max(...data.map((d) => d.v)) * 1.12;
+      const minY = data[0].y;
+      const maxY = data[data.length - 1].y;
+      const xOf = (yr) => padL + ((yr - minY) / (maxY - minY)) * plotW;
+      const yOf = (val) => padT + plotH - ((val - minV) / (maxV - minV)) * plotH;
+
+      const pts = data.map((d) => [xOf(d.y), yOf(d.v)]);
+      const lineD = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+      const areaD = lineD + `L${pts[pts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)}L${pts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)}Z`;
+      const stroke = city.region === 'snowbelt' ? '#24506a' : '#b45309';
+      const fill = city.region === 'snowbelt' ? 'rgba(59,110,140,0.16)' : 'rgba(217,119,6,0.18)';
+      const first = data[0], last = data[data.length - 1];
+      const fPts = pts[0], lPts = pts[pts.length - 1];
+      const fmtVal = (v) => v >= 1000 ? (v / 1000).toFixed(2).replace('.', ',') + 'M' : v + 'k';
+
+      return `
+        <svg class="city-pop-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bevolkingsontwikkeling ${escapeHtml(city.name)} van ${first.y} tot ${last.y}">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(22,39,34,0.16)" stroke-width="1" />
+          <path d="${areaD}" fill="${fill}" />
+          <path d="${lineD}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          ${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${stroke}" stroke="#ffffff" stroke-width="0.9" />`).join('')}
+          <text x="${fPts[0].toFixed(1)}" y="${Math.max(9, fPts[1] - 5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.6" font-weight="700" fill="${stroke}">${fmtVal(first.v)}</text>
+          <text x="${lPts[0].toFixed(1)}" y="${Math.max(9, lPts[1] - 5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.6" font-weight="700" fill="${stroke}">${fmtVal(last.v)}</text>
+          <text x="${padL}" y="${H - 2}" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="7.2" fill="#5a6c66">1950</text>
+          <text x="${xOf(1990).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.2" fill="#5a6c66">1990</text>
+          <text x="${W - padR}" y="${H - 2}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7.2" fill="#5a6c66">2020</text>
+        </svg>
+      `;
+    }
+
     function renderCityCard() {
       const pills = $('cityPills');
       pills.innerHTML = CITIES.map((c) => {
@@ -3011,6 +3462,10 @@
       pills.querySelectorAll('.city-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.selectedCity = btn.getAttribute('data-city');
+          if (state.instapRevealed) {
+            const d = $('instapDetails');
+            if (d) d.open = false;
+          }
           renderCityCard();
           renderMap();
         });
@@ -3027,6 +3482,13 @@
             <div class="city-sub">${escapeHtml(city.state)} · ${formatCoord(city.lon, city.lat)}</div>
           </div>
           <span class="region-badge ${cls}">${badgeText}</span>
+        </div>
+        <div class="city-pop-card">
+          <div class="city-pop-head">
+            <span class="city-pop-title">Inwoners 1950–2020 · ${escapeHtml(city.popUnit)}</span>
+            <span class="city-pop-badge ${cls}">${escapeHtml(city.popChangeLabel)}</span>
+          </div>
+          ${buildCitySparklineSvg(city)}
         </div>
         <div>
           <p class="section-kicker" style="margin-bottom:4px;">${escapeHtml(city.factorType)}</p>
@@ -3053,6 +3515,7 @@
       const doneCount = Object.keys(state.sortAnswers).length;
       const firstTryOk = Object.values(state.sortAnswers).filter((a) => a.firstTryCorrect).length;
       const pct = Math.round((doneCount / total) * 100);
+      const showSummaryOnly = (doneCount === total && !state.sortAwaitingNext);
 
       let html = `
         <div class="progress-bar-row">
@@ -3062,26 +3525,47 @@
         </div>
       `;
 
-      if (doneCount < total) {
+      if (!showSummaryOnly) {
         const card = SORT_CARDS[state.sortIdx];
-        const answered = Boolean(state.sortAnswers[card.id]);
+        const ans = state.sortAnswers[card.id];
+        const awaiting = Boolean(state.sortAwaitingNext && ans);
+        const btnCls = (cat) => {
+          const base = ['bin-btn', cat];
+          if (awaiting) {
+            if (cat === card.cat) base.push('show-correct');
+            else if (cat === ans.chosen && cat !== card.cat) base.push('picked-wrong');
+          }
+          return base.join(' ');
+        };
         html += `
           <div class="sort-card">
             <div class="sort-card-num">Kaartje ${state.sortIdx + 1} van ${total}</div>
             <p class="sort-card-text">${escapeHtml(card.text)}</p>
           </div>
           <div class="bin-buttons">
-            <button type="button" class="bin-btn push" data-cat="push" ${answered ? 'disabled' : ''}>
-              <span>Pushfactor (Snowbelt / Rustbelt)</span><span>&#9656;</span>
+            <button type="button" class="${btnCls('push')}" data-cat="push" ${awaiting ? 'disabled' : ''}>
+              <span>Pushfactor (Snowbelt / Rustbelt)</span><span>${awaiting && card.cat === 'push' ? '✓' : '▸'}</span>
             </button>
-            <button type="button" class="bin-btn pull" data-cat="pull" ${answered ? 'disabled' : ''}>
-              <span>Pullfactor (Sunbelt)</span><span>&#9656;</span>
+            <button type="button" class="${btnCls('pull')}" data-cat="pull" ${awaiting ? 'disabled' : ''}>
+              <span>Pullfactor (Sunbelt)</span><span>${awaiting && card.cat === 'pull' ? '✓' : '▸'}</span>
             </button>
-            <button type="button" class="bin-btn nuance" data-cat="nuance" ${answered ? 'disabled' : ''}>
-              <span>Schaduwkant / nuance</span><span>&#9656;</span>
+            <button type="button" class="${btnCls('nuance')}" data-cat="nuance" ${awaiting ? 'disabled' : ''}>
+              <span>Schaduwkant / nuance</span><span>${awaiting && card.cat === 'nuance' ? '✓' : '▸'}</span>
             </button>
           </div>
         `;
+        if (awaiting && state.sortLastFeedback) {
+          html += `
+            <div class="feedback-box ${state.sortLastFeedback.ok ? 'good' : 'bad'}" role="status">
+              ${state.sortLastFeedback.html}
+              <div style="margin-top:8px;">
+                <button type="button" class="btn-primary" id="nextSortCardBtn">
+                  ${doneCount < total ? 'Volgende kaartje &rarr;' : 'Bekijk eindoverzicht &rarr;'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
       } else {
         html += `
           <div class="feedback-box good">
@@ -3092,10 +3576,6 @@
             </div>
           </div>
         `;
-      }
-
-      if (state.sortLastFeedback) {
-        html += `<div class="feedback-box ${state.sortLastFeedback.ok ? 'good' : 'bad'}" role="status">${state.sortLastFeedback.html}</div>`;
       }
 
       // Overzicht van reeds gesorteerde kaartjes per bak
@@ -3122,6 +3602,7 @@
 
       panel.querySelectorAll('.bin-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (state.sortAwaitingNext) return;
           const cat = btn.getAttribute('data-cat');
           const card = SORT_CARDS[state.sortIdx];
           const ok = cat === card.cat;
@@ -3131,18 +3612,28 @@
             nuance: 'Schaduwkant / nuance'
           };
           state.sortAnswers[card.id] = { chosen: cat, firstTryCorrect: ok };
+          state.sortAwaitingNext = true;
           state.sortLastFeedback = {
             ok,
             html: ok
-              ? `<strong>Juist!</strong> (${catLabel[card.cat]}) — ${escapeHtml(card.why)}`
-              : `<strong>Niet helemaal.</strong> Dit hoort bij <strong>${catLabel[card.cat]}</strong>. ${escapeHtml(card.why)}`
+              ? `<strong>Juist!</strong> ‘${escapeHtml(card.text)}’ hoort bij <strong>${catLabel[card.cat]}</strong>. ${escapeHtml(card.why)}`
+              : `<strong>Niet helemaal.</strong> ‘${escapeHtml(card.text)}’ hoort bij <strong>${catLabel[card.cat]}</strong>. ${escapeHtml(card.why)}`
           };
+          renderSortPanel();
+        });
+      });
+
+      const nextCardBtn = $('nextSortCardBtn');
+      if (nextCardBtn) {
+        nextCardBtn.addEventListener('click', () => {
+          state.sortAwaitingNext = false;
+          state.sortLastFeedback = null;
           if (state.sortIdx < SORT_CARDS.length - 1) {
             state.sortIdx++;
           }
           renderSortPanel();
         });
-      });
+      }
 
       const resetBtn = $('resetSortBtn');
       if (resetBtn) {
@@ -3150,6 +3641,7 @@
           state.sortIdx = 0;
           state.sortAnswers = {};
           state.sortLastFeedback = null;
+          state.sortAwaitingNext = false;
           renderSortPanel();
         });
       }
@@ -3168,6 +3660,10 @@
       };
       if (ok) {
         state.taskDone[task.id] = true;
+        if (task.id === 't2') {
+          state.year = 1950;
+          updateTimelineUI();
+        }
       }
       renderInvestigatePanel();
       renderMap();
@@ -3348,6 +3844,12 @@
             <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);">3 opties</span>
           </div>
           <p class="quiz-q">${escapeHtml(q.q)}</p>
+          ${q.mapView ? `
+            <div class="quiz-map-row">
+              <button type="button" class="quiz-map-btn" id="quizMapBtn">${escapeHtml(q.mapBtnLabel || 'Bekijk op kaart →')}</button>
+              ${state.quizMapConfirmed === state.quizIdx ? '<span class="quiz-map-confirm">Kaart links ingesteld</span>' : ''}
+            </div>
+          ` : ''}
           <div class="quiz-options">
             ${q.options.map((opt, idx) => {
               const cls = ['quiz-opt'];
@@ -3386,9 +3888,34 @@
         });
       });
 
+      const qMapBtn = $('quizMapBtn');
+      if (qMapBtn && q.mapView) {
+        qMapBtn.addEventListener('click', () => {
+          if (state.playing) stopPlay();
+          const mv = q.mapView;
+          state.instapRevealed = true;
+          state.layers.regions = mv.regions;
+          state.layers.flows = mv.flows;
+          state.layers.centroid = mv.centroid;
+          state.compare = mv.compare || 'none';
+          state.year = mv.year || 2020;
+          if (mv.city) state.selectedCity = mv.city;
+          $('layerRegionsBtn').setAttribute('aria-pressed', String(state.layers.regions));
+          $('layerFlowsBtn').setAttribute('aria-pressed', String(state.layers.flows));
+          $('layerCentroidBtn').setAttribute('aria-pressed', String(state.layers.centroid));
+          $('compareSelect').value = state.compare;
+          state.quizMapConfirmed = state.quizIdx;
+          updateTimelineUI();
+          renderCityCard();
+          renderMap();
+          renderQuizPanel();
+        });
+      }
+
       $('prevQuizBtn').addEventListener('click', () => {
         if (state.quizIdx > 0) {
           state.quizIdx--;
+          state.quizMapConfirmed = null;
           renderQuizPanel();
         }
       });
@@ -3396,6 +3923,7 @@
       $('nextQuizBtn').addEventListener('click', () => {
         if (state.quizIdx < total - 1) {
           state.quizIdx++;
+          state.quizMapConfirmed = null;
           renderQuizPanel();
         } else {
           state.quizFinished = true;
@@ -3470,51 +3998,58 @@
     }
 
     /* ======================================================================
-       13. OPEN US-ATLAS 10m LADEN (CDN + fallback-URL + offline bescherming)
+       13. OPEN US-ATLAS 10m & WORLD-ATLAS 50m LADEN (CDN + fallback-URL)
        ====================================================================== */
     function loadUsAtlas(attempt) {
-      const pill = $('geoStatusPill');
       if (!window.d3 || !window.topojson || typeof fetch !== 'function') {
         if ((attempt || 0) < 10) {
           setTimeout(() => loadUsAtlas((attempt || 0) + 1), 160);
-        } else if (pill) {
-          pill.textContent = 'Bron: ingebedde fallback (offline)';
         }
         return;
       }
 
-      const urls = [
+      const fetchFirst = (urls, onOk) => {
+        const go = (i) => {
+          if (i >= urls.length) return;
+          fetch(urls[i])
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+            .then(onOk)
+            .catch(() => go(i + 1));
+        };
+        go(0);
+      };
+
+      // 1. VS-statengrenzen & kustlijnen (us-atlas 10m)
+      fetchFirst([
         'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json',
         'https://unpkg.com/us-atlas@3/states-10m.json'
-      ];
-
-      function tryFetch(idx) {
-        if (idx >= urls.length) {
-          if (pill) pill.textContent = 'Bron: ingebedde fallback (offline)';
-          return;
+      ], (us) => {
+        if (!us || !us.objects || !us.objects.states) return;
+        const all = window.topojson.feature(us, us.objects.states).features || [];
+        const filtered = all.filter((f) => Boolean(STATE_DATA[String(f.id || '').padStart(2, '0')]));
+        if (filtered.length >= 48) {
+          state.usFeatures = filtered;
+          state.geoSource = 'us-atlas';
+          renderMap();
         }
-        fetch(urls[idx])
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-          .then((us) => {
-            if (!us || !us.objects || !us.objects.states) throw new Error('Ongeldige TopoJSON');
-            const all = window.topojson.feature(us, us.objects.states).features || [];
-            const filtered = all.filter((f) => {
-              const id = String(f.id || '').padStart(2, '0');
-              return Boolean(STATE_DATA[id]);
-            });
-            if (filtered.length >= 48) {
-              state.usFeatures = filtered;
-              state.geoSource = 'us-atlas';
-              if (pill) pill.textContent = 'Bron: US Census / Natural Earth · us-atlas 10m';
-              renderMap();
-            } else {
-              throw new Error('Te weinig staten');
-            }
-          })
-          .catch(() => tryFetch(idx + 1));
-      }
+      });
 
-      tryFetch(0);
+      // 2. Buurlanden Canada (124) & Mexico (484) via Natural Earth / world-atlas 50m
+      fetchFirst([
+        'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json',
+        'https://unpkg.com/world-atlas@2/countries-50m.json'
+      ], (world) => {
+        if (!world || !world.objects || !world.objects.countries) return;
+        const all = window.topojson.feature(world, world.objects.countries).features || [];
+        const neighbors = all.filter((f) => {
+          const iso = String(f.id || '').padStart(3, '0');
+          return iso === '124' || iso === '484';
+        });
+        if (neighbors.length > 0) {
+          state.neighborFeatures = neighbors;
+          renderMap();
+        }
+      });
     }
 
     /* ======================================================================
@@ -3554,19 +4089,25 @@
       $('yearSlider').addEventListener('input', (e) => {
         if (state.playing) stopPlay();
         state.year = Number(e.target.value);
+        if (!state.instapRevealed) revealInstap({ collapseDetails: true });
         updateTimelineUI();
         renderMap();
       });
 
       $('playBtn').addEventListener('click', () => {
-        if (state.playing) stopPlay();
-        else startPlay();
+        if (state.playing) {
+          stopPlay();
+        } else {
+          if (!state.instapRevealed) revealInstap({ collapseDetails: true });
+          startPlay();
+        }
       });
 
       document.querySelectorAll('.preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (state.playing) stopPlay();
           state.year = Number(btn.getAttribute('data-year'));
+          if (!state.instapRevealed) revealInstap({ collapseDetails: true });
           updateTimelineUI();
           renderMap();
         });
@@ -3583,25 +4124,27 @@
       });
 
       $('revealAnswerBtn').addEventListener('click', () => {
-        state.instapRevealed = true;
-        state.layers.centroid = true;
-        $('layerCentroidBtn').setAttribute('aria-pressed', 'true');
-        const dirText = state.instapGuessDir === 'zuidwest'
-          ? 'Je richtingsvoorspelling (<strong>zuidwest</strong>) klopte helemaal! '
-          : (state.instapGuessDir ? 'Goed geprobeerd — de echte richting na 1950 is <strong>zuidwestwaarts</strong>. ' : '');
-        const fb = $('instapFeedback');
-        fb.className = 'feedback-box good';
-        fb.innerHTML = `${dirText}In <strong>1790</strong> lag het evenwichtspunt nog aan de oostkust (<strong>Kent County, Maryland</strong>). Tot ca. 1940 schoof het vooral <strong>westwaarts</strong>; vanaf <strong>1950</strong> knikt het spoor scherp <strong>zuidwestwaarts</strong> naar Missouri (2020) door binnenlandse migratie, immigratie en hogere aanwas in het zuiden/zuidwesten.`;
-        fb.hidden = false;
+        revealInstap({ jumpToYear: state.year <= 1795 ? 2020 : state.year });
+        updateTimelineUI();
         renderMap();
       });
 
       $('resetInstapBtn').addEventListener('click', () => {
+        if (state.playing) stopPlay();
         state.instapRevealed = false;
         state.instapGuessLonLat = null;
         state.instapGuessDir = null;
+        state.year = 1790;
+        const tag = $('instapTag');
+        if (tag) {
+          tag.textContent = 'Voorspel eerst';
+          tag.className = 'acc-tag';
+        }
+        const d = $('instapDetails');
+        if (d) d.open = true;
         document.querySelectorAll('.dir-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         $('instapFeedback').hidden = true;
+        updateTimelineUI();
         renderMap();
       });
     }

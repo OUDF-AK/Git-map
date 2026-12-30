@@ -18,14 +18,24 @@
     // DOM-referenties
     // ======================================================================
     const container = document.getElementById('webgl-container');
+    const leaderSvg = document.getElementById('leader-svg');
     const hotspotsLayer = document.getElementById('hotspots-layer');
     const loadingOverlay = document.getElementById('loading-overlay');
     const itczMapStage = document.getElementById('itcz-map-stage');
     const cameraBar = document.getElementById('camera-bar');
     const controlsHint = document.getElementById('controls-hint');
 
+    // Label uitleg-popover
+    const labelPopover = document.getElementById('label-popover');
+    const lpDot = document.getElementById('lp-dot');
+    const lpTitle = document.getElementById('lp-title');
+    const lpBody = document.getElementById('lp-body');
+    const lpClose = document.getElementById('lp-close');
+    const lpGlossaryBtn = document.getElementById('lp-glossary-btn');
+
     // Top bar
     const sectionPills = Array.from(document.querySelectorAll('#section-nav .sec-pill'));
+    const btnOpenPractice = document.getElementById('btn-open-practice');
     const btnGlossary = document.getElementById('btn-glossary');
     const btnOpenSummary = document.getElementById('btn-open-summary');
     const btnToggleRotate = document.getElementById('btn-toggle-rotate');
@@ -108,31 +118,120 @@
     const btnSummaryIndia = document.getElementById('btn-summary-india');
     const btnSummaryContinue = document.getElementById('btn-summary-continue');
 
+    // Oefenen modal (Vragen + Regenschaduw-vergelijker)
+    const practiceModal = document.getElementById('practice-modal');
+    const practiceClose = document.getElementById('practice-close');
+    const practiceTabs = Array.from(document.querySelectorAll('#practice-modal .practice-tab'));
+    const practicePanelQuestions = document.getElementById('practice-panel-questions');
+    const practicePanelRainshadow = document.getElementById('practice-panel-rainshadow');
+
     // ======================================================================
-    // Three.js Renderer, Scene & Verlichting
+    // Three.js Renderer, Schaduwen, PMREM Sky Environment & Buitenlucht-Skybox
     // ======================================================================
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgDark = new THREE.Color(0x0b1722);   // Diep GeoAtlas-oceaandonker voor wereldbol
-    const bgLight = new THREE.Color(0xdfe7ee);  // Helder atmosferisch daglicht voor doorsnede & India
+    const bgDark = new THREE.Color(0x0b1722);   // Diepe sterrenhemel voor wereldbol
+    const bgLight = new THREE.Color(0xe6edf2);  // Zachte horizonkleur voor lichte maquettefasen
     scene.background = bgDark.clone();
     let targetBg = bgDark.clone();
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    // Procedurele PMREM Sky Environment voor realistische luchtreflecties op water & reliëf
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    pmremGen.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    const envDome = new THREE.Mesh(
+      new THREE.SphereGeometry(20, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        vertexShader: [
+          'varying vec3 vWorldPos;',
+          'void main() {',
+          '  vWorldPos = position;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec3 vWorldPos;',
+          'void main() {',
+          '  float h = normalize(vWorldPos).y;',
+          '  vec3 ground = vec3(0.42, 0.44, 0.40);',
+          '  vec3 horizon = vec3(0.95, 0.93, 0.88);',
+          '  vec3 zenith = vec3(0.55, 0.75, 0.92);',
+          '  vec3 col = h < 0.0 ? mix(horizon, ground, clamp(-h * 2.5, 0.0, 1.0)) : mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.7));',
+          '  float sunGlow = pow(max(0.0, dot(normalize(vWorldPos), normalize(vec3(-0.5, 0.75, 0.45)))), 18.0);',
+          '  col += vec3(1.0, 0.94, 0.78) * sunGlow * 0.65;',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}'
+        ].join('\n')
+      })
+    );
+    envScene.add(envDome);
+    const skyEnvTex = pmremGen.fromScene(envScene, 0.04).texture;
+    pmremGen.dispose();
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.56);
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.40);
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    sunLight.position.set(-5, 9, 6);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.42);
-    rimLight.position.set(7, 3, -6);
+    // Buitenlucht-skybox (zichtbaar in Fase 02 Hadleycel & Fase 04 India)
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(76, 32, 20),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        toneMapped: true,
+        vertexShader: [
+          'varying vec3 vDir;',
+          'void main() {',
+          '  vDir = normalize(position);',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec3 vDir;',
+          'void main() {',
+          '  float h = vDir.y;',
+          '  vec3 topCol = vec3(0.66, 0.80, 0.90);',
+          '  vec3 midCol = vec3(0.84, 0.90, 0.95);',
+          '  vec3 horizonCol = vec3(0.95, 0.93, 0.89);',
+          '  vec3 belowCol = vec3(0.87, 0.89, 0.91);',
+          '  vec3 col = h >= 0.0',
+          '    ? mix(horizonCol, mix(midCol, topCol, pow(clamp(h, 0.0, 1.0), 0.75)), smoothstep(0.0, 0.55, h))',
+          '    : mix(horizonCol, belowCol, clamp(-h * 3.0, 0.0, 1.0));',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '  #include <tonemapping_fragment>',
+          '  #include <encodings_fragment>',
+          '}'
+        ].join('\n')
+      })
+    );
+    skyDome.visible = false;
+    scene.add(skyDome);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.42);
+    const hemiLight = new THREE.HemisphereLight(0xdceeff, 0x3b4844, 0.44);
+    const sunLight = new THREE.DirectionalLight(0xfff7e6, 1.48);
+    sunLight.position.set(-7.5, 11.5, 7.5);
+    sunLight.castShadow = false;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.032;
+    sunLight.shadow.camera.left = -9.5;
+    sunLight.shadow.camera.right = 9.5;
+    sunLight.shadow.camera.top = 9.5;
+    sunLight.shadow.camera.bottom = -9.5;
+    sunLight.shadow.camera.near = 1.5;
+    sunLight.shadow.camera.far = 34;
+    const rimLight = new THREE.DirectionalLight(0x7cc4e8, 0.36);
+    rimLight.position.set(7, 4, -6);
     scene.add(ambientLight, hemiLight, sunLight, rimLight);
 
     // ======================================================================
@@ -278,6 +377,11 @@
     let currentMonth = 6;
     let mapQuizIndex = 0;
     const mapQuizAnswers = {};
+    let practiceIndex = 0;
+    const practiceAnswers = {};
+    let rainshadowGuess = null;
+    let selectedLabelTerm = null;
+    let activeHudEl = null;
     let phaseScenes = {};
     let hudElements = [];
 
@@ -286,21 +390,50 @@
     let glossaryPhaseFilter = 'all';
 
     // ======================================================================
-    // 3D-geprojecteerde labels (met botsingsvermijding rondom het linkerpaneel)
+    // Klikbare 3D-labels + 1,5 px SVG-aanwijslijnen + Uitleg-popover
     // ======================================================================
+    function closeLabelPopover() {
+      if (labelPopover) labelPopover.classList.add('hidden');
+      if (activeHudEl) {
+        activeHudEl.classList.remove('is-selected');
+        activeHudEl = null;
+      }
+    }
+
+    function openLabelPopover(def, el) {
+      if (!labelPopover) return;
+      if (activeHudEl && activeHudEl !== el) activeHudEl.classList.remove('is-selected');
+      activeHudEl = el;
+      if (el) el.classList.add('is-selected');
+
+      lpTitle.textContent = def.text;
+      lpBody.textContent = def.info || 'Klik op "Bekijk in begrippenlijst" voor meer uitleg over dit begrip.';
+      lpDot.className = 'lp-dot dot-' + (def.dot || 'slate');
+      selectedLabelTerm = def.term || null;
+      lpGlossaryBtn.classList.toggle('hidden', !selectedLabelTerm);
+      labelPopover.classList.remove('hidden');
+    }
+
     function rebuildHudDom(phaseObj) {
       hotspotsLayer.innerHTML = '';
+      if (leaderSvg) leaderSvg.innerHTML = '';
       hudElements = [];
+      closeLabelPopover();
       if (!phaseObj || !phaseObj.hudDefs) return;
 
       phaseObj.hudDefs.forEach((def) => {
-        const el = document.createElement(def.actionPhase ? 'button' : 'div');
+        const el = document.createElement('button');
+        el.type = 'button';
         el.className = 'hotspot-marker marker-' + (def.dot || 'slate') + (def.actionPhase ? ' is-clickable' : '');
-        if (def.actionPhase) {
-          el.type = 'button';
-          el.addEventListener('click', () => setPhase(def.actionPhase));
-        }
         el.textContent = def.text;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (def.actionPhase) {
+            setPhase(def.actionPhase);
+          } else {
+            openLabelPopover(def, el);
+          }
+        });
         hotspotsLayer.appendChild(el);
         hudElements.push({ def, el });
       });
@@ -319,9 +452,13 @@
 
       const panelCollapsed = infoPanel.classList.contains('collapsed');
       const panelWidth = window.innerWidth <= 1180 ? 326 : 362;
-      const leftSafe = (!panelCollapsed && w > 780) ? panelWidth + 10 : 14;
-      const topSafe = 74;
-      const bottomSafe = h - 102;
+      const leftSafe = (!panelCollapsed && w > 780) ? panelWidth + 12 : 14;
+      const topSafe = 86;
+      const bottomSafe = h - 104;
+
+      if (leaderSvg) {
+        leaderSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      }
 
       for (let i = 0; i < hudElements.length; i++) {
         const { def, el } = hudElements[i];
@@ -340,7 +477,7 @@
         if (def.globeBound && phaseObj.globeGroup) {
           worldPos.applyMatrix4(phaseObj.globeGroup.matrixWorld);
           camDir.copy(camera.position).normalize();
-          if (worldPos.clone().normalize().dot(camDir) < 0.16) {
+          if (worldPos.clone().normalize().dot(camDir) < 0.14) {
             el.classList.add('is-hidden');
             continue;
           }
@@ -356,11 +493,10 @@
           continue;
         }
 
-        const sx = (proj.x * 0.5 + 0.5) * w;
-        const sy = (-proj.y * 0.5 + 0.5) * h;
+        const ax = (proj.x * 0.5 + 0.5) * w;
+        const ay = (-proj.y * 0.5 + 0.5) * h;
 
-        // Verberg labels die buiten het zichtbare venster vallen (voorkomt opstapelen op de onderste rand!)
-        if (sx < leftSafe - 80 || sx > w + 40 || sy < topSafe - 24 || sy > bottomSafe + 28) {
+        if (ax < leftSafe - 80 || ax > w + 40 || ay < topSafe - 26 || ay > bottomSafe + 30) {
           el.classList.add('is-hidden');
           continue;
         }
@@ -369,17 +505,17 @@
         const lw = el.offsetWidth || 148;
         const lh = el.offsetHeight || 25;
         const halfW = lw * 0.5;
-        let cx = sx;
+        let cx = ax;
         if (cx - halfW < leftSafe && cx + halfW > leftSafe - 90) {
           cx = leftSafe + halfW;
         }
         cx = TEX.clamp(cx, halfW + 12, w - halfW - 12);
-        const cy = TEX.clamp(sy, topSafe, bottomSafe);
-        visibleItems.push({ el, sx: cx, sy: cy, w: lw, h: lh });
+        const cy = TEX.clamp(ay, topSafe, bottomSafe);
+        visibleItems.push({ def, el, ax, ay, sx: cx, sy: cy, w: lw, h: lh });
       }
 
-      // 2D-botsingsvermijding NA clamping: duw overlappende labels netjes omhoog/uit elkaar
-      for (let pass = 0; pass < 4; pass++) {
+      // 2D-botsingsvermijding na clamping zodat labels nooit overlappen
+      for (let pass = 0; pass < 5; pass++) {
         for (let i = 0; i < visibleItems.length; i++) {
           for (let j = i + 1; j < visibleItems.length; j++) {
             const a = visibleItems[i];
@@ -387,7 +523,7 @@
             const dx = b.sx - a.sx;
             const dy = b.sy - a.sy;
             const minX = (a.w + b.w) * 0.5 + 8;
-            const minY = (a.h + b.h) * 0.5 + 6;
+            const minY = (a.h + b.h) * 0.5 + 7;
             if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
               const pushY = (minY - Math.abs(dy)) * 0.55;
               if (dy >= 0) {
@@ -397,7 +533,6 @@
                 a.sy += pushY;
                 b.sy -= pushY;
               }
-              // Als onderste label tegen bottomSafe drukt, schuif beide omhoog i.p.v. op elkaar!
               if (b.sy > bottomSafe) {
                 const diff = b.sy - bottomSafe;
                 b.sy = bottomSafe;
@@ -415,11 +550,35 @@
         }
       }
 
+      // Render labels en dunne 1,5 px SVG-aanwijslijnen met ankerstipjes
+      const leaderParts = [];
+      const isDarkScene = DATA.PHASES[activePhase] && DATA.PHASES[activePhase].theme === 'dark';
+      const strokeColor = isDarkScene ? '#fcfaf5' : '#1f4539';
+      const haloColor = isDarkScene ? 'rgba(11, 23, 34, 0.72)' : 'rgba(252, 250, 245, 0.88)';
+      const dotColors = {
+        red: '#dc2626',
+        blue: '#0284c7',
+        cyan: '#0891b2',
+        amber: '#d97706',
+        slate: '#4c615a'
+      };
+
       for (let i = 0; i < visibleItems.length; i++) {
         const it = visibleItems[i];
         it.el.style.left = it.sx.toFixed(1) + 'px';
         it.el.style.top = it.sy.toFixed(1) + 'px';
+
+        const dist = Math.hypot(it.sx - it.ax, it.sy - it.ay);
+        if (leaderSvg && dist > 14 && !it.def.actionPhase) {
+          const dCol = dotColors[it.def.dot] || '#1f4539';
+          leaderParts.push(
+            '<line x1="' + it.ax.toFixed(1) + '" y1="' + it.ay.toFixed(1) + '" x2="' + it.sx.toFixed(1) + '" y2="' + it.sy.toFixed(1) + '" stroke="' + haloColor + '" stroke-width="3.5" stroke-linecap="round" />' +
+            '<line x1="' + it.ax.toFixed(1) + '" y1="' + it.ay.toFixed(1) + '" x2="' + it.sx.toFixed(1) + '" y2="' + it.sy.toFixed(1) + '" stroke="' + strokeColor + '" stroke-width="1.5" stroke-linecap="round" />' +
+            '<circle cx="' + it.ax.toFixed(1) + '" cy="' + it.ay.toFixed(1) + '" r="3.4" fill="' + dCol + '" stroke="#fcfaf5" stroke-width="1.3" />'
+          );
+        }
       }
+      if (leaderSvg) leaderSvg.innerHTML = leaderParts.join('');
     }
 
     // ======================================================================
@@ -588,7 +747,7 @@
 
       const feedbackHtml = answered
         ? '<div class="mq-feedback' + (isCorrect ? '' : ' is-wrong') + '">' +
-            '<strong>' + (isCorrect ? 'Goed! ' : 'Nog niet helemaal. ') + '</strong>' +
+            '<strong>' + (isCorrect ? '&#10003; ' : '&#9432; ') + '</strong>' +
             (isCorrect ? q.feedbackCorrect : q.feedbackWrong) +
           '</div>'
         : '';
@@ -618,8 +777,8 @@
             '</div>'
           : '') +
         '<div class="mq-nav">' +
-          '<button type="button" id="mq-prev" class="nav-step-btn"' + (mapQuizIndex <= 0 ? ' disabled' : '') + '>&larr; Vorige</button>' +
-          '<button type="button" id="mq-next" class="nav-step-btn nav-step-primary"' + (mapQuizIndex >= list.length - 1 ? ' disabled' : '') + '>Volgende &rarr;</button>' +
+          '<button type="button" id="mq-prev" class="nav-step-btn mq-nav-btn"' + (mapQuizIndex <= 0 ? ' disabled' : '') + '>&larr; Vraag</button>' +
+          '<button type="button" id="mq-next" class="nav-step-btn nav-step-primary mq-nav-btn"' + (mapQuizIndex >= list.length - 1 ? ' disabled' : '') + '>Vraag &rarr;</button>' +
         '</div>';
 
       mapQuizBox.querySelectorAll('.mq-dot').forEach((btn) => {
@@ -679,9 +838,13 @@
       const isLight = info.theme === 'light';
       targetBg.copy(isLight ? bgLight : bgDark);
 
-      ambientLight.intensity = isLight ? 0.50 : 0.42;
-      hemiLight.intensity = isLight ? 0.36 : 0.24;
-      sunLight.intensity = isLight ? 1.12 : 1.52;
+      ambientLight.intensity = isLight ? 0.44 : 0.42;
+      hemiLight.intensity = isLight ? 0.48 : 0.24;
+      sunLight.intensity = isLight ? 1.48 : 1.56;
+      sunLight.castShadow = isLight && !isMapPhase;
+      skyDome.visible = isLight && !isMapPhase;
+      scene.environment = (isLight && !isMapPhase) ? skyEnvTex : null;
+      scene.fog = (isLight && !isMapPhase) ? new THREE.FogExp2(0xe8eef1, 0.0105) : null;
 
       if (activePhase === 3) {
         autoRotate = false;
@@ -695,12 +858,14 @@
 
       // 3D viewport vs 2D ITCZ-kaart omschakelen
       container.classList.toggle('hidden', isMapPhase);
+      if (leaderSvg) leaderSvg.classList.toggle('hidden', isMapPhase);
       hotspotsLayer.classList.toggle('hidden', isMapPhase);
       if (cameraBar) cameraBar.classList.toggle('hidden', isMapPhase);
       if (controlsHint) controlsHint.classList.toggle('hidden', isMapPhase);
       btnToggleRotate.classList.toggle('hidden', isMapPhase);
       if (itczMapStage) itczMapStage.classList.toggle('hidden', !isMapPhase);
       infoPanel.classList.toggle('is-map-phase', isMapPhase);
+      if (isMapPhase) closeLabelPopover();
 
       if (!isMapPhase) {
         Object.keys(phaseScenes).forEach((k) => {
@@ -895,6 +1060,217 @@
     }
 
     // ======================================================================
+    // Oefenen Modal (8 Vragen + Regenschaduw-vergelijker India)
+    // ======================================================================
+    function setPracticeTab(tabId) {
+      const isRs = tabId === 'rainshadow';
+      practiceTabs.forEach((b) => {
+        const on = b.dataset.practiceTab === tabId;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      if (practicePanelQuestions) practicePanelQuestions.classList.toggle('hidden', isRs);
+      if (practicePanelRainshadow) practicePanelRainshadow.classList.toggle('hidden', !isRs);
+      if (isRs) renderRainshadowTab();
+      else renderPracticeQuestionsTab();
+    }
+
+    function applyJumpConfig(cfg) {
+      if (!cfg) return;
+      practiceModal.classList.add('hidden');
+      if (cfg.season) setSeason(cfg.season);
+      setPhase(cfg.phaseId || 1);
+      if (typeof cfg.month === 'number') setMonth(cfg.month);
+      if (cfg.phaseId === 5 && window.ITCZ_MAP) {
+        if (cfg.region) {
+          window.ITCZ_MAP.setRegion(cfg.region);
+          setActiveRegionBtn(cfg.region);
+        }
+        window.ITCZ_MAP.selectStation(cfg.station || null);
+      }
+    }
+
+    function renderPracticeQuestionsTab() {
+      if (!practicePanelQuestions || !DATA.PRACTICE_QUESTIONS) return;
+      const list = DATA.PRACTICE_QUESTIONS;
+      const q = list[practiceIndex];
+      if (!q) return;
+
+      const answered = practiceAnswers[q.id] !== undefined;
+      const chosen = practiceAnswers[q.id];
+      const isCorrect = answered && chosen === q.correctIndex;
+      const correctCount = list.reduce((acc, it) => acc + (practiceAnswers[it.id] === it.correctIndex ? 1 : 0), 0);
+      const answeredCount = Object.keys(practiceAnswers).length;
+
+      practicePanelQuestions.innerHTML =
+        '<div class="pq-dots" role="group" aria-label="Spring naar vraag">' +
+          list.map((it, i) => {
+            const ans = practiceAnswers[it.id];
+            let cls = 'pq-dot';
+            if (i === practiceIndex) cls += ' is-active';
+            if (ans !== undefined) cls += ans === it.correctIndex ? ' is-correct' : ' is-wrong';
+            return '<button type="button" class="' + cls + '" data-pq-idx="' + i + '">' + (i + 1) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="pq-meta-bar">' +
+          '<div class="pq-badges">' +
+            '<span class="pq-badge">' + q.phaseLabel + '</span>' +
+            '<span class="pq-badge badge-level">' + q.levelTag + '</span>' +
+          '</div>' +
+          '<span class="mq-score">Score: ' + correctCount + ' / ' + list.length + ' (' + answeredCount + ' beantwoord)</span>' +
+        '</div>' +
+        '<div class="pq-question-card">' +
+          '<p class="pq-question-text">' + q.question + '</p>' +
+          '<div class="pq-options">' +
+            q.options.map((opt, idx) => {
+              let cls = 'pq-option';
+              if (answered) {
+                if (idx === q.correctIndex) cls += ' is-correct';
+                else if (idx === chosen) cls += ' is-wrong';
+              }
+              return '<button type="button" class="' + cls + '" data-pq-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' + opt + '</button>';
+            }).join('') +
+          '</div>' +
+          (answered
+            ? '<div class="pq-feedback' + (isCorrect ? '' : ' is-wrong') + '"><strong>' + (isCorrect ? '&#10003; ' : '&#9432; ') + '</strong>' + (isCorrect ? q.feedbackCorrect : q.feedbackWrong) + '</div>'
+            : '') +
+        '</div>' +
+        '<div class="pq-actions">' +
+          '<button type="button" id="pq-jump-btn" class="mq-hint-btn">&#9654; Bekijk in 3D / kaart &rarr;</button>' +
+          '<div class="pq-nav-group">' +
+            (answeredCount === list.length ? '<button type="button" id="pq-reset-btn" class="nav-step-btn pq-btn">Opnieuw</button>' : '') +
+            '<button type="button" id="pq-prev-btn" class="nav-step-btn pq-btn"' + (practiceIndex <= 0 ? ' disabled' : '') + '>&larr; Vorige</button>' +
+            '<button type="button" id="pq-next-btn" class="nav-step-btn nav-step-primary pq-btn"' + (practiceIndex >= list.length - 1 ? ' disabled' : '') + '>Volgende &rarr;</button>' +
+          '</div>' +
+        '</div>';
+
+      practicePanelQuestions.querySelectorAll('.pq-dot').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          practiceIndex = Number(btn.dataset.pqIdx);
+          renderPracticeQuestionsTab();
+        });
+      });
+      practicePanelQuestions.querySelectorAll('.pq-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          practiceAnswers[q.id] = Number(btn.dataset.pqOpt);
+          renderPracticeQuestionsTab();
+        });
+      });
+      const jumpBtn = document.getElementById('pq-jump-btn');
+      if (jumpBtn) jumpBtn.addEventListener('click', () => applyJumpConfig(q.jumpConfig));
+      const prevBtn = document.getElementById('pq-prev-btn');
+      if (prevBtn) prevBtn.addEventListener('click', () => { practiceIndex = Math.max(0, practiceIndex - 1); renderPracticeQuestionsTab(); });
+      const nextBtn = document.getElementById('pq-next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', () => { practiceIndex = Math.min(list.length - 1, practiceIndex + 1); renderPracticeQuestionsTab(); });
+      const resetBtn = document.getElementById('pq-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          Object.keys(practiceAnswers).forEach((k) => delete practiceAnswers[k]);
+          practiceIndex = 0;
+          renderPracticeQuestionsTab();
+        });
+      }
+    }
+
+    function renderRainshadowBarSvg(st, maxMm) {
+      const bars = st.rainMm.map((v, i) => {
+        const h = Math.max(2, (v / maxMm) * 96);
+        const x = 30 + i * 24;
+        const y = 108 - h;
+        return (
+          '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="17" height="' + h.toFixed(1) + '" rx="2" fill="' + st.color + '" fill-opacity="' + (i >= 5 && i <= 8 ? '0.96' : '0.48') + '" />' +
+          '<text x="' + (x + 8.5) + '" y="121" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" fill="#4c615a">' + DATA.MONTHS_NL[i].short.slice(0, 1) + '</text>'
+        );
+      }).join('');
+      return (
+        '<svg viewBox="0 0 326 128" width="100%" height="128" role="img" aria-label="Neerslaggrafiek van ' + st.name + ' (schaal 0 tot ' + maxMm + ' mm)">' +
+          '<line x1="26" y1="12" x2="320" y2="12" stroke="rgba(22,37,33,0.10)" stroke-dasharray="3 3" />' +
+          '<line x1="26" y1="60" x2="320" y2="60" stroke="rgba(22,37,33,0.10)" stroke-dasharray="3 3" />' +
+          '<line x1="26" y1="108" x2="320" y2="108" stroke="rgba(22,37,33,0.28)" stroke-width="1" />' +
+          '<text x="22" y="15" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#4c615a">800</text>' +
+          '<text x="22" y="63" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#4c615a">400</text>' +
+          '<text x="22" y="110" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#4c615a">0</text>' +
+          bars +
+        '</svg>'
+      );
+    }
+
+    function renderRainshadowTab() {
+      if (!practicePanelRainshadow || !DATA.RAINSHADOW_COMPARE) return;
+      const rs = DATA.RAINSHADOW_COMPARE;
+      const answered = rainshadowGuess !== null;
+      const isCorrect = answered && rainshadowGuess === rs.correctIndex;
+
+      let resultHtml = '';
+      if (answered) {
+        resultHtml =
+          '<div class="pq-feedback' + (isCorrect ? '' : ' is-wrong') + '"><strong>' + (isCorrect ? '&#10003; ' : '&#9432; ') + '</strong>' + (isCorrect ? rs.feedbackCorrect : rs.feedbackWrong) + '</div>' +
+          '<div class="rs-charts-grid">' +
+            rs.stations.map((st) =>
+              '<div class="rs-station-box">' +
+                '<div class="rs-station-head"><h4>' + st.name + '</h4><span class="rs-annual">~' + st.annualMm.toLocaleString('nl-NL') + ' mm / jaar</span></div>' +
+                '<span class="rs-role">' + st.role + ' · ' + st.coords + '</span>' +
+                renderRainshadowBarSvg(st, rs.scaleMaxMm) +
+              '</div>'
+            ).join('') +
+          '</div>' +
+          '<div class="rs-diagram-box">' +
+            '<span class="legend-title">DWARSDOORSNEDE WEST-GHATS (LOEFZIJDE &rarr; LIJZIJDE)</span>' +
+            '<svg viewBox="0 0 600 112" width="100%" height="112" role="img" aria-label="Schematische dwarsdoorsnede van de West-Ghats met Mumbai en Pune">' +
+              '<rect x="0" y="84" width="145" height="28" fill="#93c5fd" />' +
+              '<path d="M140,84 L188,80 L255,34 L285,32 L315,56 L595,58 L595,112 L140,112 Z" fill="#c7b999" stroke="#5a4f3b" stroke-width="1.4" />' +
+              '<path d="M140,84 L188,80 L255,34" fill="none" stroke="#1f6e4e" stroke-width="4" />' +
+              '<path d="M22,64 Q120,60 242,26" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-dasharray="5 3" />' +
+              '<path d="M298,28 Q380,46 505,48" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" />' +
+              '<ellipse cx="222" cy="30" rx="34" ry="11" fill="#e2e8f0" stroke="#64748b" stroke-width="1" />' +
+              '<line x1="205" y1="41" x2="199" y2="66" stroke="#0284c7" stroke-width="1.8" />' +
+              '<line x1="222" y1="41" x2="216" y2="62" stroke="#0284c7" stroke-width="1.8" />' +
+              '<line x1="238" y1="41" x2="232" y2="54" stroke="#0284c7" stroke-width="1.8" />' +
+              '<circle cx="158" cy="81" r="4.5" fill="#0369a1" stroke="#fcfaf5" stroke-width="1.2" />' +
+              '<text x="174" y="102" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.5" font-weight="700" fill="#162521">Mumbai (14 m)</text>' +
+              '<circle cx="370" cy="57" r="4.5" fill="#d97706" stroke="#fcfaf5" stroke-width="1.2" />' +
+              '<text x="370" y="76" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10.5" font-weight="700" fill="#162521">Pune (560 m · Regenschaduw)</text>' +
+              '<text x="64" y="102" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#0f3f63">Arabische Zee</text>' +
+              '<text x="272" y="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#162521">West-Ghats</text>' +
+            '</svg>' +
+            '<p class="rs-explain">' + rs.explanation + '</p>' +
+            '<div class="pq-actions">' +
+              '<button type="button" id="rs-jump-3d" class="mq-hint-btn">&#9654; Bekijk West-Ghats &amp; Dekan in 3D &rarr;</button>' +
+              '<button type="button" id="rs-reset" class="nav-step-btn pq-btn">Voorspelling resetten</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      practicePanelRainshadow.innerHTML =
+        '<div class="rs-predict-card">' +
+          '<span class="section-badge" style="margin:0;">Eerst voorspellen, dan bekijken</span>' +
+          '<p class="pq-question-text" style="font-size:16.5px;">' + rs.question + '</p>' +
+          '<div class="pq-options">' +
+            rs.options.map((opt, idx) => {
+              let cls = 'pq-option';
+              if (answered) {
+                if (idx === rs.correctIndex) cls += ' is-correct';
+                else if (idx === rainshadowGuess) cls += ' is-wrong';
+              }
+              return '<button type="button" class="' + cls + '" data-rs-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' + opt + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        resultHtml;
+
+      practicePanelRainshadow.querySelectorAll('.pq-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rainshadowGuess = Number(btn.dataset.rsOpt);
+          renderRainshadowTab();
+        });
+      });
+      const jBtn = document.getElementById('rs-jump-3d');
+      if (jBtn) jBtn.addEventListener('click', () => applyJumpConfig({ phaseId: 4, season: 'summer' }));
+      const rBtn = document.getElementById('rs-reset');
+      if (rBtn) rBtn.addEventListener('click', () => { rainshadowGuess = null; renderRainshadowTab(); });
+    }
+
+    // ======================================================================
     // Samenvatting Modal (Zomermoesson vs Wintermoesson)
     // ======================================================================
     function populateSummaryModal() {
@@ -941,6 +1317,29 @@
     });
 
     // Top-bar knoppen
+    if (btnOpenPractice) {
+      btnOpenPractice.addEventListener('click', () => {
+        setPracticeTab('questions');
+        practiceModal.classList.remove('hidden');
+      });
+    }
+    if (practiceClose) practiceClose.addEventListener('click', () => practiceModal.classList.add('hidden'));
+    if (practiceModal) {
+      practiceModal.addEventListener('click', (e) => {
+        if (e.target === practiceModal) practiceModal.classList.add('hidden');
+      });
+    }
+    practiceTabs.forEach((btn) => {
+      btn.addEventListener('click', () => setPracticeTab(btn.dataset.practiceTab));
+    });
+    if (lpClose) lpClose.addEventListener('click', closeLabelPopover);
+    if (lpGlossaryBtn) {
+      lpGlossaryBtn.addEventListener('click', () => {
+        const term = selectedLabelTerm || '';
+        closeLabelPopover();
+        openGlossary(term);
+      });
+    }
     btnGlossary.addEventListener('click', () => openGlossary(''));
     glossaryClose.addEventListener('click', () => glossaryModal.classList.add('hidden'));
     glossaryModal.addEventListener('click', (e) => {
@@ -1143,6 +1542,8 @@
       } else if (e.key === 'Escape') {
         glossaryModal.classList.add('hidden');
         summaryModal.classList.add('hidden');
+        if (practiceModal) practiceModal.classList.add('hidden');
+        closeLabelPopover();
       } else if (e.key === ' ') {
         e.preventDefault();
         if (activePhase === 4) {

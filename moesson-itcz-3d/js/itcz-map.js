@@ -284,7 +284,7 @@ window.ITCZ_MAP = (function () {
       );
       if (ld.isEquator || ld.isTropic) {
         graticuleParts.push(
-          '<text class="itcz-lat-label itcz-map-label" x="14" y="' + (y - 2.6).toFixed(1) + '">' + ld.label + '</text>'
+          '<text class="itcz-lat-label itcz-map-label" x="992" y="' + (y - 2.6).toFixed(1) + '" text-anchor="end">' + ld.label + '</text>'
         );
       } else {
         graticuleParts.push(
@@ -728,13 +728,13 @@ window.ITCZ_MAP = (function () {
         addArrow([[sLon + 6, 25], [sLon + 1, 16], [sLon - 6, 7]], 'trade', winterStrength);
       });
 
-      parts.push(windLabel(73, 13, 'NO-moesson', 'rgba(236,254,255,0.95)', '#0E7490', '#155E75', winterStrength));
+      parts.push(windLabel(71, 13.5, 'NO-moesson', 'rgba(236,254,255,0.95)', '#0E7490', '#155E75', winterStrength));
       parts.push(windLabel(124, -6, 'NW-moesson', 'rgba(255,247,237,0.95)', '#C2590A', '#9A3412', winterStrength));
     }
 
     // Korte passaatlabels op de Atlantische Oceaan
-    const [txN, tyN] = proj(-36, 17);
-    const [txS, tyS] = proj(-26, -15);
+    const [txN, tyN] = proj(-39, 17);
+    const [txS, tyS] = proj(-26, -16);
     parts.push(
       '<g class="itcz-map-label" transform="translate(' + txN.toFixed(1) + ',' + tyN.toFixed(1) + ') scale(' + ms.toFixed(3) + ')">' +
         '<text class="itcz-wind-tag" text-anchor="middle">NO-passaat</text>' +

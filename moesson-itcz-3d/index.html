@@ -7,16 +7,32 @@
   <meta name="description" content="Interactief 3D-leermodel van de ITCZ, Hadleycel, seizoensverschuiving en de zomer- en wintermoesson in India." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261227b" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261230b" />
 </head>
 <body>
   <div id="viewport-container">
     <!-- Full-bleed 3D WebGL-viewport -->
     <div id="webgl-container" aria-label="Interactief 3D-leermodel van de ITCZ en moessons"></div>
 
-    <!-- 3D-geprojecteerde labels / hotspots -->
+    <!-- 1,5 px SVG-aanwijslijnen & klikbare 3D-labels -->
+    <svg id="leader-svg" aria-hidden="true"></svg>
     <div id="hotspots-layer" aria-label="Interactieve klimatologische labels" aria-live="polite"></div>
+
+    <!-- Compacte uitleg-popup bij klik op een 3D-label -->
+    <div id="label-popover" class="glass-panel hidden" role="dialog" aria-label="Uitleg bij gekozen onderdeel">
+      <div class="lp-head">
+        <div class="lp-title-row">
+          <span id="lp-dot" class="lp-dot"></span>
+          <h3 id="lp-title">Label</h3>
+        </div>
+        <button type="button" id="lp-close" class="mini-btn" aria-label="Sluit uitleg">&times;</button>
+      </div>
+      <p id="lp-body" class="lp-body"></p>
+      <div class="lp-foot">
+        <button type="button" id="lp-glossary-btn" class="lp-link-btn">Bekijk in begrippenlijst &rarr;</button>
+      </div>
+    </div>
 
     <!-- Bovenste navigatiebalk (exact GeoAtlas / GletsjerSim 3D / Stroomgebied 3D stijl) -->
     <header id="top-bar">
@@ -62,6 +78,11 @@
 
       <!-- Actieknoppen rechts -->
       <div class="top-actions">
+        <button type="button" id="btn-open-practice" class="icon-btn btn-amber-accent" title="Oefenvragen en regenschaduw-vergelijker openen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Oefenen</span>
+        </button>
+
         <button type="button" id="btn-glossary" class="icon-btn" title="Overzicht van alle begrippen in dit model">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Begrippen</span>
@@ -82,8 +103,8 @@
           <span>Labels</span>
         </button>
 
-        <a href="../index.html?klas=3" class="icon-btn" style="text-decoration: none;" title="Terug naar startpagina Klas 3">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <a href="../index.html?klas=3" class="icon-btn btn-home-pill" title="Terug naar startpagina Klas 3">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Startpagina</span>
         </a>
       </div>
@@ -93,7 +114,7 @@
     <aside id="info-panel" class="glass-panel" aria-label="Uitleg bij het huidige onderdeel">
       <div class="panel-header">
         <div>
-          <span id="phase-badge" class="section-badge">Onderdeel 1 / 4 &middot; Mondiaal</span>
+          <span id="phase-badge" class="section-badge">Onderdeel 1 / 5 &middot; Mondiaal</span>
           <h2 id="phase-title">Wereldbol &amp; Luchtdrukverdeling</h2>
         </div>
         <button type="button" id="btn-collapse-panel" class="mini-btn" title="Paneel inklappen (I)" aria-label="Paneel inklappen">
@@ -338,6 +359,27 @@
       </div>
     </section>
 
+    <!-- Oefenen Modal (Begrips- & Toepassingsvragen + Regenschaduw-vergelijker) -->
+    <div id="practice-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="practice-title">
+      <div class="modal-dialog practice-dialog glass-panel">
+        <div class="modal-header">
+          <div>
+            <span class="section-badge">Klas 3 havo/vwo &middot; Formatieve toetsing</span>
+            <h2 id="practice-title">Oefenen met ITCZ &amp; moesson</h2>
+          </div>
+          <button type="button" id="practice-close" class="mini-btn" aria-label="Sluiten">&times;</button>
+        </div>
+
+        <div class="practice-tabs" role="tablist" aria-label="Onderdelen om te oefenen">
+          <button type="button" class="practice-tab active" data-practice-tab="questions" role="tab" aria-selected="true">Vragen (8)</button>
+          <button type="button" class="practice-tab" data-practice-tab="rainshadow" role="tab" aria-selected="false">Regenschaduw India</button>
+        </div>
+
+        <div id="practice-panel-questions" class="practice-body"></div>
+        <div id="practice-panel-rainshadow" class="practice-body hidden"></div>
+      </div>
+    </div>
+
     <!-- Begrippenlijst Modal (exact GeoAtlas stijl) -->
     <div id="glossary-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
       <div class="glossary-dialog glass-panel">
@@ -463,10 +505,10 @@
   </script>
 
   <script src="../wereldkaart/js/world-geo.js"></script>
-  <script src="js/data.js?v=20261227b"></script>
-  <script src="js/textures.js?v=20261227b"></script>
-  <script src="js/scenes.js?v=20261227b"></script>
-  <script src="js/itcz-map.js?v=20261227b"></script>
-  <script src="js/app.js?v=20261227b"></script>
+  <script src="js/data.js?v=20261230b"></script>
+  <script src="js/textures.js?v=20261230b"></script>
+  <script src="js/scenes.js?v=20261230b"></script>
+  <script src="js/itcz-map.js?v=20261230b"></script>
+  <script src="js/app.js?v=20261230b"></script>
 </body>
 </html>

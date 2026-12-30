@@ -484,17 +484,34 @@ window.ITCZ_TEXTURES = (function () {
           // Verfijnde satellietkleuring voor Zuid-Azië (zoals GeoStudio India reliëf)
           // Thar-woestijn: warm zandgeel
           const tharMask = Math.exp(-Math.pow((lon - 70.8) / 3.8, 2) - Math.pow((lat - 26.8) / 2.9, 2));
-          rgb[0] = lerp(rgb[0], 208, tharMask * 0.55);
-          rgb[1] = lerp(rgb[1], 188, tharMask * 0.55);
-          rgb[2] = lerp(rgb[2], 138, tharMask * 0.55);
+          rgb[0] = lerp(rgb[0], 208, tharMask * 0.58);
+          rgb[1] = lerp(rgb[1], 188, tharMask * 0.58);
+          rgb[2] = lerp(rgb[2], 138, tharMask * 0.58);
 
-          // West-Ghats & kuststrook: rijk groen
+          // West-Ghats & kuststrook (loefzijde): rijk diepgroen
           const wgLon = 72.7 + (20.5 - lat) * 0.26;
           if (lat >= 8 && lat <= 21.5) {
-            const wgMask = Math.exp(-Math.pow((lon - (wgLon + 0.7)) / 1.35, 2));
-            rgb[0] = lerp(rgb[0], 34, wgMask * 0.55);
-            rgb[1] = lerp(rgb[1], 92, wgMask * 0.55);
-            rgb[2] = lerp(rgb[2], 38, wgMask * 0.55);
+            const wgBoost = mode === 'summer' ? 0.72 : 0.44;
+            const wgMask = Math.exp(-Math.pow((lon - (wgLon + 0.55)) / 1.25, 2));
+            rgb[0] = lerp(rgb[0], 24, wgMask * wgBoost);
+            rgb[1] = lerp(rgb[1], 92, wgMask * wgBoost);
+            rgb[2] = lerp(rgb[2], 36, wgMask * wgBoost);
+          }
+
+          // Assam / Himalaya-voet (stuwingsregen in zomer): weelderig donkergroen
+          if (mode === 'summer') {
+            const assamMask = Math.exp(-Math.pow((lon - 91.2) / 5.2, 2) - Math.pow((lat - 25.4) / 2.5, 2));
+            rgb[0] = lerp(rgb[0], 28, assamMask * 0.52);
+            rgb[1] = lerp(rgb[1], 98, assamMask * 0.52);
+            rgb[2] = lerp(rgb[2], 42, assamMask * 0.52);
+
+            // Hoogland van Dekan (lijzijde / regenschaduw): merkbaar droger okergeel
+            const deccanMask = Math.exp(-Math.pow((lon - 77.9) / 2.7, 2) - Math.pow((lat - 16.0) / 3.9, 2));
+            if (lon > wgLon + 1.35) {
+              rgb[0] = lerp(rgb[0], 196, deccanMask * 0.56);
+              rgb[1] = lerp(rgb[1], 164, deccanMask * 0.56);
+              rgb[2] = lerp(rgb[2], 98, deccanMask * 0.56);
+            }
           }
 
           // Gebakken reliëfschaduw (hillshade) zodat Himalaya, Tibet en West-Ghats diep spreken
@@ -547,7 +564,159 @@ window.ITCZ_TEXTURES = (function () {
     ctx.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 8;
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
+  }
+
+  // Procedurele tegelbare micro-bump en roughness maps voor terreinreliëf
+  function createMicroTerrainMaps() {
+    const S = 256;
+    const bCanvas = document.createElement('canvas');
+    bCanvas.width = S;
+    bCanvas.height = S;
+    const bCtx = bCanvas.getContext('2d');
+    const bImg = bCtx.createImageData(S, S);
+
+    const rCanvas = document.createElement('canvas');
+    rCanvas.width = S;
+    rCanvas.height = S;
+    const rCtx = rCanvas.getContext('2d');
+    const rImg = rCtx.createImageData(S, S);
+
+    for (let y = 0; y < S; y++) {
+      const v = y / S;
+      for (let x = 0; x < S; x++) {
+        const u = x / S;
+        // Periodieke benadering via sinus-coördinaten zodat de tegel naadloos herhaalt
+        const nx = Math.cos(u * Math.PI * 2) * 2.2 + Math.sin(u * Math.PI * 2) * 0.6;
+        const ny = Math.sin(v * Math.PI * 2) * 2.2 + Math.cos(v * Math.PI * 2) * 0.6;
+        const fine = fbm(nx + 4.1, ny + 7.3, 4);
+        const grain = hash2(x * 1.13, y * 1.37) * 0.22;
+        const bumpV = clamp((fine * 0.82 + grain) * 255, 0, 255);
+        const roughV = clamp(185 + fine * 52 + grain * 24, 180, 248);
+
+        const idx = (y * S + x) * 4;
+        bImg.data[idx] = bumpV;
+        bImg.data[idx + 1] = bumpV;
+        bImg.data[idx + 2] = bumpV;
+        bImg.data[idx + 3] = 255;
+
+        rImg.data[idx] = roughV;
+        rImg.data[idx + 1] = roughV;
+        rImg.data[idx + 2] = roughV;
+        rImg.data[idx + 3] = 255;
+      }
+    }
+
+    bCtx.putImageData(bImg, 0, 0);
+    rCtx.putImageData(rImg, 0, 0);
+
+    const bumpMap = new THREE.CanvasTexture(bCanvas);
+    bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+    bumpMap.anisotropy = 4;
+
+    const roughnessMap = new THREE.CanvasTexture(rCanvas);
+    roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.anisotropy = 4;
+
+    return { bumpMap, roughnessMap };
+  }
+
+  // Gelaagde donkere aardkorst/museum-sokkel zijkant voor de Hadleycel-doorsnede
+  function createCrustSideTexture() {
+    const W = 512;
+    const H = 128;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#182226';
+    ctx.fillRect(0, 0, W, H);
+
+    // Licht gegolfde sediment- en aardkorstbanden bovenaan
+    const strata = [
+      { y: 12, h: 12, color: '#4f5d54', amp: 3.5, freq: 0.025 },
+      { y: 24, h: 15, color: '#5d5649', amp: 4.0, freq: 0.018 },
+      { y: 39, h: 18, color: '#394346', amp: 3.0, freq: 0.022 },
+      { y: 57, h: 20, color: '#273337', amp: 2.5, freq: 0.015 },
+      { y: 77, h: 22, color: '#1f2b2f', amp: 1.5, freq: 0.012 }
+    ];
+
+    strata.forEach((st, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 4) {
+        const wave = Math.sin(x * st.freq + idx * 1.9) * st.amp + (fbm(x * 0.04 + idx * 5, idx * 2.3, 2) - 0.5) * 6;
+        ctx.lineTo(x, st.y + wave);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = st.color;
+      ctx.fill();
+    });
+
+    // Subtiele donkere sokkelband onderaan + dunne gouden/zand-accentlijn
+    const grad = ctx.createLinearGradient(0, 68, 0, H);
+    grad.addColorStop(0, 'rgba(24, 34, 38, 0.25)');
+    grad.addColorStop(1, 'rgba(13, 20, 23, 0.96)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 68, W, H - 68);
+
+    ctx.fillStyle = 'rgba(201, 178, 138, 0.35)';
+    ctx.fillRect(0, H - 5, W, 2);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // Zachte tegelbare golf-bump texture voor oceaan & tropische rivier
+  function createWaveBumpTexture() {
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = S;
+    c.height = S;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(S, S);
+
+    for (let y = 0; y < S; y++) {
+      const v = (y / S) * Math.PI * 2;
+      for (let x = 0; x < S; x++) {
+        const u = (x / S) * Math.PI * 2;
+        const w1 = Math.sin(u * 3 + Math.sin(v * 2) * 0.65);
+        const w2 = Math.cos(v * 4 - u * 2) * 0.6;
+        const w3 = Math.sin(u * 7 + v * 5) * 0.35;
+        const val = clamp(128 + (w1 + w2 + w3) * 32, 0, 255);
+        const idx = (y * S + x) * 4;
+        img.data[idx] = val;
+        img.data[idx + 1] = val;
+        img.data[idx + 2] = val;
+        img.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // Zachte afgeronde contactschaduw onder de museum-maquettes
+  function createContactShadowTexture() {
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = S;
+    c.height = S;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.14, S * 0.5, S * 0.5, S * 0.5);
+    g.addColorStop(0.0, 'rgba(12, 24, 22, 0.36)');
+    g.addColorStop(0.58, 'rgba(12, 24, 22, 0.22)');
+    g.addColorStop(1.0, 'rgba(12, 24, 22, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S, S);
+    return new THREE.CanvasTexture(c);
   }
 
   // Zachte radiale gloed voor zon / wolken / regen
@@ -575,6 +744,10 @@ window.ITCZ_TEXTURES = (function () {
     sampleIndiaGeo,
     lonLatToIndiaUV,
     createIndiaTerrainTexture,
-    createSoftCircleTexture
+    createSoftCircleTexture,
+    createMicroTerrainMaps,
+    createCrustSideTexture,
+    createWaveBumpTexture,
+    createContactShadowTexture
   };
 })();

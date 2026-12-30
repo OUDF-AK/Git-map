@@ -326,11 +326,11 @@ window.ITCZ_SCENES = (function () {
     root.add(globeGroup);
 
     const hudDefs = [
-      { id: 'p1-eq', text: 'L • Evenaar (ITCZ)', dot: 'red', anchor: lonLatToVec3(12, 0, 1.06), globeBound: true },
-      { id: 'p1-hn', text: 'H • 30° NB (Subtropisch Hoog)', dot: 'blue', anchor: lonLatToVec3(20, 31, 1.06), globeBound: true },
-      { id: 'p1-hs', text: 'H • 30° ZB (Subtropisch Hoog)', dot: 'blue', anchor: lonLatToVec3(24, -27, 1.06), globeBound: true },
-      { id: 'p1-no', text: 'NO-passaat (Coriolis → rechts)', dot: 'cyan', anchor: lonLatToVec3(38, 16, 1.07), globeBound: true, tradeOnly: true },
-      { id: 'p1-zo', text: 'ZO-passaat (Coriolis → links)', dot: 'cyan', anchor: lonLatToVec3(42, -15, 1.07), globeBound: true, tradeOnly: true },
+      { id: 'p1-eq', text: 'L • Evenaar (ITCZ)', dot: 'red', anchor: lonLatToVec3(12, 0, 1.06), globeBound: true, term: 'ITCZ', info: 'Bij de evenaar schijnt de zon het sterkst. Warme lucht stijgt op en vormt een lagedrukgordel (L) met zware wolken en tropische regenbuien.' },
+      { id: 'p1-hn', text: 'H • 30° NB (Subtropisch Hoog)', dot: 'blue', anchor: lonLatToVec3(20, 31, 1.06), globeBound: true, term: 'Hogedrukgebied (H)', info: 'Rond 30° noorderbreedte daalt de afgekoelde lucht uit de Hadleycel. Dalende lucht warmt op, waardoor wolken oplossen en woestijnen ontstaan.' },
+      { id: 'p1-hs', text: 'H • 30° ZB (Subtropisch Hoog)', dot: 'blue', anchor: lonLatToVec3(24, -27, 1.06), globeBound: true, term: 'Hogedrukgebied (H)', info: 'Ook op 30° zuiderbreedte zorgt dalende droge lucht voor een subtropische hogedrukgordel (H), zoals boven Zuidelijk Afrika en Australië.' },
+      { id: 'p1-no', text: 'NO-passaat (Coriolis → rechts)', dot: 'cyan', anchor: lonLatToVec3(38, 16, 1.07), globeBound: true, tradeOnly: true, term: 'Passaatwinden', info: 'Lucht stroomt van het hogedrukgebied (30° NB) naar het lagedrukgebied (0°). Door de aardrotatie buigt deze wind naar rechts af en waait uit het noordoosten.' },
+      { id: 'p1-zo', text: 'ZO-passaat (Coriolis → links)', dot: 'cyan', anchor: lonLatToVec3(42, -15, 1.07), globeBound: true, tradeOnly: true, term: 'Corioliseffect', info: 'Op het zuidelijk halfrond buigt de passaat door de draaiing van de aarde naar links af. Daardoor stroomt de wind van zuidoost naar noordwest richting de evenaar.' },
       { id: 'p1-cta', text: 'Klik op evenaar voor doorsnede', dot: 'amber', anchor: lonLatToVec3(44, -2, 1.08), globeBound: true, actionPhase: 2 }
     ];
 
@@ -443,51 +443,120 @@ window.ITCZ_SCENES = (function () {
     terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     terrainGeo.computeVertexNormals();
 
+    const microMaps = TEX.createMicroTerrainMaps();
+    const hadleyBump = microMaps.bumpMap.clone();
+    hadleyBump.needsUpdate = true;
+    hadleyBump.repeat.set(8, 3);
+    const hadleyRough = microMaps.roughnessMap.clone();
+    hadleyRough.needsUpdate = true;
+    hadleyRough.repeat.set(8, 3);
+
     const terrainMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.88,
+      bumpMap: hadleyBump,
+      bumpScale: 0.08,
+      roughnessMap: hadleyRough,
+      roughness: 0.90,
       metalness: 0.02
     });
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.castShadow = true;
     terrainMesh.receiveShadow = true;
     root.add(terrainMesh);
 
-    // Strakke maquette-zijkanten (bodemblok onder het terrein)
-    const baseBoxGeo = new THREE.BoxGeometry(W, 0.85, D);
-    const baseBoxMat = new THREE.MeshStandardMaterial({
-      color: 0x64748b,
-      roughness: 0.85,
-      metalness: 0.05
+    // Strakke donkere museum-sokkel met gelaagde aardkorst-zijkanten
+    const crustSideTex = TEX.createCrustSideTexture();
+    const sideMat = new THREE.MeshStandardMaterial({
+      map: crustSideTex,
+      roughness: 0.88,
+      metalness: 0.06
     });
-    const baseBox = new THREE.Mesh(baseBoxGeo, baseBoxMat);
-    baseBox.position.y = -0.58;
+    const darkCapMat = new THREE.MeshStandardMaterial({
+      color: 0x192327,
+      roughness: 0.92,
+      metalness: 0.08
+    });
+    const baseBoxGeo = new THREE.BoxGeometry(W, 0.88, D);
+    const baseBox = new THREE.Mesh(baseBoxGeo, [sideMat, sideMat, darkCapMat, darkCapMat, sideMat, sideMat]);
+    baseBox.position.y = -0.59;
+    baseBox.castShadow = true;
+    baseBox.receiveShadow = true;
     root.add(baseBox);
 
-    // Subtiele glanzende rivier-waterstrip op 0°
+    // Subtiele contactschaduw onder de museum-sokkel
+    const contactShadowTex = TEX.createContactShadowTexture();
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(W + 2.2, D + 2.0),
+      new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.88
+      })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = -1.04;
+    root.add(shadowPlane);
+
+    // Glanzende tropische rivier-waterstrip met zachte golf-bump op 0°
+    const waveBump = TEX.createWaveBumpTexture();
+    waveBump.repeat.set(2, 6);
     const waterGeo = new THREE.PlaneGeometry(0.68, D - 0.04);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x1d70a2,
-      roughness: 0.18,
-      metalness: 0.15
+      color: 0x1b6ca0,
+      bumpMap: waveBump,
+      bumpScale: 0.015,
+      roughness: 0.14,
+      metalness: 0.24,
+      envMapIntensity: 1.25
     });
     const waterStrip = new THREE.Mesh(waterGeo, waterMat);
     waterStrip.position.y = -0.10;
+    waterStrip.receiveShadow = true;
     root.add(waterStrip);
 
-    // Kleine gestileerde regenwoud-kruinen langs de evenaar
-    const treeMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 });
-    const treeGeo = new THREE.DodecahedronGeometry(0.14, 0);
-    for (let i = 0; i < 36; i++) {
-      const tx = (Math.random() - 0.5) * 3.4;
-      const tz = (Math.random() - 0.5) * (D - 0.45);
-      if (Math.abs(tx - Math.sin(tz * 1.1) * 0.25) < 0.45) continue;
-      const m = new THREE.Mesh(treeGeo, treeMat);
-      const s = 0.65 + Math.random() * 0.85;
-      m.scale.set(s, s * 0.78, s);
-      m.position.set(tx, terrainHeight(tx, tz) + 0.07 * s, tz);
-      root.add(m);
+    // 180 instanced regenwoud-kruinen langs de evenaar (één drawcall + schaduw + kleurvariatie)
+    const treeCount = 180;
+    const treeGeo = new THREE.IcosahedronGeometry(0.105, 1);
+    const treeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.02
+    });
+    const treeInst = new THREE.InstancedMesh(treeGeo, treeMat, treeCount);
+    treeInst.castShadow = true;
+    treeInst.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    const treeColor = new THREE.Color();
+    let placedTrees = 0;
+    let seed = 17;
+    function pseudoRand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
     }
+    for (let attempt = 0; attempt < 900 && placedTrees < treeCount; attempt++) {
+      const tx = (pseudoRand() - 0.5) * 4.5;
+      const tz = (pseudoRand() - 0.5) * (D - 0.28);
+      if (Math.abs(tx - Math.sin(tz * 1.1) * 0.25) < 0.43) continue;
+      const edgeFade = 1 - Math.abs(tx) / 2.6;
+      if (pseudoRand() > 0.35 + edgeFade * 0.75) continue;
+      const s = 0.62 + pseudoRand() * 0.92;
+      dummy.position.set(tx, terrainHeight(tx, tz) + 0.055 * s, tz);
+      dummy.rotation.set(pseudoRand() * 0.6, pseudoRand() * Math.PI * 2, pseudoRand() * 0.6);
+      dummy.scale.set(s * (0.95 + pseudoRand() * 0.25), s * (0.72 + pseudoRand() * 0.28), s * (0.95 + pseudoRand() * 0.25));
+      dummy.updateMatrix();
+      treeInst.setMatrixAt(placedTrees, dummy.matrix);
+      // Gevarieerde diep- en mosgroene kruinen
+      const gShift = pseudoRand();
+      treeColor.setHSL(0.32 + gShift * 0.06, 0.48 + gShift * 0.16, 0.20 + gShift * 0.14);
+      treeInst.setColorAt(placedTrees, treeColor);
+      placedTrees++;
+    }
+    treeInst.count = placedTrees;
+    treeInst.instanceMatrix.needsUpdate = true;
+    if (treeInst.instanceColor) treeInst.instanceColor.needsUpdate = true;
+    root.add(treeInst);
 
     // 2. Dynamische Hadleycel-circulatiegroep (verschuifbaar met zonnestand!)
     const hadleyGroup = new THREE.Group();
@@ -544,60 +613,96 @@ window.ITCZ_SCENES = (function () {
       hadleyCones.push(...cones.items);
     });
 
-    // 3. Volumetrische 3D Cumulonimbus-wolk bij de ITCZ
+    // 3. Volumetrische 3D Cumulonimbus-wolk uit 36 licht gedeformeerde lobben (InstancedMesh)
     const cloudGroup = new THREE.Group();
-    const cloudTopMat = new THREE.MeshStandardMaterial({
-      color: 0xf1f5f9,
-      roughness: 0.92,
-      metalness: 0.0
-    });
-    const cloudBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x64748b,
-      roughness: 0.95,
-      metalness: 0.0
-    });
+    const lobeGeo = new THREE.IcosahedronGeometry(1, 2);
+    const lobePos = lobeGeo.attributes.position;
+    for (let i = 0; i < lobePos.count; i++) {
+      const vx = lobePos.getX(i);
+      const vy = lobePos.getY(i);
+      const vz = lobePos.getZ(i);
+      const n = TEX.fbm(vx * 1.45 + 3.1, vy * 1.45 + vz * 1.2, 2);
+      const d = 0.84 + n * 0.34;
+      lobePos.setXYZ(i, vx * d, vy * d, vz * d);
+    }
+    lobeGeo.computeVertexNormals();
 
-    const puffSpecs = [
-      // Donkere regenbasis
-      { x: -0.72, y: 2.35, z: 0.10, r: 0.55, base: true },
-      { x:  0.00, y: 2.30, z: 0.00, r: 0.68, base: true },
-      { x:  0.72, y: 2.35, z: -0.10, r: 0.55, base: true },
-      { x: -0.35, y: 2.40, z: 0.45, r: 0.46, base: true },
-      { x:  0.35, y: 2.40, z: -0.45, r: 0.46, base: true },
-      // Opstijgende stapelwolk-toren & aambeeld
-      { x: -0.42, y: 2.88, z: 0.18, r: 0.56, base: false },
-      { x:  0.38, y: 2.92, z: -0.15, r: 0.58, base: false },
-      { x:  0.00, y: 3.35, z: 0.05, r: 0.66, base: false },
-      { x: -0.95, y: 3.72, z: 0.00, r: 0.52, base: false },
-      { x:  0.95, y: 3.72, z: 0.00, r: 0.52, base: false },
-      { x:  0.00, y: 3.85, z: 0.00, r: 0.62, base: false }
-    ];
-    const puffGeo = new THREE.SphereGeometry(1, 18, 14);
-    puffSpecs.forEach((p) => {
-      const m = new THREE.Mesh(puffGeo, p.base ? cloudBaseMat : cloudTopMat);
-      m.position.set(p.x, p.y, p.z);
-      m.scale.set(p.r * 1.18, p.r * 0.85, p.r * 1.05);
-      cloudGroup.add(m);
+    const cloudLobeCount = 36;
+    const cloudLobeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.94,
+      metalness: 0.0
     });
+    const cloudInst = new THREE.InstancedMesh(lobeGeo, cloudLobeMat, cloudLobeCount);
+    cloudInst.castShadow = true;
+    cloudInst.receiveShadow = true;
+
+    const cloudCol = new THREE.Color();
+    const cTop = new THREE.Color(0xfcfaf5);
+    const cMid = new THREE.Color(0xcbd5e1);
+    const cBase = new THREE.Color(0x4b5b6c);
+    for (let i = 0; i < cloudLobeCount; i++) {
+      let cx, cy, cz, r;
+      if (i < 12) {
+        // Donkere, brede schaduwbasis
+        const ang = (i / 12) * Math.PI * 2;
+        const rad = i < 4 ? 0.25 : 0.65 + pseudoRand() * 0.35;
+        cx = Math.cos(ang) * rad;
+        cy = 2.26 + (pseudoRand() - 0.5) * 0.16;
+        cz = Math.sin(ang) * rad * 0.72;
+        r = 0.42 + pseudoRand() * 0.20;
+        cloudCol.copy(cBase).lerp(cMid, pseudoRand() * 0.22);
+      } else if (i < 24) {
+        // Opstijgende cumulonimbus-toren
+        const u = (i - 12) / 12;
+        cx = (pseudoRand() - 0.5) * (0.95 - u * 0.15);
+        cy = 2.65 + u * 0.95;
+        cz = (pseudoRand() - 0.5) * 0.72;
+        r = 0.40 + pseudoRand() * 0.24;
+        cloudCol.copy(cMid).lerp(cTop, 0.25 + u * 0.55);
+      } else {
+        // Heldere aambeeldtop
+        const spread = (i - 24) / 12;
+        cx = (spread - 0.46) * 2.55 + (pseudoRand() - 0.5) * 0.22;
+        cy = 3.72 + (pseudoRand() - 0.5) * 0.22;
+        cz = (pseudoRand() - 0.5) * 0.78;
+        r = 0.38 + pseudoRand() * 0.22;
+        cloudCol.copy(cMid).lerp(cTop, 0.72 + pseudoRand() * 0.28);
+      }
+      dummy.position.set(cx, cy, cz);
+      dummy.rotation.set(pseudoRand() * Math.PI, pseudoRand() * Math.PI, pseudoRand() * Math.PI);
+      dummy.scale.set(r * 1.18, r * 0.76, r * 1.02);
+      dummy.updateMatrix();
+      cloudInst.setMatrixAt(i, dummy.matrix);
+      cloudInst.setColorAt(i, cloudCol);
+    }
+    cloudInst.instanceMatrix.needsUpdate = true;
+    if (cloudInst.instanceColor) cloudInst.instanceColor.needsUpdate = true;
+    cloudGroup.add(cloudInst);
+
+    // Subtiele occasionele bliksemgloed in de wolkenkern
+    const lightningLight = new THREE.PointLight(0xfff4c2, 0, 5.0);
+    lightningLight.position.set(0, 2.75, 0.15);
+    cloudGroup.add(lightningLight);
     hadleyGroup.add(cloudGroup);
 
-    // 4. Geanimeerde regenbuien onder de cumulonimbus
-    const rainCount = 190;
-    const rainPositions = new Float32Array(rainCount * 6); // 2 punten per regendruppel-streep
+    // 4. Geanimeerde dichtere regenbuien onder de cumulonimbus
+    const rainCount = 280;
+    const rainPositions = new Float32Array(rainCount * 6);
     const rainSeeds = [];
     for (let i = 0; i < rainCount; i++) {
-      const rx = (Math.random() - 0.5) * 1.75;
-      const rz = (Math.random() - 0.5) * 1.35;
-      const ry = Math.random() * 2.15;
-      const spd = 2.6 + Math.random() * 1.6;
+      const rx = (pseudoRand() - 0.5) * 1.85;
+      const rz = (pseudoRand() - 0.5) * 1.45;
+      const ry = pseudoRand() * 2.15;
+      const spd = 2.6 + pseudoRand() * 1.8;
       rainSeeds.push({ x: rx, z: rz, y: ry, spd });
     }
     const rainGeo = new THREE.BufferGeometry();
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
     const rainMat = new THREE.LineBasicMaterial({
-      color: 0x06b6d4,
+      color: 0x0e8fc7,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.72
     });
     const rainLines = new THREE.LineSegments(rainGeo, rainMat);
     hadleyGroup.add(rainLines);
@@ -624,14 +729,15 @@ window.ITCZ_SCENES = (function () {
     let currentShiftX = 0;
 
     const hudDefs = [
-      { id: 'p2-rainforest', text: 'Tropisch Regenwoud (0°)', dot: 'slate', anchor: new THREE.Vector3(0, 0.05, 1.85) },
-      { id: 'p2-des-n', text: 'Subtropische Woestijn (30° NB)', dot: 'slate', anchor: new THREE.Vector3(4.55, 0.72, 1.55) },
-      { id: 'p2-des-s', text: 'Subtropische Woestijn (30° ZB)', dot: 'slate', anchor: new THREE.Vector3(-4.55, 0.72, 1.55) },
-      { id: 'p2-rise', text: 'Stijgende warme lucht (L)', dot: 'red', anchor: new THREE.Vector3(0, 1.48, 0.55), shiftWithHadley: true },
-      { id: 'p2-cloud', text: 'Cumulonimbus & Neerslag', dot: 'cyan', anchor: new THREE.Vector3(0, 4.10, 0.35), shiftWithHadley: true },
-      { id: 'p2-div-n', text: 'Divergentie (Koude bovenlucht)', dot: 'blue', anchor: new THREE.Vector3(-2.65, 4.20, 0), shiftWithHadley: true },
-      { id: 'p2-desc-n', text: 'Dalende lucht (Warmt op • H)', dot: 'blue', anchor: new THREE.Vector3(4.45, 2.35, 0), shiftWithHadley: true },
-      { id: 'p2-desc-s', text: 'Dalende lucht (Warmt op • H)', dot: 'blue', anchor: new THREE.Vector3(-4.85, 2.35, 0), shiftWithHadley: true },
+      { id: 'p2-rainforest', text: 'Tropisch Regenwoud (0°)', dot: 'slate', anchor: new THREE.Vector3(0, 0.05, 1.85), term: 'ITCZ', info: 'Rond de evenaar valt door de hele jaar opstijgende warme lucht meer dan 2.000 mm regen per jaar, ideaal voor dicht tropisch regenwoud.' },
+      { id: 'p2-des-n', text: 'Subtropische Woestijn (30° NB)', dot: 'slate', anchor: new THREE.Vector3(4.55, 0.72, 1.55), term: 'Hogedrukgebied (H)', info: 'Bij 30° noorderbreedte daalt droge lucht uit de bovenlucht. Hierdoor ontstaan uitgestrekte woestijnen zoals de Sahara en Arabië.' },
+      { id: 'p2-des-s', text: 'Subtropische Woestijn (30° ZB)', dot: 'slate', anchor: new THREE.Vector3(-4.55, 0.72, 1.55), term: 'Hogedrukgebied (H)', info: 'Op 30° zuiderbreedte heerst hetzelfde mechanisme: dalende, opwarmende lucht maakt het land droog (o.a. Kalahari en Outback).' },
+      { id: 'p2-conv', text: 'Convergentie (Passaten)', dot: 'red', anchor: new THREE.Vector3(0, 0.62, 0.78), shiftWithHadley: true, term: 'Convergentie', info: 'Aan het aardoppervlak stromen de NO- en ZO-passaat naar elkaar toe in de ITCZ. Omdat ze nergens anders heen kunnen, wordt de warme lucht omhoog gedwongen.' },
+      { id: 'p2-rise', text: 'Stijgende warme lucht (L)', dot: 'red', anchor: new THREE.Vector3(0, 1.55, 0.55), shiftWithHadley: true, term: 'Lagedrukgebied (L)', info: 'Opgewarmde lucht zet uit, wordt lichter en stijgt op. Tijdens het stijgen koelt de lucht af en condenseert waterdamp tot regenwolken.' },
+      { id: 'p2-cloud', text: 'Cumulonimbus & Neerslag', dot: 'cyan', anchor: new THREE.Vector3(0, 4.18, 0.35), shiftWithHadley: true, term: 'Cumulonimbus', info: 'De krachtig stijgende, vochtige lucht bouwt een hoge onweers- en stapelwolk op met aambeeldtop en zware tropische buien.' },
+      { id: 'p2-div-n', text: 'Divergentie (Noordelijke bovenlucht)', dot: 'blue', anchor: new THREE.Vector3(2.65, 4.24, 0), shiftWithHadley: true, term: 'Divergentie', info: 'Hoog in de troposfeer stroomt de inmiddels droge, afgekoelde lucht uiteen (divergentie) richting 30° NB en 30° ZB.' },
+      { id: 'p2-desc-n', text: 'Dalende lucht (Warmt op • H)', dot: 'blue', anchor: new THREE.Vector3(4.65, 2.35, 0), shiftWithHadley: true, term: 'Hadleycel', info: 'Rond 30° breedte daalt de droge lucht weer naar beneden, warmt samenpersend op en voorkomt wolkenvorming.' },
+      { id: 'p2-desc-s', text: 'Dalende lucht (Warmt op • H)', dot: 'blue', anchor: new THREE.Vector3(-4.85, 2.35, 0), shiftWithHadley: true, term: 'Hadleycel', info: 'Ook aan de zuidkant van de Hadleycel daalt de droge lucht rond 30° ZB, wat een stabiel hogedrukgebied vormt.' },
       { id: 'p2-back', text: '← Terug naar Wereldbol', dot: 'amber', anchor: new THREE.Vector3(-5.1, -0.15, 2.0), actionPhase: 1 },
       { id: 'p2-next', text: 'Naar ITCZ-verschuiving →', dot: 'amber', anchor: new THREE.Vector3(5.0, -0.15, 2.0), actionPhase: 3 }
     ];
@@ -669,8 +775,16 @@ window.ITCZ_SCENES = (function () {
         }
         rainLines.geometry.attributes.position.needsUpdate = true;
 
-        // Subtiele verticale ademhaling van de wolk
-        cloudGroup.position.y = Math.sin(elapsed * 1.4) * 0.05;
+        // Subtiele verticale ademhaling van de wolk & trage rivierstroming
+        cloudGroup.position.y = Math.sin(elapsed * 1.4) * 0.04;
+        waveBump.offset.y -= dt * 0.08;
+
+        // Heel subtiele, sporadische bliksemgloed diep in de cumulonimbus (ongeveer elke 5,5 s)
+        const cycle = elapsed % 5.6;
+        let flash = 0;
+        if (cycle > 4.2 && cycle < 4.30) flash = 2.6;
+        else if (cycle > 4.38 && cycle < 4.46) flash = 1.8;
+        lightningLight.intensity = flash;
       }
     };
   }
@@ -689,6 +803,28 @@ window.ITCZ_SCENES = (function () {
     // Rechte evenaar als referentie (subtiel wit-grijs)
     const eqRef = createLatitudeBand(0, 1.012, 0.0045, 0xcbd5e1, 0.45);
     globeGroup.add(eqRef);
+
+    // Gestippelde Kreeftskeerkring (23,5° NB) en Steenbokskeerkring (23,5° ZB)
+    function createDashedTropicLine(latDeg, colorHex) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 2) {
+        pts.push(lonLatToVec3(lon, latDeg, 1.014));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({
+        color: colorHex,
+        dashSize: 0.045,
+        gapSize: 0.032,
+        transparent: true,
+        opacity: 0.78
+      });
+      const line = new THREE.Line(geo, mat);
+      line.computeLineDistances();
+      return line;
+    }
+    const tropicN = createDashedTropicLine(23.5, 0xf59e0b);
+    const tropicS = createDashedTropicLine(-23.5, 0xf59e0b);
+    globeGroup.add(tropicN, tropicS);
 
     // Referentielijn ITCZ Juli (koraalrood)
     const julGeo = buildItczCurveGeometry(DATA.getItczLatJuly, 1.020, 0.0095);
@@ -814,11 +950,13 @@ window.ITCZ_SCENES = (function () {
     root.add(globeGroup);
 
     const hudDefs = [
-      { id: 'p3-jul', text: 'ITCZ Juli (Noordelijke stand)', dot: 'red', anchor: lonLatToVec3(72, 30, 1.07), globeBound: true },
-      { id: 'p3-jan', text: 'ITCZ Januari (Zuidelijke stand)', dot: 'blue', anchor: lonLatToVec3(68, -11, 1.07), globeBound: true },
-      { id: 'p3-eq', text: 'Evenaar (0°)', dot: 'slate', anchor: lonLatToVec3(40, 0, 1.05), globeBound: true },
-      { id: 'p3-coriolis', text: 'ZO-passaat → ZW-moesson (Coriolis)', dot: 'cyan', anchor: lonLatToVec3(58, 6, 1.08), globeBound: true, summerOnly: true },
-      { id: 'p3-winterwind', text: 'Aflandige NO-moesson', dot: 'cyan', anchor: lonLatToVec3(64, 11, 1.08), globeBound: true, winterOnly: true },
+      { id: 'p3-jul', text: 'ITCZ Juli (Noordelijke stand)', dot: 'red', anchor: lonLatToVec3(72, 30, 1.07), globeBound: true, term: 'Thermisch laag', info: 'In juli schiet de ITCZ boven India tot circa 28° NB door — verder noordwaarts dan de Kreeftskeerkring — omdat land sneller opwarmt dan zee.' },
+      { id: 'p3-jan', text: 'ITCZ Januari (Zuidelijke stand)', dot: 'blue', anchor: lonLatToVec3(68, -11, 1.07), globeBound: true, term: 'ITCZ', info: 'In januari staat de zon boven het zuidelijk halfrond. De ITCZ zakt naar de Indische Oceaan (~10° ZB) en Noord-Australië.' },
+      { id: 'p3-tropic-n', text: 'Kreeftskeerkring (23,5° NB)', dot: 'amber', anchor: lonLatToVec3(35, 23.5, 1.05), globeBound: true, term: 'Zenitstand van de zon', info: 'Op 21 juni staat de zon hier precies loodrecht. Boven Azië trekt de ITCZ door snelle landopwarming nog voorbij deze lijn.' },
+      { id: 'p3-tropic-s', text: 'Steenbokskeerkring (23,5° ZB)', dot: 'amber', anchor: lonLatToVec3(42, -23.5, 1.05), globeBound: true, term: 'Zenitstand van de zon', info: 'Op 21 december staat de zon loodrecht boven 23,5° ZB. Dit is de zuidelijke grens van de loodrechte zonnestand.' },
+      { id: 'p3-eq', text: 'Evenaar (0°)', dot: 'slate', anchor: lonLatToVec3(40, 0, 1.05), globeBound: true, term: 'Corioliseffect', info: 'De evenaar blijft altijd vast liggen. Passaten die deze lijn oversteken, wisselen van afwijkingsrichting door het Corioliseffect.' },
+      { id: 'p3-coriolis', text: 'ZO-passaat → ZW-moesson (Coriolis)', dot: 'cyan', anchor: lonLatToVec3(58, 6, 1.08), globeBound: true, summerOnly: true, term: 'Corioliseffect', info: 'Zodra de ZO-passaat naar het noordelijk halfrond oversteekt, buigt hij naar rechts af en verandert in de vochtige zuidwestmoesson.' },
+      { id: 'p3-winterwind', text: 'Aflandige NO-moesson', dot: 'cyan', anchor: lonLatToVec3(64, 11, 1.08), globeBound: true, winterOnly: true, term: 'Aanlandige & aflandige wind', info: 'In de winter waait de droge noordoostmoesson vanaf het koude Aziatische binnenland terug richting de zuidelijke ITCZ.' },
       { id: 'p3-cta', text: 'Klik op India voor Moesson', dot: 'amber', anchor: lonLatToVec3(77, 19, 1.09), globeBound: true, actionPhase: 4 }
     ];
 
@@ -919,35 +1057,117 @@ window.ITCZ_SCENES = (function () {
     const summerTex = TEX.createIndiaTerrainTexture(datasets, 'summer');
     const winterTex = TEX.createIndiaTerrainTexture(datasets, 'winter');
 
+    const indiaMicro = TEX.createMicroTerrainMaps();
+    const indiaBump = indiaMicro.bumpMap.clone();
+    indiaBump.needsUpdate = true;
+    indiaBump.repeat.set(10, 8);
+    const indiaRough = indiaMicro.roughnessMap.clone();
+    indiaRough.needsUpdate = true;
+    indiaRough.repeat.set(10, 8);
+
     const reliefMat = new THREE.MeshStandardMaterial({
       map: summerTex,
-      roughness: 0.78,
-      metalness: 0.05
+      bumpMap: indiaBump,
+      bumpScale: 0.045,
+      roughnessMap: indiaRough,
+      roughness: 0.82,
+      metalness: 0.04
     });
     const reliefMesh = new THREE.Mesh(reliefGeo, reliefMat);
+    reliefMesh.castShadow = true;
     reliefMesh.receiveShadow = true;
     root.add(reliefMesh);
 
-    // Strakke maquette-sokkel onder het Zuid-Azië reliëf
-    const plinthGeo = new THREE.BoxGeometry(W, 0.48, D);
-    const plinthMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.85 });
+    // Strakke mat-donkere museumplint met subtiele zand/messing-trim
+    const plinthGeo = new THREE.BoxGeometry(W, 0.50, D);
+    const plinthMat = new THREE.MeshStandardMaterial({
+      color: 0x1b2529,
+      roughness: 0.88,
+      metalness: 0.10
+    });
     const plinth = new THREE.Mesh(plinthGeo, plinthMat);
-    plinth.position.y = -0.32;
+    plinth.position.y = -0.33;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
     root.add(plinth);
 
-    // Subtiele glanzende zeelaag
+    const trimGeo = new THREE.BoxGeometry(W + 0.04, 0.04, D + 0.04);
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0xb49664,
+      roughness: 0.55,
+      metalness: 0.35
+    });
+    const trim = new THREE.Mesh(trimGeo, trimMat);
+    trim.position.y = -0.56;
+    root.add(trim);
+
+    // Contactschaduw onder de museumplint
+    const indiaShadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(W + 2.4, D + 2.2),
+      new THREE.MeshBasicMaterial({
+        map: TEX.createContactShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.86
+      })
+    );
+    indiaShadowPlane.rotation.x = -Math.PI / 2;
+    indiaShadowPlane.position.y = -0.60;
+    root.add(indiaShadowPlane);
+
+    // Licht glanzend oceaanoppervlak met geanimeerde golf-bump
+    const seaWaveBump = TEX.createWaveBumpTexture();
+    seaWaveBump.repeat.set(9, 7);
     const seaGeo = new THREE.PlaneGeometry(W - 0.02, D - 0.02);
     seaGeo.rotateX(-Math.PI / 2);
     const seaMat = new THREE.MeshStandardMaterial({
-      color: 0x0c3566,
+      color: 0x114975,
+      bumpMap: seaWaveBump,
+      bumpScale: 0.015,
       transparent: true,
-      opacity: 0.22,
-      roughness: 0.16,
-      metalness: 0.22
+      opacity: 0.34,
+      roughness: 0.14,
+      metalness: 0.24,
+      envMapIntensity: 1.32
     });
     const seaPlane = new THREE.Mesh(seaGeo, seaMat);
-    seaPlane.position.y = 0.01;
+    seaPlane.position.y = 0.012;
+    seaPlane.receiveShadow = true;
     root.add(seaPlane);
+
+    // Helper: til elk punt van een windlint veilig boven het echte DEM-reliëf (nooit door bergkammen!)
+    function liftCurveAboveTerrain(rawPts, minClearance) {
+      const prelim = new THREE.CatmullRomCurve3(rawPts);
+      const samples = [];
+      const count = 18;
+      for (let i = 0; i <= count; i++) {
+        const p = prelim.getPoint(i / count);
+        const u = p.x / W + 0.5;
+        const v = p.z / D + 0.5;
+        const lon = TEX.lerp(TEX.INDIA_BOUNDS.lonMin, TEX.INDIA_BOUNDS.lonMax, u);
+        const lat = TEX.lerp(TEX.INDIA_BOUNDS.latMax, TEX.INDIA_BOUNDS.latMin, v);
+        const s = TEX.sampleIndiaGeo(datasets, lon, lat);
+        const isLand = s.landFrac > 0.45 || (s.elev > 20 && s.landFrac > 0.25);
+        let th = isLand ? elevToWorldY(Math.max(0, s.elev)) : 0.0;
+        if (isLand && lat >= 9.0 && lat <= 20.5) {
+          const wgLon = 72.9 + (20.5 - lat) * 0.26;
+          th += 0.28 * Math.exp(-Math.pow((lon - (wgLon + 0.65)) / 0.85, 2));
+        }
+        p.y = Math.max(p.y, th + (minClearance || 0.42));
+        samples.push(p);
+      }
+      return new THREE.CatmullRomCurve3(samples);
+    }
+
+    // Track opacities for smooth season fade
+    const summerMats = [];
+    const winterMats = [];
+    function registerFadeMat(arr, mat) {
+      if (!mat) return mat;
+      mat.transparent = true;
+      arr.push({ mat, baseOpacity: mat.opacity !== undefined ? mat.opacity : 1 });
+      return mat;
+    }
 
     // ======================================================================
     // 2. ZOMERMOESSON LAAG (Juli — Natte aanlandige ZW-moesson)
@@ -966,13 +1186,38 @@ window.ITCZ_SCENES = (function () {
     const itczCurve = new THREE.CatmullRomCurve3(itczPts);
     const itczTube = new THREE.Mesh(
       new THREE.TubeGeometry(itczCurve, 48, 0.095, 10, false),
-      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.88 })
+      registerFadeMat(summerMats, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.88 }))
     );
     const itczGlow = new THREE.Mesh(
       new THREE.TubeGeometry(itczCurve, 48, 0.20, 10, false),
-      new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.26 })
+      registerFadeMat(summerMats, new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.26 }))
     );
     summerGroup.add(itczTube, itczGlow);
+
+    // Subtiele regenschaduw-markering boven het Hoogland van Dekan (achter de West-Ghats)
+    const rsCenter = lonLatToWorld(77.9, 15.6, 0.09);
+    const rsCanvas = document.createElement('canvas');
+    rsCanvas.width = 256;
+    rsCanvas.height = 256;
+    const rsCtx = rsCanvas.getContext('2d');
+    const rsGrad = rsCtx.createRadialGradient(128, 128, 18, 128, 128, 118);
+    rsGrad.addColorStop(0.0, 'rgba(217, 119, 6, 0.34)');
+    rsGrad.addColorStop(0.65, 'rgba(217, 119, 6, 0.14)');
+    rsGrad.addColorStop(1.0, 'rgba(217, 119, 6, 0.0)');
+    rsCtx.fillStyle = rsGrad;
+    rsCtx.fillRect(0, 0, 256, 256);
+    const rsPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.0, 2.8),
+      registerFadeMat(summerMats, new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(rsCanvas),
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false
+      }))
+    );
+    rsPlane.rotation.x = -Math.PI / 2;
+    rsPlane.position.copy(rsCenter);
+    summerGroup.add(rsPlane);
 
     // 5 brede vloeiende ZW-moesson windstromen (Arabische Zee -> West-Ghats -> India & Golf van Bengalen -> Himalaya)
     const summerWindPaths = [
@@ -1025,60 +1270,78 @@ window.ITCZ_SCENES = (function () {
     }
 
     summerWindPaths.forEach((pts) => {
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const tube = createGradientTube(curve, 52, 0.082, 10, summerWindColor, 0.88);
+      const curve = liftCurveAboveTerrain(pts, 0.42);
+      const tube = createGradientTube(curve, 56, 0.082, 10, summerWindColor, 0.88);
+      registerFadeMat(summerMats, tube.material);
       const cones = createFlowCones(curve, 4, 0.165, 0.38, 0xfde047, 0.22);
+      cones.items.forEach((it) => registerFadeMat(summerMats, it.mesh.material));
       summerGroup.add(tube, cones.group);
       summerFlowItems.push(...cones.items);
     });
 
-    // Stuwingswolken & regengordijnen langs West-Ghats en Himalaya!
-    const cloudMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
+    // Rijke gelaagde 3D-stuwingswolken langs West-Ghats en Himalaya/Assam
+    const cloudMat = registerFadeMat(summerMats, new THREE.MeshStandardMaterial({
+      color: 0xfcfaf5,
       roughness: 0.92,
       metalness: 0.0
-    });
-    const cloudUnderMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
+    }));
+    const cloudUnderMat = registerFadeMat(summerMats, new THREE.MeshStandardMaterial({
+      color: 0x64748b,
       roughness: 0.95,
       metalness: 0.0
-    });
-    const puffGeo = new THREE.SphereGeometry(1, 14, 12);
+    }));
+    const puffGeo = new THREE.IcosahedronGeometry(1, 2);
+    const pp = puffGeo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      const vx = pp.getX(i), vy = pp.getY(i), vz = pp.getZ(i);
+      const f = 0.85 + TEX.fbm(vx * 1.6 + 1.2, vy * 1.6 + vz, 2) * 0.30;
+      pp.setXYZ(i, vx * f, vy * f, vz * f);
+    }
+    puffGeo.computeVertexNormals();
 
     const rainZones = [];
 
     function addOrographicCloudCluster(lon, lat, scale) {
-      const basePos = lonLatToWorld(lon, lat, 0.52);
+      const basePos = lonLatToWorld(lon, lat, 0.56);
       const g = new THREE.Group();
       g.position.copy(basePos);
 
       const offsets = [
-        { x: -0.35, y: 0.0, z: 0.1, r: 0.34, under: true },
-        { x:  0.00, y: 0.06, z: 0.0, r: 0.42, under: false },
-        { x:  0.34, y: 0.0, z: -0.1, r: 0.32, under: true },
-        { x:  0.08, y: 0.24, z: 0.05, r: 0.32, under: false }
+        { x: -0.44, y: -0.02, z:  0.14, r: 0.32, under: true },
+        { x: -0.14, y: -0.04, z: -0.16, r: 0.34, under: true },
+        { x:  0.22, y: -0.02, z:  0.12, r: 0.33, under: true },
+        { x:  0.44, y:  0.00, z: -0.08, r: 0.28, under: true },
+        { x: -0.22, y:  0.14, z:  0.04, r: 0.34, under: false },
+        { x:  0.02, y:  0.20, z:  0.00, r: 0.42, under: false },
+        { x:  0.26, y:  0.14, z: -0.05, r: 0.32, under: false },
+        { x: -0.08, y:  0.34, z:  0.04, r: 0.29, under: false },
+        { x:  0.14, y:  0.32, z: -0.04, r: 0.27, under: false }
       ];
       offsets.forEach((o) => {
         const m = new THREE.Mesh(puffGeo, o.under ? cloudUnderMat : cloudMat);
         m.position.set(o.x * scale, o.y * scale, o.z * scale);
-        m.scale.set(o.r * scale * 1.25, o.r * scale * 0.78, o.r * scale * 1.05);
+        m.scale.set(o.r * scale * 1.25, o.r * scale * 0.74, o.r * scale * 1.05);
+        m.castShadow = true;
+        m.receiveShadow = true;
         g.add(m);
       });
       summerGroup.add(g);
-      rainZones.push({ center: basePos.clone(), radius: 0.55 * scale });
+      rainZones.push({ center: basePos.clone(), radius: 0.58 * scale });
     }
 
-    // West-Ghats stuwingswolken
-    addOrographicCloudCluster(73.4, 18.8, 0.85);
-    addOrographicCloudCluster(74.2, 15.6, 0.95);
-    addOrographicCloudCluster(75.4, 12.2, 0.90);
-    // Himalaya & Assam stuwingswolken
-    addOrographicCloudCluster(81.5, 28.5, 1.00);
-    addOrographicCloudCluster(86.2, 27.3, 1.10);
-    addOrographicCloudCluster(91.5, 26.2, 1.15);
+    // West-Ghats stuwingswolken (4 clusters)
+    addOrographicCloudCluster(73.2, 19.6, 0.85);
+    addOrographicCloudCluster(73.9, 16.5, 0.96);
+    addOrographicCloudCluster(74.8, 13.6, 0.94);
+    addOrographicCloudCluster(76.1, 10.7, 0.84);
+    // Himalaya & Assam stuwingswolken (4 clusters)
+    addOrographicCloudCluster(79.4, 29.4, 0.92);
+    addOrographicCloudCluster(83.2, 28.0, 1.04);
+    addOrographicCloudCluster(87.6, 27.1, 1.12);
+    addOrographicCloudCluster(92.0, 26.2, 1.16);
 
-    // Geanimeerde regenstrepen onder alle stuwingswolken
-    const indiaRainCount = 260;
+    // Dichtere, schuin vallende regengordijnen langs de windrichting (ZW -> NO)
+    const indiaRainCount = 360;
     const indiaRainPos = new Float32Array(indiaRainCount * 6);
     const indiaRainSeeds = [];
     for (let i = 0; i < indiaRainCount; i++) {
@@ -1087,23 +1350,21 @@ window.ITCZ_SCENES = (function () {
       const rad = Math.random() * zObj.radius;
       const rx = zObj.center.x + Math.cos(ang) * rad;
       const rz = zObj.center.z + Math.sin(ang) * rad;
-      const maxY = zObj.center.y - 0.05;
-      const minY = Math.max(0.05, zObj.center.y - 0.65);
+      const maxY = zObj.center.y - 0.04;
+      const minY = Math.max(0.05, zObj.center.y - 0.72);
       indiaRainSeeds.push({
         x: rx,
         z: rz,
         y: minY + Math.random() * (maxY - minY),
         minY,
         maxY,
-        spd: 1.5 + Math.random() * 1.0
+        spd: 1.6 + Math.random() * 1.1
       });
     }
     const indiaRainGeo = new THREE.BufferGeometry();
     indiaRainGeo.setAttribute('position', new THREE.BufferAttribute(indiaRainPos, 3));
-    const indiaRainLines = new THREE.LineSegments(
-      indiaRainGeo,
-      new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.80 })
-    );
+    const indiaRainMat = registerFadeMat(summerMats, new THREE.LineBasicMaterial({ color: 0x0b96c8, transparent: true, opacity: 0.78 }));
+    const indiaRainLines = new THREE.LineSegments(indiaRainGeo, indiaRainMat);
     summerGroup.add(indiaRainLines);
 
     // ======================================================================
@@ -1149,9 +1410,11 @@ window.ITCZ_SCENES = (function () {
     }
 
     winterWindPaths.forEach((pts) => {
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const tube = createGradientTube(curve, 48, 0.086, 10, winterWindColor, 0.90);
+      const curve = liftCurveAboveTerrain(pts, 0.44);
+      const tube = createGradientTube(curve, 52, 0.086, 10, winterWindColor, 0.90);
+      registerFadeMat(winterMats, tube.material);
       const cones = createFlowCones(curve, 4, 0.165, 0.36, 0x0284c7, 0.21);
+      cones.items.forEach((it) => registerFadeMat(winterMats, it.mesh.material));
       winterGroup.add(tube, cones.group);
       winterFlowItems.push(...cones.items);
     });
@@ -1165,46 +1428,50 @@ window.ITCZ_SCENES = (function () {
     ];
     const southItcz = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(southItczPts), 36, 0.075, 8, false),
-      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 })
+      registerFadeMat(winterMats, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 }))
     );
     winterGroup.add(southItcz);
 
     let currentSeason = 'summer';
+    let seasonBlend = 1.0; // 1 = summer, 0 = winter
+    let textureShowingSummer = true;
 
-    // Geografische & seizoensgebonden HUD-labels (ruim gespreid, zonder overlap)
+    // Geografische & seizoensgebonden klikbare HUD-labels
     const hudDefs = [
-      // Altijd zichtbare reliëf-labels (slate)
-      { id: 'p4-him', text: 'Himalaya', dot: 'slate', anchor: lonLatToWorld(83.0, 31.8, 0.55) },
-      { id: 'p4-thar', text: 'Thar-woestijn', dot: 'slate', anchor: lonLatToWorld(69.5, 26.8, 0.28) },
-      { id: 'p4-deccan', text: 'Hoogland van Dekan', dot: 'slate', anchor: lonLatToWorld(79.8, 16.5, 0.32) },
-      { id: 'p4-ocean', text: 'Indische Oceaan', dot: 'slate', anchor: lonLatToWorld(65.5, 10.6, 0.22) },
+      { id: 'p4-him', text: 'Himalaya', dot: 'slate', anchor: lonLatToWorld(83.0, 31.8, 0.55), term: 'Stuwingsregen', info: 'Het hoogste gebergte ter wereld houdt in de winter koude Siberische lucht tegen en dwingt in de zomer vochtige moessonlucht omhoog.' },
+      { id: 'p4-thar', text: 'Thar-woestijn', dot: 'slate', anchor: lonLatToWorld(69.5, 26.8, 0.28), term: 'Thermisch laag', info: 'In het droge noordwesten warmt het land in het voorjaar en de zomer extreem op, wat het thermische lagedrukgebied versterkt.' },
+      { id: 'p4-deccan', text: 'Regenschaduw (Hoogland van Dekan)', dot: 'amber', anchor: lonLatToWorld(78.6, 16.0, 0.36), season: 'summer', term: 'Regenschaduw', info: 'Achter de West-Ghats daalt de uitgeregende lucht en warmt weer op. Daarom krijgt het Dekan-plateau veel minder zomerregen dan Mumbai.' },
+      { id: 'p4-deccan-w', text: 'Hoogland van Dekan', dot: 'slate', anchor: lonLatToWorld(79.5, 16.5, 0.30), season: 'winter', term: 'Regenschaduw', info: 'Deze uitgestrekte hoogvlakte ligt tussen de West- en Oost-Ghats en is in de winter kurkdroog en zonnig.' },
+      { id: 'p4-ocean', text: 'Indische Oceaan', dot: 'slate', anchor: lonLatToWorld(65.5, 10.6, 0.22), term: 'Moesson', info: 'Zeewater warmt langzamer op en koelt langzamer af dan land. Dat temperatuurverschil drijft de halfjaarlijkse windomkering aan.' },
 
       // Zomer labels
-      { id: 'p4-sum-l', text: 'L • Thermisch Laag (Noord-India)', dot: 'red', anchor: lonLatToWorld(78.5, 27.6, 0.85), season: 'summer' },
-      { id: 'p4-sum-h', text: 'H • Indische Oceaan', dot: 'blue', anchor: lonLatToWorld(73.5, 8.2, 0.35), season: 'summer' },
-      { id: 'p4-sum-wg', text: 'Stuwingsregen (West-Ghats)', dot: 'cyan', anchor: lonLatToWorld(71.8, 15.8, 1.05), season: 'summer' },
-      { id: 'p4-sum-hm', text: 'Stuwingsregen (Himalaya)', dot: 'cyan', anchor: lonLatToWorld(89.0, 26.6, 1.20), season: 'summer' },
-      { id: 'p4-sum-w', text: 'Aanlandige ZW-moesson', dot: 'cyan', anchor: lonLatToWorld(64.5, 15.8, 0.78), season: 'summer' },
+      { id: 'p4-sum-l', text: 'L • Thermisch Laag (Noord-India)', dot: 'red', anchor: lonLatToWorld(77.0, 27.6, 0.90), season: 'summer', term: 'Thermisch laag', info: 'Het sterk opgewarmde vasteland vormt een krachtig lagedrukgebied dat vochtige zeewind ver India in zuigt.' },
+      { id: 'p4-sum-h', text: 'H • Indische Oceaan', dot: 'blue', anchor: lonLatToWorld(73.5, 8.2, 0.35), season: 'summer', term: 'Hogedrukgebied (H)', info: 'In juli is het zeewater relatief koeler dan het continent, waardoor hier hogere luchtdruk heerst en de wind landinwaarts waait.' },
+      { id: 'p4-sum-wg', text: 'Stuwingsregen (West-Ghats)', dot: 'cyan', anchor: lonLatToWorld(71.6, 15.8, 1.08), season: 'summer', term: 'Stuwingsregen', info: 'Tegen de steile West-Ghats wordt de vochtige ZW-moesson opgetild, koelt af en veroorzaakt extreme neerslag aan de loefzijde.' },
+      { id: 'p4-sum-hm', text: 'Stuwingsregen (Himalaya)', dot: 'cyan', anchor: lonLatToWorld(89.5, 26.8, 1.24), season: 'summer', term: 'Stuwingsregen', info: 'De tak over de Golf van Bengalen botst op de Himalaya en Assam: hier vallen enkele van de hoogste neerslagsommen ter wereld.' },
+      { id: 'p4-sum-w', text: 'Aanlandige ZW-moesson', dot: 'cyan', anchor: lonLatToWorld(64.0, 15.4, 0.78), season: 'summer', term: 'Aanlandige & aflandige wind', info: 'Aanlandige wind waait vanaf zee het land op en voert grote hoeveelheden waterdamp mee voor het regenseizoen.' },
 
       // Winter labels
-      { id: 'p4-win-h', text: 'H • Siberisch/Tibetaans Hoog', dot: 'blue', anchor: lonLatToWorld(81.5, 35.2, 1.25), season: 'winter' },
-      { id: 'p4-win-l', text: 'L • Zuidelijke ITCZ (Oceaan)', dot: 'red', anchor: lonLatToWorld(76.5, 7.6, 0.45), season: 'winter' },
-      { id: 'p4-win-w', text: 'Aflandige NO-moesson', dot: 'cyan', anchor: lonLatToWorld(83.2, 13.0, 0.92), season: 'winter' },
-      { id: 'p4-win-dry', text: 'Heldere, droge lucht (India & Sri Lanka)', dot: 'cyan', anchor: lonLatToWorld(77.8, 21.6, 0.92), season: 'winter' },
+      { id: 'p4-win-h', text: 'H • Siberisch/Tibetaans Hoog', dot: 'blue', anchor: lonLatToWorld(81.5, 34.4, 0.96), season: 'winter', term: 'Hogedrukgebied (H)', info: 'Boven het koude Aziatische binnenland zakt zware lucht naar beneden: er ontstaat een krachtig hogedrukgebied (H).' },
+      { id: 'p4-win-l', text: 'L • Zuidelijke ITCZ (Oceaan)', dot: 'red', anchor: lonLatToWorld(76.5, 7.6, 0.45), season: 'winter', term: 'ITCZ', info: 'In januari ligt de ITCZ ver naar het zuiden, waardoor wind vanuit Azië richting de Indische Oceaan stroomt.' },
+      { id: 'p4-win-w', text: 'Aflandige NO-moesson', dot: 'cyan', anchor: lonLatToWorld(83.2, 13.0, 0.92), season: 'winter', term: 'Aanlandige & aflandige wind', info: 'Omdat deze noordoostelijke wind vanaf droog land waait, brengt hij nauwelijks wolken of regen naar India.' },
+      { id: 'p4-win-dry', text: 'Heldere, droge lucht (India)', dot: 'cyan', anchor: lonLatToWorld(77.8, 21.6, 0.92), season: 'winter', term: 'Moesson', info: 'Tijdens de wintermoesson is het in het grootste deel van India maandenlang helder, zonnig en droog.' },
 
       // Terug naar wereldbol
       { id: 'p4-back', text: '← Terug naar Wereldbol', dot: 'amber', anchor: lonLatToWorld(62.5, 7.2, 0.28), actionPhase: 3 }
     ];
+
+    function applyFade(arr, factor) {
+      for (let i = 0; i < arr.length; i++) {
+        arr[i].mat.opacity = arr[i].baseOpacity * factor;
+      }
+    }
 
     return {
       root,
       hudDefs,
       setSeason(season) {
         currentSeason = season === 'winter' ? 'winter' : 'summer';
-        summerGroup.visible = currentSeason === 'summer';
-        winterGroup.visible = currentSeason === 'winter';
-        reliefMat.map = currentSeason === 'summer' ? summerTex : winterTex;
-        reliefMat.needsUpdate = true;
       },
       getSeason() {
         return currentSeason;
@@ -1214,11 +1481,32 @@ window.ITCZ_SCENES = (function () {
         return true;
       },
       update(dt, elapsed) {
-        if (currentSeason === 'summer') {
-          updateFlowCones(summerFlowItems, elapsed);
-          itczGlow.material.opacity = 0.22 + 0.08 * Math.sin(elapsed * 2.5);
+        // Trage golfanimatie over de Indische Oceaan
+        seaWaveBump.offset.x += dt * 0.018;
+        seaWaveBump.offset.y -= dt * 0.014;
 
-          // Stuwingsregen animeren
+        // Vloeiende seizoensovergang (Zomer <-> Winter)
+        const target = currentSeason === 'summer' ? 1.0 : 0.0;
+        if (Math.abs(seasonBlend - target) > 0.004) {
+          seasonBlend += (target - seasonBlend) * Math.min(1, dt * 6.5);
+          if (Math.abs(seasonBlend - target) <= 0.005) seasonBlend = target;
+        }
+        summerGroup.visible = seasonBlend > 0.02;
+        winterGroup.visible = seasonBlend < 0.98;
+        applyFade(summerMats, seasonBlend);
+        applyFade(winterMats, 1 - seasonBlend);
+
+        const wantSummerTex = seasonBlend >= 0.5;
+        if (wantSummerTex !== textureShowingSummer) {
+          textureShowingSummer = wantSummerTex;
+          reliefMat.map = wantSummerTex ? summerTex : winterTex;
+          reliefMat.needsUpdate = true;
+        }
+
+        if (summerGroup.visible) {
+          updateFlowCones(summerFlowItems, elapsed);
+          itczGlow.material.opacity = (0.22 + 0.08 * Math.sin(elapsed * 2.5)) * seasonBlend;
+
           const arr = indiaRainLines.geometry.attributes.position.array;
           for (let i = 0; i < indiaRainCount; i++) {
             const s = indiaRainSeeds[i];
@@ -1228,12 +1516,13 @@ window.ITCZ_SCENES = (function () {
             arr[idx] = s.x;
             arr[idx + 1] = s.y;
             arr[idx + 2] = s.z;
-            arr[idx + 3] = s.x + 0.04; // Lichte windschuinte met ZW-moesson mee
-            arr[idx + 4] = Math.max(s.minY, s.y - 0.14);
-            arr[idx + 5] = s.z - 0.04;
+            arr[idx + 3] = s.x + 0.07; // Duidelijk schuin in ZW-windrichting
+            arr[idx + 4] = Math.max(s.minY, s.y - 0.16);
+            arr[idx + 5] = s.z - 0.07;
           }
           indiaRainLines.geometry.attributes.position.needsUpdate = true;
-        } else {
+        }
+        if (winterGroup.visible) {
           updateFlowCones(winterFlowItems, elapsed);
         }
       }
